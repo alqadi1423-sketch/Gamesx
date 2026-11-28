@@ -1001,6 +1001,11 @@ body.rxon #app.gframe{padding-bottom:calc(6px + var(--rxh))}
 #app.gframe>.gwin .w{font-size:16px;margin:0}
 #app.gframe>.gwin small{font-size:12px;color:var(--mut)}
 #app.gframe>.gwin .sm{min-height:34px}
+/* the strip's marks (picked ✓ / waiting …, bot) sit on the kid's corner, off the points */
+#app.gframe .players .pt .pk{top:1px;left:auto;right:auto;inset-inline-start:1px;width:13px;height:13px;font-size:9px;line-height:13px;box-shadow:0 0 0 1.5px var(--surface)}
+#app.gframe .players .pt .pk.ab{inset-inline-start:auto;inset-inline-end:1px}
+/* a passing message in a game shows at the top, over the strip, never over the board's buttons */
+body:has(#app.gframe) .toast{top:calc(58px + env(safe-area-inset-top));bottom:auto}
 #app.gframe>.board{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 #app.gframe .gcode{flex:none;height:32px;padding:0 9px;border-radius:10px;border:0;background:var(--surface);box-shadow:var(--e1);color:var(--ink);font:800 14px/32px monospace;letter-spacing:1.5px;font-family:inherit}
 #app.gfit>.board{display:flex;flex-direction:column;align-items:stretch;overflow:hidden}
