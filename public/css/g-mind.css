@@ -79,10 +79,6 @@
 
 /* ================= guess the number ================= */
 .gm-num{gap:10px}
-.gm-num .nrng{display:flex;align-items:center;gap:10px;width:100%;max-width:420px;background:var(--surface);border-radius:var(--r-l);padding:8px 12px;box-shadow:var(--e1)}
-.gm-num .nrng b{min-width:40px;text-align:center;font-size:22px;font-weight:800;color:#6B4FA0;background:#EFE9FA;border-radius:var(--r-s);padding:0 6px}
-.gm-num .nbar{flex:1;height:12px;border-radius:9px;background:var(--surface-2);position:relative;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}
-.gm-num .nbar i{position:absolute;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,#8C6CC4,#6B4FA0);transition:inset-inline-start var(--t3) var(--ease),width var(--t3) var(--ease)}
 .gm-num .ngrid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;width:min(100%,420px);padding:6px;border-radius:var(--r-l);background:linear-gradient(#7A5CB3,#5E4392);box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),var(--e1)}
 .gm-num .ngrid>*{min-width:0}
 .gm-num .nc{aspect-ratio:1;border-radius:7px;display:grid;place-items:center;padding:0;font-weight:800;font-size:13px;color:#3B2A63;background:#fff;box-shadow:0 2px 0 #C7B8E6;transition:transform var(--t1)}
@@ -94,7 +90,6 @@
 .gm-num .nc.up::after{content:'▲'}.gm-num .nc.dn::after{content:'▼'}
 .gm-num .nc.sec{background:var(--gold);color:#3B2A63;box-shadow:0 0 0 3px #fff,0 0 14px 4px rgba(240,180,41,.75);animation:mi-pop var(--t3) var(--spring);position:relative;z-index:1}
 @media (prefers-color-scheme:dark){
- .gm-num .nrng b{background:#2E2546;color:#C9B5F0}
  .gm-num .ngrid{background:linear-gradient(#4E3A7A,#3B2B5E)}
  .gm-num .nc{background:#EDE6FA;box-shadow:0 2px 0 #8C77B8}
 }
@@ -133,12 +128,6 @@
 
 /* ================= do not say 31 ================= */
 .gm-c31{gap:16px;padding-top:4px}
-.gm-c31 .cdial{width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 18px 10px;border-radius:var(--r-xl);
- background:var(--surface);box-shadow:inset 0 0 0 3px var(--c),var(--e2);transition:box-shadow var(--t2)}
-.gm-c31 .cnum{font-size:88px;line-height:1;font-weight:800;color:var(--ct,var(--c));font-variant-numeric:tabular-nums;animation:mi-pop var(--t2) var(--spring);text-shadow:0 4px 0 rgba(0,0,0,.08)}
-.gm-c31 .ctrack{position:relative;width:100%;height:12px;border-radius:9px;background:var(--surface-2);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}
-.gm-c31 .ctrack i{position:absolute;inset-block:0;inset-inline-start:0;border-radius:9px;background:var(--c);transition:width var(--t3) var(--ease)}
-.gm-c31 .ctrack u{position:absolute;inset-block:0;inset-inline-end:0;background:repeating-linear-gradient(-45deg,rgba(229,83,75,.55) 0 4px,rgba(229,83,75,.25) 4px 8px)}
 .gm-c31 .lbl{margin:0;font-size:15px;text-align:center}
 .gm-c31 .csteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%;max-width:340px}
 .gm-c31 .cstep{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;aspect-ratio:1/1;max-height:104px;border-radius:var(--r-xl);
@@ -188,17 +177,14 @@
 
 /* ================= two thirds of the average ================= */
 .gm-two3{gap:14px}
-.gm-two3 .t3card{width:100%;max-width:420px;display:grid;place-items:center;padding:10px;border-radius:var(--r-xl);background:var(--surface);box-shadow:inset 0 0 0 3px #7A69C4,var(--e2)}
-.gm-two3 .big-num{font-size:76px;line-height:1.1;color:#5D4E9E;font-variant-numeric:tabular-nums}
 .gm-two3 .t3rng{width:100%;max-width:420px;padding:0 4px}
 .gm-two3 .t3r{-webkit-appearance:none;appearance:none;display:block;width:100%;height:16px;margin:12px 0 6px;border-radius:99px;outline:none;cursor:pointer;
  background:linear-gradient(to left,#7A69C4 0 calc(var(--v,50) * 1%),var(--surface-2) calc(var(--v,50) * 1%));box-shadow:inset 0 1px 3px rgba(0,0,0,.2)}
 .gm-two3 .t3r::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#E6E1F7);box-shadow:0 0 0 4px #7A69C4,0 4px 8px rgba(0,0,0,.3)}
 .gm-two3 .t3r::-moz-range-thumb{width:34px;height:34px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 4px #7A69C4,0 4px 8px rgba(0,0,0,.3)}
 .gm-two3 .t3r:active::-webkit-slider-thumb{transform:scale(1.1)}
-.gm-two3 .t3tk{display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:var(--mut);padding:0 6px}
 .gm-two3 .btn.wide{margin:0}
-@media (prefers-color-scheme:dark){.gm-two3 .big-num{color:#C9BEF5}.gm-two3 .t3r{background:linear-gradient(to left,#8C7BDA 0 calc(var(--v,50) * 1%),#2C3A4A calc(var(--v,50) * 1%))}}
+@media (prefers-color-scheme:dark){.gm-two3 .t3r{background:linear-gradient(to left,#8C7BDA 0 calc(var(--v,50) * 1%),#2C3A4A calc(var(--v,50) * 1%))}}
 
 /* ================= ultimate X-O ================= */
 .gm-uxo .uxo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:min(100%,420px);padding:7px;border-radius:var(--r-l);
@@ -387,13 +373,6 @@
 .gm-two3 .t3goal{display:flex;flex-direction:column;align-items:center;padding:6px 18px;border-radius:var(--r-l);background:#5D4E9E;color:#fff;box-shadow:0 3px 0 #43377A;animation:mi-pop var(--t2) var(--spring)}
 .gm-two3 .t3goal small{font-size:12px;font-weight:700;opacity:.85}
 .gm-two3 .t3goal b{font-size:21px}
-.gm-two3 .t3line{width:100%;max-width:420px;display:flex;flex-direction:column;gap:6px}
-.gm-two3 .t3line p{margin:0;font-size:12px;line-height:1.5;color:var(--mut);text-align:center}
-.gm-two3 .t3bar{position:relative;height:30px;margin:14px 12px 0;border-bottom:3px solid var(--line)}
-.gm-two3 .t3bar i{position:absolute;bottom:-9px;width:16px;height:16px;margin-right:-8px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--surface);animation:mi-pop var(--t2) var(--spring) both;animation-delay:calc(var(--j,0) * 50ms)}
-.gm-two3 .t3bar i.win{width:20px;height:20px;margin-right:-10px;bottom:-11px;box-shadow:0 0 0 3px var(--gold)}
-.gm-two3 .t3bar .t3tg{width:2px;height:34px;margin-right:-1px;bottom:-3px;border-radius:0;background:var(--gold);box-shadow:none;z-index:1}
-.gm-two3 .t3bar .t3tg b{position:absolute;bottom:100%;right:50%;transform:translateX(50%);padding:0 6px;border-radius:99px;font-size:12px;background:var(--gold);color:#5A3B00;white-space:nowrap}
 
 /* 99: the card just played lands on the pile; the players with their lives; two ways to play an ace or a 10 */
 .gm-n99 .n9pile{width:44px;height:62px;display:grid;place-items:center;border-radius:8px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.2)}
@@ -451,21 +430,59 @@
 
 /* equal rounds: this round's own move waits for the round's end (marked in the player's colour), and the last round's results */
 .gm-num .nc.pend{box-shadow:inset 0 0 0 3px var(--c,#6B4FA0);color:#3B2A63;font-weight:900}
-.gm-num .nrr{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0;max-width:420px}
-.gm-num .nrr span{display:inline-flex;align-items:center;gap:3px;padding:2px 10px;border-radius:99px;background:var(--surface);box-shadow:inset 0 0 0 2px var(--c,#6B4FA0);font-weight:800;font-size:14px;color:var(--ink)}
 .gm-mm .mmr.pend{background:rgba(255,255,255,.08)}
 .gm-mm .mmr .mmwait{justify-self:end;font-size:16px;line-height:1}
 .gm-word .kb .key.pend{box-shadow:0 3px 0 var(--line),inset 0 0 0 3px var(--c,#3E7C59);opacity:1}
 
 /* ---------- zones (fixed screen): the count in the middle, the steps at the bottom ---------- */
 #app.gframe>.board>.gm-c31{flex:1 1 0;min-height:0}
-#app.gframe .gm-c31>.cdial{margin:auto 0}
 #app.gframe .gm-c31>.csteps{margin-bottom:8px}
+#app.gframe .gm-c31>.lbl{margin-top:-8px}
+/* the drawn path 1..target: it takes the middle, its squares as big as the room allows (the numbers keep their size) */
+#app.gframe .gm-c31>.cpath{flex:1 1 0;min-height:0;width:100%;container-type:size;display:flex;align-items:center;justify-content:center}
+#app.gframe .gm-c31 .cgrid{position:relative;display:grid;grid-template-columns:repeat(var(--cc),minmax(0,1fr));grid-template-rows:repeat(var(--cr),minmax(0,1fr));
+ width:min(100cqw,calc(100cqh * var(--cc) / var(--cr)),460px);aspect-ratio:var(--cc)/var(--cr)}
+#app.gframe .gm-c31 .cline{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--line);stroke-width:6px;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+#app.gframe .gm-c31 .cline polyline{vector-effect:non-scaling-stroke}
+#app.gframe .gm-c31 .cline .w{stroke:var(--mut);opacity:.55}
+#app.gframe .gm-c31 .cgrid>i{position:relative;z-index:1;margin:min(4px,1.2cqw);display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:0;
+ font-style:normal;border-radius:12px;background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line),var(--e1);transition:background var(--t2),transform var(--t2)}
+#app.gframe .gm-c31 .cgrid>i>b{font-size:16px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+#app.gframe .gm-c31 .cgrid>i.past{background:var(--surface-2);color:var(--mut);box-shadow:none}
+#app.gframe .gm-c31 .cgrid>i.next{box-shadow:inset 0 0 0 3px var(--c),var(--e1);color:var(--c)}
+#app.gframe .gm-c31 .cgrid>i.now{z-index:2;background:var(--navy);color:#fff;box-shadow:0 0 0 3px var(--surface),0 4px 10px rgba(0,0,0,.25);transform:scale(1.12);animation:mi-pop var(--t2) var(--spring)}
+#app.gframe .gm-c31 .cgrid>i.now>b{font-size:20px}
+#app.gframe .gm-c31 .cgrid>i.lose{--cb:var(--bad);background:var(--bad);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+#app.gframe .gm-c31 .cgrid>i.lose>svg{width:42%;height:42%;flex:none;margin-bottom:1px}
+#app.gframe .gm-c31 .cgrid>i.lose>b{font-size:13px}
 
 /* ---------- zones (fixed screen): ثلثين المتوسط, إكس أو المضاعفة, فك القنبلة ---------- */
-/* two3: the target on top, your number centred, the slider and the button at the bottom */
+/* two3: the target on top, the ruler of the rounds in the middle, the slider and the button at the bottom */
 #app.gframe>.board>.gm-two3{flex:1 1 0;min-height:0}
-#app.gframe .gm-two3>.t3card{margin-block:auto}
+#app.gframe .gm-two3>.t3rul{flex:0 1 auto;min-height:0;margin:auto 0 0}
+#app.gframe .gm-two3>.t3rul:last-child,#app.gframe .gm-two3>.t3rul:not(:has(+.t3res)),#app.gframe .gm-two3>.t3res{margin-bottom:auto}
+/* the 0..100 ruler: a lane per round (the latest solid, its target written), the scale under them with your pin over the slider's thumb.
+   The lines are inset 22px each side, where the slider thumb's centre runs, so the pin sits right over the thumb */
+#app.gframe .gm-two3 .t3rul{width:100%;max-width:420px;display:flex;flex-direction:column;justify-content:center;padding:6px 0 2px;border-radius:var(--r-l);background:var(--surface);box-shadow:var(--e1);overflow:hidden}
+#app.gframe .gm-two3 .t3row{position:relative;flex:0 1 32px;min-height:16px;padding:0 22px;display:flex;opacity:.5}
+#app.gframe .gm-two3 .t3row.on{flex-basis:52px;min-height:40px;padding-top:20px;opacity:1}
+#app.gframe .gm-two3 .t3row>small{position:absolute;inset-inline-start:0;bottom:0;height:min(100%,26px);width:22px;display:grid;place-items:center;font-size:11px;font-weight:800;color:var(--mut)}
+#app.gframe .gm-two3 .t3ln{position:relative;flex:1;min-height:0}
+#app.gframe .gm-two3 .t3row .t3ln::before{content:'';position:absolute;inset-inline:0;top:50%;height:2px;margin-top:-1px;background:var(--line)}
+#app.gframe .gm-two3 .t3row .t3ln{max-height:26px;align-self:flex-end;height:100%}
+#app.gframe .gm-two3 .t3p{position:absolute;top:50%;width:14px;height:14px;margin:-7px -7px 0 0;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--surface)}
+#app.gframe .gm-two3 .t3row.on .t3p{width:18px;height:18px;margin:-9px -9px 0 0;animation:mi-pop var(--t2) var(--spring) both;animation-delay:calc(var(--j,0) * 50ms)}
+#app.gframe .gm-two3 .t3p.win{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--gold)}
+#app.gframe .gm-two3 .t3tg{position:absolute;top:1px;bottom:1px;width:4px;margin-inline-start:-2px;border-radius:2px;background:var(--gold);z-index:1}
+#app.gframe .gm-two3 .t3tg>b{position:absolute;bottom:100%;inset-inline-start:50%;transform:translateX(50%);padding:0 7px;border-radius:99px;font-size:12px;line-height:17px;background:var(--gold);color:#5A3B00;white-space:nowrap}
+#app.gframe .gm-two3 .t3sc{flex:none;height:62px;padding:0 22px;display:flex}
+#app.gframe .gm-two3 .t3sc .t3ln{border-top:3px solid var(--mut);margin-top:30px}
+#app.gframe .gm-two3 .t3sc u{position:absolute;top:0;width:2px;height:7px;margin-inline-start:-1px;background:var(--mut)}
+#app.gframe .gm-two3 .t3sc u>small{position:absolute;top:8px;inset-inline-start:50%;transform:translateX(50%);font-size:11px;line-height:14px;font-weight:800;color:var(--mut)}
+#app.gframe .gm-two3 .t3me{position:absolute;bottom:calc(100% + 5px);min-width:34px;margin-inline-start:-17px;padding:0 6px;border-radius:9px;background:var(--c);color:#fff;text-align:center;font-size:16px;line-height:24px;font-weight:800;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+#app.gframe .gm-two3 .t3me::after{content:'';position:absolute;top:100%;inset-inline-start:calc(50% - 6px);border:6px solid transparent;border-top:6px solid var(--c);border-bottom:0}
+#app.gframe .gm-two3 .t3res{margin:0;max-width:420px;font-size:12px;line-height:1.5;color:var(--mut);text-align:center}
+#app.gframe .gm-two3 .t3r{margin:2px 0 4px}
 #app.gframe .gm-two3>.btn.wide{margin-bottom:8px}
 /* uxo: the square board is as wide as the screen; it sits in the middle */
 #app.gframe>.board>.gm-uxo{flex:1 1 0;min-height:0;justify-content:center}
@@ -487,7 +504,24 @@
 /* ---------- zones (fixed screen): guess the number: the open window and the guesses in the middle, the number board at the bottom ---------- */
 #app.gframe>.board>.gm-num{flex:1 1 0;min-height:0}
 #app.gframe .gm-num>*{flex:none}
-#app.gframe .gm-num>.nrng{margin-top:auto}
+#app.gframe .gm-num>.nrul{margin-top:auto}
+/* the range as a ruler: the open window lit, every guess an arrow in its player's colour over its place (the latest round solid) */
+#app.gframe .gm-num .nrul{position:relative;width:min(100%,420px);padding:6px 16px 2px;border-radius:var(--r-l);background:var(--surface);box-shadow:var(--e1)}
+#app.gframe .gm-num .narr{position:relative;height:calc(var(--nl) * 27px + 9px)}
+#app.gframe .gm-num .nar{position:absolute;bottom:calc(var(--ln) * 27px + 9px);transform:translateX(50%);display:block;min-width:26px;padding:1px 5px;border-radius:8px;
+ background:var(--c);color:#fff;text-align:center;font-size:13px;line-height:20px;font-weight:800;opacity:.45;box-shadow:0 2px 0 rgba(0,0,0,.18);transition:opacity var(--t2)}
+#app.gframe .gm-num .nar.on{opacity:1;z-index:1}
+#app.gframe .gm-num .nar::before{content:'';position:absolute;top:100%;inset-inline-start:calc(50% - 1px);width:2px;height:calc(var(--ln) * 27px + 3px);background:var(--c)}
+#app.gframe .gm-num .nar::after{content:'';position:absolute;top:calc(100% + var(--ln) * 27px + 1px);inset-inline-start:calc(50% - 6px);border:6px solid transparent;border-top:8px solid var(--c);border-bottom:0}
+#app.gframe .gm-num .nline{position:relative;height:22px;border-radius:11px;background:var(--surface-2);box-shadow:inset 0 1px 2px rgba(0,0,0,.14)}
+#app.gframe .gm-num .nline>i{position:absolute;top:0;bottom:0;border-radius:11px;background:linear-gradient(90deg,#8C6CC4,#6B4FA0);transition:right var(--t3) var(--ease),width var(--t3) var(--ease)}
+#app.gframe .gm-num .nline>u{position:absolute;top:3px;bottom:3px;width:2px;transform:translateX(50%);background:rgba(0,0,0,.14);z-index:1}
+#app.gframe .gm-num .nline>em{position:absolute;top:-6px;bottom:-6px;width:8px;border-radius:4px;transform:translateX(50%);background:var(--gold);box-shadow:0 0 0 2px #fff,0 0 10px 3px rgba(240,180,41,.7);z-index:2}
+#app.gframe .gm-num .nlab{position:relative;height:20px}
+#app.gframe .gm-num .nlab>*{position:absolute;top:1px;transform:translateX(50%);line-height:18px}
+#app.gframe .gm-num .nlab>small{font-size:11px;color:var(--mut);font-weight:700}
+#app.gframe .gm-num .nlab>b{font-size:14px;font-weight:800;color:#6B4FA0}
+@media (prefers-color-scheme:dark){#app.gframe .gm-num .nlab>b{color:#C9B5F0}}
 #app.gframe .gm-num>:has(+.ngrid){margin-bottom:auto}
 #app.gframe .gm-num>.segs.numv{order:9;margin:8px auto 0}
 #app.gframe .gm-num>:last-child{margin-bottom:6px}
@@ -522,9 +556,24 @@
 #app.gframe .gm-war>.whand{order:1;margin-bottom:6px}
 #app.gframe .gm-fish>.fhand{--cw:58px;margin-bottom:6px}
 #app.gframe .gm-n99>.n9hand{margin-bottom:6px}
-/* lowest unique: little to show, so the prize sits in the middle and the numbers at the bottom */
-#app.gframe .gm-lowu>.lhead{margin:auto 0 0}
-#app.gframe .gm-lowu>.lgrid{margin:auto 0 6px}
+/* lowest unique: the prize on top, the table's track 1..max with last round's picks on it in the middle, the numbers at the bottom */
+#app.gframe .gm-lowu>.lhead{margin:4px 0 0}
+#app.gframe .gm-lowu>.lgrid{margin:0 0 6px}
+#app.gframe .gm-lowu>.ltrack{flex:0 1 auto;height:calc(60px + var(--n) * 22px);min-height:92px;margin:auto 0;width:min(100%,440px);display:grid;grid-template-columns:repeat(var(--m),minmax(0,1fr));gap:3px;
+ padding:10px 8px 8px;border-radius:var(--r-xl);background:linear-gradient(#E6F3F3,#CFE6E6);box-shadow:inset 0 0 0 2px rgba(46,111,115,.18),inset 0 -4px 0 rgba(0,0,0,.06)}
+#app.gframe .gm-lowu .lslot{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;min-width:0;min-height:0}
+#app.gframe .gm-lowu .lslot>b{flex:none;display:grid;place-items:center;width:100%;height:36px;border-radius:8px;background:#fff;color:#1F5458;font-size:14px;font-weight:800;box-shadow:0 2px 0 rgba(31,84,88,.25)}
+#app.gframe .gm-lowu .lslot.one>b{background:#2E6F73;color:#fff}
+#app.gframe .gm-lowu .lslot.dup>b{background:rgba(255,255,255,.55);color:#8AA3A5;text-decoration:line-through;box-shadow:none}
+#app.gframe .gm-lowu .lslot.win>b{background:linear-gradient(#F8D978,#E9B33A);color:#5A3B00;box-shadow:0 2px 0 #B9801A}
+#app.gframe .gm-lowu .lstk{display:flex;flex-direction:column-reverse;align-items:center;width:100%;min-height:0}
+#app.gframe .gm-lowu .lstk>i{flex:none;width:min(100%,28px);aspect-ratio:1;margin-top:-7px;border-radius:50%;background:var(--c);
+ box-shadow:0 2px 0 rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.3);animation:mi-deal var(--t3) var(--ease) both;animation-delay:calc(var(--j,0) * 70ms)}
+#app.gframe .gm-lowu .lstk>i:first-child{margin-top:0}
+#app.gframe .gm-lowu .lslot.dup .lstk>i{opacity:.55}
+#app.gframe .gm-lowu .lslot.win .lstk>i{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--gold),0 3px 6px rgba(0,0,0,.25)}
+@media (prefers-color-scheme:dark){#app.gframe .gm-lowu>.ltrack{background:linear-gradient(#21393B,#1A2F31);box-shadow:inset 0 0 0 2px rgba(110,190,195,.18)}
+ #app.gframe .gm-lowu .lslot>b{background:#2B4447;color:#CFE6E6;box-shadow:none}#app.gframe .gm-lowu .lslot.dup>b{background:transparent;color:#5E7A7C}}
 /* war with many players: the others' cards in two columns, the last round's picks smaller, so all fits one screen */
 #app.gframe .gm-war>.wfoes:has(>:nth-child(5)){display:grid;grid-template-columns:1fr 1fr}
 #app.gframe .gm-war>.wlast:has(>:nth-child(7)){gap:4px;flex-wrap:nowrap}

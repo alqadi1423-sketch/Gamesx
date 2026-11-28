@@ -46,6 +46,10 @@ function rpsDuel(d){const L=rpsLast(d);if(!L)return '';const mx=Math.max(...L.ma
 // the last hands of every other player, newest first, so a player can read their habits
 function rpsHist(d,v){const hs=d.hs||[];const rows=seatsOf(d).filter(s=>s!==v&&d.out[s]!=='1'&&(hs[s]||'').replace(/-/g,'').length);if(!rows.length)return '';
   return `<div class="rps-hist">${rows.map(s=>`<span class="rps-hr" style="--c:${col(d,s)}">${pDot(d,s,'on')}${[...hs[s].slice(-5)].reverse().map((c,j)=>`<i class="${j?'':'nw'}">${c==='-'?'·':RPS[+c]}</i>`).join('')}</span>`).join('')}</div>`;}
+// the race to the goal: a track per player from 0 to d.goal (a notch a point), filled in the player's colour, a flag at the end
+function rpsTrack(d){const G=d.goal,ss=seatsOf(d),flag='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7 4h11l-3 4 3 4H7Z" fill="currentColor"/></svg>';
+  return `<div class="rps-trk${ss.length>4?' many':''}" style="--g:${G}">${ss.map(s=>{const p=Math.max(0,Math.min(G,d.pts[s]||0));
+    return `<div class="rps-tr${d.out[s]==='1'?' out':''}" style="--c:${col(d,s)}">${ss.length>4?pDot(d,s,'on'):`<b>${nm(d,s)}</b>`}<span class="rps-tb"><i style="width:${p/G*100}%"></i></span></div>`;}).join('')}<div class="rps-tf"><span class="rps-tl ltr">0</span><span class="rps-tl ltr">${flag}${G}</span></div></div>`;}
 // a bot's guess of the hand seat o plays next: its habits (how often, and what it played after the same hand before) and the pull of the gold hand
 function rpsGuess(d,o){const h=String((d.hs||[])[o]||'').replace(/[^012]/g,'');const p=[1,1,1];
   for(const c of h)p[+c]+=.6;
@@ -59,9 +63,9 @@ GAMES.rps={name:'حجرة ورقة مقص',cat:'quiz',lbc:'#C76A2A',
   viewer:simulViewer,coverMsg:d=>d.res||'',
   status:(d,ctx)=>simulStatus(d,ctx,ptsBadges(d,d.pts),true),
   winExtra:d=>d.res,
-  render(d,ctx){const duel=rpsDuel(d);if(d.win!=null)return `<div class="rps">${duel}</div>`;
+  render(d,ctx){const duel=rpsDuel(d);if(d.win!=null)return `<div class="rps">${duel}${rpsTrack(d)}</div>`;
     const v=ctx.v,mp=v!=null&&v>=0?seatPick(d,ctx,v,d.rd):null,gd=d.gd!=null&&d.gd>=0?d.gd:-1;
-    return `<div class="rps ${mp!=null?'picked':''}">${duel}${d.rd?'':`<p class="rps-goal">أول واحد يوصل ${d.goal} نقاط يفوز، والفوز باليد الذهبية بنقطتين</p>`}<div class="row rps-pick">${RPS.map((e,k)=>`<button class="rpsb k${k} ${mp===k?'sel':''} ${k===gd?'gold':''}" data-ga="m" data-i="${k}" ${ctx.my?'':'disabled'}><span class="rps-h">${e}</span><small>${RPSN[k]}</small>${k===gd?'<em class="rps-x2">×2</em>':''}</button>`).join('')}</div>${rpsHist(d,v)}</div>`;},
+    return `<div class="rps ${mp!=null?'picked':''}">${duel}${rpsTrack(d)}${d.rd?'':`<p class="rps-goal">أول واحد يوصل ${d.goal} نقاط يفوز، والفوز باليد الذهبية بنقطتين</p>`}<div class="row rps-pick">${RPS.map((e,k)=>`<button class="rpsb k${k} ${mp===k?'sel':''} ${k===gd?'gold':''}" data-ga="m" data-i="${k}" ${ctx.my?'':'disabled'}><span class="rps-h">${e}</span><small>${RPSN[k]}</small>${k===gd?'<em class="rps-x2">×2</em>':''}</button>`).join('')}</div>${rpsHist(d,v)}</div>`;},
   click(a,k,d,ctx){if(!ctx.my||!(k>=0&&k<3))return;simulPick(d,ctx.v,k);},
   resolve(d,picks){const n=d.pl.length,pts=[...d.pts];const got=Array(n).fill(0);const gd=d.gd;
     picks=picks.map(p=>Number.isInteger(p)&&p>=0&&p<3?p:null);

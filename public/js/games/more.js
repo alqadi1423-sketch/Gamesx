@@ -53,6 +53,11 @@ GAMES.war.botPick=(d,s,lv)=>{const free=warFree(d,s);if(!free.length)return null
 // when no number is unique the prize stays and adds to the next round
 const luFree=(d,s)=>{const u=(d.used||[])[s]||[];return Array.from({length:d.max},(_,k)=>k+1).filter(x=>!u.includes(x));};
 const LUP=[1,1,2,2,3];
+// the table: the numbers 1..max as a track, last round's picks placed on it as counters in each player's colour (a number picked
+// twice or more is struck, the lowest one picked once wins and turns gold)
+function luTrack(d){const lp=Array.isArray(d.lp)?d.lp:[],by={};lp.forEach((x,s)=>{if(x>0)(by[x]=by[x]||[]).push(s);});const wn=d.lw>=0?lp[d.lw]:-1;
+  return `<div class="ltrack" style="--m:${d.max};--n:${d.pl.length}" data-k="l${d.rd}">${Array.from({length:d.max},(_,k)=>{const n=k+1,o=by[n]||[];
+    return `<div class="lslot${n===wn?' win':o.length>1?' dup':o.length?' one':''}"><div class="lstk">${o.map((s,j)=>`<i style="--c:${col(d,s)};--j:${j}" title="${nm(d,s)}"></i>`).join('')}</div><b class="ltr">${n}</b></div>`;}).join('')}</div>`;}
 GAMES.lowu={name:'أصغر رقم فريد',cat:'quiz',lbc:'#2E6F73',
   // its own picture (it used the same emoji as guess the number): number balls, the unique lowest one in gold
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#3E9298"/>${[[30,26,'2',0],[70,26,'2',0],[30,58,'3',0],[70,58,'1',1]].map(([x,y,t,g])=>`<circle cx="${x}" cy="${y+3}" r="15" fill="rgba(0,0,0,.18)"/><circle cx="${x}" cy="${y}" r="15" fill="${g?'#F0B429':'#fff'}"/><text x="${x}" y="${y+7}" font-size="20" font-weight="800" fill="${g?'#5A3B00':'#2E6F73'}" text-anchor="middle">${t}</text>`).join('')}</svg>`,
@@ -61,10 +66,10 @@ GAMES.lowu={name:'أصغر رقم فريد',cat:'quiz',lbc:'#2E6F73',
   viewer:d=>simulViewer(d),coverMsg:d=>d.res||'',
   status:(d,ctx)=>simulStatus(d,ctx,`<small>جولة ${Math.min(d.rd+1,d.rounds)} من ${d.rounds}</small><br>`),
   winExtra:d=>d.res,
-  // the prize (with what a round without a winner left on it), the rounds, last round's numbers with the winner in gold,
+  // the prize (with what a round without a winner left on it), the rounds, the table's track with last round's picks on it,
   // and the numbers: the ones this player has used are spent
   render(d,ctx){const v=ctx.v,me=v!=null&&v>=0,free=me?luFree(d,v):[],mp=me?seatPick(d,ctx,v,d.rd):null,val=(d.prize||1)+(d.pot||0);
-    const last=Array.isArray(d.lp)?`<div class="llast" data-k="l${d.rd}">${d.pl.map((_,s)=>d.lp[s]>0?`<span class="${s===d.lw?'win':''}" style="--c:${col(d,s)};--j:${s}"><b class="ltr">${d.lp[s]}</b><small>${nm(d,s)}</small></span>`:'').join('')}</div>`:'';
+    const last=luTrack(d);
     if(d.win!=null)return `<div class="gm-root gm-lowu">${last}</div>`;
     return `<div class="gm-root gm-lowu"><div class="lhead"><div class="lprize" data-k="p${d.rd}"><small>الجائزة</small><b class="ltr">${val}</b>${d.pot?`<em>+${d.pot} من قبل</em>`:''}</div>
       <div class="lrds">${Array(d.rounds).fill(0).map((_,k)=>`<i class="${k<d.rd?'done':k===d.rd?'on':''}"></i>`).join('')}</div></div>${last}
@@ -92,26 +97,34 @@ GAMES.lowu.botPick=(d,s,lv)=>{const free=luFree(d,s);if(!free.length)return null
 // each round has its own fraction of the average to aim at; the first is always two thirds
 const T3F=[[2,3],[2,3],[1,2],[3,4],[1,3],[1,1]];
 const t3Txt=f=>f[0]===f[1]?'المتوسط نفسه':({'2/3':'ثلثين','1/2':'نص','3/4':'ثلاثة أرباع','1/3':'ثلث'}[f.join('/')]||'⅔')+' المتوسط';
+// the rounds played so far: {p: every pick (-1: none), t: the target, w: the closest seats}; a game saved before d.hist has its last round
+const t3Hist=d=>d.hist||(Array.isArray(d.lp)?[{p:d.lp,t:d.tg,w:d.lw||[]}]:[]);
+function t3Ruler(d,me){const H=t3Hist(d),n=H.length;
+  const rows=H.map((h,k)=>`<div class="t3row${k===n-1?' on':''}" data-k="r${k}"><small>${k+1}</small><div class="t3ln"><i class="t3tg" style="right:${h.t}%">${k===n-1?`<b>${h.t}</b>`:''}</i>${h.p.map((x,s)=>x>=0?`<i class="t3p${h.w.includes(s)?' win':''}" style="right:${x}%;--c:${col(d,s)};--j:${s}"></i>`:'').join('')}</div></div>`).join('');
+  const tk=[0,10,20,30,40,50,60,70,80,90,100].map(x=>`<u style="right:${x}%">${x%25?'':`<small>${x}</small>`}</u>`).join('');
+  return `<div class="t3rul">${rows}<div class="t3sc"><div class="t3ln">${tk}${me?`<i class="t3me" style="right:${me.v}%;--c:${me.c}"><b class="ltr">${me.v}</b></i>`:''}</div></div></div>`;}
 GAMES.two3={name:'ثلثين المتوسط',cat:'quiz',lbc:'#5D4E9E',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#7A69C4"/><text x="50" y="62" font-size="38" font-weight="800" fill="#fff" text-anchor="middle">⅔</text></svg>`,
   init:n=>({rd:0,pts:Array(n).fill(0),res:'',rounds:6,fr:[2,3]}),
   viewer:d=>simulViewer(d),coverMsg:d=>d.res||'',
   status:(d,ctx)=>simulStatus(d,ctx,ptsBadges(d,d.pts),true),
   winExtra:d=>d.res,
-  // last round on a 0 to 100 line: every pick as a dot in the player's colour, and the target as a gold flag (a new node each round)
+  // a 0 to 100 ruler in the middle: one lane per round played (the latest one solid), every pick a dot in the player's colour and
+  // the round's target a gold mark; under it your own number as a pin in your colour that follows the slider
   render(d,ctx){const v=+((S.draft||{}).t23??50),f=d.fr||[2,3];
-    const line=Array.isArray(d.lp)?`<div class="t3line" data-k="l${d.rd}"><div class="t3bar">${d.tg!=null?`<i class="t3tg" style="right:${d.tg}%"><b class="ltr">${d.tg}</b></i>`:''}${d.pl.map((_,s)=>d.lp[s]>=0?`<i class="t3p ${(d.lw||[]).includes(s)?'win':''}" style="right:${d.lp[s]}%;--c:${col(d,s)};--j:${s}"></i>`:'').join('')}</div><p>${d.res||''}</p></div>`:'';
-    if(d.win!=null)return `<div class="gm-root gm-two3">${line}</div>`;
-    return `<div class="gm-root gm-two3"><div class="t3goal" data-k="g${d.rd}"><small>جولة ${d.rd+1} من ${d.rounds}، الهدف</small><b>${t3Txt(f)}</b></div>${line}${ctx.my?`<div class="t3card"><span class="big-num ltr">${v}</span></div><div class="t3rng"><input type="range" class="t3r" min="0" max="100" value="${v}" data-draft="t23" style="--v:${v}"><div class="t3tk"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div></div><button class="btn red wide" data-ga="go">ثبّت رقمي</button>`:''}</div>`;},
-  // the slider's filled part follows the thumb (core only updates the number)
-  after(){const r=app.querySelector('.gm-two3 .t3r');if(r&&!r._t3){r._t3=1;r.addEventListener('input',()=>r.style.setProperty('--v',r.value));}},
+    const res=d.res?`<p class="t3res">${d.res}</p>`:'';
+    if(d.win!=null)return `<div class="gm-root gm-two3">${t3Ruler(d,null)}${res}</div>`;
+    return `<div class="gm-root gm-two3"><div class="t3goal" data-k="g${d.rd}"><small>جولة ${d.rd+1} من ${d.rounds}، الهدف</small><b>${t3Txt(f)}</b></div>${t3Ruler(d,ctx.my?{v,c:col(d,ctx.v)}:null)}${res}${ctx.my?`<div class="t3rng"><input type="range" class="t3r" min="0" max="100" value="${v}" data-draft="t23" style="--v:${v}" aria-label="رقمك"></div><button class="btn red wide" data-ga="go">ثبّت رقمي</button>`:''}</div>`;},
+  // the slider's filled part and your pin on the ruler follow the thumb (core only updates the draft)
+  after(){const r=app.querySelector('.gm-two3 .t3r');if(r&&!r._t3){r._t3=1;r.addEventListener('input',()=>{r.style.setProperty('--v',r.value);const m=app.querySelector('.gm-two3 .t3me');if(m){m.style.right=r.value+'%';m.firstChild.textContent=r.value;}});}},
   click(a,i,d,ctx){if(!ctx.my)return;const v=Math.max(0,Math.min(100,Math.round(+((S.draft||{}).t23??50))));if(S.draft)delete S.draft.t23;simulPick(d,ctx.v,v);},
   // the closest takes a point, two when within one of the target; the next round's fraction is drawn here
   resolve(d,picks){const f=d.fr||[2,3];const vals=picks.filter(x=>x!=null);const sum=vals.reduce((a,b)=>a+b,0);const avg=vals.length?sum/vals.length:0;const tg=Math.round(avg*f[0]/f[1]*10)/10;
     const diff=picks.map(x=>x==null?Infinity:Math.abs(f[1]*vals.length*x-f[0]*sum));const mn=Math.min(...diff);const pts=[...d.pts];const w=[],lw=[];
     const hit=isFinite(mn)&&mn<=f[1]*vals.length;diff.forEach((x,s)=>{if(x===mn&&isFinite(x)){pts[s]+=hit?2:1;w.push(nm(d,s));lw.push(s);}});
     const rd=d.rd+1,pool=T3F.filter(x=>x[0]!==x[1]||aliveSeats(d).length>2);
-    return {...d,pts,rd,lp:picks.map(x=>x==null?-1:x),tg:Math.min(100,tg),lw,fr:pool[rnd(pool.length)],res:`${t3Txt(f)}: المتوسط ${Math.round(avg*10)/10}، والهدف ${tg}. `+d.pl.map((r,s)=>picks[s]==null?'':`${nm(d,s)} ${picks[s]}`).filter(Boolean).join('، ')+`. الأقرب: ${w.join('، ')}${hit?' (إصابة! +2)':''}`,win:rd>=d.rounds?mostPts(pts):null};}
+    const lp=picks.map(x=>x==null?-1:x);
+    return {...d,pts,rd,lp,tg:Math.min(100,tg),lw,hist:[...t3Hist(d),{p:lp,t:Math.min(100,tg),w:lw}],fr:pool[rnd(pool.length)],res:`${t3Txt(f)}: المتوسط ${Math.round(avg*10)/10}، والهدف ${tg}. `+d.pl.map((r,s)=>picks[s]==null?'':`${nm(d,s)} ${picks[s]}`).filter(Boolean).join('، ')+`. الأقرب: ${w.join('، ')}${hit?' (إصابة! +2)':''}`,win:rd>=d.rounds?mostPts(pts):null};}
 };
 // the bots: the best reply to what the others are expected to pick (last round's picks drifting down, or a naive guess):
 // x = f·S/(n−f) where S is the others' sum. Between two players with f < 1 the lower number always wins, so the hard bot goes low

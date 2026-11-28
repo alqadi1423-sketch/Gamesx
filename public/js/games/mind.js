@@ -111,6 +111,17 @@ GAMES.word.bot=(d,s,lv)=>{const left=[...WFREQ].filter(c=>!d.g.includes(c));cons
 /* ---------- guess the number ---------- */
 // vr 0 classic (whoever hits the secret wins), 1 «القنبلة» (whoever says it is out, a new bomb hides in 1 to 30, the last one left wins)
 let NUMV=0;const numTop=d=>d.vr?30:100;
+// the range as a ruler 1..top (1 on the right, like the number board): the window still open is lit, its two ends written under it,
+// and every guess so far (d.gh: [seat, number, round]) stands over its place as an arrow in the guesser's colour; the latest round's
+// arrows are solid, the older ones faded. Arrows too close to fit side by side go up a lane. At the end the secret shows as a gold pin
+function numRuler(d,end){const T=numTop(d),L=d.lo,H=d.hi,gh=d.gh||[],lr=gh.reduce((m,g)=>Math.max(m,g[2]),0),x=v=>(v-.5)/T*100;
+  const gap=T*.075,lane=[];let ar='';
+  for(const [s,v,r] of [...gh].sort((a,b)=>a[1]-b[1])){let k=lane.findIndex(e=>v-e>=gap);if(k<0){k=lane.length<2?lane.length:lane.indexOf(Math.min(...lane));}lane[k]=v;
+    ar+=`<span class="nar${r===lr?' on':''}" style="--c:${col(d,s)};right:${x(v)}%;--ln:${k}"><b class="ltr">${v}</b></span>`;}
+  const tk=[];for(let v=T<100?5:10;v<T;v+=T<100?5:10)tk.push(v);
+  return `<div class="nrul" style="--nl:${Math.max(1,Math.min(2,lane.length))}"><div class="narr">${ar}</div>
+    <div class="nline">${tk.map(v=>`<u style="right:${v/T*100}%"></u>`).join('')}<i style="right:${(L-1)/T*100}%;width:${(H-L+1)/T*100}%"></i>${end&&!d.vr&&typeof d.sec==='number'?`<em style="right:${x(d.sec)}%"></em>`:''}</div>
+    <div class="nlab">${L===1||L>T*.08?'<small class="ltr" style="right:0">1</small>':''}${H===T||H<T*.92?`<small class="ltr" style="right:100%">${T}</small>`:''}${L>1&&H<T&&H-L<T*.08?`<b class="ltr" style="right:${x((L+H)/2)}%">${L===H?L:`${L}–${H}`}</b>`:`${L>1?`<b class="ltr" style="right:${x(L)}%">${L}</b>`:''}${H<T&&H>L?`<b class="ltr" style="right:${x(H)}%">${H}</b>`:''}`}</div></div>`;}
 GAMES.num={name:'خمّن الرقم',cat:'mind',lbc:'#6B4FA0',
   icon:iconE('#8C6CC4','🔢'),
   init:n=>({sec:1+rnd(NUMV?30:100),lo:1,hi:NUMV?30:100,vr:NUMV,nb:0,ps:'0'.repeat(n),last:''}),
@@ -124,9 +135,10 @@ GAMES.num={name:'خمّن الرقم',cat:'mind',lbc:'#6B4FA0',
   // the round's guesses against the secret: a hit wins (two hits share the win), else the window closes in from every side
   erSettle(x){const sec=x.sec,g=x.pl.map((_,s)=>erMv(x,s)),hit=g.map((v,s)=>v===sec?s:-1).filter(s=>s>=0);
     const res=x.pl.map((_,s)=>g[s]==null?'':`${nm(x,s)} ${g[s]}${g[s]===sec?' 🎯':g[s]<sec?' ▲':' ▼'}`).filter(Boolean).join('، ');
-    if(hit.length)return {...x,win:hit[0],...(hit.length>1?{wins:hit}:{}),rr:g,last:`${hit.map(s=>nm(x,s)).join(' و')} صاب الرقم! (${res})`};
+    const gh=[...(x.gh||[]),...g.map((v,s)=>v==null?null:[s,v,x.er.r]).filter(Boolean)];
+    if(hit.length)return {...x,gh,win:hit[0],...(hit.length>1?{wins:hit}:{}),rr:g,last:`${hit.map(s=>nm(x,s)).join(' و')} صاب الرقم! (${res})`};
     let lo=x.lo,hi=x.hi;for(const v of g){if(v==null)continue;if(v<sec)lo=Math.max(lo,v+1);else hi=Math.min(hi,v-1);}
-    return {...x,lo,hi,rr:g,last:`الجولة ${x.er.r}: ${res||'ما أحد خمّن'}`};},
+    return {...x,lo,hi,rr:g,gh,last:`الجولة ${x.er.r}: ${res||'ما أحد خمّن'}`};},
   winExtra:d=>d.vr?'آخر واحد سلم من القنابل':`الرقم كان ${d.sec}`,
   // the window still open is drawn as a bar; the two numbers just outside it were guesses, so they keep a mark
   // the last guess pops in as a big arrow (keyed by the window, so it plays once); a bomb that went off shakes the board in
@@ -134,9 +146,9 @@ GAMES.num={name:'خمّن الرقم',cat:'mind',lbc:'#6B4FA0',
     const lg=/(\d+)، (?:الرقم|القنبلة) (أكبر|أصغر)/.exec(d.last||''),boom=/^💥/.test(d.last||'');
     let s=`<div class="gm-root gm-num ${d.vr?'nbomb':''}">`;
     if(fresh)s+=`<div class="segs numv">${[['0','🎯 كلاسيكية'],['1','💣 القنبلة']].map(([v,t])=>`<button class="seg ${+v===(d.vr||0)?'on':''}" data-ga="vr" data-i="${v}" ${ctx.my?'':'disabled'}>${t}</button>`).join('')}</div>`;
-    s+=`<div class="nrng"><b class="ltr">${L}</b><div class="nbar"><i style="inset-inline-start:${(L-1)/T*100}%;width:${(H-L+1)/T*100}%"></i></div><b class="ltr">${H}</b></div>`;
-    const pend=d.vr?[]:d.pl.map((_,s)=>s===ctx.v?erMv(d,s):null),rr=!d.vr&&Array.isArray(d.rr)?d.rr:null;
-    s+=rr?`<p class="nrr" data-k="r${L}-${H}">${rr.map((v,k)=>v==null?'':`<span style="--c:${col(d,k)}"><b class="ltr">${v}</b>${typeof d.sec==='number'?(v===d.sec?'🎯':v<d.sec?'▲':'▼'):v<L?'▲':v>H?'▼':''}</span>`).join('')}</p>`:lg?`<p class="nhint ${lg[2]==='أكبر'?'up':'dn'}" data-k="h${L}-${H}"><b class="ltr">${lg[1]}</b><span>${lg[2]==='أكبر'?'▲ أكبر':'▼ أصغر'}</span></p>`:boom?`<p class="nhint nboom" data-k="b${d.nb}">💥 <span>انفجرت!</span></p>`:'';
+    s+=numRuler(d,end);
+    const pend=d.vr?[]:d.pl.map((_,s)=>s===ctx.v?erMv(d,s):null),rr=!d.vr&&Array.isArray(d.rr);
+    s+=rr?'':lg?`<p class="nhint ${lg[2]==='أكبر'?'up':'dn'}" data-k="h${L}-${H}"><b class="ltr">${lg[1]}</b><span>${lg[2]==='أكبر'?'▲ أكبر':'▼ أصغر'}</span></p>`:boom?`<p class="nhint nboom" data-k="b${d.nb}">💥 <span>انفجرت!</span></p>`:'';
     s+=`<div class="ngrid ${T<100?'g30':''} ${boom?'nboom':''}" data-k="g${d.nb||0}">`;
     for(let n=1;n<=T;n++){const ok=n>=L&&n<=H,pk=pend.indexOf(n);const c=end&&n===d.sec&&!d.vr?'sec':pk>=0?'pend':ok?'':n===L-1?'out gs up':n===H+1?'out gs dn':'out';
       s+=`<button class="nc ${c}" data-ga="m" data-i="${n}" ${pk>=0?`style="--c:${col(d,pk)}"`:''} ${ctx.my&&ok?'':'disabled'}>${n}</button>`;}
@@ -146,7 +158,7 @@ GAMES.num={name:'خمّن الرقم',cat:'mind',lbc:'#6B4FA0',
     return s+'</div>';},
   click(a,n,d,ctx){
     if(!ctx.my)return;const t=d.turn;
-    if(a==='vr'){if(d.last||d.nb)return;NUMV=n?1:0;const T=NUMV?30:100;act({...d,vr:NUMV,lo:1,hi:T,sec:1+rnd(T)});return;}
+    if(a==='vr'){if(d.last||d.nb)return;NUMV=n?1:0;const T=NUMV?30:100;act({...d,vr:NUMV,lo:1,hi:T,sec:1+rnd(T),gh:[]});return;}
     if(a==='pass'){const ps=d.ps||'0'.repeat(d.pl.length);if(!d.vr||ps[t]==='1')return;act({...d,ps:setAt(ps,t,'1'),turn:nextSeat(d,t),last:`${nm(d,t)} مرّر ⏭`});return;}
     if(!Number.isInteger(n)||n<d.lo||n>d.hi)return;
     if(!d.vr){act(erMove(GAMES.num,d,t,n,{last:`${nm(d,t)} قال ${n}، والنتيجة آخر الجولة`}));return;}
@@ -154,8 +166,8 @@ GAMES.num={name:'خمّن الرقم',cat:'mind',lbc:'#6B4FA0',
       // the bomb: whoever says it is out, and a fresh one hides for the rest
       const out=setAt(d.out,t,'1'),al=aliveSeats(d,out);const nd={...d,out,nb:(d.nb||0)+1,last:`💥 ${nm(d,t)} قال ${n} وانفجرت القنبلة!`};
       if(al.length<=1){act({...nd,win:al.length?al[0]:'d'});return;}
-      act({...nd,lo:1,hi:30,sec:1+rnd(30),ps:'0'.repeat(d.pl.length),turn:nextSeat(d,t,out)});return;}
-    const big=n<d.sec;act({...d,lo:big?n+1:d.lo,hi:big?d.hi:n-1,turn:nextSeat(d,t),last:`${nm(d,t)} قال ${n}، ${d.vr?'القنبلة':'الرقم'} ${big?'أكبر':'أصغر'}`});
+      act({...nd,lo:1,hi:30,sec:1+rnd(30),gh:[],ps:'0'.repeat(d.pl.length),turn:nextSeat(d,t,out)});return;}
+    const big=n<d.sec;act({...d,gh:[...(d.gh||[]),[t,n,(d.gh||[]).length+1]],lo:big?n+1:d.lo,hi:big?d.hi:n-1,turn:nextSeat(d,t),last:`${nm(d,t)} قال ${n}، ${d.vr?'القنبلة':'الرقم'} ${big?'أكبر':'أصغر'}`});
   }
 };
 
@@ -237,13 +249,22 @@ GAMES.mm={name:'كسر الشفرة',cat:'mind',lbc:'#2D4763',
 // vr 1 «لا تكرر»: you may not add the step the player before you added (unless nothing else fits)
 let C31V=0;
 const c31Steps=d=>{const all=[1,2,3].filter(k=>d.n+k<=d.tgt);if(!d.vr||!d.lk)return all;const f=all.filter(k=>k!==d.lk);return f.length?f:all;};
+// the count as a drawn path 1..tgt that snakes row by row from the start (the first column is on the right): the numbers said so far
+// are walked, the count now is the token, the next numbers the player on turn may say are ringed in his colour, the target is the losing square
+function c31Path(d,ok){const T=d.tgt,C=T>36?7:6,R=Math.ceil(T/C),at=i=>{const r=Math.floor(i/C),c=r%2?C-1-i%C:i%C;return [r,c];};
+  const reach=ok.map(k=>d.n+k),pts=[];let cells='';
+  for(let v=1;v<=T;v++){const [r,c]=at(v-1);pts.push(`${C-c-.5},${r+.5}`);
+    const cl=v===T?'lose':v===d.n?'now':v<d.n?'past':reach.includes(v)?'next':'';
+    cells+=`<i class="${cl}" style="grid-area:${r+1}/${c+1}"${v===d.n?` data-k="${v}"`:''}>${v===T?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a8 8 0 0 0-8 8c0 2.6 1.3 4.6 3 5.8V20a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3.2c1.7-1.2 3-3.2 3-5.8a8 8 0 0 0-8-8Z" fill="currentColor"/><circle cx="9" cy="11.5" r="2" fill="var(--cb)"/><circle cx="15" cy="11.5" r="2" fill="var(--cb)"/><path d="M10 21v-2.5M14 21v-2.5" stroke="var(--cb)" stroke-width="1.4"/></svg>':''}<b class="ltr">${v}</b></i>`;}
+  const walked=pts.slice(0,Math.max(0,d.n));
+  return `<div class="cpath" style="--cc:${C};--cr:${R}"><div class="cgrid"><svg class="cline" viewBox="0 0 ${C} ${R}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.join(' ')}"/>${walked.length>1?`<polyline class="w" points="${walked.join(' ')}"/>`:''}</svg>${cells}</div></div>`;}
 GAMES.c31={name:'لا تقول 31',cat:'mind',lbc:'#C0392B',
   icon:iconE('#E35D4F','31','rgba(255,255,255,.25)').replace('font-size="40"','font-size="34" font-weight="800" fill="#fff"'),
   init:n=>({n:0,tgt:n>4?41:31,vr:C31V,lk:0,last:''}),
   status:(d,ctx)=>(d.last?`<small>${d.last}</small><br>`:'')+turnTxt(d,ctx)+(d.vr?'<br><small>ممنوع تزيد نفس الرقم اللي زاده اللي قبلك</small>':''),
   // a counter in the colour of the player on turn; each step shows the number it would say, the losing one in red
   render(d,ctx){const ok=c31Steps(d),fresh=!d.last;
-    return `<div class="gm-root gm-c31" style="--c:${col(d,d.turn)}">${fresh?`<div class="segs c31v">${[['0','🔢 كلاسيكية'],['1','🚫 لا تكرر']].map(([v,t])=>`<button class="seg ${+v===(d.vr||0)?'on':''}" data-ga="vr" data-i="${v}" ${ctx.my?'':'disabled'}>${t}</button>`).join('')}</div>`:''}<div class="cdial"><b class="cnum ltr" data-k="${d.n}">${d.n}</b><div class="ctrack"><i style="width:${d.n/d.tgt*100}%"></i><u style="inset-inline-start:${(d.tgt-3)/d.tgt*100}%"></u></div>${d.tgt!==31?`<p class="lbl">اللي يقول ${d.tgt} يخسر</p>`:''}</div>
+    return `<div class="gm-root gm-c31" style="--c:${col(d,d.turn)}">${fresh?`<div class="segs c31v">${[['0','🔢 كلاسيكية'],['1','🚫 لا تكرر']].map(([v,t])=>`<button class="seg ${+v===(d.vr||0)?'on':''}" data-ga="vr" data-i="${v}" ${ctx.my?'':'disabled'}>${t}</button>`).join('')}</div>`:''}${c31Path(d,ok)}${d.tgt!==31?`<p class="lbl">اللي يقول ${d.tgt} يخسر</p>`:''}
     <div class="csteps">${[1,2,3].map(k=>{const ban=d.n+k<=d.tgt&&!ok.includes(k);return `<button class="cstep ${d.n+k===d.tgt?'lose':''} ${ban?'ban':''}" data-ga="m" data-i="${k}" ${ctx.my&&ok.includes(k)?'':'disabled'}><b class="ltr">+${k}</b><small class="ltr">${ban?'🚫':d.n+k<=d.tgt?d.n+k:'—'}</small></button>`;}).join('')}</div></div>`;},
   click(a,k,d,ctx){
     if(!ctx.my)return;

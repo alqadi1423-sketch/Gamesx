@@ -181,13 +181,15 @@ GAMES.simon={name:'تحدي الألوان',cat:'mind',lbc:'#3B3F8C',noTimer:tru
     // a round device: the pads around a hub that shows the sequence's length; a lit pad brightens and glows
     let s=fresh?`<div class="segs simv">${SIMVN.map((t,v)=>`<button class="seg ${v===(d.vr||0)?'on':''}" data-ga="vr" data-i="${v}" ${ctx.my?'':'disabled'}>${t}</button>`).join('')}</div>`:'';
     s+=`<div class="simon ${ok?'in':''} ${n===6?'six':''} ${d.vr===2?'rev':''}">${SIM.slice(0,n).map((c,k)=>`<button class="simp s${k} ${k===lit?'on':''}" data-ga="p" data-i="${k}" style="--c:${c}" ${ok?'':'disabled'} aria-label="لون ${k+1}"></button>`).join('')}<div class="shub"><b data-k="${d.seq.length}">${d.seq.length}</b>${d.vr===2?'<small>🔁</small>':''}</div></div>`;
-    // progress dots while repeating, then the choice of one colour or two
-    if(ok&&d.seq.length&&!adding)s+=`<div class="sdots">${[...d.seq].map((_,k)=>`<i class="${k<ss.inp.length?'on':''}"></i>`).join('')}</div>`;
+    // the sequence as a row of dots under the device, always there: while it plays, the colour on now; while repeating, how far you
+    // are; then the one or two new colours to add (hollow until added). The dots never show the colours, only where you are
+    if(d.seq.length||adding){const L=d.seq.length,ph=ss?ss.phase:'',at=ph==='show'?ss.at:-1,dn=ok?ss.inp.length:0,nadd=adding?(ss.two?2:1):0,ad=adding?(ss.add||[]).length:0;
+      s+=`<div class="sdots" aria-label="طول السلسلة ${L}">${[...Array(L).keys()].map(k=>`<i class="${k<dn?'on':k<at?'seen':k===at?'cur':''}"></i>`).join('')}${[...Array(Math.max(nadd,ad)).keys()].map(j=>`<i class="add${j<ad?' on':''}"></i>`).join('')}</div>`;}
     if(adding&&d.seq.length>=2&&!(ss.add||[]).length)s+=`<button class="stwo ${ss.two?'on':''}" data-ga="two">🔥 ${ss.two?'بتزيد لونين!':'زيد لونين وصعّبها عليهم'}</button>`;
     return s;},
   after(d,ctx){const ss=S.simon;if(!ctx.my||!ss||ss.phase!=='show'||ss.run||app.querySelector('.cover'))return;ss.run=true;const key=ss.key;const seq=[...d.seq].map(Number);let k=0;
-    const flash=()=>{if(!S.simon||S.simon.key!==key)return;if(k>=seq.length){S.simon.phase='input';S.simon.lit=null;render();return;}
-      S.simon.lit=seq[k];render();
+    const flash=()=>{if(!S.simon||S.simon.key!==key)return;if(k>=seq.length){S.simon.phase='input';S.simon.lit=null;S.simon.at=-1;render();return;}
+      S.simon.lit=seq[k];S.simon.at=k;render();
       const on=Math.max(280,520-seq.length*18),off=Math.max(120,220-seq.length*8);
       setTimeout(()=>{if(!S.simon||S.simon.key!==key)return;S.simon.lit=null;render();k++;setTimeout(flash,off);},on);};
     setTimeout(flash,500);},

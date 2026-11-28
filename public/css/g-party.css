@@ -471,7 +471,6 @@ button.pv-tile.can:active{transform:scale(.94)}
 .pqq{display:flex;flex-direction:column;align-items:center;gap:6px;width:min(100%,440px);padding:16px 16px 18px;border-radius:var(--r-xl);background:var(--surface);box-shadow:var(--e2);text-align:center;animation:pa-in var(--t3) var(--ease) both}
 .pqq span{font-size:32px;line-height:1}
 .pqq b{font-size:21px;line-height:1.5}
-.pq-close input.code{display:block;margin:14px auto 0;box-shadow:0 3px 0 var(--line)}
 .pq-close .btn.wide{width:min(100%,440px)}
 .pq-major .wyr{width:min(100%,440px)}
 .pq-major .wyrc{position:relative;min-height:124px;border-radius:var(--r-xl);font-size:23px;line-height:1.35;overflow:hidden;transition:transform var(--t1) var(--ease),box-shadow var(--t1)}
@@ -569,10 +568,22 @@ button.pv-tile.can:active{transform:scale(.94)}
 #app.gframe .pq-major>.wyr>.wyrc{flex:1 1 0;min-height:110px;max-height:230px}
 #app.gframe .pq-major>.lbl{margin-top:auto}
 #app.gframe .pq-major>.wyr:last-child{margin-bottom:auto}
-/* close: the question in the middle, your number and the send button at the bottom */
+/* close: the question in the middle; at the bottom the number pad (its screen, 7 8 9 on top like a calculator) and the send button */
 #app.gframe>.board>.pq-close{flex:1 1 0;min-height:0}
 #app.gframe .pq-close>.pqq{margin-block:auto}
 #app.gframe .pq-close>.btn.wide{margin-bottom:8px}
+#app.gframe .pq-close>.clx{margin-bottom:6px}
+#app.gframe .pq-close>.clpad{width:min(100%,440px);display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+#app.gframe .pq-close .clscr{display:flex;flex-direction:row-reverse;align-items:center;gap:8px;height:clamp(44px,7.5svh,58px);padding:0 14px 0 6px;border-radius:var(--r-l);background:var(--surface);box-shadow:inset 0 0 0 2px var(--line)}
+#app.gframe .pq-close .clscr>b{flex:1;min-width:0;overflow:hidden;text-align:end;font-size:30px;line-height:1;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+#app.gframe .pq-close .clscr.e>b{font-size:20px;color:var(--mut);opacity:.7}
+#app.gframe .pq-close .clkeys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#app.gframe .pq-close .clk{display:grid;place-items:center;height:clamp(40px,7.2svh,60px);padding:0;border:0;border-radius:14px;font:inherit;font-size:24px;font-weight:800;line-height:1;
+ color:var(--ink);background:var(--surface);box-shadow:0 3px 0 var(--line),var(--e1);cursor:pointer;transition:transform var(--t1),box-shadow var(--t1)}
+#app.gframe .pq-close .clk:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+#app.gframe .pq-close .clk.pt,#app.gframe .pq-close .clk.del{background:var(--surface-2)}
+#app.gframe .pq-close .clk svg{width:28px;height:28px}
+#app.gframe .pq-close .clk.sg{width:40px;height:36px;font-size:20px;background:var(--surface-2);box-shadow:0 2px 0 var(--line)}
 /* ---------- zones (fixed screen): برة السالفة and المافيا ----------
    برة السالفة draws straight into the play area (no box of its own, so its objects size from the screen height, svh): its card, the «who asks whom» pair and the vote sit in the middle and
    grow with the room, «فهمت» / «سأل وجاوب» at the bottom. المافيا keeps its night/day sky as the whole play area: the event

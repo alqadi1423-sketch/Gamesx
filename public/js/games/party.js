@@ -180,6 +180,14 @@ const CLOSE=[["كم عدد الدول الأعضاء في جامعة الدول 
 // scoring: the closest guess 2, any other guess within a tenth of the answer 1, right on the answer 1 more.
 // Every player has two ×2 chips: a doubled guess scores twice, and one that scores nothing costs a point
 const clV=p=>{const v=p&&typeof p==='object'?p.v:p;return typeof v==='number'&&isFinite(v)?v:null;};
+// the number is typed on a pad in the game (a calculator under the thumb, no phone keyboard): its screen on top, 0..9, the point,
+// delete, and ± for the questions whose answer is under zero. Keys: 0..9 digits, 10 the point, 11 delete, 12 the sign
+function clKey(t,k){if(k===11)return t.slice(0,-1);if(k===12)return t[0]==='-'?t.slice(1):'-'+t;
+  const body=t.replace('-','');if(body.length>=10)return t;if(k===10)return body.includes('.')?t:t+(body?'.':'0.');
+  if(!(k>=0&&k<=9))return t;return (body==='0'?t.slice(0,-1):t)+k;}
+function clPad(){const t=String((S.draft||{}).n||''),key=(k,l,c)=>`<button class="clk${c?' '+c:''}" data-ga="k" data-i="${k}">${l}</button>`;
+  const del='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m12 9 6 6m0-6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  return `<div class="clpad"><div class="clscr${t?'':' e'}"><button class="clk sg" data-ga="k" data-i="12" aria-label="موجب أو سالب">±</button><b class="ltr">${t?esc(t):'رقمك'}</b></div><div class="clkeys ltr">${[7,8,9,4,5,6,1,2,3].map(k=>key(k,k)).join('')}${key(10,'.','pt')}${key(0,0)}<button class="clk del" data-ga="k" data-i="11" aria-label="امسح">${del}</button></div></div>`;}
 GAMES.close={name:'أقرب تخمين',cat:'quiz',lbc:'#6A4C93',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#8B6BBE"/><circle cx="50" cy="50" r="34" fill="#fff"/><circle cx="50" cy="50" r="23" fill="#EC6158"/><circle cx="50" cy="50" r="12" fill="#fff"/><circle cx="50" cy="50" r="5" fill="#EC6158"/></svg>`,
   init:n=>({rd:0,pts:Array(n).fill(0),res:'',rounds:8,x2:Array(n).fill(2),gain:Array(n).fill(0),dx:'0'.repeat(n)}),
@@ -190,9 +198,10 @@ GAMES.close={name:'أقرب تخمين',cat:'quiz',lbc:'#6A4C93',
   render(d,ctx){const last=closeLast(d);if(d.win!=null)return `<div class="pq">${last}</div>`;const Q=this.q(d,d.rd);
     const v=ctx.v,x=d.x2&&v>=0?d.x2[v]:0,key=d.gid+':'+d.rd+':'+v,on=ctx.my&&S.clx===key;
     const chip=ctx.my&&x>0?`<button class="clx ${on?'on':''}" data-ga="x2" aria-pressed="${on}"><b>×2</b> ${on?'مضاعف! أرسل رقمك':'ضاعف هالسؤال'}<small>${x} باقي</small></button>`:'';
-    return `<div class="pq pq-close">${last}`+pickedChips(d)+`<div class="pqq"><span>🎯</span><b>${Q[0]}</b></div>`+(ctx.my?`${chip}<input class="code" inputmode="numeric" style="max-width:260px;letter-spacing:2px" data-draft="n" value="${esc((S.draft||{}).n||'')}" placeholder="رقمك" autocomplete="off"><button class="btn red wide" data-ga="go">أرسل</button>`:'')+'</div>';},
+    return `<div class="pq pq-close">${last}`+pickedChips(d)+`<div class="pqq"><span>🎯</span><b>${Q[0]}</b></div>`+(ctx.my?`${chip}${clPad()}<button class="btn red wide" data-ga="go">أرسل</button>`:'')+'</div>';},
   click(a,i,d,ctx){if(!ctx.my)return;
     if(a==='x2'){if(!(d.x2&&d.x2[ctx.v]>0))return;const key=d.gid+':'+d.rd+':'+ctx.v;S.clx=S.clx===key?null:key;render();return;}
+    if(a==='k'){S.draft=S.draft||{};S.draft.n=clKey(String(S.draft.n||''),i);render();return;}
     const t=String((S.draft||{}).n||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/٫/g,'.').replace(/[,٬\s]/g,'');const v=/^-?\d+(\.\d+)?$/.test(t)?parseFloat(t):NaN;if(!isFinite(v)){toast('اكتب رقم');return;}
     const dbl=S.clx===d.gid+':'+d.rd+':'+ctx.v&&d.x2&&d.x2[ctx.v]>0;S.clx=null;S.draft={};simulPick(d,ctx.v,dbl?{v,x:1}:v);},
   resolve(d,picks){const Q=this.q(d,d.rd),n=d.pl.length;const val=picks.map(clV);const diff=val.map(p=>p==null?Infinity:Math.abs(p-Q[1]));const mn=Math.min(...diff);

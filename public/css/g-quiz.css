@@ -384,13 +384,28 @@ button.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 va
 /* react: the pad is the whole middle */
 #app.gframe>.board>.spx-rc>.rpad{flex:1 1 0;height:auto;min-height:0;margin:4px 0 12px}
 #app.gframe .spx-rc>.rpad .rp-i{font-size:clamp(54px,18cqh,96px)}
-/* nmem: the digits as big as the row allows; then the question in the middle and the field and «أرسل» at the bottom */
+/* nmem: the digits as big as the row allows; then the question and the boxes in the middle and the pad and «أرسل» at the bottom */
 #app.gframe .spx-nm .nmnum i{flex:0 1 clamp(54px,19cqw,84px);height:auto;aspect-ratio:3/4;font-size:clamp(40px,12cqw,58px)}
 #app.gframe .spx-nm .nmnum:has(>i:nth-child(7)) i{font-size:clamp(30px,9cqw,46px)}
 #app.gframe .spx-nm .nmnum+.spbar{margin-top:8px}
-#app.gframe>.board>.spx-nm>.spd:has(>input){flex:1 1 auto;margin:0;padding:0 0 8px}
-#app.gframe>.board>.spx-nm>.spd:has(>input)>.spdt{margin-top:auto}
-#app.gframe>.board>.spx-nm>.spd>input.code{margin:auto 0 0;max-width:none;min-height:64px}
+/* nmem shows the digits one at a time (each box pops in on its own delay, set from the round's start) */
+#app.gframe .spx-nm .nmseq i{flex:0 1 clamp(60px,21cqw,96px);font-size:clamp(44px,14cqw,64px);animation:nm-in .28s var(--spring) both}
+@keyframes nm-in{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+/* nmem typing: the boxes fill in the middle, the number pad and «أرسل» at the bottom (no phone keyboard) */
+#app.gframe>.board>.spx-nm>.nmgo{flex:1 1 auto;margin:0;padding:0 0 8px;gap:8px}
+#app.gframe>.board>.spx-nm>.nmgo>.spdt{margin-top:auto}
+#app.gframe .spx-nm .nmin{margin-bottom:auto}
+#app.gframe .spx-nm .nmin i{animation:none;background:var(--surface-2);box-shadow:inset 0 0 0 2px var(--line)}
+#app.gframe .spx-nm .nmin i.f{background:var(--surface);box-shadow:0 4px 0 var(--line),var(--e1);animation:qz-pop var(--t2) var(--spring) both}
+#app.gframe .spx-nm .nmin i.cur{box-shadow:inset 0 0 0 3px #2C6E8F}
+#app.gframe .spx-nm .nmpad{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#app.gframe .spx-nm .nmk{display:grid;place-items:center;height:clamp(42px,10.5cqh,60px);padding:0;border:0;border-radius:14px;font:inherit;font-size:24px;font-weight:800;line-height:1;
+ color:var(--ink);background:var(--surface);box-shadow:0 3px 0 var(--line),var(--e1);cursor:pointer;transition:transform var(--t1),box-shadow var(--t1)}
+#app.gframe .spx-nm .nmk:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+#app.gframe .spx-nm .nmk.del,#app.gframe .spx-nm .nmk.clr{background:var(--surface-2)}
+#app.gframe .spx-nm .nmk.clr{font-size:15px;color:var(--mut)}
+#app.gframe .spx-nm .nmk svg{width:28px;height:28px}
+#app.gframe>.board>.spx-nm>.nmgo>.btn.wide{margin:2px 0 0}
 /* cnt: the pictures fill the middle (fewer columns, so each picture is bigger); then the question and the answers at the bottom */
 #app.gframe>.board>.spx-ct>.spd:has(>.cgrid){flex:1 1 auto;margin:0;padding:0 0 8px;justify-content:center;--c:4;--r:4}
 #app.gframe>.board>.spx-ct>.spd:has(>.cgrid>span:nth-child(17)){--r:5}
@@ -416,8 +431,15 @@ button.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 va
 #app.gframe>.board>.spx-su>.supad{margin:auto 0 0;width:100%;max-width:none}
 #app.gframe>.board>.spx-su>.supad .btn{min-height:clamp(52px,11cqh,64px)}
 #app.gframe>.board>.spx-su>.btn.wide{margin:10px 0 8px}
-/* typing: the sentence in the middle, the field and «أرسل» at the bottom (by the keyboard) */
-#app.gframe>.board>.spx-ty>.tybox{margin:auto 0}
+/* typing: the word being typed big and the sentence in the middle, the field and «أرسل» at the bottom (by the keyboard) */
+#app.gframe>.board>.spx-ty>.tybox{margin:auto 0;width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 16px 12px}
+/* the word being typed, big in the middle of the card (its letters go green as they are typed right); the whole sentence small under it */
+#app.gframe .spx-ty .ty-cw{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:clamp(70px,22cqh,120px);justify-content:center}
+#app.gframe .spx-ty .ty-w{font-size:clamp(34px,11cqw,52px);line-height:1.3;font-weight:800;animation:qz-pop var(--t2) var(--spring)}
+#app.gframe .spx-ty .ty-w .ty-bad{border-radius:6px}
+#app.gframe .spx-ty .ty-n{font-size:12px;font-weight:700;color:var(--mut)}
+#app.gframe .spx-ty .ty-s{font-size:17px;line-height:1.7;text-align:center}
+#app.gframe .spx-ty .ty-pr{width:100%}
 #app.gframe>.board>.spx-ty>input.field{min-height:56px}
 #app.gframe>.board>.spx-ty>.btn.wide{margin:10px 0 8px}
 /* ---------- zones (fixed screen): farkle. The felt with the six dice takes the room, three over three, the dice grow
@@ -440,7 +462,29 @@ button.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 va
 #app.gframe>.board>.rps .rps-row{gap:8px 10px}
 #app.gframe>.board>.rps .rps-p{width:var(--pw)}
 #app.gframe>.board>.rps .rps-p .rps-h{width:calc(var(--pw) - 12px);height:calc(var(--pw) - 12px);font-size:calc(var(--pw) * .5)}
+/* the points race: a track per player from 0 to the goal, a notch a point, under last round's hands */
+#app.gframe>.board>.rps>.rps-trk{flex:none;width:100%;max-width:440px;--lw:62px;display:flex;flex-direction:column;gap:5px;padding:8px 12px 4px;border-radius:var(--r-l);background:var(--surface);box-shadow:var(--e1)}
+#app.gframe>.board>.rps>.rps-trk.many{--lw:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 16px}
+#app.gframe>.board>.rps>.rps-trk.many>.rps-tf{grid-column:1/-1;justify-content:flex-end;margin:0}
+#app.gframe>.board>.rps>.rps-trk.many .rps-tl:first-child{display:none}
+/* six players or more: the hands of the round a little smaller, so the tracks fit under them */
+#app.gframe>.board>.rps>.rps-duel:has(.rps-p:nth-child(6)):has(~.rps-trk){--pw:min(64px,calc((100cqw - 64px) / 4),13cqh)}
+#app.gframe>.board>.rps:has(>.rps-trk.many) .rpsb{height:clamp(112px,24cqh,170px)}
+#app.gframe>.board>.rps>.rps-duel:has(+.rps-trk){margin-bottom:0}
+#app.gframe>.board>.rps>.rps-duel+.rps-trk{margin:0 0 auto}
+#app.gframe>.board>.rps .rps-tr{display:grid;grid-template-columns:var(--lw) minmax(0,1fr);gap:8px;align-items:center}
+#app.gframe>.board>.rps .rps-tr.out{opacity:.4}
+#app.gframe>.board>.rps .rps-tr>b{font-size:13px;line-height:1.2;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app.gframe>.board>.rps .rps-tb{position:relative;height:clamp(14px,4.2cqh,22px);border-radius:7px;background:var(--surface-2);box-shadow:inset 0 1px 2px rgba(0,0,0,.14);overflow:hidden}
+#app.gframe>.board>.rps .rps-trk.many .rps-tb{height:11px}
+#app.gframe>.board>.rps .rps-tb>i{position:absolute;top:0;bottom:0;inset-inline-start:0;border-radius:7px;background:var(--c);transition:width var(--t3) var(--ease)}
+#app.gframe>.board>.rps .rps-tb::after{content:'';position:absolute;inset:0;z-index:1;background:repeating-linear-gradient(to left,transparent 0 calc(100% / var(--g) - 1.5px),rgba(0,0,0,.16) calc(100% / var(--g) - 1.5px) calc(100% / var(--g)))}
+#app.gframe>.board>.rps .rps-tf{display:flex;justify-content:space-between;margin-inline-start:calc(var(--lw) + 8px);font-size:11px;font-weight:800;color:var(--mut);line-height:16px}
+#app.gframe>.board>.rps .rps-tl{display:inline-flex;align-items:center;gap:2px}
+#app.gframe>.board>.rps .rps-tl svg{width:14px;height:14px;color:var(--gold)}
 #app.gframe>.board>.rps>.rps-goal{margin:auto 0}
+#app.gframe>.board>.rps>.rps-trk:has(+.rps-goal){margin-top:auto}
+#app.gframe>.board>.rps>.rps-trk+.rps-goal{margin:0 0 auto}
 #app.gframe>.board>.rps>.rps-duel~.rps-goal{margin:0}
 #app.gframe>.board>.rps>.rps-hist{order:1}
 #app.gframe>.board>.rps>.rps-pick{order:2;margin:0 0 10px}

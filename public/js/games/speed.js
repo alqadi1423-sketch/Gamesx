@@ -61,11 +61,20 @@ GAMES.nmem=spdBase({cls:'spx-nm',name:'تذكّر الرقم',lbc:'#2C6E8F',icon
   // longer numbers are harder to keep and slower to type
   bot:(d,s,lv)=>{const n=4+d.rd;return {ok:Math.random()<[0,.9-.12*d.rd,.96-.07*d.rd,.99-.03*d.rd][lv],ms:n*[0,620,460,330][lv]+600+rnd(900)};},
   num(d){const R=srng(d,'nm'+d.rd);let s='';for(let k=0;k<4+d.rd;k++)s+=Math.floor(R()*10);return s;},
-  start(d,st){st.phase='show';setTimeout(()=>{if(S.sp===st){st.phase='go';st.t0=performance.now();render();}},nmShow(d));},
-  view(d,ctx,st){if(st.phase==='show')return `<div class="spd"><div class="spdt">احفظ الرقم</div><div class="nmnum">${[...GAMES.nmem.num(d)].map((c,k)=>`<i style="--k:${k}">${c}</i>`).join('')}</div>${drainBar(nmShow(d))}</div>`;
-    const n=GAMES.nmem.num(d).length;
-    return `<div class="spd"><div class="spdt">وش كان الرقم؟</div><p class="note">${n} أرقام</p><input class="code" inputmode="numeric" data-draft="nm" value="${escH(S.draft.nm||'')}" autocomplete="off" style="letter-spacing:4px" placeholder="${'•'.repeat(n)}"><button class="btn red wide" data-ga="go">أرسل</button></div>`;},
-  click(a,i,d,ctx,st){if(a!=='go'||st.phase!=='go')return;const v=String(S.draft.nm||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[,٬\s]/g,'');delete S.draft.nm;spdSubmit(d,ctx,v===GAMES.nmem.num(d));}});
+  // the digits come up one at a time, each in its big box (in the first half of the time, then all stay till it runs out); the delays
+  // count from the round's start, so a redraw meanwhile does not replay them
+  start(d,st){st.phase='show';st.ts=performance.now();setTimeout(()=>{if(S.sp===st){st.phase='go';st.t0=performance.now();render();}},nmShow(d));},
+  view(d,ctx,st){const N=GAMES.nmem.num(d),n=N.length;
+    if(st.phase==='show'){const step=Math.min(450,nmShow(d)*.55/n),el=performance.now()-(st.ts||performance.now());
+      return `<div class="spd"><div class="spdt">احفظ الرقم</div><div class="nmnum nmseq">${[...N].map((c,k)=>`<i style="--k:${k};animation-delay:${Math.round(k*step-el)}ms">${c}</i>`).join('')}</div>${drainBar(nmShow(d))}</div>`;}
+    // typed on the game's own pad (no phone keyboard): the boxes fill as you go, the next one lit
+    const v=String(S.draft.nm||'').slice(0,n),key=(k,l,c)=>`<button class="nmk${c?' '+c:''}" data-ga="k" data-i="${k}"${c==='del'?' aria-label="امسح"':''}>${l}</button>`;
+    const del='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m12 9 6 6m0-6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+    return `<div class="spd nmgo"><div class="spdt">وش كان الرقم؟</div><div class="nmnum nmin">${[...Array(n).keys()].map(k=>`<i class="${k<v.length?'f':k===v.length?'cur':''}">${v[k]||''}</i>`).join('')}</div>
+      <div class="nmpad ltr">${[1,2,3,4,5,6,7,8,9].map(k=>key(k,k)).join('')}${key(12,'مسح','clr')}${key(0,0)}${key(11,del,'del')}</div><button class="btn red wide" data-ga="go">أرسل</button></div>`;},
+  click(a,i,d,ctx,st){if(st.phase!=='go')return;const N=GAMES.nmem.num(d);
+    if(a==='k'){const v=String(S.draft.nm||'');S.draft.nm=i===11?v.slice(0,-1):i===12?'':i>=0&&i<=9&&v.length<N.length?v+i:v;render();return;}
+    if(a!=='go')return;const v=String(S.draft.nm||'');delete S.draft.nm;spdSubmit(d,ctx,v===N);}});
 
 /* ---------- count the shapes ---------- */
 const CNTE=['🍎','🍋','⭐','🐟','🎈','🌙'];
@@ -176,6 +185,14 @@ const tyLv=rd=>rd<2?0:rd<4?1:2;
 const tyN=c=>({'أ':'ا','إ':'ا','آ':'ا','ى':'ي','ة':'ه'}[c]||c);
 function tyHTML(s,v){const a=[...s],b=[...String(v||'')];let k=0;while(k<a.length&&k<b.length&&tyN(a[k])===tyN(b[k]))k++;const err=k<b.length&&k<a.length;
   return `<span class="ty-ok">${escH(a.slice(0,k).join(''))}</span><span class="ty-bad">${escH(err?a[k]:'')}</span><span class="ty-rest">${escH(a.slice(k+(err?1:0)).join(''))}</span>`;}
+// the word being typed now (the first one not yet done, a word counts as done once the space after it is typed), big: its letters typed
+// right, the first wrong one, the rest; and which word it is out of how many
+function tyWordP(s,v){const a=[...s],b=[...String(v||'')];let k=0;while(k<a.length&&k<b.length&&tyN(a[k])===tyN(b[k]))k++;const err=k<b.length&&k<a.length;
+  const W=s.split(' ');let st=0,i=0;for(;i<W.length;i++){const en=st+[...W[i]].length;if(k<=en||i===W.length-1)break;st=en+1;}
+  const w=[...W[i]],j=Math.max(0,Math.min(w.length,k-st)),bad=err&&j<w.length;
+  return {i,ok:w.slice(0,j).join(''),bad:bad?w[j]:'',rest:w.slice(j+(bad?1:0)).join(''),n:`كلمة ${i+1} من ${W.length}`};}
+function tyWord(s,v){const p=tyWordP(s,v);
+  return `<b class="ty-w" data-k="${p.i}"><span class="ty-ok">${escH(p.ok)}</span><span class="ty-bad">${escH(p.bad)}</span><span class="ty-rest">${escH(p.rest)}</span></b><small class="ty-n">${p.n}</small>`;}
 const tyPct=(s,v)=>{const a=[...s],b=[...String(v||'')];let k=0;while(k<a.length&&k<b.length&&tyN(a[k])===tyN(b[k]))k++;return Math.round(k/a.length*100);};
 GAMES.typing=spdBase({cls:'spx-ty',name:'أسرع كتابة',lbc:'#8E44AD',icon:iconE('#A55CC4','⌨️'),title:'تطلع جملة، اكتبها بالضبط بأسرع وقت',
   rank:true,
@@ -184,11 +201,14 @@ GAMES.typing=spdBase({cls:'spx-ty',name:'أسرع كتابة',lbc:'#8E44AD',icon
   // a bot types two to four letters a second, faster on harder levels
   bot:(d,s,lv)=>{const n=[...GAMES.typing.s(d)].length;return {ok:Math.random()<[0,.8,.9,.97][lv],ms:Math.round(n/[0,1.9,2.7,3.8][lv]*1000)+700+rnd(1500)};},
   start(d,st){st.phase='go';st.t0=performance.now();},
-  view(d,ctx,st){const s=GAMES.typing.s(d),v=S.draft.ty||'';return `<div class="qbox tybox"><div class="ty-s">${tyHTML(s,v)}</div><div class="ty-pr"><i style="width:${tyPct(s,v)}%"></i></div></div><input class="field" data-draft="ty" value="${escH(v)}" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="اكتب هنا…"><button class="btn red wide" data-ga="go">أرسل</button>`;},
+  view(d,ctx,st){const s=GAMES.typing.s(d),v=S.draft.ty||'';return `<div class="qbox tybox"><div class="ty-cw">${tyWord(s,v)}</div><div class="ty-s">${tyHTML(s,v)}</div><div class="ty-pr"><i style="width:${tyPct(s,v)}%"></i></div></div><input class="field" data-draft="ty" value="${escH(v)}" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="اكتب هنا…"><button class="btn red wide" data-ga="go">أرسل</button>`;},
   click(a,i,d,ctx,st){if(a!=='go'||st.phase!=='go')return;const v=normAr(S.draft.ty||'');delete S.draft.ty;spdSubmit(d,ctx,v===normAr(GAMES.typing.s(d)));}});
-// live colouring while typing (typing does not redraw the screen)
+// live colouring while typing (typing does not redraw the screen): the big word, the sentence and the bar
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.draft!=='ty'||S.st.g!=='typing'||!S.st.d)return;const b=document.querySelector('.tybox');if(!b)return;
-  const s=GAMES.typing.s(S.st.d);const x=b.querySelector('.ty-s'),p=b.querySelector('.ty-pr i');if(x)x.innerHTML=tyHTML(s,t.value);if(p)p.style.width=tyPct(s,t.value)+'%';});
+  const s=GAMES.typing.s(S.st.d);const x=b.querySelector('.ty-s'),p=b.querySelector('.ty-pr i');if(x)x.innerHTML=tyHTML(s,t.value);if(p)p.style.width=tyPct(s,t.value)+'%';
+  // the big word: its three parts take the new text (a new word pops in again)
+  const w=b.querySelector('.ty-w'),q=tyWordP(s,t.value);if(w){const sp=w.children;sp[0].textContent=q.ok;sp[1].textContent=q.bad;sp[2].textContent=q.rest;
+    if(w.dataset.k!==String(q.i)){w.dataset.k=q.i;w.style.animation='none';void w.offsetWidth;w.style.animation='';}const n=b.querySelector('.ty-n');if(n)n.textContent=q.n;}});
 /* ---------- more quiz packs (their questions are in quiz.js) ---------- */
 GAMES.islam=bankQuiz({name:'معلومات إسلامية',lbc:'#1F7A55',icon:iconE('#2E9C6E','🕌')},['islam']);
 GAMES.sci=bankQuiz({name:'علوم وطبيعة',lbc:'#2C7DA0',icon:iconE('#3D97C0','🔬')},['sci']);

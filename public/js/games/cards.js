@@ -464,7 +464,10 @@ GAMES.bingo={name:'بنقو',cat:'cards',lbc:'#B5486E',onTimeout:d=>({...d,turn:
   render(d,ctx){const v=ctx.local?(d.win!=null?(typeof d.win==='number'?d.win:0):ctx.v):ctx.v;if(v<0)return '';
     const card=bingoCard(d,v);const lines=BLINES.filter(L=>L.every(i=>d.called[card[i]-1]==='1')).flat();
     const ln=bingoLines(card,d.called),wm=ctx.my&&!bgSwapped(d,v)&&S.bgW===d.gid+':'+d.turn,f=wm&&S.bgF!=null?S.bgF:-1;
-    const canW=ctx.my&&!bgSwapped(d,v)&&d.win==null;return `<div class="bingo ${wm?'bswap':''}" style="--c:${col(d,v)};--l:${lit(d,v)}"><div class="bprog"><b>${'بنقو'.split('').map((ch,k)=>`<span class="${k<Math.min(ln,4)||ln>=5?'on':''}">${ch}</span>`).join('')}</b></div>
+    // the last five numbers called, newest first, each in the colour of the player who called it (d.ch; a game saved before it has only d.lc)
+    const ch=(Array.isArray(d.ch)?d.ch:d.lc?[[d.lc,-1]]:[]).slice(-5).reverse();
+    const calls=ch.length?`<div class="bcalls" data-k="c${ch[0][0]}">${ch.map(([n,s],j)=>`<i class="ltr${j?'':' new'}"${s>=0?` style="--bc:${col(d,s)}"`:''}>${n}</i>`).join('')}</div>`:'';
+    const canW=ctx.my&&!bgSwapped(d,v)&&d.win==null;return `${calls}<div class="bingo ${wm?'bswap':''}" style="--c:${col(d,v)};--l:${lit(d,v)}"><div class="bprog"><b>${'بنقو'.split('').map((ch,k)=>`<span class="${k<Math.min(ln,4)||ln>=5?'on':''}">${ch}</span>`).join('')}</b></div>
     <div class="cellgrid bgrid" style="grid-template-columns:repeat(5,minmax(0,1fr))">${card.map((n,i)=>{const c=d.called[n-1]==='1';
       const ga=wm?(f<0||f===i?`data-ga="bs" data-i="${i}"`:`data-ga="bw" data-i="${f*25+i}"`):c?'':`data-ga="m" data-i="${n}"`;
       return `<button class="cg ${c?'bc':''} ${c&&lines.includes(i)?'ln':''} ${i===f?'bsel':''}" ${ga} ${ga&&ctx.my?'':'disabled'}>${c?`<span>${n}</span>`:n}</button>`;}).join('')}</div></div>
@@ -481,7 +484,7 @@ GAMES.bingo={name:'بنقو',cat:'cards',lbc:'#B5486E',onTimeout:d=>({...d,turn:
     const ln=d.pl.map((r,s)=>bingoLines(bingoCard(d,s),called));
     const done=d.pl.map((r,s)=>d.out[s]!=='1'&&ln[s]>=5?s:-1).filter(s=>s>=0);
     let win=null;if(done.length)win=done.includes(t)?t:done.length===1?done[0]:'d';
-    act({...d,called,ln,lc:n,win,turn:nextSeat(d,t),last:`${nm(d,t)} اختار ${n}`+(ln[t]>(d.ln?d.ln[t]:0)?` وكمّل خط ${ln[t]>=5?'🎉':'✓'}`:'')});
+    act({...d,called,ln,lc:n,ch:[...(Array.isArray(d.ch)?d.ch:[]),[n,t]].slice(-5),win,turn:nextSeat(d,t),last:`${nm(d,t)} اختار ${n}`+(ln[t]>(d.ln?d.ln[t]:0)?` وكمّل خط ${ln[t]>=5?'🎉':'✓'}`:'')});
   }
 };
 
