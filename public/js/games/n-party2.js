@@ -240,7 +240,7 @@ function p2GtMake(kd,def){return {name:def.name,cat:'party',lbc:def.lbc,noTimer:
   coverMsg:d=>d.ph==='ready'?(p2GtF(d)?'دورك توصف! لا تخلي أحد يشوف البطاقة':'دورك تمثّل! لا تخلي أحد يشوف الكلمة'):'',
   onSkip(nd){if(nd.win!=null)return nd;if(nd.out[nd.ac]==='1'&&nd.ph!=='end')return p2GtNext({...nd,last:`${nm(nd,nd.ac)} طلع`});return nd;},
   status(d,ctx){const who=ctx.v===d.ac&&!ctx.local?'<b class="yt">أنت</b>':nameTag(d,d.ac);const verb=p2GtF(d)?'يوصف':'يمثّل';const turn=`<small>الدور ${d.k+1} من ${d.K}${d.last?' • '+d.last:''}</small><br>`;
-    if(d.ph==='ready')return turn+`${who} ${verb} الحين${d.tm?` لفريق ${teamName(d.tm[d.ac])}`:''}`;
+    if(d.ph==='ready')return turn+`${who} ${verb} الحين${d.tm?` لـ${teamName(d.tm[d.ac])}`:''}`;
     if(d.ph==='act')return turn+`${who} ${verb} • ${d.got.filter(g=>g[1]>=0).length} كلمات صح`;
     return turn+`خلص دور ${nameTag(d,d.ac)}: ${d.got.filter(g=>g[1]>=0).length} كلمات صح`;},
   render(d,ctx){return `<div class="p2-root p2-gt ${kd==='f'?'forbid':'mime'}">${GAMES['p_'+(kd==='f'?'forbid':'mime')].view(d,ctx)}</div>`;},
@@ -265,7 +265,7 @@ function p2GtMake(kd,def){return {name:def.name,cat:'party',lbc:def.lbc,noTimer:
       // a guesser (online), or a player of another team who watches
       const wp=d.wp||{c:'',s:''};h+=`<div class="p2-hidden"><small class="p2-cat">${escH(wp.c)}</small>${p2Slots(wp.s)}</div>`;
       if(v>=0&&gs.includes(v))h+=`<div class="p2-guess"><input class="field" data-draft="p2g" data-enter="send" maxlength="24" value="${escH(S.draft.p2g||'')}" placeholder="اكتب تخمينك" autocomplete="off" enterkeyhint="send"><button class="btn red" data-ga="send">خمّن</button></div>`;
-      else h+=`<p class="note">${d.tm?`فريق ${teamName(d.tm[ac])} يخمّن الحين`:'تتفرج على الجولة'}</p>`;
+      else h+=`<p class="note">${d.tm?`${teamName(d.tm[ac])} يخمّن الحين`:'تتفرج على الجولة'}</p>`;
       return h+score+feed;}
     // the turn's words, then the next actor
     const rows=d.got.map(([w,r])=>`<li class="${r>=0?'ok':r===-2?'bz':r===-3?'to':''}"><span>${P2W[w]?P2W[w].em:''}</span><b>${P2W[w]?P2W[w].w:''}</b><em>${r>=0?'✓ '+nm(d,r):r===-2?'🚨 ممنوعة':r===-3?'⏱ انتهى الوقت':'⏭ تخطاها'}</em></li>`).join('');

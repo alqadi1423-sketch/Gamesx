@@ -28,7 +28,7 @@ const step = (p, opts) => p.evaluate((opts) => {
     const inputs = [...app.querySelectorAll('.board input[data-draft], .board textarea[data-draft]')];
     for (const el of inputs) { if (el.type === 'range') { const mn = +el.min || 0, mx = +el.max || 10; el.value = mn + Math.floor(Math.random() * (mx - mn + 1)); el.dispatchEvent(new Event('input', { bubbles: true })); continue; }
       if (!el.value) { const W = ['كتاب', 'باب', 'قلم', 'شمس', 'بحر', 'جمل']; el.value = W[Math.floor(Math.random() * W.length)]; el.dispatchEvent(new Event('input', { bubbles: true })); } }
-    let els = [...app.querySelectorAll('.board [data-ga], .status [data-ga]')].filter(e => !e.disabled && !e.hasAttribute('disabled'));
+    let els = [...app.querySelectorAll('.board [data-ga], .gnow [data-ga], .gnote [data-ga], .gwin [data-ga]')].filter(e => !e.disabled && !e.hasAttribute('disabled'));
     const avoid = ['shuffle', 'gone', 'undo', 'clr'];
     const pe = els.filter(e => !avoid.includes(e.dataset.ga)); if (pe.length) els = pe;
     if (!els.length) return null;

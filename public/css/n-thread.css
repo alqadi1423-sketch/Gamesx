@@ -97,3 +97,4 @@
 html.lite .wth-new{animation:none}
 html.lite .wth-t{transition:none}
 @media (prefers-reduced-motion:reduce){.wth-new{animation:none}.wth-t{transition:none}}
+.wth-dot{width:1em;height:1em;vertical-align:-.12em}

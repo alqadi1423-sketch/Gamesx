@@ -95,7 +95,7 @@ function look() {
   else {
     // something wider than the screen inside the app (body may hide overflow)
     const W = innerWidth; let worst = null;
-    for (const el of app.querySelectorAll('.top, .status, .players, .board, .sheet, .panel, .grid, .cover')) { const r = el.getBoundingClientRect(); const sec = el.closest('.gsec'); if (sec) { const q = sec.getBoundingClientRect(); if (q.bottom < 0 || q.top > innerHeight) continue; } if (r.width && (r.right > W + 2 || r.left < -2)) { worst = el.className.toString().slice(0, 40) + ' ' + Math.round(r.left) + '..' + Math.round(r.right); break; } }
+    for (const el of app.querySelectorAll('.top, .gnote, .gwin, .players, .board, .sheet, .panel, .grid, .cover')) { const r = el.getBoundingClientRect(); const sec = el.closest('.gsec'); if (sec) { const q = sec.getBoundingClientRect(); if (q.bottom < 0 || q.top > innerHeight) continue; } if (r.width && (r.right > W + 2 || r.left < -2)) { worst = el.className.toString().slice(0, 40) + ' ' + Math.round(r.left) + '..' + Math.round(r.right); break; } }
     if (worst) o.overflow = 'el ' + worst + ' W=' + W;
   }
   if (d) {
@@ -114,7 +114,7 @@ function progKey() { const d = S.st.d; let k = 0; try { if (d) d.pl.forEach((r, 
 // candidates for a tap; with all=true also disabled ones and the whole screen (top bar, sheets, cover)
 function cands(all) {
   const vis = el => { const r = el.getBoundingClientRect(); if (el instanceof SVGElement ? (!r.width && !r.height) : (!r.width || !r.height)) return false; const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.display === 'none') return false; return true; };
-  const sel = all ? '[data-ga], [data-a], button, input, select, svg.pad' : '.board [data-ga], .board [data-a], .board button, .board input, .board svg.pad, .status [data-a], .status button, .sheet [data-a], .cover [data-a]';
+  const sel = all ? '[data-ga], [data-a], button, input, select, svg.pad' : '.board [data-ga], .board [data-a], .board button, .board input, .board svg.pad, .gnow [data-a], .gnote [data-a], .gwin [data-a], .gnow button, .gnote button, .gwin button, .sheet [data-a], .cover [data-a]';
   return [...app.querySelectorAll(sel)].filter(el => (all || !(el.disabled || el.closest('[disabled]'))) && vis(el));
 }
 function desc(el) { const t = el.tagName.toLowerCase(); let s = t; if (el.dataset.ga) s += `[ga=${el.dataset.ga}]`; if (el.dataset.a) s += `[a=${el.dataset.a}]`; if (el.dataset.i != null) s += `[i=${el.dataset.i}]`; if (el.dataset.draft) s += `[draft=${el.dataset.draft}]`; if (el.disabled) s += '(disabled)'; const tx = (el.textContent || '').trim().slice(0, 16); if (tx) s += `"${tx}"`; return s; }
@@ -380,7 +380,7 @@ class Run {
       if (!o.inGame) return { ok: true, why: 'not in game' };
       if (o.modal) { await this.ev(() => { S.modal = null; render(); }); continue; }
       if (o.win != null) { rounds++; this.wins = rounds; if (rounds >= want) return { ok: true, why: 'win' };
-        await this.ev(() => { const b = app.querySelector('.sheet.result [data-a=again]') || app.querySelector('.status [data-a=again]'); if (b) b.click(); else newRound(); }); await this.settle(200); last = null; still = 0; continue; }
+        await this.ev(() => { const b = app.querySelector('.sheet.result [data-a=again]') || app.querySelector('.gwin [data-a=again]'); if (b) b.click(); else newRound(); }); await this.settle(200); last = null; still = 0; continue; }
       if (o.cover) { await this.ev(() => { const b = app.querySelector('.cover [data-a=reveal]'); if (b) b.click(); }); await this.settle(50); continue; }
       // a bot that holds the turn but has nothing to do in this phase (a review the person confirms): tap like a person too
       if (o.botWait && !(still > 5 && still % 2)) await this.settle(900);
@@ -398,7 +398,7 @@ class Run {
         // last try: a long wait for clocks
         await this.settle(o.host ? 130000 : 35000); await this.drain();
         if ((await this.ev(progKey)) !== last) { still = 0; last = null; continue; }
-        const info = await this.ev(() => { const o = look(); return { ...o, d: JSON.stringify(S.st.d).slice(0, 700), board: (app.querySelector('.board') || {}).innerText.slice(0, 200), status: (app.querySelector('.status') || {}).innerText.slice(0, 160), bots: S.bots, localN: S.localN }; });
+        const info = await this.ev(() => { const o = look(); return { ...o, d: JSON.stringify(S.st.d).slice(0, 700), board: (app.querySelector('.board') || {}).innerText.slice(0, 200), status: [...app.querySelectorAll('.gnow, .gnote, .gwin, .gnews')].map(e => e.innerText).join(' ').slice(0, 160), bots: S.bots, localN: S.localN }; });
         return { ok: false, info };
       }
     }

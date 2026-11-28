@@ -272,7 +272,7 @@ GAMES.uno={name:'ألوان وأرقام',cat:'cards',lbc:'#C2362F',points:d=>d.
     const under=cardsOf(d.disc).slice(-3,-1),nd=d.disc.length/2;
     s+=`<div class="utable" style="--uc:${UC[d.color]}"><div class="udeck">${canDraw?'<button class="ustack" data-ga="draw" aria-label="اسحب ورقة">':'<div class="ustack">'}${uBack('big')}${canDraw?'</button>':'</div>'}<small>${d.draw.length/2}</small></div>
       <div class="upile"><svg class="uring ${d.dir>0?'':'ccw'}" viewBox="-50 -50 100 100" aria-hidden="true"><path d="M-43.2-15.7A46 46 0 0 1 39.8-23"/><path d="M43.2 15.7A46 46 0 0 1-39.8 23"/><path class="ah" d="M43.3-16.9 44.1-25.5 35.5-20.5Z"/><path class="ah" d="M-43.3 16.9-44.1 25.5-35.5 20.5Z"/></svg>${under.map((c,k)=>`<div class="uold" style="--r:${((nd-under.length+k)*47)%26-13}deg">${uCard(c,'big')}</div>`).join('')}<div class="utop ${d.lp==null||d.lp<0?'':d.lp===v?'fm':'fo'}" data-k="u${nd}">${uCard(top,'big')}</div></div>
-      ${d.lp>=0&&d.pl[d.lp]!=null?`<span class="ulp" style="--c:${col(d,d.lp)}" data-k="l${nd}">${d.lp===v&&!ctx.local?'أنت':nm(d,d.lp)}</span>`:''}<span class="ucol"><i></i>${UCN[d.color]}</span></div>`;
+      <span class="ucol"><i></i>${UCN[d.color]}</span></div>`;
     if(v<0)return s;
     const hand=cardsOf(d.hands[v]);
     if(my&&S.wild!=null&&(hand[S.wild]||'')[0]==='k')s+=`<div class="uwild"><p class="lbl">اختر اللون</p><div class="row">${'rgby'.split('').map((c,k)=>`<button class="btn swatch" style="--sw:${UC[c]}" data-ga="wc" data-i="${k}" aria-label="${UCN[c]}"></button>`).join('')}</div></div>`;

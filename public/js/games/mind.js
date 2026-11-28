@@ -22,7 +22,7 @@ const erTime=(G,d,last)=>erMove(G,d,d.turn,'x',{last:`${nm(d,d.turn)} خلص و�
 const erMv=(d,s)=>{const k=erOf(d).k[s];return k==null||k==='x'||k==='h'?null:k;};
 // what seat `seat` may see of the round: its own move, and of the others only that they moved
 const erHide=(d,seat)=>d.win!=null||!d.er?d:{...d,er:{...d.er,k:d.er.k.map((k,s)=>s===seat||k==null?k:'h')}};
-// the round's own row under the status (core statusBox keeps it apart, so the status line stays short): the round, and one
+// the round's own row under the status (core gameParts leaves it out: the strip's marks show who has moved): the round, and one
 // chip per player still in, in seat order like the players bar, filled with a tick once they have moved. Names fit up to three
 // players; with more the colours (the same as the bar) tell who is who, and the row's label reads them all out.
 // sub: the status already has its quiet line (the last move); when not, that line says how the round goes

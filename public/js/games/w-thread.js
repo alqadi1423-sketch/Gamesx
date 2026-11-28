@@ -18,8 +18,9 @@ if(typeof KH!=='undefined')KH.extend({acc:{'wth-note':{h:`<g transform="rotate(-
 const WTH={
   // the side colours: the engine's teams (vs), or our team and the rival (coop); duo words are green
   col:(d,side)=>d.md==='duo'?'#2F9E55':d.md==='coop'&&side===1?'#7D8CA3':(TEAMS[d.tc[side]]||TEAMS[side]).c,
-  emo:(d,side)=>d.md==='duo'?'✓':(TEAMS[d.tc[side]]||TEAMS[side]).e,
-  tname:(d,side)=>d.md==='coop'?(side===0?'فريقكم':'الخصم'):(TEAMS[d.tc[side]]||TEAMS[side]).n,
+  // a team is its colour only: its mark is a drawn dot in that colour
+  emo:(d,side)=>d.md==='duo'?'✓':`<svg class="wth-dot" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4.2" fill="${WTH.col(d,side)}"/></svg>`,
+  tname:(d,side)=>d.md==='coop'?(side===0?'فريقكم':'الخصم'):'الفريق '+(TEAMS[d.tc[side]]||TEAMS[side]).n,
   me:(d,ctx)=>{const v=ctx&&ctx.v;return Number.isInteger(v)&&v>=0&&v<d.pl.length?v:-1;},
   num:n=>n===10?'∞':String(n),
   // the guesses left, as the guessers read it
