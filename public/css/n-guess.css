@@ -117,3 +117,62 @@ img.gsx-qi{background:#E8F4FD}
 html.lite .gsx *,html.lite .gsx{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){.gsx *{animation:none!important;transition:none!important}}
 @media (max-width:370px){.gsx-q{font-size:13px;min-height:42px;gap:5px;padding:4px 6px 4px 5px}.gsx-qi{width:26px;height:26px}.gsx-f i,.gsx-b i{font-size:9.5px}.gsx-acts .btn{font-size:15px}}
+
+/* ---------- zones (fixed screen): the guess family ----------
+   top: my secret (one slim row) and the rival tabs; middle: the night board, its cards sized from the room left;
+   bottom: the buttons. The questions open in a sheet over the
+   board («اسأل سؤال»), so asking never pushes the board off the screen. The rival tab already says who and how many are
+   left, so the board's own header shows only when there are no tabs (two players, or «الكل ضد واحد»). */
+#app.gframe>.board>.gsx{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:6px;container-type:size}
+#app.gframe>.board>.gsx>*{margin:0;flex:none}
+#app.gframe>.board>.gsx>.gsx-sec{padding:4px 10px;gap:9px}
+#app.gframe>.board>.gsx>.gsx-sec>.gsx-c{width:30px;border-radius:7px}
+#app.gframe>.board>.gsx>.gsx-sec>.gsx-c .gsx-f i{display:none}
+#app.gframe>.board>.gsx>.gsx-sec>.gsx-c .gsx-f>svg,#app.gframe>.board>.gsx>.gsx-sec>.gsx-c .gsx-f>img{height:calc(100% - 4px);aspect-ratio:auto;border-radius:6px;object-fit:cover}
+#app.gframe>.board>.gsx>.gsx-keep{padding:4px 10px}
+#app.gframe>.board>.gsx>.gsx-keep>.gsx-c{width:30px}
+#app.gframe>.board>.gsx>.gsx-keep>.gsx-c .gsx-f i{display:none}
+#app.gframe>.board>.gsx>.gsx-ot+.gsx-pan .gsx-ph{display:none}
+/* the board: the room left is a size container (.gsx-pan); the night panel inside it (.gsx-pin) is as big as its cards,
+   which take the most the room allows: 6 a row, or 4 a row (6 rows) when the room is tall and narrow (a tall phone) */
+#app.gframe>.board>.gsx>.gsx-pan{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:center;container:gpan/size;
+  background:none;box-shadow:none;padding:0;border-radius:0}
+#app.gframe>.board>.gsx>.gsx-pan>.gsx-pin{--xh:0px;--xp:28px;--xg:0px;background:linear-gradient(180deg,var(--gn2),var(--gn1));color:var(--gink);border-radius:18px;padding:7px;
+  flex:none;box-shadow:0 4px 0 #0B1222,inset 0 0 0 1px rgba(255,255,255,.07)}
+#app.gframe>.board>.gsx>.gsx-pan.gm>.gsx-pin{box-shadow:0 4px 0 #0B1222,inset 0 0 0 2px var(--ggold)}
+#app.gframe>.board>.gsx>.gsx-ot+.gsx-pan>.gsx-pin{--xp:0px}
+#app.gframe>.board>.gsx>.gsx-pan>.gsx-pin:has(>.gsx-hist){--xh:29px}
+#app.gframe>.board>.gsx>.gsx-pan>.gsx-pin:has(>.gsx-gh){--xg:26px}
+#app.gframe>.board>.gsx>.gsx-pan>.gsx-pin>.gsx-grid{justify-content:center;
+  --cw:min((100cqw - 39px)/6,(100cqh - 29px - var(--xh) - var(--xp) - var(--xg))*.1875);grid-template-columns:repeat(6,var(--cw))!important;grid-auto-rows:calc(var(--cw)*4/3)}
+@container gpan (max-aspect-ratio:7/10){
+  #app.gframe>.board>.gsx>.gsx-pan>.gsx-pin>.gsx-grid{--cw:min((100cqw - 29px)/4,(100cqh - 39px - var(--xh) - var(--xp) - var(--xg))*.125);grid-template-columns:repeat(4,var(--cw))!important}}
+#app.gframe>.board>.gsx>.gsx-pan>.gsx-pin>.gsx-grid>.gsx-c{height:100%}
+/* the answer moment: one slim line per question, the answers as faces with their «إيه/لا» */
+#app.gframe>.board>.gsx>.gsx-scene svg{max-height:min(132px,16cqh)}
+#app.gframe>.board>.gsx>.gsx-scene:not(.gsx-sc2)>p{width:36%;top:6px}
+#app.gframe>.board>.gsx>.gsx-keep svg.kh-face{width:32px;height:32px}
+#app.gframe>.board>.gsx>.gsx-sc2{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:6px 10px}
+#app.gframe>.board>.gsx>.gsx-sc2>p{flex:1 1 150px;min-width:0}
+#app.gframe>.board>.gsx .gsx-ans{flex:0 1 auto;margin:0;gap:4px}
+#app.gframe>.board>.gsx .gsx-ans span{min-width:40px;gap:1px;padding:3px 3px 4px}
+#app.gframe>.board>.gsx .gsx-ans span svg{width:26px;height:26px}
+#app.gframe>.board>.gsx .gsx-ans em{display:none}
+/* the buttons at the bottom */
+#app.gframe>.board>.gsx>.gsx-lbl{margin-top:auto}
+#app.gframe>.board>.gsx>.gsx-acts{margin-top:auto}
+#app.gframe>.board>.gsx>.gsx-lbl+.gsx-acts{margin-top:0}
+/* after my question the two buttons say it all («خلّصت دوري» / «أخمّن»): the line above them goes */
+#app.gframe>.board>.gsx>.gsx-lbl:has(+.gsx-acts [data-ga=end]){display:none}
+#app.gframe>.board>.gsx>.gsx-lbl:has(+.gsx-acts [data-ga=end])+.gsx-acts{margin-top:auto}
+/* the questions sheet */
+/* the dim behind the sheet lets taps through, so the top bar (back, help) keeps working while it is open */
+.gsx-ask{background:rgba(8,14,26,.38);pointer-events:none}
+.gsx-ask>.gsx-askb{pointer-events:auto}
+.gsx-askb{width:min(100%,440px);max-height:78%;margin:0 8px 10px;padding:10px 10px 12px;border-radius:22px;background:var(--bg,var(--surface));color:var(--ink);box-shadow:var(--e3,0 14px 36px rgba(0,0,0,.4));display:flex;flex-direction:column;animation:gsx-up .3s var(--ease,ease) both}
+.gsx-askh{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.gsx-askh .gsx-lbl{flex:1;margin:0;text-align:start;color:var(--ink)}
+.gsx-x{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--surface-2);color:var(--ink)}
+.gsx-x svg{width:18px;height:18px}
+.gsx-askb .gsx-tabs{flex:none}
+.gsx-askb .gsx-qs{min-height:0;overflow-y:auto;padding-bottom:3px}
