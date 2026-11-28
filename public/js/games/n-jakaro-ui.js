@@ -161,10 +161,6 @@ function previewOf(d,opt){const items=[],pts=[];const cs=ctl(d,d.turn);
   else if(opt.t==='tb'||opt.t==='rq'){}
   return {items,pts};}
 function tagS(x,y,t,c,dark){const fs=15,w=t.length*fs*.56+20,h=fs+12;return `<g transform="translate(${f(x)} ${f(y)})"><rect x="${f(-w/2)}" y="${-h/2}" width="${f(w)}" height="${h}" rx="${h/2}" fill="${c||'#fff'}"/><text y="${f(fs*.36)}" font-size="${fs}" font-weight="800" text-anchor="middle" fill="${c&&!dark?'#fff':'#2A1A0E'}">${t}</text></g>`;}
-// the player strip around the board: KH kids, cards left, partners, whose turn
-function seats(d,ctx,top,extra){const n=MS(d),G=geo(sidesOf(n));const rows=[...Array(n).keys()].map(s=>({s,p:G.pens[armOf(n,s)].c})).filter(x=>top?x.p.y<0:x.p.y>=0).sort((a,b)=>b.p.x-a.p.x);
-  if(!rows.length&&!extra)return '';return `<div class="jkseats">${extra?`<div class="jklvs">${extra}</div>`:''}${rows.map(({s})=>{const me=ctx&&ctx.v===s,cs=ctl(d,s),home=[0,1,2,3].filter(k=>d.mb[s*4+k]>=Lg(d)).length;
-    return `<div class="jks ${n>=6?'xs':''} ${d.turn===s&&d.win==null?'turn':''} ${d.out[s]==='1'?'gone':''}" style="--c:${COLS[d.pl[s]]}"><i class="av">${KH.face({who:d.pl[s],size:28,ring:1,bg:COLS[d.pl[s]]})}</i><span><b>${me?'أنت':nm(d,s)}</b><small><i class="dot"></i>🂠 ${(d.hd[s]||[]).length} · ${home}/4${cs!==s?' · يلعب لشريكه':''}</small></span>${d.team&&partner(d,s)>=0&&ctx&&ctx.v>=0&&partner(d,ctx.v)===s?'<em>🤝</em>':''}</div>`;}).join('')}</div>`;}
 // the hand, fanned like real cards (RTL: the first card on the right)
 function handSVG(d,s,sel,ok,mode,lv,small){const hd=d.hd[s]||[],n=hd.length;if(!n)return '';const w=small?50:n>5?58:64,h=Math.round(w*1.42),gap=Math.min(small?46:58,300/Math.max(1,n-1));
   const order=[...hd.keys()].reverse().sort((a,b)=>(a===sel.ci)-(b===sel.ci));let v='';
@@ -183,17 +179,17 @@ function jkRender(d,ctx){if(!validD(d))return `<div class="jkwrap"><p class="hin
   const ev=d.mv&&(d.mv.evs||[]).length?d.mv.evs[d.mv.evs.length-1]:null;
   if(d.win==null&&ev)h+=`<div class="jkban ${ev.t}" data-k="jkban${d.mv.sid}">${{boost:'🌀 دفعة! الحبة تقدّمت ٣',trap:'🪤 فخ! الحبة رجعت ٤',shield:'🛡 درع لين دوره الجاي'}[ev.t]}</div>`;
   else if(d.win==null&&d.mv&&d.mv.pw)h+=`<div class="jkban shield" data-k="jkbanp${d.mv.sid}">⚡ كرت الحريف: ترس</div>`;
-  h+=seats(d,ctx,true,fresh?'':`<span class="lvb">${Rl.ic} ${Rl.name}${d.luck?' 🍀':''}</span>`);
+  // no seat tags around the board: the players strip above already shows each kid, name and pawns home
+  if(!fresh)h+=`<div class="jklvs"><span class="lvb">${Rl.ic} ${Rl.name}${d.luck?' 🍀':''}</span></div>`;
   const cards=v0>=0?(d.hd[v0]||[]):[];
   // what this player may do now
   let opts=[],plays=[],ok=[],mode='wait';
   if(my){if(d.ph==='pass')mode='pass';else if(d.ph==='throw')mode='throw';else{mode='play';plays=allPlays(d,s0,false);ok=cards.map((c,i)=>plays.some(p=>p[0]===i)||(c[0]==='X'&&cardOpts(d,s0,c).length>0));if(!plays.length)mode='burn';
       if(mode==='play'&&sel.ci!=null)opts=selOpts(d,s0,sel);}}
   h+=board(d,ctx,sel,opts,my&&mode==='play'&&sel.ci!=null);
-  h+=seats(d,ctx,false);
   if(d.win==null&&v0>=0){
     const cs=ctl(d,s0);let hint='',btns='';
-    if(!my)hint=`<span class="note">${d.ph==='throw'?`${nm(d,s0)} يرمي ورقة`:d.ph==='pass'?`${nm(d,s0)} يعطي شريكه ورقة`:`دور ${nm(d,s0)}`}</span>`;
+    if(!my)hint=`<span class="note">${d.ph==='throw'?`${nm(d,s0)} يرمي ورقة`:d.ph==='pass'?`${nm(d,s0)} يعطي شريكه ورقة`:`دور ${nm(d,s0)}`}${cs!==s0?' (يلعب لشريكه)':''}</span>`;
     else if(mode==='pass'){hint=`🤝 اختر ورقة تعطيها ${nm(d,partner(d,s0))}`;btns=`<button class="btn go wide" data-ga="pass" ${sel.ci==null?'disabled':''}>أعطِ شريكك الورقة</button>`;}
     else if(mode==='throw'){hint=`🔥 ${nm(d,d.ret)} لعب العشرة عليك: ارمِ ورقة`;btns=`<button class="btn red wide" data-ga="throw" ${sel.ci==null?'disabled':''}>ارمِ الورقة</button>`;}
     else if(mode==='burn'){hint='ما عندك حركة 😕 اختر ورقة تحرقها';btns=`<button class="btn red wide" data-ga="burn" ${sel.ci==null?'disabled':''}>🔥 احرق${sel.ci!=null?' '+CN(cards[sel.ci]):''}</button>`;}

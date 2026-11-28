@@ -48,17 +48,9 @@ button.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 va
 .qz-card{position:relative;background:var(--surface);border-radius:var(--r-xl);box-shadow:var(--e2);padding:12px 14px 12px;overflow:hidden;animation:qz-in var(--t3) var(--ease) both}
 .qz-card::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:var(--qc,#2E7D9A)}
 .qz-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
-.qz-cat{display:inline-flex;align-items:center;gap:6px;min-width:0;padding:3px 10px 3px 4px;border-radius:999px;background:var(--qc,#2E7D9A);color:#fff;font-size:13px;font-weight:800;line-height:1.2}
-.qz-cat>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.qz-ic{flex:none;width:22px;height:22px;border-radius:7px;overflow:hidden;display:block;box-shadow:0 0 0 2px rgba(255,255,255,.7)}
-.qz-ic svg{display:block;width:100%;height:100%}
 .qz-n{flex:none;font-size:13px;font-weight:700;color:var(--mut)}
 .qz-n b{color:var(--ink);font-size:16px}
-.qz-prog{display:flex;gap:4px;margin:8px 0 2px;direction:rtl}
-.qz-prog i{flex:1;height:6px;border-radius:3px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}
-.qz-prog i.done{background:var(--qc,#2E7D9A);box-shadow:none;opacity:.55}
-.qz-prog i.cur{background:var(--qc,#2E7D9A);box-shadow:none}
-.qz .qz-q{box-shadow:none;background:none;margin:0;padding:12px 4px 6px;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px}
+.qz .qz-q{box-shadow:none;background:none;margin:0;padding:8px 4px 4px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:22px}
 /* who has answered */
 .pdot{display:inline-block;flex:none;width:14px;height:14px;border-radius:50%;border:2.5px solid var(--c);background:transparent;vertical-align:middle;transition:background-color var(--t2) var(--ease),transform var(--t2) var(--spring)}
 .pdot.on{background:var(--c);box-shadow:0 1px 0 rgba(0,0,0,.18)}
@@ -67,6 +59,14 @@ button.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 va
 /* options arrive one after another */
 .qz-opts .opt{animation:qz-in var(--t2) var(--ease) both;animation-delay:calc(var(--i,0) * 45ms)}
 .qz-opts .opt.sel{animation:none}
+/* one fixed screen: slimmer answer rows, and in two columns a longer name gets a smaller letter badge and font */
+.qz .qz-q.lq{font-size:19px;line-height:1.45}
+.qz .qz-opts{gap:8px}
+.qz .qz-opts .opt{min-height:50px}
+.qz .qz-opts.emo .opt{min-height:80px}
+.qz .qz-opts.g2.long .opt{gap:6px;padding:6px 8px;font-size:16px}
+.qz .qz-opts.g2.long .opt .ol{width:26px;height:26px;font-size:14px;border-radius:8px}
+.qz .qz-opts.g2.long .opt .ot{padding-inline-end:0}
 .qz-opts .opt.ok{animation:qz-ok var(--t3) var(--spring) both}
 .qz-opts .opt.no{animation:qz-shake .36s var(--ease) both}
 .qz-mk{position:absolute;top:-7px;inset-inline-end:8px;display:flex;gap:2px;padding:2px 4px;border-radius:999px;background:var(--surface);box-shadow:var(--e1)}
@@ -226,9 +226,7 @@ button.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 va
 .fk-tot b{font-size:28px;line-height:1.1;font-weight:900;color:var(--ink)}
 .fk-tot em{position:absolute;top:-8px;inset-inline-start:-6px;direction:ltr;padding:0 7px;border-radius:999px;background:var(--gold);color:#4a3500;font-style:normal;font-size:13px;font-weight:900;box-shadow:0 2px 0 rgba(0,0,0,.15);animation:qz-pop var(--t2) var(--spring) both}
 .fk-goal{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:6px}
-.fk-gl{display:flex;justify-content:space-between;gap:6px;font-size:13px;font-weight:700;color:var(--mut)}
-.fk-gl span:first-child{color:var(--c);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fk-gl b{color:var(--ink);font-size:15px}
+.fk-gl{display:flex;justify-content:flex-end;gap:6px;font-size:13px;font-weight:700;color:var(--mut)}
 .fk-bar{display:flex;height:10px;border-radius:5px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden;direction:rtl}
 .fk-bar i{background:var(--c)}
 .fk-bar u{background:repeating-linear-gradient(45deg,var(--gold) 0 6px,#F7CF6A 6px 12px)}
@@ -257,9 +255,6 @@ button.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 va
 .qz-lv{flex:none;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:900;line-height:1.5;white-space:nowrap;background:#E3F4E8;color:#23733a}
 .qz-lv.l2{background:#FFF1C9;color:#7a5a00}
 .qz-lv.l3{background:#FDE0DD;color:#a8332c}
-.qz-hd .qz-cat{flex:0 1 auto}
-.qz-prog i.l3.cur,.qz-prog i.l3.done{background:#E5534B}
-.qz-prog i.l2.cur,.qz-prog i.l2.done{background:#E8A33D}
 .qz-card.t3::before{background:linear-gradient(90deg,var(--qc,#2E7D9A),#E5534B)}
 .qz-bar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
 .qz-x2{display:inline-flex;align-items:center;gap:6px;padding:6px 14px 6px 8px;border-radius:999px;background:var(--surface);color:var(--ink);font-size:15px;font-weight:800;box-shadow:0 3px 0 var(--line),var(--e1);transition:transform var(--t1) var(--ease),background-color var(--t2)}
@@ -269,6 +264,14 @@ button.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 va
 .qz-x2.on{background:#4a3500;color:#FFE27A;box-shadow:0 3px 0 #2c1f00,0 0 0 3px var(--gold);animation:qz-ok var(--t3) var(--spring) both}
 .qz-x2.on small{color:#f3dc99}
 .qz-x2.done{animation:none}
+/* in the card header: compact chips that wrap under the level and the count only when the row is full */
+.qz-hd{flex-wrap:wrap;gap:6px 4px}
+.qz-hd .qz-bar{flex:0 1 auto;gap:6px}
+.qz-hd .qz-x2{gap:3px;padding:3px 8px 3px 3px;font-size:13px}
+.qz-hd .qz-x2 b{min-width:28px;height:24px;font-size:14px}
+.qz-hd .qz-x2 small{font-size:11px}
+.qz-hd .qz-stk{padding:3px 9px;font-size:13px}
+.qz-hd .qz-stk small{font-size:11px}
 .qz-stk{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:#FFE9D6;color:#9a4a00;font-weight:900;font-size:15px}
 .qz-stk small{font-size:12px;font-weight:700}
 .qz-stk.hot{background:linear-gradient(90deg,#F2874B,#E5534B);color:#fff;animation:qz-pop var(--t3) var(--spring) both}
@@ -280,27 +283,11 @@ button.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 va
 .qz-g.dn b{color:var(--bad)}
 .qz-g i{font-style:normal;font-size:11px;padding:0 4px;border-radius:999px;background:var(--gold);color:#4a3500}
 .qz-g .pdot{width:12px;height:12px;border-width:2px}
-.qz-me{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:-4px;font-size:14px;font-weight:700;color:var(--mut)}
-.qz-me b{min-width:2ch;font-size:22px;font-weight:900;color:var(--ink);direction:ltr;font-variant-numeric:tabular-nums}
-.qz-rev .qz-me{margin:0 auto 0 0;gap:6px;font-size:13px}.qz-rev .qz-me b{font-size:19px}
-.qz-cat{padding:3px}
 .qz-cap{color:var(--qc,#7A3E9D)}
 .qz-eq{direction:ltr;unicode-bidi:isolate;display:inline-block}
 .qz-eq b{color:var(--qc,#3B6E2F)}
-/* the answer moment: a stamp over the card that lands, holds and fades (it never takes a tap) */
-.qz-fx{position:absolute;z-index:3;top:64px;left:50%;display:flex;align-items:center;gap:8px;padding:8px 20px 8px 14px;border-radius:999px;color:#fff;font-size:26px;font-weight:900;pointer-events:none;
-  transform:translateX(-50%);box-shadow:0 5px 0 rgba(0,0,0,.18),0 12px 26px rgba(0,0,0,.18);animation:qz-fx-in .32s var(--spring) both,qz-fx-out .3s var(--ease) 1.1s forwards}
-.qz-fx b{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.25);font-size:24px}
-.qz-fx.ok{background:var(--ok)}
-.qz-fx.no{background:var(--bad);animation:qz-fx-in .32s var(--spring) both,qz-fx-sh .3s var(--ease) .32s,qz-fx-out .3s var(--ease) 1.1s forwards}
-.qz.fin .qz-fx{animation:qz-fx-in .32s var(--spring) both}
-@keyframes qz-fx-in{from{opacity:0;transform:translateX(-50%) scale(.4) rotate(-10deg)}}
-@keyframes qz-fx-out{to{opacity:0;transform:translateX(-50%) translateY(-14px) scale(.9)}}
-@keyframes qz-fx-sh{25%{transform:translateX(calc(-50% - 7px))}50%{transform:translateX(calc(-50% + 6px))}75%{transform:translateX(calc(-50% - 3px))}}
 
 /* ===== rock paper scissors: the gold hand and the others' last hands ===== */
-.rps-gold{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:6px 12px;border-radius:var(--r-l);background:linear-gradient(90deg,#FFF3C4,#FFE08A);color:#5a4300;font-size:14px;font-weight:800;box-shadow:var(--e1);animation:qz-in var(--t2) var(--ease) both}
-.rps-gold .rps-h{width:34px;height:34px;font-size:20px}
 .rps-h.gold{box-shadow:inset 0 -4px 0 rgba(0,0,0,.12),0 0 0 3px var(--gold)}
 .rpsb{position:relative}
 .rpsb.gold{box-shadow:0 5px 0 #d49b14,0 0 0 3px var(--gold),0 8px 18px rgba(29,52,84,.08)}
@@ -343,8 +330,6 @@ button.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 va
  .opt.sel .ol{background:var(--sel);color:#5a4300;box-shadow:none}
  .opt.ok .ol{background:#fff;color:#1b5a2e}.opt.no .ol{background:#fff;color:#7d2924}
  .key[style*="background"]{color:#111923}
- .qz-prog i{background:#2a3a4b;box-shadow:none}
- .qz-ic{box-shadow:0 0 0 2px rgba(255,255,255,.35)}
  .qz-rev.ok .qz-rl{color:#6fd08b}.qz-rev.no .qz-rl{color:#f08a83}
  .qz-chip.ok{background:#2f8a4a}.qz-chip.no{background:#c2453e}
  .rpsb{box-shadow:0 5px 0 var(--line),0 8px 18px rgba(0,0,0,.3)}
@@ -358,7 +343,6 @@ button.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 va
  .qz-lv{background:#1f3d2a;color:#8fe0a6}.qz-lv.l2{background:#3d3214;color:#ffd977}.qz-lv.l3{background:#4a1f1c;color:#ff9d95}
  .qz-stk{background:#3d2a17;color:#ffc48a}
  .qz-x2.on{background:#FFE27A;color:#3a2900}.qz-x2.on small{color:#5a4300}
- .rps-gold{background:linear-gradient(90deg,#4a3b10,#5c4812);color:#ffe9a8}
  .su-lv span,.rps-hr,.fk-bk{background:var(--surface)}
  .qz-g{background:#2a3a4b}.qz-g b{color:#6fd08b}.qz-g.dn b{color:#f08a83}
 }
@@ -374,3 +358,104 @@ button.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 va
 .ocg .cg.oc-f i.fl{transform:scaleX(-1)}
 .spd .opts.emo .opt{min-height:84px}
 .spd .opts.emo .opt .ot{font-size:40px;line-height:1}
+
+/* ---------- zones (fixed screen): the question in the middle, the answers as full rows at the bottom (thumb reach) ---------- */
+#app.gframe>.board>.qz{flex:1 1 0;min-height:0;max-width:none}
+#app.gframe>.board>.qz>.qz-card{margin:auto 0}
+#app.gframe>.board>.qz .qz-opts.g2:not(.emo){grid-template-columns:1fr}
+#app.gframe>.board>.qz .qz-opts.g2.long:not(.emo) .opt{gap:10px;padding:0 12px;font-size:inherit}
+#app.gframe>.board>.qz .qz-opts:not(.emo) .opt{min-height:58px}
+#app.gframe>.board>.qz>.qz-opts{margin-bottom:8px}
+
+/* ---------- zones (fixed screen): speed challenges react, nmem, cnt, oddc, sudo, typing (root .spx-root in speed.js).
+   The thing to react to takes the room; the start button, the keypad and the answers sit at the bottom ---------- */
+#app.gframe>.board>.spx-root{flex:1 1 0;min-height:0;width:100%;max-width:440px;margin:0 auto;display:flex;flex-direction:column;align-items:center;container-type:size}
+/* before a round: the game's picture in the middle, last round's times under it, «جاهز، ابدأ» at the bottom */
+#app.gframe>.board>.spx-root>.spd-ready{flex:1 1 auto;min-height:0;gap:8px;padding:0 0 8px}
+#app.gframe>.board>.spx-root>.spd-ready>.spd-card{display:contents}
+#app.gframe>.board>.spx-root>.spd-ready .rdyi{flex:none;width:clamp(72px,26cqh,140px);height:clamp(72px,26cqh,140px);margin:auto 0 4px;border-radius:clamp(20px,6cqh,32px)}
+#app.gframe>.board>.spx-root>.spd-ready:has(>.spr) .rdyi{width:clamp(56px,14cqh,100px);height:clamp(56px,14cqh,100px);border-radius:clamp(16px,4cqh,24px)}
+#app.gframe>.board>.spx-root>.spd-ready>.spr{width:100%}
+/* six players or more: last round's board needs the room, so the picture steps aside (the rule stays) */
+#app.gframe>.board>.spx-root>.spd-ready:has(.spr-r:nth-child(7)) .rdyi{display:none}
+#app.gframe>.board>.spx-root>.spd-ready .spd-go{order:1;margin:auto 0 0;min-height:56px}
+/* sent, and the end: centred */
+#app.gframe>.board>.spx-root>.spd{margin:auto 0}
+/* react: the pad is the whole middle */
+#app.gframe>.board>.spx-rc>.rpad{flex:1 1 0;height:auto;min-height:0;margin:4px 0 12px}
+#app.gframe .spx-rc>.rpad .rp-i{font-size:clamp(54px,18cqh,96px)}
+/* nmem: the digits as big as the row allows; then the question in the middle and the field and «أرسل» at the bottom */
+#app.gframe .spx-nm .nmnum i{flex:0 1 clamp(54px,19cqw,84px);height:auto;aspect-ratio:3/4;font-size:clamp(40px,12cqw,58px)}
+#app.gframe .spx-nm .nmnum:has(>i:nth-child(7)) i{font-size:clamp(30px,9cqw,46px)}
+#app.gframe .spx-nm .nmnum+.spbar{margin-top:8px}
+#app.gframe>.board>.spx-nm>.spd:has(>input){flex:1 1 auto;margin:0;padding:0 0 8px}
+#app.gframe>.board>.spx-nm>.spd:has(>input)>.spdt{margin-top:auto}
+#app.gframe>.board>.spx-nm>.spd>input.code{margin:auto 0 0;max-width:none;min-height:64px}
+/* cnt: the pictures fill the middle (fewer columns, so each picture is bigger); then the question and the answers at the bottom */
+#app.gframe>.board>.spx-ct>.spd:has(>.cgrid){flex:1 1 auto;margin:0;padding:0 0 8px;justify-content:center;--c:4;--r:4}
+#app.gframe>.board>.spx-ct>.spd:has(>.cgrid>span:nth-child(17)){--r:5}
+#app.gframe>.board>.spx-ct>.spd:has(>.cgrid>span:nth-child(21)){--r:6}
+#app.gframe>.board>.spx-ct>.spd:has(>.cgrid>span:nth-child(25)){--r:7}
+#app.gframe>.board>.spx-ct>.spd:has(>.cgrid>span:nth-child(29)){--c:5}
+#app.gframe .spx-ct .cgrid{grid-template-columns:repeat(var(--c),minmax(0,1fr));width:min(100%,calc((100cqh - 60px) * var(--c) / var(--r)));max-width:none;padding:10px;gap:6px;font-size:min(calc((100cqw - 40px) / var(--c) * .58),calc((100cqh - 80px) / var(--r) * .58))}
+#app.gframe>.board>.spx-ct>.spd:has(>.cnt-q){flex:1 1 auto;margin:0;padding:0 0 8px}
+#app.gframe .spx-ct .cnt-q{margin:auto 0}
+#app.gframe .spx-ct .qz-opts .opt{min-height:clamp(64px,15cqh,96px)}
+#app.gframe .spx-ct .qz-opts.emo .opt{min-height:clamp(84px,19cqh,128px)}
+#app.gframe .spx-ct .qz-opts.emo .opt .ot{font-size:clamp(40px,10cqh,60px)}
+/* oddc: the board is a square as big as the room under its line */
+#app.gframe>.board>.spx-oc>.spd{flex:1 1 auto;margin:0;padding:0 0 8px}
+#app.gframe .spx-oc .ocg{width:min(100%,calc(100cqh - 76px));margin:auto 0;padding:clamp(8px,2.4cqw,12px);gap:clamp(5px,1.8cqw,8px)}
+#app.gframe .spx-oc .ocg .cg.oc-l{font-size:min(calc((100cqh - 76px) / 9),calc(100cqw / 9))}
+#app.gframe .spx-oc .ocg .cg.oc-f{font-size:min(calc((100cqh - 76px) / 10),calc(100cqw / 10))}
+/* sudo: the grid takes what the keypad leaves; the numbers and «خلصت» at the bottom */
+#app.gframe>.board>.spx-su>.sudo{width:min(100%,calc(100cqh - 214px));margin:auto 0 0}
+#app.gframe .spx-su>.sudo .su{font-size:calc(min(100cqw,100cqh - 214px) / 4 * .42)}
+#app.gframe .spx-su>.sudo.s6 .su{font-size:calc(min(100cqw,100cqh - 214px) / 6 * .5)}
+#app.gframe>.board>.spx-su>.su-n{margin:6px 0 0}
+#app.gframe>.board>.spx-su>.supad{margin:auto 0 0;width:100%;max-width:none}
+#app.gframe>.board>.spx-su>.supad .btn{min-height:clamp(52px,11cqh,64px)}
+#app.gframe>.board>.spx-su>.btn.wide{margin:10px 0 8px}
+/* typing: the sentence in the middle, the field and «أرسل» at the bottom (by the keyboard) */
+#app.gframe>.board>.spx-ty>.tybox{margin:auto 0}
+#app.gframe>.board>.spx-ty>input.field{min-height:56px}
+#app.gframe>.board>.spx-ty>.btn.wide{margin:10px 0 8px}
+/* ---------- zones (fixed screen): farkle. The felt with the six dice takes the room, three over three, the dice grow
+   with it; the buttons stay at the bottom ---------- */
+#app.gframe>.board>.fk{flex:1 1 0;min-height:0}
+#app.gframe>.board>.fk>.fk-felt{flex:1 1 0;min-height:0;justify-content:center;container-type:size;
+  --fs:clamp(50px,min(calc((100cqw - 36px)/3),calc((100cqh - 80px)/2.3)),96px)}
+#app.gframe>.board>.fk>.fk-felt>.fk-row{max-width:calc(var(--fs)*3 + 40px);gap:14px 12px;min-height:var(--fs)}
+#app.gframe>.board>.fk>.fk-felt>.fk-row>.dice,#app.gframe>.board>.fk>.fk-felt>.fk-row>.fk-gh{width:var(--fs);height:var(--fs);border-radius:24%}
+#app.gframe>.board>.fk>.fk-felt>.fk-row>.dice{padding:calc(var(--fs)*.1)}
+#app.gframe>.board>.fk>.fk-felt>.fk-row>.dice svg{width:100%;height:100%}
+#app.gframe>.board>.fk>.acts{margin:0 0 6px}
+/* ---------- zones (fixed screen): حجرة ورقة مقص: the hands of the last round in the middle, your three hands at the bottom ---------- */
+/* the hands are the game, so they take their size from the room (.rps is a size container); the text stays as it is */
+#app.gframe>.board>.rps{flex:1 1 0;min-height:0;max-width:none;container-type:size;gap:8px}
+#app.gframe>.board>.rps>.rps-duel{margin:auto 0;padding:10px 10px 14px;--pw:min(100px,calc((100cqw - 56px) / 3),22cqh)}
+#app.gframe>.board>.rps>.rps-duel:has(.rps-p:nth-child(4)){--pw:min(84px,calc((100cqw - 64px) / 4),20cqh)}
+#app.gframe>.board>.rps>.rps-duel:has(.rps-p:nth-child(6)){--pw:min(76px,calc((100cqw - 64px) / 4),16cqh)}
+#app.gframe>.board>.rps>.rps-duel.two{--pw:min(128px,calc((100cqw - 90px) / 2),26cqh)}
+#app.gframe>.board>.rps .rps-row{gap:8px 10px}
+#app.gframe>.board>.rps .rps-p{width:var(--pw)}
+#app.gframe>.board>.rps .rps-p .rps-h{width:calc(var(--pw) - 12px);height:calc(var(--pw) - 12px);font-size:calc(var(--pw) * .5)}
+#app.gframe>.board>.rps>.rps-goal{margin:auto 0}
+#app.gframe>.board>.rps>.rps-duel~.rps-goal{margin:0}
+#app.gframe>.board>.rps>.rps-hist{order:1}
+#app.gframe>.board>.rps>.rps-pick{order:2;margin:0 0 10px}
+#app.gframe>.board>.rps .rpsb{max-width:none;height:clamp(136px,32cqh,190px);container-type:inline-size}
+#app.gframe>.board>.rps .rpsb .rps-h{width:min(80cqw,112px);height:min(80cqw,112px);font-size:min(46cqw,64px)}
+
+/* ---------- zones (fixed screen), the quiz board: the question card is never cut off ---------- */
+/* with many players the last answer and the streak bar can leave less room than the card and four 58px rows need, and the
+   card (overflow:hidden) used to shrink and hide the end of the question. Now the card and the last answer keep their
+   height and the answer rows give way instead: 58px while there is room, down to 40px when there is not (and the board gaps are 8px) */
+#app.gframe>.board>.qz{gap:8px}
+#app.gframe>.board>.qz>:is(.qz-card,.qz-rev){flex-shrink:0}
+#app.gframe>.board>.qz>.qz-opts{flex:0 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(40px,58px)}
+#app.gframe>.board>.qz>.qz-opts.emo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:minmax(64px,80px)}
+#app.gframe>.board>.qz>.qz-opts.opts .opt{min-height:0}
+/* six players or more: the points of the last question sit on one line (tighter chips), so the last answer stays two lines */
+#app.gframe>.board .qz>.qz-rev .qz-gns:has(>.qz-g:nth-child(6)){gap:2px}
+#app.gframe>.board .qz>.qz-rev .qz-gns:has(>.qz-g:nth-child(6))>.qz-g{gap:2px;padding:1px 3px 1px 1px}

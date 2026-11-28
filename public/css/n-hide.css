@@ -1,5 +1,5 @@
 /* «غميضة الحارة» (hide): the night map of the حارة. Uses css/kit-hara.css. Transform/opacity animations only, finite. */
-.hd-root{position:relative;width:calc(100% + 8px);margin:0 -4px;color:#F4F6FA;font-weight:700}
+.hd-root{position:relative;width:calc(100% + 8px);margin:0 -4px;color:#F4F6FA;font-weight:700;display:flex;flex-direction:column;height:100%;min-height:0}
 /* HUD: the 3 minutes, the searches left, the powers, the step's seconds */
 .hd-hud{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:16px 16px 0 0;background:#16223A;box-shadow:inset 0 -1px 0 rgba(255,255,255,.08)}
 .hd-clk{display:flex;align-items:center;gap:4px;padding:2px 10px 2px 4px;border-radius:14px;background:#0E1626;direction:ltr}
@@ -26,14 +26,15 @@
 .hd-bar.low i{background:#EC6158}.hd-bar.idle i{opacity:.35}
 html.lite .hd-bar i{transition:none}
 /* the stage: the map, the event card on top of it, the heartbeat under it */
-.hd-stage{position:relative;background:#2B3852;border-radius:0 0 16px 16px;overflow:hidden}
+/* the stage takes the room left between the HUD and the buttons, and the map shrinks to fit it (one screen, no scrolling) */
+.hd-stage{position:relative;flex:1 1 auto;min-height:120px;container-type:size;display:flex;justify-content:center;align-items:flex-start;background:#2B3852;border-radius:0 0 16px 16px;overflow:hidden}
 .hd-stage>.kh-banner,.hd-stage>.kh-card{position:absolute;z-index:2;top:8px;left:8px;right:8px;justify-content:flex-start}
 .hd-stage>.kh-card.got{background:#FFE1DE}.hd-stage>.kh-card.got>i{background:#EC6158}
 .hd-stage>.kh-card.h1>i{background:#E5484D}.hd-stage>.kh-card.h2>i{background:#F28C38}.hd-stage>.kh-card.h3>i{background:#3D8FD1}
 .hd-stage>.kh-card.ls.yes>i{background:#3FAE5C}.hd-stage>.kh-card.ls.no>i{background:#9FB3C8}
 .hd-stage>.kh-card.bark{background:#FFE9C7}
 .hd-stage>.kh-banner.mom{background:#B23A3A}.hd-stage>.kh-banner.count{background:#2D4763}.hd-stage>.kh-banner.go{background:#3FAE5C}
-.hd-map{position:relative;width:100%;aspect-ratio:360/500;background-size:100% 100%;background-color:#2B3852}
+.hd-map{position:relative;flex:none;width:min(100cqw,calc(100cqh * 360 / 500));aspect-ratio:360/500;background-size:100% 100%;background-color:#2B3852}
 .hd-map>svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
 .hd-map text{font-family:inherit;font-weight:800;text-anchor:middle}
 /* names on solid pills */
@@ -72,9 +73,8 @@ html.lite .hd-bar i{transition:none}
 @keyframes hd-beat{0%,100%{transform:scale(1)}15%{transform:scale(1.07)}30%{transform:scale(1)}45%{transform:scale(1.04)}}
 html.lite .hd-fx,html.lite .hd-beat,html.lite .hd-cnt{animation:none}
 @media (prefers-reduced-motion:reduce){.hd-fx,.hd-beat,.hd-cnt{animation:none}}
-/* the action dock stays reachable on short phones */
-.hd-dock{position:fixed;z-index:5;left:50%;bottom:0;transform:translateX(-50%);width:min(540px,100%);padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,transparent,var(--bg) 8px)}
-.hd-root{padding-bottom:6px}
+/* the action dock: the last row of the board, in the flow, so it never covers the map */
+.hd-dock{flex:none;padding:8px 4px 0}
 .hd-dock .big{margin:0}
 .hd-acts{display:flex;gap:8px}
 .hd-acts .big{flex:1;min-height:56px;font-size:18px;padding:10px 8px}
@@ -114,8 +114,6 @@ html.lite .hd-fx,html.lite .hd-beat,html.lite .hd-cnt{animation:none}
 .hd-st small{display:block;font-size:12px;font-weight:600;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hd-st.got>i{background:#EC6158}.hd-st.h1>i{background:#E5484D}.hd-st.h2>i{background:#F28C38}.hd-st.h3>i{background:#3D8FD1}
 .hd-st.mom>i{background:#B23A3A}.hd-st.bark>i,.hd-st.gr>i{background:#F0B429}.hd-st.ls.yes>i,.hd-st.go>i{background:#3FAE5C}.hd-st.tz>i{background:#FFE38A}
-.hd-todo{margin:3px 0 0;font-size:14.5px;font-weight:800;line-height:1.2;color:var(--mut)}
-.hd-todo.yt{font-size:15px;color:var(--ink)}
 .hd-role.beat{background:#EC6158;animation:hd-beat 1s 5}
 html.lite .hd-role.beat{animation:none}
 .cover .msg .hd-cv{font-size:17px}.cover .msg .hd-cv b{font-size:22px}

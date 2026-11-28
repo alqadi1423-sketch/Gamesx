@@ -294,7 +294,7 @@ function hdHud(d,me,near){const fin=d.win!=null,l=hdClock(d),run=(d.ph==='sk'||d
 function hdEvent(d,me){const e=d.ev,N=s=>pname(d.pl[s]);
   if(d.ph==='hide')return {i:'🙈',t:me===d.sk?'غمّض عيونك وعدّ للعشرة!':'العدّ بدأ! تخبّى قبل «عشرة»',x:`${N(d.sk)} الغمّاض هالجولة`,c:'count'};
   if(d.mo&&d.mk===d.ek)return {i:'🍲',t:'«العشا جاهز!» الأم تنادي',x:'آخر الوقت، الخطوات أقصر',c:'mom'};
-  if(d.bk>=0&&d.ph==='rn')return {i:'🐕',t:'الكلب ينبح!',x:`في «${HDZ[d.bk].n}»: الغمّاض قريب منه`,c:'bark'};
+  if(d.bk>=0&&d.ph==='rn')return {i:'🐕',t:`الكلب ينبح في «${HDZ[d.bk].n}»!`,x:`في «${HDZ[d.bk].n}»: الغمّاض قريب منه`,c:'bark'};
   if(d.lq>=0&&d.lk===d.ek+1)return {i:'👂',t:`${d.lr?'فيه أحد':'ما فيه أحد'} في «${HDZ[d.lq].n}»`,x:`${N(d.sk)} تسمّع`,c:'ls '+(d.lr?'yes':'no')};
   if(!e)return {i:'🔦',t:'خلص العدّ! التفتيش بدأ',x:`${d.N} فتشات و3 دقايق`,c:'go'};
   let i='🔦',t='',x='',c='h'+e.h;
@@ -332,12 +332,9 @@ GAMES.hide={name:'غميضة الحارة',cat:'party',lbc:'#C0612B',minP:3,team
   points:d=>d.pl.map((_,s)=>{const x=d.pd[s],st=d.hs[s];const ic=s===d.sk?'👀':st==='c'||st==='g'?'😵':st==='s'?'🏠':st==='x'?'':'🙈';return (ic+(x?' '+(x>0?'+'+x:'−'+(-x)):'')).trim();}),
   winText:d=>d.win==='d'?'انتهت الجولة':d.win===d.sk?`${nm(d,d.sk)} لقاهم كلهم! 👀`:d.pl.length>=4?'فاز فريق المتخبّين! 🙈':`فاز ${(d.wins||[d.win]).map(s=>nm(d,s)).join(' و')}! 🙈`,
   winExtra:d=>`${d.why?d.why+' • ':''}`+d.pl.map((_,s)=>{const x=(d.dsc||d.pd)[s]||0;return `${nm(d,s)} ${x>0?'+'+x:x<0?'−'+(-x):'0'}`;}).join('، '),
-  status(d,ctx){const v=ctx.v,me=v!=null&&v>=0&&v<d.pl.length?v:-1,iSk=me===d.sk,e=hdEvent(d,me),hidden=me>=0&&!iSk&&d.hs[me]==='h';
-    let todo='';
-    if(d.ph==='hide')todo=iSk?'عيونك مسكّرة… الكل يتخبّى':ctx.my?(d.tk[v]>=0?'المكان مأخوذ، اختر غيره':'اختر مخباك من الخريطة'):'الكل يتخبّى…';
-    else if(d.ph==='sk')todo=iSk&&ctx.my?'دورك: فتّش مكان، احرس البيت، أو نوّر جهة':`${pname(d.pl[d.sk])} يدوّر بالسر 👀`;
-    else if(d.ph==='rn')todo=ctx.my&&hidden?'تبقى، تتسلّل، ولا تركض للبيت؟':iSk?'اخترت… ننتظرهم يقررون':'المتخبّين يقررون…';
-    return `<div class="hd-st ${e.c}"><i>${e.i}</i><span><b>${e.t}</b>${e.x?`<small>${e.x}</small>`:''}</span></div>`+(todo?`<p class="hd-todo ${ctx.my?'yt':''}">${todo}</p>`:'');},
+  // only the event's title: what to do now is on the buttons under the map, and who seeks is the 👀 in the strip
+  status(d,ctx){const v=ctx.v,me=v!=null&&v>=0&&v<d.pl.length?v:-1,e=hdEvent(d,me);
+    return `<div class="hd-st ${e.c}"><i>${e.i}</i><span><b>${e.t}</b></span></div>`;},
   render(d,ctx){const v=ctx.v,me=v!=null&&v>=0&&v<d.pl.length?v:-1,fin=d.win!=null,iSk=me===d.sk;
     const key=d.gid+':'+d.ph+':'+d.rd+':'+d.n+':'+me;if(S.hdKey!==key){S.hdKey=key;S.hdSel=-1;S.hdM='';S.hdZ=-1;}
     let sel=Number.isInteger(S.hdSel)?S.hdSel:-1,mode=S.hdM||'',zsel=Number.isInteger(S.hdZ)?S.hdZ:-1;

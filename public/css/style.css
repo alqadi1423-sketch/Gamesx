@@ -952,27 +952,67 @@ body.rxon #app.gframe{padding-bottom:calc(6px + var(--rxh))}
 #app.gframe>.top .ib{width:38px;height:38px;font-size:17px;border-radius:12px}
 #app.gframe>.top h1{font-size:19px}
 #app.gframe>.err,#app.gframe>.updb,#app.gframe>.panel{flex:none;margin-block:0 6px}
-#app.gframe>.players{flex:none;padding-top:11px;margin-top:-8px;margin-bottom:0}
-#app.gframe .pt{height:40px;gap:6px;padding:0 8px}
-#app.gframe .pt i{width:26px;height:26px}
-#app.gframe .pt i svg{width:15px;height:15px}
-#app.gframe .pt span{font-size:13px}
-#app.gframe .pt em{font-size:11.5px}
-#app.gframe .players.four .pt,#app.gframe .players.many .pt{height:56px;padding-top:6px}
-#app.gframe .players.many .pt{flex:1 1 0}
-#app.gframe .players.four .pt i,#app.gframe .players.many .pt i{width:22px;height:22px}
-#app.gframe>.tstrip{flex:none;margin-bottom:4px}
-#app.gframe>.status{flex:none;height:46px;margin-bottom:6px;padding-block:2px 4px}
-#app.gframe>.status .st-main{font-size:15.5px;-webkit-line-clamp:1}
-#app.gframe>.status .st-sub{font-size:11.5px}
-#app.gframe>.status .yt,#app.gframe>.status .w{font-size:16.5px}
-#app.gframe>.status:has(.gone){height:auto;min-height:46px}
-#app.gframe>.status .kh-st{width:40px;height:46px}
-#app.gframe>.status .kh-st~.st-sub,#app.gframe>.status .kh-st~.st-main,#app.gframe>.status .kh-st~.st-er{margin-inline-end:40px;max-width:calc(100% - 40px)}
-#app.gframe>.board{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+/* the players strip (owner approved 2026-11-28): one slim rail; the one whose turn it is fills with their colour and shows
+   the name, the others show their kid and score (from 4 players the name only on the active one; from 5 the score is a tag) */
+#app.gframe>.players{gap:3px;padding:3px;margin:0 0 6px;height:auto;border-radius:14px;background:var(--surface);box-shadow:var(--e1);overflow:hidden}
+#app.gframe .players .pt,#app.gframe .players.four .pt,#app.gframe .players.many .pt{flex:1 1 0;min-width:0;height:36px;flex-direction:row;justify-content:center;align-items:center;gap:6px;padding:0 6px;border-radius:11px;background:none;box-shadow:none;transform:none;transition:flex-grow var(--t2) var(--ease),background var(--t2)}
+#app.gframe .players .pt i,#app.gframe .players.four .pt i,#app.gframe .players.many .pt i{position:relative;width:26px;height:26px}
+#app.gframe .players .pt i svg{width:15px;height:15px}
+#app.gframe .players .pt .tx{flex-direction:row;align-items:baseline;gap:5px;min-width:0;max-width:none}
+#app.gframe .players .pt span{font-size:13.5px}
+#app.gframe .players .pt em{font-size:14px;font-weight:900}
+#app.gframe .players .pt::after{display:none}
+#app.gframe .players .pt+.pt{box-shadow:none}
+/* 4 players or more: the others show their kid and score; the one whose turn it is also shows the name */
+#app.gframe .players.four .pt:not(.on):not(.won) span,#app.gframe .players.many .pt:not(.on):not(.won) span{display:none}
+#app.gframe .players.four .pt,#app.gframe .players.many .pt{gap:3px;padding:0 3px}
+/* the unit next to a number («7 ورق») shows on the active player only: the others keep room for their name */
+#app.gframe .players .pt:not(.on):not(.won) em small{display:none}
+#app.gframe .players .pt em small{font-size:.85em}
+#app.gframe .players .pt.on,#app.gframe .players .pt.won{flex:2.2 1 0;background:var(--c);color:#fff}
+#app.gframe .players.four .pt.on,#app.gframe .players.many .pt.on,#app.gframe .players.four .pt.won,#app.gframe .players.many .pt.won{flex:0 0 auto;padding:0 10px}
+#app.gframe .players .pt.on span,#app.gframe .players .pt.on em,#app.gframe .players .pt.won span,#app.gframe .players .pt.won em{color:#fff}
+#app.gframe .players .pt.on i{box-shadow:0 0 0 2px #fff}
+#app.gframe .players .pt.won{background:var(--gold)}
+#app.gframe .players .pt.done i::after{content:'';position:absolute;inset-inline-end:-3px;bottom:-2px;width:11px;height:11px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 2px var(--surface)}
+#app.gframe .players .pt i b{top:-5px;left:auto;inset-inline-end:-7px;min-width:15px;height:15px;line-height:15px;font-size:9.5px;padding:0 3px}
+#app.gframe .players:not(.four):not(.many) .pt.on,#app.gframe .players:not(.four):not(.many) .pt.won{flex:1.15 1 0}
+/* 5 players or more: the score sits as a small tag on the kid */
+#app.gframe .players.many .pt:not(.on):not(.won) .tx{position:absolute;bottom:0;inset-inline-end:calc(50% - 19px)}
+#app.gframe .players.many .pt:not(.on):not(.won) em{display:block;min-width:14px;height:14px;padding:0 3px;border-radius:7px;background:var(--surface);box-shadow:0 0 0 1.5px var(--c);font-size:10px;line-height:14px;text-align:center}
+#app.gframe .players.many .pt:not(.on):not(.won) i{margin-top:-4px}
+#app.gframe .players.many .pt{padding:0}
+#app.gframe>.players.many{padding-inline:9px}
+#app.gframe .players .pt.on.me{animation:pt-me 1.6s var(--ease) infinite alternate}
+@keyframes pt-me{to{filter:brightness(1.12)}}
+/* the status card: one line that says only what the strip does not (dropTurn in core.js): what to do now at the start,
+   what just happened as a small pill at the end. With nothing left to say it is not drawn */
+/* no status card (the owner, 2026-11-28): its parts sit where they belong (core.js gameParts) */
+#app.gframe>.top h1:has(.gnow){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;font-size:17px;line-height:1.15}
+#app.gframe .gtt{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app.gframe .gnow{max-width:100%;font-size:12.5px;font-weight:700;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+#app.gframe .gnow .yt,#app.gframe .gnow .w{font-size:inherit}
+#app.gframe .st-side,#app.gframe .gnow .chside{display:inline-block;padding:0 6px;border-radius:99px;background:var(--surface-2);color:var(--ink);box-shadow:none;font-size:11.5px;font-weight:800;line-height:17px}
+#app.gframe>.gtb{flex:none;height:3px;margin:-3px 16px 3px;border-radius:3px}
+#app.gframe .gnow.gnews{font-weight:600}
+#app.gframe>.gnote{flex:none;margin:0 0 6px;padding:5px 10px;border-radius:12px;background:var(--surface);box-shadow:var(--e1);font-size:13px;font-weight:700;text-align:center}
+#app.gframe>.gnote small{font-size:inherit;color:var(--mut)}
+#app.gframe>.gnote .sm{min-height:30px;padding:0 10px;font-size:13px}
+#app.gframe>.gwin{flex:none;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 10px;margin:0 0 6px;padding:5px 10px;border-radius:12px;background:var(--surface);box-shadow:0 0 0 2px var(--c),var(--e1);text-align:center}
+#app.gframe>.gwin .w{font-size:16px;margin:0}
+#app.gframe>.gwin small{font-size:12px;color:var(--mut)}
+#app.gframe>.gwin .sm{min-height:34px}
+/* the strip's marks (picked ✓ / waiting …, bot) sit on the kid's corner, off the points */
+#app.gframe .players .pt .pk{top:1px;left:auto;right:auto;inset-inline-start:1px;width:13px;height:13px;font-size:9px;line-height:13px;box-shadow:0 0 0 1.5px var(--surface)}
+#app.gframe .players .pt .pk.ab{inset-inline-start:auto;inset-inline-end:1px}
+/* a passing message in a game shows at the top, over the strip, never over the board's buttons */
+body:has(#app.gframe) .toast{top:calc(58px + env(safe-area-inset-top));bottom:auto}
+/* the play area is a column of zones: the shared surface (table, board, question, dice) takes the room it needs in the
+   middle, and what is yours (hand, pieces, buttons) sits at the bottom, where the thumb reaches. A game opts in by giving
+   its surface flex:1 (and container-type:size to size its pieces with cqw/cqh); text never grows, the pieces do. */
+#app.gframe>.board{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
 #app.gframe .gcode{flex:none;height:32px;padding:0 9px;border-radius:10px;border:0;background:var(--surface);box-shadow:var(--e1);color:var(--ink);font:800 14px/32px monospace;letter-spacing:1.5px;font-family:inherit}
 #app.gfit>.board{display:flex;flex-direction:column;align-items:stretch;overflow:hidden}
-body.rxon .hd-dock,body.rxon .tq-dock{bottom:var(--rxh)}
 body.rxon .toast{bottom:calc(14px + var(--rxh))}
 body.rxon .chatpop{top:auto;bottom:calc(8px + var(--rxh));left:max(14px,calc(50% - 256px));transform:none;animation:popup .22s var(--ease)}
 @keyframes popup{from{opacity:0;transform:translateY(12px)}}
@@ -999,16 +1039,28 @@ body.rxon .chatpop{top:auto;bottom:calc(8px + var(--rxh));left:max(14px,calc(50%
 .tlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .tlist .mem{padding:3px 3px 3px 10px}
 .tlist .tmc{width:30px;height:30px;font-size:15px;border-radius:10px}
-.pt i .tmb{position:absolute;bottom:-5px;right:-7px;width:18px;height:18px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-size:11px;line-height:1;text-decoration:none;box-shadow:0 0 0 2px var(--tc,var(--edge))}
-.players.teams .pt{border-bottom:3px solid var(--tc)}
-/* the compact tiles place the avatar's badges on the tile itself: the team badge goes to the top corner, the picked mark under it */
-.players.four .pt i .tmb,.players.many .pt i .tmb{top:4px;left:4px;bottom:auto;right:auto;width:17px;height:17px;font-size:10px}
-.players.teams.four .pt .pk,.players.teams.many .pt .pk{top:24px;left:4px}
-.tstrip{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:0 0 8px}
-.tstrip span{display:inline-flex;align-items:center;gap:6px;padding:3px 12px 3px 4px;border-radius:99px;background:var(--surface);color:var(--ink);font-weight:800;font-size:13.5px;box-shadow:inset 0 0 0 2px var(--c),var(--e1)}
-.tstrip span i{width:22px;height:22px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;font-style:normal;font-size:13px}
-.tstrip span b{min-width:22px;padding:0 6px;border-radius:99px;background:var(--c);color:#fff;font-size:12.5px;line-height:20px;text-align:center}
-.tstrip span.won{background:var(--c);color:#fff;box-shadow:0 0 0 2px var(--gold),var(--e2)}.tstrip span.won b{background:rgba(255,255,255,.25)}
+/* teams are colours (core.js TEAMS): a colour dot to pick one, and in the game the players of a team sit together on a
+   band of its colour, with the team's total at its end. No names, no emblems */
+.tmdot{display:block;width:20px;height:20px;border-radius:50%;background:var(--c)}
+.tlist .tmc .tmdot{width:15px;height:15px}
+.tmleg .tmdot{width:16px;height:16px}
+.players.teams{gap:4px}
+.ptg{display:flex;flex:var(--k) 1 0;min-width:0;gap:2px;padding:2px;border-radius:12px;background:var(--surface-2);background:color-mix(in srgb,var(--tc) 15%,var(--surface))}
+.ptg.now{box-shadow:inset 0 0 0 1.5px var(--tc)}
+.ptg.won{box-shadow:0 0 0 2px var(--gold)}
+.ptg-t{flex:none;align-self:center;min-width:24px;height:22px;padding:0 6px;margin-inline:2px;border-radius:99px;background:var(--tc);color:#fff;font-size:12.5px;font-weight:900;line-height:22px;text-align:center}
+#app.gframe>.players.teams{justify-content:space-between}
+#app.gframe .players.teams .ptg{flex:0 1 auto;overflow:hidden}
+#app.gframe .players.teams .ptg.now{flex:0 1 auto}
+#app.gframe .players.teams .ptg .pt.on:not(:has(span)),#app.gframe .players.teams .ptg .pt.won:not(:has(span)){flex:0 0 auto;padding:0 16px}
+#app.gframe .players.teams .ptg .pt{height:34px;flex:0 0 auto;padding:0 5px}
+#app.gframe .players.teams .ptg .pt.on,#app.gframe .players.teams .ptg .pt.won{flex:1 1 auto;min-width:0;padding:0 8px}
+#app.gframe .players.teams:not(.four):not(.many) .ptg{flex:1 1 0}
+#app.gframe .players.teams:not(.four):not(.many) .ptg .pt{flex:1 1 0;min-width:0}
+#app.gframe .players.teams.many .ptg .pt:not(.on):not(.won){flex:0 0 29px;padding:0}
+#app.gframe .players.teams.many .ptg{gap:0}
+#app.gframe .players.teams.many .pt.on em small,#app.gframe .players.teams.many .pt.won em small{display:none}
+#app.gframe .players.teams.many .ptg .pt.on{padding:0 6px}
 .cover .cv-tm{margin:0 0 4px;padding:3px 12px;border-radius:99px;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 2px var(--tc);font-weight:800}
 .rules.tmrules{margin-top:10px}.rules.tmrules p{padding-inline-start:12px}.rules.tmrules p::before{content:none}
 .newb.upg{background:linear-gradient(#9A6BD8,#7445B8);font-size:9.5px}
@@ -1034,7 +1086,7 @@ body.rxon .chatpop{top:auto;bottom:calc(8px + var(--rxh));left:max(14px,calc(50%
 }
 /* reduced motion: no loops, shakes or slides; what carries a message (reactions, turn banner, toasts, damage) just fades */
 @media (prefers-reduced-motion:reduce){
- *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important;transition-property:none!important;scroll-behavior:auto!important}
  .floatrx,.ytb,.dmg,.toast{animation-name:rmfade!important;animation-timing-function:linear!important}
  .floatrx{animation-duration:1.8s!important}.ytb{animation-duration:1.7s!important}.toast{animation-duration:2s!important}.dmg{animation-duration:1.3s!important;transform:translate(-50%,-20px)}
  .cupb{transition-duration:400ms!important}

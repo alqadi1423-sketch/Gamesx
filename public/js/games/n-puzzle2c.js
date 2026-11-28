@@ -162,7 +162,7 @@ GAMES.u_kakuro=u2Game({name:'كاكورو',cls:'kk',lbc:'#2E5E8C',
   drag(kind,c,pz,st){if(kind!=='down'||c.i<0||pz.k[c.i]!=='.')return false;st.cur=c.i;return 'r';},
   view(pz,w,st){const W=pz.w,cl={};for(const [i,a,dn] of pz.x)cl[i]=[a,dn];const bad=kkBad(pz,w.v);
     return u2Grid('kk',W,pz.h,i=>{if(pz.k[i]==='#'){const x=cl[i];return [x?'bk cl':'bk',x?`${x[0]?`<sup>${x[0]}</sup>`:''}${x[1]?`<sub>${x[1]}</sub>`:''}`:''];}
-      return [`${st.cur===i?'cur':''} ${bad.has(i)?'bad':''}`,w.v[i]!=='0'?`<b>${w.v[i]}</b>`:u2Notes(w.m[i],9)];})+u2Pad(9,st,5);}});
+      return [`${st.cur===i?'cur':''} ${bad.has(i)?'bad':''}`,w.v[i]!=='0'?`<b>${w.v[i]}</b>`:u2Notes(w.m[i],9)];})+u2Pad(9,st,6);}});
 HELP.u_kakuro='مثل الكلمات المتقاطعة بس بالأرقام. الكل ياخذ نفس اللغز بنفس الوقت. عبّ كل خانة بيضا برقم من 1 لين 9. كل سلسلة خانات بيضا ورا بعض (أفقية أو عمودية) قبلها خانة غامقة فيها رقم: الرقم فوق الخط القطري مجموع السلسلة الأفقية اللي على يمينها، والرقم تحت الخط مجموع السلسلة العمودية اللي تحتها. وما يتكرر رقم بنفس السلسلة. المس خانة وبعدين رقم، و«ملاحظات» للاحتمالات. التكرار والمجموع الغلط يصيرون أحمر. أول ما تكمل صح تنرسل لحالها. المستويات 5×5 و6×6 و8×8. كل جولة: اللي حلها نقطة والأسرع نقطتين، والأكثر نقاط يفوز (والتعادل يكسره الأقل وقت). ومع الفرق تنجمع نقاط الفريق.';
 
 const NL_COL=['#EC6158','#3C9BD9','#3FAE5C','#E9A21F','#8E6BCB','#F07A3A','#E066A3','#1FA59C','#8A6E4B','#5E7690'];
@@ -196,13 +196,12 @@ GAMES.u_link=u2Game({name:'وصّل الأرقام',cls:'nl',lbc:'#2C8A86',
     const r0=Math.floor(head/n),c0=head%n,r1=Math.floor(i/n),c1=i%n;if(r0===r1||c0===c1){const step=r0===r1?(c1>c0?1:-1):(r1>r0?n:-n);let x=head;while(x!==i){x+=step;if(!nlTo(pz,st,x))break;ch=true;}}
     return ch?'r':false;},
   view(pz,w){const n=pz.n,U=10,L=nlLetters(pz),X=i=>(i%n+.5)*U,Y=i=>(Math.floor(i/n)+.5)*U;let s='';
-    const used=new Set();w.p.forEach(p=>p.forEach(i=>used.add(i)));
     w.p.forEach((p,k)=>{if(p.length>1)s+=`<polyline class="pl" points="${p.map(i=>X(i)+','+Y(i)).join(' ')}" style="stroke:${NL_COL[k]}"/>`;});
     let tint='';w.p.forEach((p,k)=>p.forEach(i=>{tint+=`<rect x="${i%n*U}" y="${Math.floor(i/n)*U}" width="${U}" height="${U}" fill="${NL_COL[k]}" opacity=".16"/>`;}));
     let dots='';for(let i=0;i<n*n;i++){const k=L.indexOf(pz.g[i]);if(k<0)continue;dots+=`<circle cx="${X(i)}" cy="${Y(i)}" r="${U*.36}" fill="${NL_COL[k]}" class="${nlDone(pz,w.p[k],k)?'dn':''}"/><text x="${X(i)}" y="${Y(i)+U*.15}">${k+1}</text>`;}
     let gl='';for(let k=1;k<n;k++)gl+=`M${k*U} 0V${n*U}M0 ${k*U}H${n*U}`;
     const done=w.p.filter((p,k)=>nlDone(pz,p,k)).length;
-    return `<div class="u2nlw"><svg class="u2nl" id="u2g-nl" data-ud="nl" data-w="${n}" data-h="${n}" viewBox="0 0 ${n*U} ${n*U}">${tint}<path class="gl" d="${gl}"/>${s}${dots}</svg></div><p class="note u2n">وصّلت ${done} من ${L.length} • الخانات ${used.size} من ${n*n}</p>`;}});
+    return `<div class="u2nlw"><svg class="u2nl" id="u2g-nl" data-ud="nl" data-w="${n}" data-h="${n}" viewBox="0 0 ${n*U} ${n*U}">${tint}<path class="gl" d="${gl}"/>${s}${dots}</svg></div><p class="note u2n">وصّلت ${done} من ${L.length}</p>`;}});
 HELP.u_link='الكل ياخذ نفس اللوحة بنفس الوقت. فيها أزواج دواير ملونة بأرقام. اسحب إصبعك من دايرة لين الدايرة اللي نفس رقمها عشان ترسم خط بينهم من خانة لخانة (مو بالقطري). الخطوط ما تتقاطع ولا تمر على دايرة ثانية، ولازم في الآخر كل خانات اللوحة تكون مليانة بالخطوط. تقدر تكمل خط من نصه، ولو مرّيت على خط ثاني ينقطع. أول ما تكمل صح تنرسل لحالها. المستويات 5×5 و6×6 و7×7. كل جولة: اللي حلها نقطة والأسرع نقطتين، والأكثر نقاط يفوز (والتعادل يكسره الأقل وقت). ومع الفرق تنجمع نقاط الفريق.';
 
 // the edge nearest to a point of the board (x,y in cell units from the top left dot), or -1 when it is far from all

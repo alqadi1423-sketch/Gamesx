@@ -101,21 +101,21 @@ GAMES.b_mancala={...B2TEAM,name:'المنقلة',cat:'board',lbc:'#8A5A2B',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#3F7D5A"/><rect x="8" y="22" width="84" height="56" rx="26" fill="#B47A43"/><rect x="8" y="22" width="84" height="56" rx="26" fill="none" stroke="#7A4A22" stroke-width="3"/>${[0,1,2].map(c=>[0,1].map(r=>`<ellipse cx="${30+c*20}" cy="${39+r*22}" rx="8.5" ry="8" fill="#6E4120"/>`).join('')).join('')}${[[28,38],[32,41],[50,60],[47,57],[53,62],[70,38],[68,42],[72,40]].map(([x,y],k)=>`<circle cx="${x}" cy="${y}" r="2.6" fill="${['#F2E6C9','#E7C86F','#C8D9E8'][k%3]}"/>`).join('')}</svg>`,
   init:()=>({p:Array(12).fill(4),kp:[0,0],sd:0,tr:[0,0],quiet:0,hist:[],lm:null,got:[],cp:[],mvn:0,last:''}),
   onTimeout(d){return b2owDo(d,b2Rnd(b2owLegal(d.p,d.sd)));},
-  points:d=>d.pl.map((_,s)=>`${s%2?'فوق':'تحت'} ${d.kp[s%2]}`),
-  winText:d=>b2WinTxt(d,[0,1].map(sd=>`${d.pl.map((_,s)=>s).filter(s=>s%2===sd).map(s=>nm(d,s)).join(' و')} (${sd?'فوق':'تحت'})`),{half:'تعادل 24 و24',more:'جمع أكثر من 24',stuck:'الخصم ما يقدر يعطيه، وكل واحد أخذ اللي في جهته',loop:'اللعب صار يدور، وكل واحد أخذ اللي في جهته',d:'تعادل'}),
-  status:(d,ctx)=>b2Stat(d,ctx,['اللي تحت','اللي فوق'],b2owRow(d.p,1-d.sd)?'':'<br><small>جهة الخصم فاضية: لازم تعطيه حب</small>'),
+  points:d=>d.pl.map((_,s)=>`${s%2?'يمين':'يسار'} ${d.kp[s%2]}`),
+  winText:d=>b2WinTxt(d,[0,1].map(sd=>`${d.pl.map((_,s)=>s).filter(s=>s%2===sd).map(s=>nm(d,s)).join(' و')} (${sd?'يمين':'يسار'})`),{half:'تعادل 24 و24',more:'جمع أكثر من 24',stuck:'الخصم ما يقدر يعطيه، وكل واحد أخذ اللي في جهته',loop:'اللعب صار يدور، وكل واحد أخذ اللي في جهته',d:'تعادل'}),
+  status:(d,ctx)=>b2Stat(d,ctx,['اللي يسار','اللي يمين'],b2owRow(d.p,1-d.sd)?'':'<br><small>جهة الخصم فاضية: لازم تعطيه حب</small>'),
   render(d,ctx){const flip=b2Flip(d,ctx),my=ctx.my,lg=my?new Set(b2owLegal(d.p,d.sd)):new Set();
     const got=new Map((d.got||[]).map((j,k)=>[j,k]));const cp=new Set(d.cp||[]);
     const pit=i=>{const n=d.p[i],can=lg.has(i),k=got.get(i);let seeds='';for(let j=0;j<Math.min(n,14);j++){const [x,y]=B2SEED[j];seeds+=`<i class="sd c${(i*7+j)%4}" style="left:${x}%;top:${y}%"></i>`;}
       return `<${can?'button':'div'} class="owp ${can?'can':''} ${d.lm&&d.lm[0]===i?'lmf':''} ${cp.has(i)?'cpt':''}" ${can?`data-ga="pit" data-i="${i}"`:''}>${seeds}<b class="${k!=null?'got':''}"${k!=null?` data-k="c${d.mvn}" style="--dl:${Math.min(k*20,200)}ms"`:''}>${n}</b></${can?'button':'div'}>`;};
     const top=flip?[0,1,2,3,4,5].reverse():[6,7,8,9,10,11].reverse(),bot=flip?[6,7,8,9,10,11]:[0,1,2,3,4,5];
-    const tray=s=>`<div class="owt ${s?'t1':'t0'}"><b>${d.kp[s]}</b><small>${s?'فوق':'تحت'}</small></div>`;
+    const tray=s=>`<div class="owt ${s?'t1':'t0'}"><b>${d.kp[s]}</b><small>${s?'يمين':'يسار'}</small></div>`;
     return `<div class="b2ow bd-b2"><div class="owbd">${tray(flip?0:1)}<div class="owrw">${top.map(pit).join('')}${bot.map(pit).join('')}</div>${tray(flip?1:0)}</div></div>`;},
   click(a,i,d,ctx){if(!ctx.my)return;if(a==='pit'&&b2owLegal(d.p,d.sd).includes(i))act(b2owDo(d,i));},
   bot(d,s,lv){const ms=b2owLegal(d.p,d.sd);if(lv===1&&Math.random()<.3)return b2owDo(d,b2Rnd(ms));
     const m=b2Think({p:d.p,kp:d.kp,sd:d.sd,w:null},B2OWP,lv,{dep:[0,2,5,12],cap:[0,2000,20000,35000],ns:[0,14,4,.5]});return b2owDo(d,m!=null?m:b2Rnd(ms));},
   botDelay:()=>500+rnd(400)};
-HELP.b_mancala='المنقلة على قواعد «الأوارِه» المشهورة: لوحة صفين، كل صف 6 حفر وفي كل حفرة 4 حبات. صفك هو اللي قدامك. في دورك اختار حفرة من صفك فيها حب، وتوزع حبها حبة حبة على الحفر اللي بعدها عكس عقارب الساعة (وإذا كانت 12 حبة أو أكثر تتخطى الحفرة اللي بديت منها). إذا آخر حبة نزلت في صف الخصم وصار فيها 2 أو 3 تاخذها، وتاخذ معها اللي قبلها في صف الخصم إذا فيها 2 أو 3 بعد. ما يجوز تاخذ كل حب الخصم مرة وحدة: الحركة تنلعب بدون أخذ. وإذا صف الخصم فاضي لازم تلعب حركة توصّل له حب، وإذا ما تقدر تخلص اللعبة وتاخذ الحب اللي في جهتك. أول واحد يجمع أكثر من 24 حبة يفوز، و24 و24 تعادل. إذا صار اللعب يدور بدون أخذ، كل واحد ياخذ اللي في جهته والأكثر يفوز. إذا أكثر من لاعبين: فريقين (تحت وفوق) وأعضاء الفريق يتناوبون على الحركات.';
+HELP.b_mancala='المنقلة على قواعد «الأوارِه» المشهورة: اللوحة قائمة بالطول: عمودين، كل عمود 6 حفر وفي كل حفرة 4 حبات. عمودك هو اللي في جهتك (اليمين أو اليسار). في دورك اختار حفرة من عمودك فيها حب، وتوزع حبها حبة حبة على الحفر اللي بعدها عكس عقارب الساعة (وإذا كانت 12 حبة أو أكثر تتخطى الحفرة اللي بديت منها). إذا آخر حبة نزلت في عمود الخصم وصار فيها 2 أو 3 تاخذها، وتاخذ معها اللي قبلها في عمود الخصم إذا فيها 2 أو 3 بعد. ما يجوز تاخذ كل حب الخصم مرة وحدة: الحركة تنلعب بدون أخذ. وإذا عمود الخصم فاضي لازم تلعب حركة توصّل له حب، وإذا ما تقدر تخلص اللعبة وتاخذ الحب اللي في جهتك. أول واحد يجمع أكثر من 24 حبة يفوز، و24 و24 تعادل. إذا صار اللعب يدور بدون أخذ، كل واحد ياخذ اللي في جهته والأكثر يفوز. إذا أكثر من لاعبين: فريقين (يمين ويسار) وأعضاء الفريق يتناوبون على الحركات.';
 
 /* ================= التسعة: nine men's morris ================= */
 // 24 points: ring r (0 outer) and place k (0..7 clockwise from the top-left corner); odd k are the mid points
@@ -160,7 +160,7 @@ GAMES.b_morris9={...B2TEAM,name:'التسعة',cat:'board',lbc:'#6B4E2E',
   onTimeout(d){if(d.rm)return b2m9Take(d,b2Rnd(b2m9Rm(d.b,1-d.sd)));return b2m9Do(d,b2Rnd(b2m9Moves(d.b,d.sd,d.hand)));},
   points:d=>d.pl.map((_,s)=>`${s%2?'⚫':'⚪'} ${b2m9Cnt(d.b,s%2)+d.hand[s%2]}`),
   winText:d=>b2WinTxt(d,B2M9N,{two:'الخصم بقى عنده حجرين',block:'الخصم انحبس وما عنده حركة',q:'تعادل: 50 حركة لكل واحد بدون خط',rep:'تعادل: نفس الوضع تكرر 3 مرات'}),
-  status(d,ctx){const s=d.sd;const t=d.rm?'شيل حجر من الخصم':d.hand[s]?`حط حجر (باقي ${d.hand[s]})`:b2m9Cnt(d.b,s)===3?'عندك 3 حجار: تطير لأي مكان':'حرّك حجر';return b2Stat(d,ctx,B2M9N,'• '+t);},
+  status(d,ctx){const s=d.sd;const t=d.rm?'شيل حجر من الخصم':d.hand[s]?'حط حجر':b2m9Cnt(d.b,s)===3?'عندك 3 حجار: تطير لأي مكان':'حرّك حجر';return b2Stat(d,ctx,B2M9N,'• '+t);},
   render(d,ctx){const my=ctx.my,s=d.sd,c=String(s),flip=b2Flip(d,ctx);const P=b2Sel(d);const st=my&&!d.rm?b2m9Steps(d.b,s,d.hand):[];
     const rm=my&&d.rm?new Set(b2m9Rm(d.b,1-s)):new Set();const mv=new Set(st.filter(x=>x[0]>=0).map(x=>x[0]));
     const to=new Set(st.filter(x=>x[0]===(P?P.f:-1)).map(x=>x[1]));const pts=[];
@@ -328,7 +328,7 @@ GAMES.b_seega={...B2TEAM,name:'السيجة',cat:'board',lbc:'#9B6A2F',
     if(d.ch>=0)return b2sgDo(d,{stop:1});const ms=b2sgMoves(d.b,d.sd,-1);return ms.length?b2sgDo(d,b2Rnd(ms)):b2sgAfter(d,1-d.sd,false);},
   points:d=>d.pl.map((_,s)=>`${s%2?'⚫':'⚪'} ${b2sgCnt(d.b,s%2)+d.hand[s%2]}`),
   winText:d=>b2WinTxt(d,B2M9N,{all:'أكل كل حجار الخصم',more:'عنده حجار أكثر لما وقف الأكل',eq:'تعادل: الحجار متساوية'}),
-  status(d,ctx){const t=d.ph==='place'?`• حط حجر ${d.pp?'ثاني':'(حجرين بالدور)'}، الوسط يبقى فاضي`:d.ch>=0?'• كمّل الأكل بنفس الحجر أو اضغط خلاص':'• حرّك حجر مربع واحد';return b2Stat(d,ctx,B2M9N,t);},
+  status(d,ctx){const t=d.ph==='place'?`• حط حجر ${d.pp?'ثاني':'(حجرين بالدور)'}`:d.ch>=0?'• كمّل الأكل بنفس الحجر أو اضغط خلاص':'• حرّك حجر مربع واحد';return b2Stat(d,ctx,B2M9N,t);},
   render(d,ctx){const my=ctx.my,s=d.sd,flip=b2Flip(d,ctx),P=b2Sel(d);const place=d.ph==='place';
     const ms=my&&!place?b2sgMoves(d.b,s,d.ch):[];const f=d.ch>=0?d.ch:P?P.f:-1;const mv=new Set(ms.map(m=>m.f));const to=new Set(ms.filter(m=>m.f===f).map(m=>m.t));
     const pts=B2SGXY.map(([x,y],i)=>{const v=d.b[i];const tap=my&&(place?v==='.'&&i!==12:mv.has(i)||to.has(i));

@@ -52,7 +52,7 @@ function c2Win(tk,T,str,suit){suit=suit||c2Su0;str=str||c2r;let w=0;
 function c2Put(d,c,win,after){const h=d.ah,H=d.H,hands=[...d.hands];hands[h]=c2Rm(hands[h],c);let nd={...d,hands,tk:d.tk+c,pd:d.pd+c};
   const tk=cardsOf(nd.tk);if(tk.length<H){const nx=(h+1)%H;return {...nd,ah:nx,turn:nd.ctl[nx]};}
   const w=(d.tl+win(nd,tk))%H,tw=[...d.tw];tw[w]++;
-  nd={...nd,tw,tl:w,ah:w,tk:'',lt:{c:tk,f:d.tl,w},tlog:d.tlog+w,turn:nd.ctl[w],last:`${c2Name(d,w)} أكل اللمّة`};
+  nd={...nd,tw,tl:w,ah:w,tk:'',lt:{c:tk,f:d.tl,w},tlog:d.tlog+w,turn:nd.ctl[w],last:''};
   return after(nd,w,tk);}
 // which suits each hand has shown out of, read from the tricks on the table (what every player at the table saw)
 function c2Voids(d,suit){suit=suit||c2Su0;const H=d.H,vd=[...Array(H)].map(()=>({})),pd=cardsOf(d.pd),lg=d.tlog||'';
@@ -78,7 +78,8 @@ function c2Hand(d,me,L,can,sel){const hc=cardsOf(d.hands[me]),ids=handIds(hc,'c2
 const c2Backs=(n,msg)=>`<div class="bhand c2hand">${Array(n).fill('<div class="bcard">'+cardHTML('??')+'</div>').join('')}</div><p class="note" style="text-align:center">${msg||'تتفرج هالجولة'}</p>`;
 // the hand drawn at the bottom for viewer v: the one playing now when it is his, else his first; a spectator sees seat 0's side face down
 function c2Me(d,v){const mine=c2Mine(d,v);return {mine,me:mine.includes(d.ah)?d.ah:mine.length?mine[0]:Math.max(0,v)%d.H,watch:!mine.length};}
-const c2Head=(d,me,mid)=>`<div class="bsc c2sc"><span class="t0 ${me%2===0?'us':''}"><i>${me%2===0?'لنا':'لهم'}</i><b>${d.sc[0]}</b></span><span class="bmode">${mid}</span><span class="t1 ${me%2===1?'us':''}"><i>${me%2===1?'لنا':'لهم'}</i><b>${d.sc[1]}</b></span></div>`;
+// the team scores are in the players strip, so the bar keeps only the trump or the bid
+const c2Head=(d,me,mid)=>c2HeadMid(mid);
 const c2Btns=(xs,ga)=>`<div class="row bopts c2opts">${xs.map(([i,t,cls])=>`<button class="btn ${cls||''}" data-ga="${ga}" data-i="${i}">${t}</button>`).join('')}</div>`;
 
 /* ---------- the bot for games where tricks are wanted: counts the cards, plays with its partner, keeps its trumps ----------
@@ -445,11 +446,11 @@ GAMES.c_hearts=c2IndGame({name:'القلوب',lbc:'#B23A5A',
   winText:d=>d.win!=null?`فاز ${d.wt!=null&&d.team?'فريق '+c2TeamName(d,d.wt):(d.wins||[d.win]).map(s=>nm(d,s)).join(' و')} بأقل نقاط`:null,
   onTimeout(d){if(d.ph==='sum')return c2htNext(d);if(d.ph==='pass')return c2htPass(d,cardsOf(d.hands[d.ah]).slice(-3));const L=c2htLegal(d,d.ah);return c2htPlay(d,L[rnd(L.length)]);},
   status(d,ctx){const me=!ctx.local&&d.turn===ctx.v;let s=d.last?`<small>${d.last}</small><br>`:'';const who=me?'<b class="yt">دورك</b>':`دور ${nameTag(d,d.turn)}`;
-    if(d.ph==='pass')return s+`${who}: اختر 3 أوراق (${c2htDir(d.H,d.off)})`;if(d.ph==='play')return s+who+(!d.tlog.length&&!d.tk?' <small>• ابدأ بأصغر شريا</small>':'');return s+'انتهت الجولة';},
+    if(d.ph==='pass')return s+`${who}: اختر 3 أوراق`;if(d.ph==='play')return s+who+(!d.tlog.length&&!d.tk?' <small>• ابدأ بأصغر شريا</small>':'');return s+'انتهت الجولة';},
   render(d,ctx){return c2Frame(d,ctx,{
     head:(d,me)=>c2HeadMid(`${c2Su('h')} <small>${d.ph==='pass'?c2htDir(d.H,d.off):d.brk?'الهاص انكسر':'الهاص مقفول'}</small>`),
     info:(d,k)=>d.ph==='sum'?'':`${d.ps[k]&&d.ph==='pass'?'<small>✓</small>':''}<b class="c2pt ${d.pts[k]?'bad':''}">${d.pts[k]}</b>`,
-    panel(d,ctx,me){if(d.ph!=='pass')return '';const n=c2Sel(d).length;return `<p class="lbl c2lb">اختر 3 أوراق تمرّرها (${c2htDir(d.H,d.off)})</p><div class="row bopts"><button class="btn green" data-ga="pass" ${n===3?'':'disabled'}>مرّر (${n}/3)</button></div>`;},
+    panel(d,ctx,me){if(d.ph!=='pass')return '';const n=c2Sel(d).length;return `<div class="row bopts"><button class="btn green" data-ga="pass" ${n===3?'':'disabled'}>مرّر (${n}/3)</button></div>`;},
     canCard:d=>d.ph==='play'||d.ph==='pass',legal:(d,h)=>d.ph==='pass'?cardsOf(d.hands[h]):c2htLegal(d,h),sel:d=>d.ph==='pass'?c2Sel(d).map(c=>cardsOf(d.hands[d.ah]).indexOf(c)):null,
     lastX:d=>{const p=d.lt.c.reduce((x,c)=>x+c2htPen(c),0);return p?`<em style="color:var(--bad)">+${p}</em>`:'';},
     sum(d,ctx){const r=d.sum;return `<div class="panel bsum"><h3>${r.moon>=0?`${c2Name(d,r.moon)} صاد القمر 🌙`:'نقاط الجولة'}</h3>${[...Array(d.H)].map((_,h)=>`<div class="bsr"><span>${c2Name(d,h)}</span><em>+${r.add[h]}</em><b>${d.sc[h]}</b></div>`).join('')}
@@ -539,7 +540,7 @@ GAMES.c_trix=c2IndGame({name:'تركس',lbc:'#5B3A8C',teams:'native',teamsOk:z=>
     if(d.ph==='trix'){const L=c2txTLegal(d,d.ah);return c2txTPlay(d,L[rnd(L.length)]);}const L=c2txLegal(d,d.ah);return c2txPlay(d,L[rnd(L.length)]);},
   status(d,ctx){const me=!ctx.local&&d.turn===ctx.v;let s=d.last?`<small>${d.last}</small><br>`:'';const who=me?'<b class="yt">دورك</b>':`دور ${nameTag(d,d.turn)}`;
     if(d.ph==='pick')return s+`${who}: اختر لعبة من مملكتك`;if(d.ph==='dbl')return s+`${who}: تكبّر؟`;if(d.ph==='sum')return s+'انتهت الجولة';
-    return s+who+` <small>• ${TX_N[d.ct]}</small>`;},
+    return s+who;},
   render(d,ctx){return c2Frame(d,ctx,{
     head:d=>c2HeadMid(`👑 ${c2Name(d,d.ow)} <small>${d.ct?TX_N[d.ct]:'يختار'} • لعبة ${Math.max(1,(d.used[d.ow]||'').length)} من 5 • ${d.used.reduce((x,u)=>x+(u||'').length,0)||1}/20</small>`),
     info:(d,k)=>{if(d.ph==='sum'||d.ph==='pick')return k===d.ow?'<small>👑</small>':'';const db=(d.dbl.match(/.{3}/g)||[]).filter(x=>+x[2]===k).map(x=>x.slice(0,2));
@@ -665,7 +666,7 @@ GAMES.c_estim=c2IndGame({name:'استيميشن',lbc:'#1D5C8C',
         if(sel!=null)return `<p class="lbl c2lb">${sel} لمّات، وش الحكم؟</p>`+c2Btns([...C2ES_SU.map((s,i)=>c2esCallOK(d,sel,s)?[i,s==='n'?'صن':C2SN[s],s==='n'?'navy':'bsuit '+('hd'.includes(s)?'rs':'')]:null).filter(Boolean),[9,'رجوع','']],'csuit');
         const nums=[];for(let v=c2esMin(d.T);v<=d.T;v++)if(C2ES_SU.some(s=>c2esCallOK(d,v,s)))nums.push([v,String(v),'green']);
         return `<p class="lbl c2lb">اطلب عدد لمّات وحكم، أو داش (صفر بدون حكم)</p>`+c2Btns([[-1,'باس',''],...(c2esCallOK(d,0)?[[0,'داش','navy']]:[]),...nums],'call');}
-      if(d.ph==='est')return `<p class="lbl c2lb">كم لمّة بتاخذ؟${d.ei===d.eo.length-1?' (المجموع ما يصير '+d.T+')':''}</p>`+c2Btns(c2esOpts(d).map(v=>[v,String(v),'green']),'est');},
+      if(d.ph==='est')return `<p class="lbl c2lb">كم لمّة بتاخذ؟${d.ei===d.eo.length-1?' (المجموع ما يصير '+d.T+')':''}</p>`+c2Btns(c2esOpts(d).map(v=>[v,String(v),'green']),'est').replace('c2opts','c2opts c2spb');},
     canCard:d=>d.ph==='play',legal:(d,h)=>c2Follow(d.hands[h],cardsOf(d.tk)),
     sum(d,ctx){const r=d.sum;return `<div class="panel bsum"><h3>${r.none?'ما أحد جابها بالضبط: الجولة الجاية مضاعفة':`نتيجة الجولة ${d.r}${r.mul>1?' (×'+r.mul+')':''}`}</h3>${[...Array(d.H)].map((_,h)=>`<div class="bsr"><span>${c2Name(d,h)}</span><em>${d.tw[h]}/${d.est[h]} ${r.ok[h]?'✅':'❌'} <small>${r.why[h]}</small></em><b>${r.add[h]>0?'+':''}${r.add[h]} → ${d.sc[h]}</b></div>`).join('')}
       ${ctx.my&&d.win==null?'<button class="big green" data-ga="next">الجولة التالية</button>':''}</div>`;}});},

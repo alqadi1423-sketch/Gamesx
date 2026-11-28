@@ -58,7 +58,7 @@ GAMES.s_stop=s2Base({name:'أوقف الساعة',cls:'s2sp',lbc:'#34495E',rank:
       s2T(st,25000,st=>s2Send(st,{ok:false,ms:15000}));});},
   view(d,ctx,st){const V=s2spV(d),el=st.on?(st.stop??s2Now()-st.t0):0,hid=st.on&&st.stop==null&&el>=V;
     const face=st.stop!=null?s2spF(st.stop):!st.on?'0.00':hid?'؟؟.؟؟':s2spF(el);const df=st.stop!=null?Math.abs(st.stop-10000):0;
-    return `<div class="s2sp-l">${!st.on?'استعد…':st.stop!=null?(df<50?'بالضبط تقريبًا! 🎯':st.stop<10000?`بدري بـ ${s2spF(df)} ث`:`متأخر بـ ${s2spF(df)} ث`):hid?'الساعة شغالة… عدّ في راسك':'الساعة شغالة'}</div>
+    return `<div class="s2sp-l">${!st.on?'استعد…':st.stop!=null?(df<50?'بالضبط تقريبًا! 🎯':st.stop<10000?`بدري بـ ${s2spF(df)} ث`:`متأخر بـ ${s2spF(df)} ث`):hid?'عدّ في راسك':''}</div>
       <div class="s2sp-w ${hid?'hid':''} ${st.stop!=null?'done':''}"><span class="s2sp-t" id="s2spt" dir="ltr">${face}</span><small>الهدف <b dir="ltr">10.00</b></small></div>
       <button class="s2sp-b" data-ga="stop" ${!st.on||st.stop!=null?'disabled':''}>وقّف ⏹</button>`;},
   click(a,i,d,ctx,st){if(a!=='stop'||!st.on||st.stop!=null)return;const t=s2Now()-st.t0;st.stop=t;const df=Math.round(Math.abs(t-10000));render();s2T(st,1100,st=>s2Send(st,{ok:df<=1500,ms:df}));}});
@@ -90,8 +90,7 @@ GAMES.s_big=s2Base({name:'الأكبر أسرع',cls:'s2bg',lbc:'#C0392B',rank:t
   view(d,ctx,st){const Q=s2bgQ(d),x=st.k>=0&&!st.wait?Q[st.k]:null;
     const side=j=>x.k===1?`<svg viewBox="0 0 100 100" class="s2bg-d">${x.dots[j].map(([cx,cy])=>`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="8"/>`).join('')}</svg>`:`<b class="${x.k===2?'sm':''}" dir="ltr">${x.s[j]}</b>`;
     return `<div class="s2bg-top"><span>${Math.max(1,Math.min(st.k+1,S2BN))} من ${S2BN}</span>${st.bad?`<i>✗ ${st.bad}</i>`:''}</div>
-      <div class="s2bg-row ${st.fb}">${x?[0,1].map(j=>`<button class="s2bg-s" id="s2bg${st.k}_${j}" data-ga="pk" data-i="${j}">${side(j)}</button>`).join(''):`<div class="s2bg-m">${st.k<0?'استعد…':st.fb==='ok'?'✓':'✗'}</div>`}</div>
-      <p class="note">اضغط الجهة الأكبر</p>`;},
+      <div class="s2bg-row ${st.fb}">${x?[0,1].map(j=>`<button class="s2bg-s" id="s2bg${st.k}_${j}" data-ga="pk" data-i="${j}">${side(j)}</button>`).join(''):`<div class="s2bg-m">${st.k<0?'استعد…':st.fb==='ok'?'✓':'✗'}</div>`}</div>`;},
   click(a,i,d,ctx,st){if(a!=='pk'||st.wait||st.k<0||(i!==0&&i!==1))return;const Q=s2bgQ(d),x=Q[st.k];if(!x)return;
     st.sum+=s2Now()-st.at;st.wait=true;if(i===x.ans)st.fb='ok';else{st.fb='bad';st.bad++;try{sfx('lose');}catch(e){}}render();s2T(st,240,st=>s2bgNext(st,Q));}});
 HELP.s_big='تطلع لك جهتين، واضغط على الجهة الأكبر بأسرع ما يمكن. مرة رقمين متقاربين (68 و86)، ومرة مجموعتين نقاط تعدها بعينك، ومن الجولة الثالثة عمليات جمع (7 + 8 ولا 6 + 10؟)، وبعدها أرقام مكتوبة بالهندي. عشر مرات في الجولة: وقتك مجموع ردودك وكل غلط يزيده 0.8 ثانية، وأكثر من غلطتين تطلعك من الجولة. الأسرع ياخذ نقطتين وكل واحد ضبط ياخذ نقطة، وبعد خمس جولات اللي نقاطه أكثر يفوز.';
@@ -116,7 +115,7 @@ GAMES.s_diff=s2Base({name:'الفرق السريع',cls:'s2df',lbc:'#117A65',ran
   bot(d,s,lv){const bad=s2Bin(2,[0,.25,.12,.04][lv]);return {ok:Math.random()<[0,.88,.95,.985][lv],ms:Math.round([0,5200,3600,2300][lv]+Math.min(d.rd,4)*[0,450,300,200][lv]+rnd([0,3000,2000,1200][lv])+1000*bad)};},
   start(d,st){st.bad=0;st.miss=null;st.hit=false;s2T(st,90000,st=>s2Send(st,{ok:false,ms:Math.round(s2Now()-st.t0+1000*st.bad)}));},
   view(d,ctx,st){const Q=s2dfQ(d);
-    return `<div class="s2df-hd"><span>وين الفرق؟</span>${st.bad?`<i>✗ ${st.bad}</i>`:''}</div><div class="s2df-row">${Q.p.map((P,pi)=>s2dfPic(P,pi,st,Q)).join('')}</div><p class="note">المس الشي المختلف في أي وحدة من الصورتين</p>`;},
+    return `<div class="s2df-hd"><span>وين الفرق؟</span>${st.bad?`<i>✗ ${st.bad}</i>`:''}</div><div class="s2df-row">${Q.p.map((P,pi)=>s2dfPic(P,pi,st,Q)).join('')}</div>`;},
   click(a,i,d,ctx,st){if(a!=='t'||st.hit||i==null||i<0||i>17)return;const Q=s2dfQ(d),c=i%9,pi=Math.floor(i/9),ms=Math.round(s2Now()-st.t0+1000*st.bad);
     if(c===Q.cell){st.hit=true;st.miss=null;render();s2T(st,500,st=>s2Send(st,{ok:true,ms}));return;}
     st.bad++;st.miss=[pi,c];try{sfx('lose');}catch(e){}if(st.bad>=3){render();s2T(st,500,st=>s2Send(st,{ok:false,ms:ms+1000}));return;}render();}});

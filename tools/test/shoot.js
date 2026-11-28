@@ -40,7 +40,7 @@ const freePort = () => new Promise(r => { const s = net.createServer(); s.listen
           const ok = await p.evaluate(() => {
             const vis = el => { const r = el.getBoundingClientRect(); if (!r.width || !r.height) return false; const cs = getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none' && cs.pointerEvents !== 'none'; };
             if (document.querySelector('.sheet.result')) return 'result';
-            const els = [...document.querySelectorAll('.board button:not(:disabled), .board [data-ga], .board [data-a], .status button:not(:disabled)')].filter(e => vis(e) && !/^(again|grid|browse|m-help|closeres)$/.test(e.dataset.a || ''));
+            const els = [...document.querySelectorAll('.board button:not(:disabled), .board [data-ga], .board [data-a], .gnow button:not(:disabled), .gnote button:not(:disabled), .gwin button:not(:disabled)')].filter(e => vis(e) && !/^(again|grid|browse|m-help|closeres)$/.test(e.dataset.a || ''));
             if (!els.length) return 'none'; const e = els[Math.floor(Math.random() * els.length)]; e.click(); return 'ok';
           });
           if (ok === 'result') { await p.waitForTimeout(500); await p.screenshot({ path: `${OUT}/${g}${sfx}-result.png` }); break; }

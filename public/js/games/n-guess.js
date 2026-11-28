@@ -114,12 +114,14 @@ function gsAskUI(D,d,v,o){const cat=Math.min(S.gxCat||0,D.cat.length-1);
   D.Q.forEach((q,i)=>{if(q[2]!==cat)return;const a=o.asked(i);const vt=o.votes?o.votes(i):'';
     s+=`<button class="gsx-q ${a?'asked':''}" ${a||o.off?'disabled':`data-ga="${o.act||'ask'}" data-i="${i}"`}>${D.qi(i)}<span>${q[0]}${a?`<small class="${a==='y'?'y':'n'}">${a==='y'?'سألته: إيه':a==='n'?'سألته: لا':'سألته'}</small>`:''}</span>${vt}</button>`;});
   return s+'</div>';}
+// the questions sheet: rises from the bottom over the board (the board stays visible above it)
+const gsSheet=(lbl,body)=>`<div class="gsx-cf gsx-ask"><div class="gsx-askb"><div class="gsx-askh"><p class="gsx-lbl">${lbl}</p><button class="gsx-x" data-ga="gask" aria-label="إغلاق"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>${body}</div></div>`;
 function gsMake(id,D,o){
   const G={name:o.name,cat:'mind',lbc:o.lbc,icon:o.icon,
     init:n=>gsInit(D,n),
     privInit:()=>({sec:rnd(GSN)}),
     // online every secret stays with its owner and the host: questions and guesses are answered on the host
-    net:{host:['ask','guess','mode'],local:['tgt','gmode','gpick','gxno','gcat','man','note']},privOk:()=>false,
+    net:{host:['ask','guess','mode'],local:['tgt','gmode','gpick','gxno','gcat','man','note','gask']},privOk:()=>false,
     hide:{seat:['el','lg']},
     viewer:d=>d.win!=null?null:d.turn,
     coverMsg:d=>d.last||'',
@@ -159,26 +161,32 @@ function gsRender(id,D,d,ctx){
   if(t!=null&&e){const man=!B1&&gsMan()&&d.sv[v][t]!=='1',shown=man?gsNote(d,v,t):e;const key=d.gid+'_'+v+'_'+t+'_'+(B1?d.rd:'')+(man?'m':'');
     S.gxPrev=S.gxPrev||{};const prev=S.gxPrev[key]||shown;S.gxPrev[key]=shown;const gm=myTurn&&S.gw&&(B1||d.sv[v][t]!=='1');
     const left=[...shown].filter(c=>c==='0').length;
-    s+=`<div class="gsx-pan ${gm?'gm':''}"><div class="gsx-ph"><span>${gsFace(d,t,22)}${D.ttl} ${nm(d,t)}</span><b>${!B1&&d.sv[v][t]==='1'?'عرفته ✔':`باقي ${left} من ${GSN}`}</b></div>`;
+    s+=`<div class="gsx-pan ${gm?'gm':''}"><div class="gsx-pin"><div class="gsx-ph"><span>${gsFace(d,t,22)}${D.ttl} ${nm(d,t)}</span><b>${!B1&&d.sv[v][t]==='1'?'عرفته ✔':`باقي ${left} من ${GSN}`}</b></div>`;
     if(gm)s+=`<p class="gsx-gh">🎯 اضغط ${D.one} اللي تتوقعه حق ${nm(d,t)}</p>`;else if(man&&myTurn)s+=`<p class="gsx-gh soft">اقلب بنفسك: اضغط البطاقة اللي ما تنطبق</p>`;
-    s+=gsGrid(D,d,shown,{prev,pick:gm,note:man&&!spect,me:B1&&d.kp===v?mine:null})+gsHist(D,rows)+`</div>`;}
-  // the controls: ask (by theme), guess, end the turn; teammates vote while a mate has the turn (online)
+    s+=gsGrid(D,d,shown,{prev,pick:gm,note:man&&!spect,me:B1&&d.kp===v?mine:null})+gsHist(D,rows)+`</div></div>`;}
+  // the controls: ask (by theme, in a sheet over the board), guess, end the turn; teammates vote while a mate has the turn (online)
+  const voting=!myTurn&&!spect&&d.win==null&&d.tm&&!ctx.local&&sameTeam(d,d.turn,v)&&d.ph===0&&!B1;
+  if(!(myTurn&&d.ph===0&&!S.gw)&&!voting)S.gxAsk=false;
   if(myTurn){
     if(S.gw)s+=`<div class="gsx-acts"><button class="btn soft" data-ga="gmode">رجوع</button></div>`;
     else{if(d.ph===0){const asked=B1?(i=>{const h=d.hs.find(x=>x[0]===i);return h?(h[1]?'y':'n'):'';}):(i=>{if(t==null)return '';const r=(d.lg[v]||[]).find(x=>x[0]===i);return r?(r[1][t]==='y'?'y':r[1][t]==='n'?'n':'a'):'';});
         const votes=d.tm&&!ctx.local?(i=>{const w=d.pl.map((_,m)=>m).filter(m=>m!==v&&sameTeam(d,m,v)&&d.vt[m]===i);return w.length?`<span class="gsx-vt">${w.map(m=>gsFace(d,m,18)).join('')}</span>`:'';}):null;
-        s+=`<p class="gsx-lbl">${B1?`اسأل ${nm(d,d.kp)}`:`اسأل ${gsRivals(d,v).length>1?'الكل':nm(d,t)}`}: ${D.pre}…</p>`+gsAskUI(D,d,v,{asked,votes});}
+        if(S.gxAsk)s+=gsSheet(`${B1?`اسأل ${nm(d,d.kp)}`:`اسأل ${gsRivals(d,v).length>1?'الكل':nm(d,t)}`}: ${D.pre}…`,gsAskUI(D,d,v,{asked,votes}));}
       else s+=`<p class="gsx-lbl">${B1?'تبي تخمّن الحين؟':'شف الأجوبة: تبي تخمّن الحين؟'}</p>`;
       const canG=B1||(t!=null&&d.sv[v][t]!=='1');
-      s+=`<div class="gsx-acts">${d.ph===1?`<button class="btn navy" data-ga="end">خلّصت دوري ⟵</button>`:''}<button class="btn gold" data-ga="gmode" ${canG?'':'disabled'}>🎯 ${d.ph===1?'أخمّن':'عرفته! أبي أخمّن'}</button></div>`;}}
-  else if(!spect&&d.win==null&&d.tm&&!ctx.local&&sameTeam(d,d.turn,v)&&d.ph===0&&!B1){
-    s+=`<p class="gsx-lbl">دور خويك ${nm(d,d.turn)}: صوّت على السؤال اللي تشوفه</p>`+gsAskUI(D,d,v,{asked:i=>{const r=(d.lg[v]||[]).find(x=>x[0]===i);return r?'a':'';},act:'vote',votes:i=>d.vt[v]===i?'<span class="gsx-vt me">✓</span>':''});}
+      s+=`<div class="gsx-acts">${d.ph===1?`<button class="btn navy" data-ga="end">خلّصت دوري ⟵</button>`:`<button class="btn navy" data-ga="gask">اسأل سؤال</button>`}<button class="btn gold" data-ga="gmode" ${canG?'':'disabled'}>🎯 ${d.ph===1?'أخمّن':'عرفته! أبي أخمّن'}</button></div>`;}}
+  else if(voting){
+    const vq=d.vt[v]>=0&&D.Q[d.vt[v]]?gsQ(D,d.vt[v])[0]:'';
+    s+=`<p class="gsx-lbl">دور خويك ${nm(d,d.turn)}${vq?`: صوّت على «${vq}»`:''}</p><div class="gsx-acts"><button class="btn navy" data-ga="gask">${vq?'غيّر صوتك':'صوّت على سؤال'}</button></div>`;
+    if(S.gxAsk)s+=gsSheet(`دور خويك ${nm(d,d.turn)}: صوّت على السؤال اللي تشوفه`,gsAskUI(D,d,v,{asked:i=>{const r=(d.lg[v]||[]).find(x=>x[0]===i);return r?'a':'';},act:'vote',votes:i=>d.vt[v]===i?'<span class="gsx-vt me">✓</span>':''}));}
   // the confirm sheet before a final guess
   if(myTurn&&S.gxConf!=null&&S.gw&&t!=null){const k=S.gxConf;if(k>=0&&k<GSN&&e&&e[k]==='0')s+=`<div class="gsx-cf" data-k="cf${k}"><div class="gsx-cfb">${gsCard(D,d,k,'')}<p>متأكد إن ${D.ttl} ${nm(d,t)} ${D.hu||'هو'}<b>«${gsItem(D,d,k).name}»؟</b><small>${B1?'لو غلطت تتفرج لين آخر الجولة':'لو غلطت يروح دورك وتنقص نقطة'}</small></p><div class="gsx-acts"><button class="btn soft" data-ga="gxno">لا، رجوع</button><button class="btn gold" data-ga="guess" data-i="${B1?k:t*GSN+k}">إيه، أخمّن</button></div></div></div>`;}
   return s+'</div>';}
 function gsClick(id,D,a,i,d,ctx){
   if(a==='tgt'){S.tgt=i;S.gw=false;S.gxConf=null;render();return;}
   if(a==='gcat'){S.gxCat=i;render();return;}
+  if(a==='gask'){S.gxAsk=!S.gxAsk;render();return;}
+  if(a==='ask'||a==='vote')S.gxAsk=false;
   if(a==='gmode'){S.gw=!S.gw;S.gxConf=null;render();return;}
   if(a==='gpick'){S.gxConf=i;render();return;}
   if(a==='gxno'){S.gxConf=null;render();return;}

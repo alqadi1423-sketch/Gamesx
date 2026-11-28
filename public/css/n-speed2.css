@@ -173,3 +173,65 @@
 .s2ch-hp s{text-decoration:none;display:inline-block;animation:s2-in 300ms both}
 .s2ch-lost{box-shadow:inset 0 0 0 2px var(--bad)}
 .s2ch-bd .spr-r em{min-width:52px}
+
+/* ---------- zones (fixed screen): every speed2 game. The thing to react to grows from the room (.s2-root is a size
+   container); the start button and the answer keys sit at the bottom, in thumb reach ---------- */
+#app.gframe>.board>.s2-root{flex:1 1 0;min-height:0;container-type:size;padding-bottom:8px}
+/* before a round: the picture and the rule in the middle, last round's board under them, «جاهز، ابدأ» at the bottom */
+#app.gframe>.board>.s2-root>.spd-ready{flex:1 1 auto;min-height:0;gap:8px;padding:0}
+#app.gframe>.board>.s2-root>.spd-ready>.spd-card{display:contents}
+#app.gframe>.board>.s2-root>.spd-ready .rdyi{flex:none;width:clamp(72px,24cqh,132px);height:clamp(72px,24cqh,132px);margin:auto 0 4px;border-radius:clamp(20px,6cqh,30px)}
+#app.gframe>.board>.s2-root>.spd-ready:has(>.spr) .rdyi{width:clamp(52px,13cqh,96px);height:clamp(52px,13cqh,96px);border-radius:clamp(14px,4cqh,24px)}
+#app.gframe>.board>.s2-root>.spd-ready>.spr{width:100%}
+/* six players or more: last round's board needs the room, so the picture steps aside (the rule stays) */
+#app.gframe>.board>.s2-root>.spd-ready:has(.spr-r:nth-child(7)) .rdyi{display:none}
+#app.gframe>.board>.s2-root>.spd-ready .spd-go{order:1;margin:auto 0 0;min-height:56px}
+/* sent, and the end: centred */
+#app.gframe>.board>.s2-root>.spd{margin:auto 0}
+/* colour word: the word card and the «تطابق» key share the room */
+#app.gframe .s2cw>.s2cw-card{flex:1 1 0;height:auto;min-height:150px}
+#app.gframe .s2cw>.s2cw-card b{font-size:clamp(64px,19cqw,84px)}
+#app.gframe .s2cw>.s2cw-go{height:clamp(118px,30cqh,170px)}
+/* balloons: the sky is the field and takes the room (the rise follows its height, n-speed2.js) */
+#app.gframe .s2po>.s2po-sky{flex:1 1 0;height:auto;min-height:240px}
+/* beat: the pad as big as the room, its line above and the dots under it */
+#app.gframe .s2bt>.s2bt-pad{width:min(100cqw - 16px,100cqh - 120px);height:auto;aspect-ratio:1;flex:none}
+#app.gframe .s2bt>.s2bt-l{margin-top:auto}
+#app.gframe .s2bt>.s2bt-fb{margin-bottom:auto}
+#app.gframe .s2bt .s2bt-c{width:clamp(40px,12cqw,56px);height:clamp(40px,12cqw,56px);margin:calc(clamp(40px,12cqw,56px) / -2)}
+/* sums: the sum in the middle, the four answers big at the bottom */
+#app.gframe .s2sm>.s2sm-q{margin:auto 0}
+#app.gframe .s2sm>.s2sm-o .s2sm-b{height:clamp(92px,21cqh,124px)}
+/* arrows: the row (it also takes a swipe) grows, the keys are wide at the bottom */
+#app.gframe .s2ar>.s2ar-sw{flex:1 1 0;height:auto;min-height:150px}
+#app.gframe .s2ar>.s2ar-sw .s2ar-row svg{width:clamp(58px,17cqw,74px);height:clamp(58px,17cqw,74px)}
+#app.gframe .s2ar>.s2ar-pad{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}
+#app.gframe .s2ar>.s2ar-pad .s2ar-k{height:clamp(84px,19cqh,112px)}
+#app.gframe .s2ar>.s2ar-pad.four{width:auto;grid-template-columns:repeat(3,clamp(84px,min(28cqw,19cqh),112px))}
+/* letter hunt, number table, flash memory: the grid is a square as big as the room under the line */
+#app.gframe .s2lt,#app.gframe .s2sc,#app.gframe .s2fl{--gw:min(100cqw,100cqh - 64px);--z:5}
+#app.gframe .s2lt:has(.s2lt-c:nth-child(26)){--z:6}
+#app.gframe .s2fl:has(.s2fl-c:nth-child(17)){--z:5}
+#app.gframe .s2fl:not(:has(.s2fl-c:nth-child(17))){--z:4}
+#app.gframe .s2lt>.s2lt-g,#app.gframe .s2sc>.s2sc-g,#app.gframe .s2fl>.s2fl-g{width:var(--gw);margin:auto 0}
+#app.gframe .s2lt .s2lt-c{font-size:calc(var(--gw) / var(--z) * .46)}
+#app.gframe .s2sc .s2sc-c{font-size:calc(var(--gw) / 5 * .4)}
+/* same shape: two square panels, the two keys big at the bottom */
+#app.gframe .s2sh>.s2sh-pr{height:min(50cqw - 5px,100cqh - 190px);margin:auto 0}
+#app.gframe .s2sh>.s2sh-k button{height:clamp(96px,21cqh,124px)}
+/* stop the clock: the clock in the middle, the stop key big at the bottom */
+#app.gframe .s2sp>.s2sp-l{margin-top:auto}
+#app.gframe .s2sp>.s2sp-w{padding:clamp(22px,7cqh,40px) 10px clamp(14px,4cqh,24px)}
+#app.gframe .s2sp>.s2sp-w .s2sp-t{font-size:clamp(78px,25cqw,104px)}
+#app.gframe .s2sp>.s2sp-b{margin-top:auto;height:clamp(110px,26cqh,150px)}
+/* the bigger one: the two sides are the keys, so they grow (a little taller than wide) in the middle */
+#app.gframe .s2bg>.s2bg-row{height:min(64cqw,100cqh - 70px);min-height:190px;margin:auto 0}
+#app.gframe .s2bg>.s2bg-row .s2bg-s{height:100%}
+#app.gframe .s2bg>.s2bg-row .s2bg-s b{font-size:clamp(52px,16cqw,68px)}
+#app.gframe .s2bg>.s2bg-row .s2bg-s b.sm{font-size:clamp(34px,10cqw,44px)}
+/* quick difference: the two pictures one over the other, each as big as half the room */
+#app.gframe .s2df>.s2df-row{flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;container-type:size}
+#app.gframe .s2df>.s2df-row .s2df-p{width:min(100cqw,(100cqh - 10px) / 2);flex:none}
+/* reaction chain: the ring as big as the room above the catch key */
+#app.gframe .s2ch>.s2ch-ring{width:min(100cqw,100cqh - 170px);flex:none;margin:auto 0}
+#app.gframe .s2ch>.s2ch-go{height:clamp(96px,20cqh,120px)}

@@ -217,11 +217,13 @@ GAMES.p_fake={name:'الرسام المزيف',cat:'party',lbc:'#5B2C6F',teams:'
     if(d.ph==='see'){if(!ctx.my||v==null||v<0)return h+'<p class="note">كل واحد يشوف بطاقته…</p>'+p2Wait(d)+'</div>';return h+card(v)+'<button class="big green" data-ga="ok">شفت ✓</button></div>';}
     const fin=d.win!=null;const myCard=v!=null&&v>=0&&!fin?(v===d.fk?`<span class="p2-mine fake">🎭 أنت المزيف • النوع: ${kind}</span>`:E?`<span class="p2-mine">كلمتك: ${E.em} <b>${E.w}</b></span>`:''):'';
     const drawMe=d.ph==='draw'&&(ctx.local||v===d.turn)&&!isBot(d,d.turn);
-    if(drawMe&&ctx.local&&(S.mode==='local'))h+=`<div class="p2-mine-row">${d.turn===d.fk?`<span class="p2-mine fake">🎭 أنت المزيف • النوع: ${kind}</span>`:`<button class="sm" data-ga="peek">${S.p2peek&&Date.now()-S.p2peek<2500&&E?`${E.em} ${E.w}`:'👁 كلمتي'}</button>`}</div>`;
-    else if(myCard&&d.ph!=='guess')h+=`<div class="p2-mine-row">${myCard}</div>`;
+    // the kind sits in the row above the drawing, never on the drawing itself (a stroke in that corner went under it)
+    let row='';if(drawMe&&ctx.local&&(S.mode==='local'))row=d.turn===d.fk?`<span class="p2-mine fake">🎭 أنت المزيف • النوع: ${kind}</span>`:`<button class="sm" data-ga="peek">${S.p2peek&&Date.now()-S.p2peek<2500&&E?`${E.em} ${E.w}`:'👁 كلمتي'}</button>`;
+    else if(myCard&&d.ph!=='guess')row=myCard;
+    if(d.ph==='draw'&&kind&&!row.includes('النوع:'))row+=`<small class="p2-kind">النوع: ${kind}</small>`;
+    if(row)h+=`<div class="p2-mine-row">${row}</div>`;
     const cur=drawMe&&S.draft.p2fs&&p2FkOkStroke(S.draft.p2fs)?[[d.turn,S.draft.p2fs]]:[];
-    h+=`<div class="p2-easel ${drawMe?'live':''}"><svg viewBox="0 0 63 63" class="p2-drw ${drawMe?'pad':''}" ${drawMe?'id="p2pad"':''}>${p2FkSvg(d,d.sk)}${p2FkSvg(d,cur)}</svg>${d.ph==='draw'?`<small class="p2-kind">${kind?'النوع: '+kind:''}</small>`:''}</div>`;
-    h+=`<div class="p2-legend">${d.pl.map((r,s)=>`<span class="${d.ph==='draw'&&s===d.turn?'on':''}" style="--c:${COLS[r]}">${nm(d,s)} <b>${d.sk.filter(x=>x[0]===s).length}</b></span>`).join('')}</div>`;
+    h+=`<div class="p2-easel ${drawMe?'live':''}"><svg viewBox="0 0 63 63" class="p2-drw ${drawMe?'pad':''}" ${drawMe?'id="p2pad"':''}>${p2FkSvg(d,d.sk)}${p2FkSvg(d,cur)}</svg></div>`;
     if(d.ph==='draw'){if(drawMe)h+=cur.length?`<div class="p2-row"><button class="btn red" data-ga="fok">✓ اعتمد الخط</button><button class="btn soft" data-ga="fclr">↶ أعد</button></div>`:'<p class="note">ارسم خط واحد بإصبعك (بدون ما ترفعه)</p><button class="sm p2-fskip" data-ga="fskip">ما عندي فكرة، عدّني ⏭</button>';
       else h+=`<p class="note">${nm(d,d.turn)} يرسم…</p>`;}
     if(d.ph==='vote'){if(!ctx.my||v==null||v<0)h+='<p class="note">ننتظر الأصوات…</p>'+p2Wait(d);

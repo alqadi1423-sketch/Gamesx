@@ -23,7 +23,7 @@ const freePort = () => new Promise(r => { const s = net.createServer(); s.listen
       const sleep = ms => new Promise(r => setTimeout(r, ms)); let worst = 0;
       const measure = () => { const bd = app.querySelector('.board'); if (!bd) return 0; const page = document.scrollingElement.scrollHeight - innerHeight; return Math.max(bd.scrollHeight - bd.clientHeight, page, 0); };
       for (let t = 0; t <= taps; t++) {
-        await sleep(t ? 160 : 400); if (app.querySelector('.cover')) { app.querySelector('.cover').click(); await sleep(150); }
+        await sleep(t ? 160 : 400); if (app.querySelector('.cover')) { (app.querySelector('.cover [data-a=reveal]')||app.querySelector('.cover')).click(); await sleep(150); }
         S.showResult = false; if (S.modal) { S.modal = null; render(); }
         worst = Math.max(worst, measure());
         const els = [...app.querySelectorAll('.board [data-ga]')].filter(e => !e.disabled); if (!els.length) continue;
