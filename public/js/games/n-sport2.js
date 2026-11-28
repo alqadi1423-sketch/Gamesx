@@ -99,11 +99,11 @@ GAMES.r_pen={name:'ركلات الترجيح',cat:'sport',lbc:'#2E8B57',outDone:
     s+=penScene(d,fe,pick?U.z:null,pick);
     if(L.length)s+=`<div class="pn-res" data-k="pr${d.rd}">${L.map(([a,b,z,p,dv,r])=>`<span class="${r===0?'ok':'no'} ${a===v?'me':''}"><b style="color:${col(d,a)}">${nm(d,a)}</b> ${r===0?'⚽ هدف':r===1?`🧤 صدّها ${nm(d,b)}`:z<0?'⌛ ما سدد':'❌ برّا'}</span>`).join('')}</div>`;
     if(pick&&pr){const t=(a,arr)=>arr.map((x,j)=>`${a[j]} ${x}`).join(' • '),hk=[0,1,2].map(j=>kp.reduce((q,k)=>q+d.kc[k][j],0));
-      s+=`<div class="pn-pick"><p class="r2lbl">⚽ ركلتك على الحارس ${nm(d,pr[1])}: اختر الزاوية من المرمى فوق</p>
-        <small class="r2tip">${nm(d,pr[1])} يرمي نفسه: ${t(PEN_D,d.dv[pr[1]])}</small>
+      s+=`<div class="pn-pick"><p class="r2lbl">⚽ ركلتك على ${nm(d,pr[1])}</p>
+        ${d.dv[pr[1]].some(x=>x>0)?`<small class="r2tip">${nm(d,pr[1])} يرمي نفسه: ${t(PEN_D,d.dv[pr[1]])}</small>`:''}
         ${r2Seg('pp',PEN_P,U.p,true)}
-        ${kp.length?`<p class="r2lbl">🧤 وأنت حارس قدام ركلة ${kp.map(k=>nm(d,k)).join(' و')}: وين ترمي نفسك؟</p>
-        <small class="r2tip">${kp.length>1?'يسددون':kp.map(k=>nm(d,k))+' يسدد'}: ${t(PEN_D,hk)}</small>
+        ${kp.length?`<p class="r2lbl">🧤 صدّك قدام ${kp.map(k=>nm(d,k)).join(' و')}</p>
+        ${hk.some(x=>x>0)?`<small class="r2tip">${kp.length>1?'يسددون':kp.map(k=>nm(d,k))+' يسدد'}: ${t(PEN_D,hk)}</small>`:''}
         ${r2Seg('pd',PEN_D.map((x,j)=>(j===0?'⬅ ':j===2?'':'⬆ ')+x+(j===2?' ➡':'')),U.v,true)}`:'<small class="r2tip">ما أحد يسدد عليك هالجولة</small>'}
         <button class="btn red wide" data-ga="go" ${U.z!=null&&(U.v!=null||!kp.length)?'':'disabled'}>ثبّت اختياري</button></div>`;}
     else if(me&&d.win==null)s+=`<p class="note">${hasPicked(d,v)?'اخترت، ننتظر الباقين…':''}</p>`;
@@ -219,7 +219,7 @@ GAMES.r_darts={name:'السهام',cat:'sport',lbc:'#8E3B2F',
   winExtra:d=>'الباقي: '+d.pl.map((r,s)=>`${nm(d,s)} ${d.rem[s]}`).join('، '),
   render(d,ctx){const t=d.turn,my=ctx.my&&d.win==null,a=r2Dr('da',0,80,1),key=d.gid+':'+(d.sid||0),sv=r2Stopped(key);
     const [ax,ay]=dtAimPt(a),r=d.rem[t],plan=r<=170?dtPlan(r):null;
-    let s=`<div class="r2-root r2fit r2dt"><div class="dt-top"><div class="dt-big" style="--c:${col(d,t)}"><small>باقي ${nm(d,t)}</small><b>${r}</b></div><div class="dt-turn">${[0,1,2].map(k=>{const x=d.dar[k];return `<span class="${x?'on':''}">${x?x[3]:'—'}</span>`;}).join('')}</div></div>`;
+    let s=`<div class="r2-root r2fit r2dt"><div class="dt-top"><div class="dt-turn">${[0,1,2].map(k=>{const x=d.dar[k];return `<span class="${x?'on':''}">${x?x[3]:'—'}</span>`;}).join('')}</div></div>`;
     s+=`<div class="r2sc"><svg class="dt-svg ${my?'can':''}" viewBox="-205 -205 410 410" data-k="dts"><circle r="204" fill="#3B2A22"/><circle r="200" fill="#1E2328"/>${r2DtBoard()}
       ${d.dar.map((x,k)=>`<g class="dt-dart ${k===d.dar.length-1?'last':''}" data-k="dd${d.sid}-${k}" style="transform:translate(${x[0]}px,${x[1]}px)"><circle r="5" fill="#fff" stroke="#111" stroke-width="2"/><path d="M0 0l22-22" stroke="#F0B429" stroke-width="4"/><path d="M18-26l12-4-4 12z" fill="${col(d,t)}"/></g>`).join('')}
       ${my?`<g class="dt-aim" style="transform:translate(${ax.toFixed(1)}px,${ay.toFixed(1)}px)"><circle r="13" fill="none" stroke="#FFD84D" stroke-width="3"/><path d="M-20 0h12M8 0h12M0-20v12M0 8v12" stroke="#FFD84D" stroke-width="3"/></g>`:''}</svg></div>`;
@@ -227,7 +227,6 @@ GAMES.r_darts={name:'السهام',cat:'sport',lbc:'#8E3B2F',
       s+=`<p class="r2lbl">🎯 تصوّب على: <b>${dtAimTx(a)}</b>${plan!=null&&plan!==a?` <button class="sm" data-ga="aim" data-i="${plan}">اقتراح: ${dtAimTx(plan)}</button>`:''}</p>
         ${r2Meter(key,m,[[0,1000,'z0'],[330,670,'z1'],[430,570,'z2']],sv==null,sv,'ثبات اليد: وقّف المؤشر في النص')}
         ${r2Stop(key,'throw','🎯 ارمِ',sv==null)}`;}
-    s+=`<div class="dt-list">${d.pl.map((_,i)=>`<span class="${i===t?'on':''}" style="--c:${col(d,i)}">${nm(d,i)} <b>${d.rem[i]}</b></span>`).join('')}</div>`;
     return s+'</div>';},
   click(a,i,d,ctx){if(!ctx.my||d.win!=null)return;
     if(a==='aim'){if(!(Number.isInteger(i)&&i>=0&&i<=80))return;S.draft.da=String(i);render();return;}
@@ -474,7 +473,7 @@ GAMES.r_hoops={name:'السلة',cat:'sport',lbc:'#D9662B',
   start:d=>({...d,ldr:d.turn}),
   net:{host:['shoot'],local:['hs']},redeal:d=>d,
   points:d=>d.lt.map(l=>HP_W.slice(0,l).join('')||'—'),
-  status:(d,ctx)=>r2Stat(d,ctx,d.ph==='match'?`<small>التحدي: ${HP_S[d.ch][0]} (حطّه ${nm(d,d.ldr)})</small><br>`:'<small>يختار مكان الرمية</small><br>'),
+  status:(d,ctx)=>r2Stat(d,ctx,d.ph==='match'?`<small>التحدي: ${HP_S[d.ch][0]} (حطّه ${nm(d,d.ldr)})</small><br>`:'<small>1 أسهل رمية و8 أصعب</small><br>'),
   winExtra:d=>d.pl.map((r,s)=>`${nm(d,s)}: ${HP_W.slice(0,d.lt[s]).join('')||'نظيف'}`).join('، '),
   render(d,ctx){const t=d.turn,my=ctx.my&&d.win==null,key=d.gid+':'+(d.sid||0),sv=r2Stopped(key),L=d.lx;
     const sel=d.ph==='match'?d.ch:r2Dr('hs',0,HP_S.length-1,-1),sp=hpOk(d,sel)?sel:-1;
@@ -484,9 +483,8 @@ GAMES.r_hoops={name:'السلة',cat:'sport',lbc:'#D9662B',
       <rect x="84" y="9" width="32" height="3" fill="#fff"/><circle cx="100" cy="20" r="5.5" fill="none" stroke="#E8742B" stroke-width="2"/>
       ${HP_S.map(([n0,x,y],k)=>{const ok=my&&d.ph==='set'&&hpOk(d,k),on=k===sp||(d.ph==='match'&&k===d.ch);return `<g class="hp-sp ${on?'on':''} ${ok?'can':''} ${d.ph==='set'&&k===d.ls?'ban':''}" ${ok?`data-ga="hs" data-i="${k}"`:''}><circle cx="${x}" cy="${y}" r="${ok?9:6.5}" fill="${on?'#FFD84D':'rgba(255,255,255,.75)'}" stroke="#2D4763" stroke-width="1.2"/><text x="${x}" y="${y+3.4}" text-anchor="middle">${k+1}</text></g>`;}).join('')}
       ${L?`<g class="hp-ball" style="transform:translate(${L.made?100:L.rim?109:118}px,${L.made?24:L.rim?17:30}px)"><circle r="5" fill="#E8742B"/><path d="M-5 0h10M0-5v10" stroke="#5A2A0E" stroke-width=".8"/></g>`:''}</svg>`;
-    s+=`<div class="hp-board">${d.pl.map((_,i)=>`<div class="hp-row ${d.out[i]==='1'?'off':''} ${i===t&&d.win==null?'on':''}" style="--c:${col(d,i)}"><b>${nm(d,i)}${i===d.ldr&&d.win==null?' 👑':''}</b><span>${HP_W.map((c,j)=>`<i class="${j<d.lt[i]?'got':''}">${c}</i>`).join('')}</span></div>`).join('')}</div>`;
     if(my){const ok=sp>=0;
-      s+=d.ph==='match'?`<p class="r2lbl">🏀 لازم تدخّلها من <b>${HP_S[d.ch][0]}</b> وإلا تاخذ حرف</p>`:`<p class="r2lbl">${ok?`🏀 الرمية من <b>${HP_S[sp][0]}</b>`:'اختر مكان الرمية من الملعب (1 أسهل، 8 أصعب)'}</p>${d.ls>=0?`<small class="r2tip">ما تقدر تعيد ${HP_S[d.ls][0]} مرتين ورا بعض</small>`:''}`;
+      s+=d.ph==='match'?`<p class="r2lbl">🏀 لازم تدخّلها من <b>${HP_S[d.ch][0]}</b> وإلا تاخذ حرف</p>`:`${ok?`<p class="r2lbl">🏀 الرمية من <b>${HP_S[sp][0]}</b></p>`:''}${d.ls>=0?`<small class="r2tip">ما تقدر تعيد ${HP_S[d.ls][0]} مرتين ورا بعض</small>`:''}`;
       if(ok){const c=hpC(d),w=HP_S[sp][3]/2,m=r2mPar(key,HP_S[sp][4]);
         s+=`${r2Meter(key,m,[[0,1000,'z0'],[r2Clamp(c-w*1.6,0,1000),r2Clamp(c+w*1.6,0,1000),'z1'],[r2Clamp(c-w,0,1000),r2Clamp(c+w,0,1000),'z2']],sv==null,sv,'وقّف المؤشر في الأخضر')}${r2Stop(key,'shoot','🏀 ارمِ',sv==null)}`;}}
     return s+'</div>';},
@@ -536,12 +534,10 @@ GAMES.r_arch={name:'الرماية بالقوس',cat:'sport',lbc:'#B23A48',
       ${my?`<g class="ar-aim" style="transform:translateX(${ax}px)"><circle r="9" fill="none" stroke="#1E2328" stroke-width="1.6"/><path d="M-15 0h10M5 0h10M0-15v10M0 5v10" stroke="#1E2328" stroke-width="1.6"/></g>`:''}
       <g transform="translate(-112 -100)"><rect width="66" height="22" rx="11" fill="rgba(255,255,255,.88)"/><text x="33" y="15.5" text-anchor="middle" class="ar-wt">💨 ${w===0?'هادي':(w>0?'→ ':'← ')+Math.abs(w)}</text></g>
       <g transform="translate(96 -98)"><path d="M0 0v34" stroke="#555" stroke-width="2"/><path d="M0 2l${w*3.4||1} ${3+Math.abs(w)*.4}l${-(w*3.4||1)} ${3+Math.abs(w)*.4}z" fill="#EC6158"/></g></svg></div>${my?`<div class="r2side"><button class="btn soft" data-ga="ax" data-i="${ax+3}" ${ax<60?'':'disabled'}>▶</button><button class="btn soft" data-ga="ax" data-i="${ax+9}" ${ax<60?'':'disabled'}>▶▶</button></div>`:''}</div>`;
-    const tab=`<div class="ar-tab"><span></span>${[1,2,3,4].map(e=>`<span class="hd ${e-1===end?'on':''}">${e}</span>`).join('')}<span class="hd">∑</span><span class="hd">X</span>
-      ${d.pl.map((_,i)=>`<b style="color:${col(d,i)}">${nm(d,i)}</b>${[0,1,2,3].map(e=>{const q=d.ar[i].slice(e*3,e*3+3);return `<span class="${e===end?'on':''}">${q.length?arTot(q):''}</span>`;}).join('')}<span><b>${arTot(d.ar[i])}</b></span><span>${arX(d.ar[i])}</span>`).join('')}</div>`;
     if(my){const m=r2mPar(key,1100);
-      s+=`<p class="r2lbl">صوّب عكس الريح (${w===0?'ما فيه ريح':w>0?'الريح تدفع لليمين':'الريح تدفع لليسار'}) <button class="sm" data-ga="ax" data-i="0">⊙</button></p>
+      s+=`<p class="r2lbl">${w?'صوّب عكس الريح ':''}<button class="sm" data-ga="ax" data-i="0">⊙</button></p>
         ${r2Meter(key,m,[[0,1000,'z0'],[320,680,'z1'],[430,570,'z2']],sv==null,sv,'ثبات القوس: وقّف المؤشر في النص')}${r2Stop(key,'shot','🏹 أطلق',sv==null)}`;}
-    return s+tab+'</div>';},
+    return s+'</div>';},
   click(a,i,d,ctx){if(!ctx.my||d.win!=null)return;
     if(a==='ax'){if(Number.isInteger(i)){S.draft.ax=String(r2Clamp(i,-60,60));render();}return;}
     if(a!=='shot')return;const v=r2Read(i);r2Hold(d.gid+':'+(d.sid||0),v,ctx);act({...arShoot(d,d.turn,r2Dr('ax',-60,60,0),v),lxS:d.turn});},
@@ -632,7 +628,7 @@ GAMES.r_pool={name:'البلياردو الصغير',cat:'sport',lbc:'#1F7A4A',
   start:d=>({...d,bl:plRack(d.gid)}),
   net:{host:['cue'],local:['pa']},redeal:d=>d,
   points:d=>d.pts,
-  status:(d,ctx)=>r2Stat(d,ctx,d.win==null?`<small>الكرة المطلوبة: ${plLow(d.bl)}</small><br>`:''),
+  status:(d,ctx)=>r2Stat(d,ctx),
   winExtra:d=>d.pl.map((r,s)=>`${nm(d,s)} ${d.pts[s]}`).join('، '),
   render(d,ctx){const t=d.turn,my=ctx.my&&d.win==null,key=d.gid+':'+(d.sid||0),sv=r2Stopped(key),a=plAim(d)/10,L=d.lx,low=plLow(d.bl);
     const ball=(k,x,y,cls)=>`<g class="pl-b ${cls||''}" data-b="${k}" style="transform:translate(${x}px,${y}px)"><circle r="${PL_R}" fill="${PL_C[k]}" stroke="rgba(0,0,0,.35)" stroke-width=".3"/>${k===9?`<path d="M-4-1.7h8v3.4h-8z" fill="#fff" opacity=".9"/>`:''}${k?`<circle r="2.1" fill="#fff"/><text y="1" text-anchor="middle">${k}</text>`:'<circle cx="-1" cy="-1" r=".8" fill="#fff" opacity=".8"/>'}</g>`;
@@ -649,7 +645,7 @@ GAMES.r_pool={name:'البلياردو الصغير',cat:'sport',lbc:'#1F7A4A',
     if(L&&L.pot)for(const k of L.pot)if(!d.bl[k]){const tr=L.tr&&L.tr[k],e=tr&&tr.filter(Boolean).pop();if(e&&!d.bl[k])s+=ball(k,e[0],e[1],'gone');}
     s+=`</svg><div class="pl-rack">${[1,2,3,4,5,6,7,8,9].map(k=>`<i class="${d.bl[k]?'':'off'} ${k===low&&d.win==null?'low':''}" style="--c:${PL_C[k]}">${k}</i>`).join('')}</div>`;
     if(my){const m=r2mPar(key,1400);
-      s+=`<p class="r2lbl">صوّب على الكرة ${low} (اضغط على الطاولة أو عدّل بالأسهم)</p><div class="r2row pl-fine">${[[-50,'⟲5'],[-10,'⟲1'],[-2,'⟲.2'],[2,'.2⟳'],[10,'1⟳'],[50,'5⟳']].map(([k,tx])=>`<button class="btn soft" data-ga="pa" data-i="${(plAim(d)+k+3600)%3600}">${tx}</button>`).join('')}</div>
+      s+=`<p class="r2lbl">اضغط على الطاولة أو عدّل بالأسهم</p><div class="r2row pl-fine">${[[-50,'⟲5'],[-10,'⟲1'],[-2,'⟲.2'],[2,'.2⟳'],[10,'1⟳'],[50,'5⟳']].map(([k,tx])=>`<button class="btn soft" data-ga="pa" data-i="${(plAim(d)+k+3600)%3600}">${tx}</button>`).join('')}</div>
         ${r2Meter(key,m,[[0,1000,'zl'],[0,300,'z2'],[300,650,'z1'],[650,1000,'z0']],sv==null,sv,'قوة الضربة: وقّف المؤشر على القوة اللي تبيها')}${r2Stop(key,'cue','🎱 اضرب',sv==null)}`;}
     return s+'</div>';},
   click(a,i,d,ctx){if(!ctx.my||d.win!=null)return;

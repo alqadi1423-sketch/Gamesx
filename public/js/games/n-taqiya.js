@@ -260,12 +260,14 @@ const tqFmt=ms=>{const t=Math.ceil(Math.max(0,ms)/1000);return Math.floor(t/60)+
 const TQ_PHONE='<svg viewBox="0 0 52 52" width="40" height="40" aria-hidden="true"><rect x="17" y="8" width="18" height="34" rx="5" fill="#E7EEF6" stroke="#17233A" stroke-width="2" transform="rotate(-18 26 25)"/><path d="M8 34q-4-16 10-24M44 18q4 16-10 24" fill="none" stroke="#FFD84D" stroke-width="3" stroke-linecap="round"/><path d="M15 9l3 2-3 3M37 42l-3-2 3-3" fill="none" stroke="#FFD84D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function tqRole(d,me){if(me<0||d.out[me]==='1'||d.win!=null)return 'watch';if(d.ph==='walk')return me===d.lf?'laf':d.cr.includes(me)?'sit':'watch';if(d.ph==='chase')return me===d.lf||me===d.ch.c?'run':'watch';return 'watch';}
 function tqHud(d,me,role){let h='';if(d.end>0&&d.win==null){const l=d.end-Date.now();h+=`<span class="tq-c tq-clk ${l<30000?'low':''}" dir="ltr">⏱ <b>${tqFmt(l)}</b></span>`;}
-  if(me>=0)h+=`<span class="tq-c">نقاطك <b>${d.pd[me]}</b></span>`;
   if(role==='sit'){const left=TQ.LOOKS-d.lk[me];h+=`<span class="tq-c tq-looks">نظرات ${[0,1,2].map(i=>`<u class="${i<left?'on':''}"></u>`).join('')}</span>`;}
-  if(d.ph==='walk'&&role!=='laf')h+=`<span class="tq-c tq-who">🧢 ${tqNm(d,d.lf)} يلف</span>`;
+  // the chant sits in the HUD row (never over the courtyard), a word a step
+  if(d.ph==='walk'&&d.win==null)h+=tqChant(d);
   if(d.ph==='chase')h+=`<span class="tq-c tq-run">🏃 مطاردة!</span>`;
   return `<div class="tq-hud">${h}</div>`;}
-const tqChant=d=>`<div class="tq-chant" data-k="chant"><em>🎵</em>${TQ_CHANT.slice(0,6).map((w,i)=>`<span data-i="${i}">${w}</span>`).join(' ')}</div>`;
+// three words at a time (one line of the song), so the chant fits the HUD row even next to the looks
+const TQ_CW=3;
+function tqChant(d){return `<div class="tq-chant" data-k="chant"><em>🎵</em>${TQ_CHANT.slice(0,TQ_CW).map((w,i)=>`<span data-i="${i}">${w}</span>`).join(' ')}</div>`;}
 function tqMotBtn(){if(S.tqMot!=='need')return '';return `<button class="sm tq-mot" data-ga="mot">📱 فعّل الحركة: تلتفت بلفّة الجوال</button>`;}
 function tqDock(d,me,role){const N=s=>tqNm(d,s);
   if(d.ph==='walk'&&role==='sit'){const left=TQ.LOOKS-d.lk[me];
@@ -312,7 +314,7 @@ GAMES.taqiya={name:'طاق طاق طاقية',cat:'party',lbc:'#8E2F3A',minP:3,t
   status(d,ctx){const v=ctx.v,me=v!=null&&v>=0&&v<d.pl.length?v:-1;d=this.mask(d,me);const role=tqRole(d,me),N=s=>tqNm(d,s);let i='🧢',t='',x='';
     if(d.win!=null){i='🏆';t='خلصت اللعبة';x=d.why||'';}
     else if(d.ph==='walk'){if(role==='laf'){i='🚶';t='أنت اللفّاف!';x=d.dp?`نزّلتها ورا ${N(d.dp.s)}: كمّل اللفّة وارجع لها`:'امشِ حول الدائرة وارمِ الطاقية ورا أحد';}
-      else if(role==='sit'){i='👂';t='اسمع الخطوات وراك…';x='لا يشربك! لو الطاقية وراك التفت والحقه';}else{t=`${N(d.lf)} يلف بالطاقية`;x='طاق طاق طاقية…';}}
+      else if(role==='sit'){i='👂';t='اسمع الخطوات وراك…';x='لا يشربك! لو الطاقية وراك التفت والحقه';}else t=`${N(d.lf)} يلف بالطاقية`;}
     else if(d.ph==='chase'){i='🏃';t=`${N(d.ch.c)} لقاها! يلحق ${N(d.lf)}`;x=role==='run'?'دوّر إصبعك بسرعة!':'مين بيوصل أول؟';}
     else if(d.ph==='res'&&d.rs){const r=d.rs;i=r.o==='nap'?'😵':r.o==='esc'?'🏃':'✋';t=r.o==='nap'?`${N(r.t)} شرب!`:r.o==='esc'?`${N(r.w)} قعد مكان ${N(r.t)}`:`${N(r.t)} مسك ${N(r.w)}!`;x=r.o==='nap'?`${N(r.t)} −1 · ${N(r.w)} +1`:r.o==='esc'?`${N(r.w)} +1`:`${N(r.t)} +1`;}
     return `<div class="tq-st"><i>${i}</i><span><b>${t}</b>${x?`<small>${x}</small>`:''}</span></div>`;},
@@ -328,7 +330,7 @@ GAMES.taqiya={name:'طاق طاق طاقية',cat:'party',lbc:'#8E2F3A',minP:3,t
     else if(role==='laf')view=tqTop(d,me,'drag');
     else if(role==='run')view=tqTop(d,me,'short');
     else view=tqTop(d,me,d.ph==='chase'?'short':'');
-    let h=`<div class="tq-root kh ph-${d.ph} r-${role}">`+tqHud(d,me,role)+`<div class="tq-stage ${lk?'turn':''}">${view}${d.ph==='walk'&&!fin?tqChant(d):''}</div>`;
+    let h=`<div class="tq-root kh ph-${d.ph} r-${role}">`+tqHud(d,me,role)+`<div class="tq-stage ${lk?'turn':''}">${view}</div>`;
     if(fin)return h+tqSum(d)+'</div>';
     return h+`<div class="tq-dock">${tqDock(d,me,role)}</div></div>`;},
   click(a,i,d,ctx){const v=ctx.v,me=v!=null&&v>=0&&v<d.pl.length?v:-1;if(d.win!=null)return;const mine=!S.inIntent;
@@ -365,7 +367,7 @@ function tqDom(d,now){const ctx=mkCtx(),me=ctx.v!=null&&ctx.v>=0&&ctx.v<d.pl.len
       const L=q('.tq-ear.l'),R=q('.tq-ear.r');if(L&&R){const lv=c*(1+pan)/2,rv=c*(1-pan)/2;[[L,rv],[R,lv]].forEach(([el,x])=>{el.style.opacity=KH.f(.25+.75*Math.min(1,x*1.6));});}}
     // a step: footsteps, and the chant a word every second step, on every phone
     const st=Math.floor((wp-v.w0)/TQ_STEP),K=tqAK(v);if(!S.tqStp||S.tqStp.k!==K)S.tqStp={k:K,i:st};
-    if(st>S.tqStp.i){S.tqStp.i=st;TQS.step(vol,pan);if(st%2===0){const wi=(st/2)%TQ_CHANT.length;TQS.word(wi);const ch=q('.tq-chant');if(ch){const sp=ch.querySelectorAll('span'),six=wi%6,base=wi-six;sp.forEach((e,j)=>{e.textContent=TQ_CHANT[base+j];e.className=j<six?'done':j===six?'on':'';});}}}
+    if(st>S.tqStp.i){S.tqStp.i=st;TQS.step(vol,pan);if(st%2===0){const wi=(st/2)%TQ_CHANT.length;TQS.word(wi);const ch=q('.tq-chant');if(ch){const sp=ch.querySelectorAll('span'),six=wi%TQ_CW,base=wi-six;sp.forEach((e,j)=>{e.textContent=TQ_CHANT[base+j];e.className=j<six?'done':j===six?'on':'';});}}}
     tqRec(true,Math.max(.7,Math.min(1.4,(wp-(S.tqRw||wp))*12/TQ.VW+.8)));S.tqRw=wp;
     const bar=q('.tq-bar i');if(bar&&v.dp)bar.style.transform=`scaleX(${Math.max(0,Math.min(1,(wp-v.dp.p)/1000)).toFixed(3)})`;}
   else tqRec(false);
