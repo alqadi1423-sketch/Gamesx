@@ -208,3 +208,25 @@
 .hs-sq.done rect,.hs-sq.done path{fill:rgba(255,255,255,.28)}
 .hs-sq.tg rect,.hs-sq.tg path{stroke:#FFD84D;stroke-width:3.4}
 .hs-p{pointer-events:none}
+
+/* ---------- zones (fixed screen): penalties, hoops, pool, horse race, fishing, dhow race. The root fills the board, the
+   field (the svg) takes what the controls leave and keeps its shape inside that box (the drawing is centred in it),
+   the controls stay at the bottom ---------- */
+#app.gframe>.board>.r2-root:is(.r2pen,.r2hp,.r2pl,.r2hr,.r2fs,.r2dh){flex:1 1 0;min-height:0;container-type:size;padding-bottom:8px}
+#app.gframe>.board>.r2-root:is(.r2pen,.r2hp,.r2pl,.r2hr,.r2fs,.r2dh)>*{flex:none}
+#app.gframe>.board>.r2pen>.pn-svg,#app.gframe>.board>.r2hp>.hp-svg,#app.gframe>.board>.r2pl>.pl-svg,
+#app.gframe>.board>.r2fs>.fs-svg,#app.gframe>.board>.r2dh>.dh-svg{flex:0 1 calc(min(100cqw,var(--mx)) / var(--ar));min-height:100px;width:auto;height:auto;max-width:100%;aspect-ratio:var(--ar);align-self:center;margin:auto 0}
+#app.gframe>.board>.r2pen{--ar:1.684;--mx:460px}
+#app.gframe>.board>.r2hp{--ar:1.163;--mx:460px}
+#app.gframe>.board>.r2pl{--ar:1.806;--mx:460px}
+#app.gframe>.board>.r2fs{--ar:1.765;--mx:460px}
+#app.gframe>.board>.r2dh{--ar:.769;--mx:210px}
+/* horse race: the six horses shrink a little when the room is short, the bet keys at the bottom */
+#app.gframe>.board>.r2hr>.hr-card{flex:0 1 auto;min-height:0}
+#app.gframe>.board>.r2hr>.hr-card>.hr-row{flex:0 1 43px;min-height:34px;padding-block:3px}
+#app.gframe>.board>.r2hr>.hr-card~.pn-pick{margin-top:auto}
+/* dhow race: the wind rose is sized from the room (its heading buttons sit on a ring of 40% of its size) */
+#app.gframe>.board>.r2dh{--rs:clamp(170px,36cqh,216px)}
+#app.gframe .r2dh .dh-rose{width:var(--rs);height:var(--rs)}
+#app.gframe .r2dh .dh-h{transform:rotate(var(--a)) translateY(calc(var(--rs) * -.398)) rotate(calc(-1 * var(--a)))}
+#app.gframe .r2dh .dh-mid{inset:calc(var(--rs) * .278)}
