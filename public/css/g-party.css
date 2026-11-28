@@ -609,3 +609,21 @@ button.pv-tile.can:active{transform:scale(.94)}
 #app.gframe>.board>.mfb .mfdead>.mfrc{grid-column:3;grid-row:1/3}
 #app.gframe>.board>.mfb .mfev{margin-bottom:6px}
 #app.gframe>.board>.bcats{flex:1 1 auto;min-height:0;align-content:stretch}
+/* ---------- zones (fixed screen): draw and guess. The easel is the game: it takes the room the other rows leave
+   (--r* is the height each row present needs), the guesses list gets what is left; picking a word, waiting and the
+   result sit in the middle ---------- */
+#app.gframe>.board>.pdraw{flex:1 1 0;min-height:0;container-type:size;justify-content:center;
+  --pw:clamp(150px,min(100cqw,calc(100cqh - 66px - var(--r1,0px) - var(--r2,0px) - var(--r3,0px) - var(--r4,0px))),440px)}
+#app.gframe>.board>.pdraw:has(>.pcols){--r1:136px}
+#app.gframe>.board>.pdraw:has(>.ptap){--r2:82px}
+#app.gframe>.board>.pdraw:has(>.ptap>button:nth-child(4)){--r2:124px}
+#app.gframe>.board>.pdraw:has(>.ptap>button:nth-child(7)){--r2:166px}
+#app.gframe>.board>.pdraw:has(>.pguess){--r3:56px}
+#app.gframe>.board>.pdraw:has(>.pfeed){--r4:44px;justify-content:flex-start}
+#app.gframe>.board>.pdraw>.easel{width:var(--pw);flex:none}
+#app.gframe>.board>.pdraw>.preveal{width:calc(var(--pw) - 18px);flex:none}
+#app.gframe>.board>.pdraw>.pfeed{flex:1 1 0;min-height:36px;max-height:none}
+/* hide and seek cups: the table in the middle, the «sure?» button at the bottom */
+#app.gframe>.board>.cupsw{margin-top:auto}
+#app.gframe>.board:not(:has(>.cupx))>.cupsw+.note{margin-bottom:auto}
+#app.gframe>.board>.cupsw~.cupx{margin:auto auto 6px}

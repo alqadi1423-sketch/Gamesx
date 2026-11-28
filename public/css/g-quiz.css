@@ -420,3 +420,13 @@ button.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 va
 #app.gframe>.board>.spx-ty>.tybox{margin:auto 0}
 #app.gframe>.board>.spx-ty>input.field{min-height:56px}
 #app.gframe>.board>.spx-ty>.btn.wide{margin:10px 0 8px}
+/* ---------- zones (fixed screen): farkle. The felt with the six dice takes the room, three over three, the dice grow
+   with it; the buttons stay at the bottom ---------- */
+#app.gframe>.board>.fk{flex:1 1 0;min-height:0}
+#app.gframe>.board>.fk>.fk-felt{flex:1 1 0;min-height:0;justify-content:center;container-type:size;
+  --fs:clamp(50px,min(calc((100cqw - 36px)/3),calc((100cqh - 80px)/2.3)),96px)}
+#app.gframe>.board>.fk>.fk-felt>.fk-row{max-width:calc(var(--fs)*3 + 40px);gap:14px 12px;min-height:var(--fs)}
+#app.gframe>.board>.fk>.fk-felt>.fk-row>.dice,#app.gframe>.board>.fk>.fk-felt>.fk-row>.fk-gh{width:var(--fs);height:var(--fs);border-radius:24%}
+#app.gframe>.board>.fk>.fk-felt>.fk-row>.dice{padding:calc(var(--fs)*.1)}
+#app.gframe>.board>.fk>.fk-felt>.fk-row>.dice svg{width:100%;height:100%}
+#app.gframe>.board>.fk>.acts{margin:0 0 6px}
