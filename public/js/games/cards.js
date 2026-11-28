@@ -263,7 +263,7 @@ GAMES.uno={name:'ألوان وأرقام',cat:'cards',lbc:'#C2362F',points:d=>d.
     let i=a.findIndex(c=>/[0-9]/.test(c[1]));const top=a.splice(i,1)[0];return {hands,draw:a.join(''),disc:top,color:top[0],dir:1,drew:false,uno:-1,lp:-1,last:''};},
   viewer:d=>d.win!=null?null:d.turn,
   coverMsg:d=>d.last||'',
-  status:(d,ctx)=>(d.last?`<small>${d.last}</small><br>`:'')+turnTxt(d,ctx)+`<br><small>اللون الحالي: <b style="color:${UC[d.color]}">${UCN[d.color]}</b>، والدور ${d.dir>0?'⟲':'⟳'}</small>`,
+  status:(d,ctx)=>(d.last?`<small>${d.last}</small><br>`:'')+turnTxt(d,ctx),
   render(d,ctx){
     const v=ctx.local?(d.win!=null?(typeof d.win==='number'?d.win:0):ctx.v):ctx.v;const top=d.disc.slice(-2);
     let s='';const my=v>=0&&ctx.my&&d.turn===v;const canDraw=my&&!d.drew;
@@ -272,14 +272,14 @@ GAMES.uno={name:'ألوان وأرقام',cat:'cards',lbc:'#C2362F',points:d=>d.
     const under=cardsOf(d.disc).slice(-3,-1),nd=d.disc.length/2;
     s+=`<div class="utable" style="--uc:${UC[d.color]}"><div class="udeck">${canDraw?'<button class="ustack" data-ga="draw" aria-label="اسحب ورقة">':'<div class="ustack">'}${uBack('big')}${canDraw?'</button>':'</div>'}<small>${d.draw.length/2}</small></div>
       <div class="upile"><svg class="uring ${d.dir>0?'':'ccw'}" viewBox="-50 -50 100 100" aria-hidden="true"><path d="M-43.2-15.7A46 46 0 0 1 39.8-23"/><path d="M43.2 15.7A46 46 0 0 1-39.8 23"/><path class="ah" d="M43.3-16.9 44.1-25.5 35.5-20.5Z"/><path class="ah" d="M-43.3 16.9-44.1 25.5-35.5 20.5Z"/></svg>${under.map((c,k)=>`<div class="uold" style="--r:${((nd-under.length+k)*47)%26-13}deg">${uCard(c,'big')}</div>`).join('')}<div class="utop ${d.lp==null||d.lp<0?'':d.lp===v?'fm':'fo'}" data-k="u${nd}">${uCard(top,'big')}</div></div>
-      <span class="ucol"><i></i>${UCN[d.color]}</span></div>`;
+      ${top[0]==='k'?`<span class="ucol"><i></i>${UCN[d.color]}</span>`:''}</div>`;
     if(v<0)return s;
     const hand=cardsOf(d.hands[v]);
     if(my&&S.wild!=null&&(hand[S.wild]||'')[0]==='k')s+=`<div class="uwild"><p class="lbl">اختر اللون</p><div class="row">${'rgby'.split('').map((c,k)=>`<button class="btn swatch" style="--sw:${UC[c]}" data-ga="wc" data-i="${k}" aria-label="${UCN[c]}"></button>`).join('')}</div></div>`;
     if(d.uno>=0&&d.win==null&&(ctx.local||ctx.v!==d.uno))s+=`<div class="row"><button class="btn red" data-ga="catch">${nm(d,d.uno)} ما قال أونو! امسكه (+2)</button></div>`;
     // every card is a button (a played-out one is disabled), so a hand that becomes playable keeps its nodes and does not fly in again
     const ids=handIds(hand,'uc'+v+'-');
-    s+=`<p class="lbl hlbl">أوراقك</p><div class="hand uhand ${my?'my':''}">${hand.map((c,i)=>my&&uPlayable(c,d,hand)?uCard(c,'pick'+(S.wild===i?' sel':'')+(d.drew===c?' took':''),`id="${ids[i]}" data-ga="play" data-i="${i}"`):uCard(c,my?'dim':'',`id="${ids[i]}" disabled`)).join('')}</div>`;
+    s+=`<div class="hand uhand ${my?'my':''}">${hand.map((c,i)=>my&&uPlayable(c,d,hand)?uCard(c,'pick'+(S.wild===i?' sel':'')+(d.drew===c?' took':''),`id="${ids[i]}" data-ga="play" data-i="${i}"`):uCard(c,my?'dim':'',`id="${ids[i]}" disabled`)).join('')}</div>`;
     if(my)s+=`<div class="row">${d.drew?'<button class="btn navy" data-ga="pass">مرّر الدور</button>':'<button class="btn blue" data-ga="draw">اسحب ورقة</button>'}${hand.length===2?`<button class="btn ${S.unoSaid===d.gid+':'+d.disc.length?'green':'red'}" data-ga="say">أونو!</button>`:''}</div>`;
     return s;},
   click(a,i,d,ctx){
@@ -464,7 +464,7 @@ GAMES.bingo={name:'بنقو',cat:'cards',lbc:'#B5486E',onTimeout:d=>({...d,turn:
   render(d,ctx){const v=ctx.local?(d.win!=null?(typeof d.win==='number'?d.win:0):ctx.v):ctx.v;if(v<0)return '';
     const card=bingoCard(d,v);const lines=BLINES.filter(L=>L.every(i=>d.called[card[i]-1]==='1')).flat();
     const ln=bingoLines(card,d.called),wm=ctx.my&&!bgSwapped(d,v)&&S.bgW===d.gid+':'+d.turn,f=wm&&S.bgF!=null?S.bgF:-1;
-    const canW=ctx.my&&!bgSwapped(d,v)&&d.win==null;return `<div class="bingo ${wm?'bswap':''}" style="--c:${col(d,v)};--l:${lit(d,v)}"><div class="bprog">${d.lc?`<span class="bball" data-k="b${d.lc}"><small>آخر رقم</small>${d.lc}</span>`:''}<div><i style="width:${ln*20}%"></i></div><b>${'بنقو'.split('').map((ch,k)=>`<span class="${k<Math.min(ln,4)||ln>=5?'on':''}">${ch}</span>`).join('')}</b></div>
+    const canW=ctx.my&&!bgSwapped(d,v)&&d.win==null;return `<div class="bingo ${wm?'bswap':''}" style="--c:${col(d,v)};--l:${lit(d,v)}"><div class="bprog"><b>${'بنقو'.split('').map((ch,k)=>`<span class="${k<Math.min(ln,4)||ln>=5?'on':''}">${ch}</span>`).join('')}</b></div>
     <div class="cellgrid bgrid" style="grid-template-columns:repeat(5,minmax(0,1fr))">${card.map((n,i)=>{const c=d.called[n-1]==='1';
       const ga=wm?(f<0||f===i?`data-ga="bs" data-i="${i}"`:`data-ga="bw" data-i="${f*25+i}"`):c?'':`data-ga="m" data-i="${n}"`;
       return `<button class="cg ${c?'bc':''} ${c&&lines.includes(i)?'ln':''} ${i===f?'bsel':''}" ${ga} ${ga&&ctx.my?'':'disabled'}>${c?`<span>${n}</span>`:n}</button>`;}).join('')}</div></div>
@@ -496,13 +496,13 @@ GAMES.pig={points:d=>d.sc,name:'زهر المخاطرة',cat:'cards',lbc:'#A0522
   net:{host:['roll','hold','vr']},redeal:d=>d,
   icon:iconE('#D7774A','🎲'),
   init:n=>({sc:Array(n).fill(0),tot:0,dice:0,d2:0,goal:100,last:'',vr:PGV,rs:0}),
-  status:(d,ctx)=>(d.last?`<small>${d.last}</small><br>`:'')+turnTxt(d,ctx)+(d.vr&&d.win==null?'<br><small>زهرتين: وحدة 1 تضيّع جمع الدور، و1 مع 1 تصفّر نقاطك كلها</small>':''),
+  status:(d,ctx)=>(d.last?`<small>${d.last}</small><br>`:'')+turnTxt(d,ctx),
   render(d,ctx){const anim=d.rs&&pigNew('pig'+d.gid+':'+d.rs),fresh=!ctx.bot&&!d.rs&&d.sc.every(x=>!x)&&d.win==null;
     const sc=d.sc[d.turn]||0,g=d.goal||100,can=ctx.my&&d.win==null,c=col(d,d.turn),bust=(d.dice===1||d.d2===1)&&!d.tot;
     const dice=d.vr?`<span class="pig2">${tapDie(d.dice,can,c,anim?'roll':'')}${tapDie(d.d2,can,c,anim?'roll r2':'')}</span>`:tapDie(d.dice,can,c,anim?'roll':'');
     return `${fresh?`<div class="segs tttv">${[['0','زهرة وحدة'],['1','زهرتين']].map(([v,t])=>`<button class="seg ${+v===(d.vr||0)?'on':''}" data-ga="vr" data-i="${v}" ${ctx.my?'':'disabled'}>${t}</button>`).join('')}</div>`:''}
     <div class="pigp ${bust?'bust':''} ${d.wipe&&d.wipe===d.rs?'wipe':''}" style="--c:${c}"><div class="row" style="align-items:center;gap:22px;margin:0">${dice}<div class="pigpot"><div class="lbl" style="margin:0">جمع الدور</div><div class="big-num" data-k="t${d.tot}">${d.tot}</div></div></div>
-    <div class="pigbar" aria-hidden="true"><i style="width:${Math.min(100,sc/g*100)}%"></i><u style="left:${Math.min(100,sc/g*100)}%;width:${Math.max(0,Math.min(100,(sc+d.tot)/g*100)-Math.min(100,sc/g*100))}%"></u><span>${sc}${d.tot?` + ${d.tot}`:''} / ${g}</span></div></div>
+    <div class="pigbar" aria-hidden="true"><i style="width:${Math.min(100,sc/g*100)}%"></i><u style="left:${Math.min(100,sc/g*100)}%;width:${Math.max(0,Math.min(100,(sc+d.tot)/g*100)-Math.min(100,sc/g*100))}%"></u><span>الهدف ${g}</span></div></div>
     <div class="acts"><button class="btn navy" data-ga="hold" ${ctx.my&&d.tot>0?'':'disabled'}>احفظ النقاط${d.tot?` (${d.tot})`:''}</button></div>`;},
   click(a,i,d,ctx){
     if(!ctx.my||d.win!=null)return;const t=d.turn,rs=(d.rs||0)+1;
