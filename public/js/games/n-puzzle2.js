@@ -48,6 +48,8 @@ function u2Board(d){if(!Array.isArray(d.lr))return '';const rows=d.pl.map((_,s)=
   rows.sort((a,b)=>(b.t>=0)-(a.t>=0)||a.t-b.t);const ok=rows.filter(r=>r.t>=0),mx=Math.max(1,...ok.map(r=>r.t));const w=ok.length&&(ok.length===1||ok[0].t<ok[1].t)?ok[0].s:-1;
   return `<div class="spr u2res" id="u2r${d.rd}"><div class="spr-h">${d.win!=null?'الجولة الأخيرة':'نتيجة الجولة '+d.rd}</div>${rows.map((r,j)=>`<div class="spr-r ${r.s===w?'w':''} ${r.t<0?'nt':''}" style="--c:${col(d,r.s)};--j:${j}"><i class="spr-m">${r.s===w?'⚡':r.t>=0?j+1:''}</i><b>${nm(d,r.s)}</b><span class="spr-bar">${r.t>=0?`<i style="width:${Math.max(8,Math.round(r.t/mx*100))}%"></i>`:''}</span><em>${r.t>=0?u2Fmt(r.t):r.t===-1?'✗ ما حلّها':'—'}</em>${d.sg&&d.sg[r.s]?`<u class="spr-g">+${d.sg[r.s]}</u>`:''}</div>`).join('')}</div>`;}
 const u2LvTag=(o,d)=>`<span class="u2tag">${U2LV[d.lv]||''} • ${o.size(d.pz)}</span>`;
+// while solving the grid shows its own size, so the bar keeps the level (and a word list's topic) without it
+const u2PlayTag=(o,d)=>{const t=String(o.size(d.pz)).replace(/^\d+×\d+(\s*•\s*)?/,'');return `<span class="u2tag">${U2LV[d.lv]||''}${t?' • '+t:''}</span>`;};
 // a solution a bot hands in: right, or (by its level) wrong now and then; the time is decided when the round starts
 const U2BOT={},U2SOL={};
 function u2BotPlan(o,d,s,lv){const k=d.gid+':'+d.rd+':'+s;if(U2BOT[k])return U2BOT[k];const ks=Object.keys(U2BOT);if(ks.length>40)delete U2BOT[ks[0]];
@@ -96,12 +98,12 @@ function u2Game(o){
           <p class="lbl">المستوى</p><div class="u2lvs">${[1,2,3].map(l=>`<button class="btn ${['','blue','navy','red'][l]}" data-ga="lv" data-i="${l}"><b>${U2LV[l]}</b><small>${o.lvTxt[l]}</small></button>`).join('')}</div></div></div>`;}
       if(d.ph==='gen'||!d.pz)return `<div class="u2-root"><div class="spd-card u2pick"><div class="rdyi">${o.icon}</div><div class="spdt">نجهّز اللغز…</div></div>${u2Board(d)}</div>`;
       if(!ctx.my){const mine=ctx.v>=0&&hasPicked(d,ctx.v);let me='';if(mine){const p=seatPick(d,ctx,ctx.v,d.rd);if(p&&typeof p==='object')me=p.s?`<div class="spd-me">وقتك <b>${u2Fmt(p.ms)}</b></div>`:'<div class="spd-me no">ما حليتها هالمرة</div>';}
-        return `<div class="u2-root">${mine?`<div class="spd spd-sent"><div class="spd-ck">✓</div><div class="spdt">أرسلت</div>${me}<p class="note">ننتظر الباقين</p></div>`:''}${qzWho(d,ctx)}${u2Board(d)}</div>`;}
+        return `<div class="u2-root">${mine?`<div class="spd spd-sent"><div class="spd-ck">✓</div><div class="spdt">أرسلت</div>${me}<p class="note">ننتظر الباقين</p></div>`:''}${u2Board(d)}</div>`;}
       const st=u2St(d,ctx.v);u2Again(d,ctx,st);
       if(st.ph==='ready')return `<div class="u2-root"><div class="spd-card u2ready"><div class="rdyi">${o.icon}</div><div class="spdt">${o.title}</div><div class="u2tags"><span class="spd-rd">جولة ${d.rd+1} من ${d.nr}</span>${u2LvTag(o,d)}</div><p class="note">عندك ${u2Min(u2Cap(o,d))}. ${o.goal||''}</p><button class="btn red wide" data-ga="start">جاهز، ابدأ</button></div>${u2Board(d)}</div>`;
-      if(st.ph==='sent')return `<div class="u2-root"><div class="spd spd-sent"><div class="spd-ck ${st.pick&&st.pick.s?'':'no'}">${st.pick&&st.pick.s?'✓':'✗'}</div><div class="spdt">${st.pick&&st.pick.s?'حليتها!':'ما انحلّت'}</div>${st.pick&&st.pick.s?`<div class="spd-me">وقتك <b>${u2Fmt(st.pick.ms)}</b></div>`:''}<p class="note">ننتظر الباقين</p>${qzWho(d,ctx)}</div></div>`;
+      if(st.ph==='sent')return `<div class="u2-root"><div class="spd spd-sent"><div class="spd-ck ${st.pick&&st.pick.s?'':'no'}">${st.pick&&st.pick.s?'✓':'✗'}</div><div class="spdt">${st.pick&&st.pick.s?'حليتها!':'ما انحلّت'}</div>${st.pick&&st.pick.s?`<div class="spd-me">وقتك <b>${u2Fmt(st.pick.ms)}</b></div>`:''}<p class="note">ننتظر الباقين</p></div></div>`;
       const left=st.t0+st.cap;
-      return `<div class="u2-root u2go u2-${o.cls}"><div class="u2bar"><span class="u2clk">⏱ <b data-u2end="${left}">${u2Left(left)}</b></span>${u2LvTag(o,d)}</div>${o.view(d.pz,st.w,st,ctx)}
+      return `<div class="u2-root u2go u2-${o.cls}"><div class="u2bar"><span class="u2clk">⏱ <b data-u2end="${left}">${u2Left(left)}</b></span>${u2PlayTag(o,d)}</div>${o.view(d.pz,st.w,st,ctx)}
         <div class="u2acts">${o.noUndo?'':`<button class="btn soft" data-ga="undo" ${st.h&&st.h.length?'':'disabled'}>↶ تراجع</button>`}<button class="btn soft" data-ga="clr">مسح</button><button class="btn soft u2quit ${st.q?'sure':''}" data-ga="quit">${st.q?'متأكد؟ استسلم':'استسلم'}</button></div></div>`;},
     click(a,i,d,ctx){if(!ctx.my||d.win!=null)return;
       if(d.ph==='lv'){if(a==='nr'&&U2NR.includes(i)){S.u2nr=i;render();return;}if(a==='lv'&&i>=1&&i<=3)act({...d,ph:'gen',lv:i,nr:U2NR.includes(S.u2nr)?S.u2nr:3});return;}
@@ -261,8 +263,8 @@ GAMES.u_light=u2Game({name:'أطفئ الأنوار',cls:'lo',lbc:'#2B3A55',
   spoil:(pz,s)=>{const i=u2R(s.length);return s.slice(0,i)+(s[i]==='1'?'0':'1')+s.slice(i+1);},
   init:pz=>({p:'0'.repeat(pz.n*pz.n),m:0,l:-1}),sub:(pz,w)=>w.p,tap:()=>false,
   drag(kind,c,pz,st){if(kind!=='down'||c.i<0)return false;u2Push(st);st.w={p:setAt(st.w.p,c.i,st.w.p[c.i]==='1'?'0':'1'),m:st.w.m+1,l:c.i};return true;},
-  view(pz,w){const n=pz.n,g=loApply(n,pz.g,w.p),on=[...g].filter(x=>x==='1').length;
-    return u2Grid('lo',n,n,i=>[`${g[i]==='1'?'on':''} ${w.l===i?'last':''}`,'<s></s>'])+`<p class="note u2n">💡 ${on} شغّالة • ${w.m} لمسة</p>`;}});
+  view(pz,w){const n=pz.n,g=loApply(n,pz.g,w.p);
+    return u2Grid('lo',n,n,i=>[`${g[i]==='1'?'on':''} ${w.l===i?'last':''}`,'<s></s>'])+`<p class="note u2n">${w.m} لمسة</p>`;}});
 HELP.u_light='الكل ياخذ نفس اللوحة بنفس الوقت. فيها لمبات شغالة، وهدفك تطفيها كلها. كل لمسة على مربع تقلب حالته وحالة المربعات اللي تلاصقه من فوق وتحت ويمين ويسار (الشغالة تطفى والطافية تشتغل). فكّر قبل تلمس، ولمستين على نفس المربع كأنك ما لمسته. أول ما تطفى كلها تنرسل لحالها. المستويات 4×4 و5×5 و6×6. كل جولة: اللي طفاها نقطة والأسرع نقطتين، والأكثر نقاط يفوز (والتعادل يكسره الأقل وقت). ومع الفرق تنجمع نقاط الفريق.';
 
 /* ========== 4. لغز الخمسطعش (sliding tiles): only shuffles that can be solved ========== */

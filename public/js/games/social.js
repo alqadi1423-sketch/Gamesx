@@ -86,7 +86,8 @@ GAMES.bara={teams:'none',name:'برة السالفة',cat:'quiz',lbc:'#B5452B',m
   status(d,ctx){const me=!ctx.local&&d.turn===ctx.v;const who=me?'<b class="yt">دورك</b>':`${nameTag(d,d.turn)}`;let s=d.last?`<small>${d.last}</small><br>`:'';
     if(d.ph==='cat')return s+`${who}: اختر نوع السالفة`;
     if(d.ph==='see')return s+'كل واحد يشوف بطاقته بدون ما يوريها أحد';
-    if(d.ph==='ask'){const [a,b]=d.pr[d.qi];return s+`${!ctx.local&&a===ctx.v?'<b class="yt">أنت</b>':nameTag(d,a)} يسأل ${!ctx.local&&b===ctx.v?'<b class="yt">أنت</b>':nameTag(d,b)}<br><small>سؤال ${d.qi+1} من ${d.pr.length}${d.q2?' (الجولة الثانية)':''} • اسألوا بالصوت أو بالمحادثة</small>`;}
+    // who asks whom is the card on the board, and the question count is its dots
+    if(d.ph==='ask')return s+`اسألوا بالصوت أو بالمحادثة${d.q2?' (الجولة الثانية)':''}`;
     if(d.ph==='more')return s+`${who}: جولة أسئلة ثانية ولا نصوّت؟`;
     if(d.ph==='vote')return s+'مين برة السالفة؟ صوّتوا';
     if(d.ph==='guess')return s+`انكشف ${nameTag(d,d.bo)}! باقي له فرصة: يخمّن السالفة`;return s;},
@@ -213,8 +214,9 @@ GAMES.mafia={teams:'none',name:'المافيا',cat:'quiz',lbc:'#2B2F45',minP:4,
   status(d,ctx){let s=d.res?`<small>${d.res}</small><br>`:'';
     if(d.ph==='set')return `${ctx.local||d.turn===ctx.v?'<b class="yt">أنت</b>':nameTag(d,d.turn)} يختار الأدوار`;
     if(d.ph==='role')return s+'كل واحد يشوف دوره بالسر';
-    if(d.ph==='night')return s+`الليلة ${d.night} 🌙 كل واحد يسوي دوره`;
-    if(d.ph==='day')return s+'النهار ☀️ تناقشوا، وكل واحد يتهم واحد يشك فيه';
+    // «الليلة n» and «النهار» are written in the sky on the board
+    if(d.ph==='night')return s+'كل واحد يسوي دوره';
+    if(d.ph==='day')return s+'تناقشوا، وكل واحد يتهم واحد يشك فيه';
     return 'صوّتوا: مين يطلع من المتهمين؟';},
   render(d,ctx){const v=ctx.v;const wrap=h=>`<div class="mfb ${d.ph==='vote'?'day':d.ph==='set'?'role':d.ph}">${mfSky(d)}${h}</div>`;
     if(d.ph==='set'){const my=ctx.local||d.turn===v;const n=d.pl.length,m=mfNM(n);
@@ -381,7 +383,8 @@ GAMES.wasla={name:'وصلة',cat:'mind',lbc:'#2E7D5B',noTimer:false,
   points:d=>d.pl.map((_,s)=>{const g=(d.gs||[])[s]||[];return d.solved&&d.solved[s]?`✓ ${g.length}`:`${g.length}/6`;}),
   winText(d){return d.win==='d'?`ما أحد عرفها! الكلمة: ${WASLA[d.ans]}`:null;},
   winExtra:d=>`الكلمة: ${WASLA[d.ans]}`,
-  status(d,ctx){return `<small>كلمة من 5 حروف</small><br>المحاولة ${Math.min(6,(d.rd||0)+1)} من 6`;},
+  // the five boxes, the six rows and the strip's n/6 already say the length and the try
+  status(d,ctx){return 'اكتب كلمة';},
   outDone:true,
   render(d,ctx){const v=ctx.v;const gs=d.gs||d.pl.map(()=>[]);const sc=(s,r)=>wSc(d,s,r);
     // a hint row (one per player, it costs a try) shows one letter in its place and blanks for the rest

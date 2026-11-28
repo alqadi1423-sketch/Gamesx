@@ -156,10 +156,9 @@
 /* a felt card table; the cards on it belong to the cards component */
 .gm-root .mtab{position:relative;width:100%;max-width:440px;border-radius:var(--r-xl);padding:12px;color:#fff;
  background:radial-gradient(ellipse at 50% 30%,var(--felt-1),var(--felt-2) 75%);box-shadow:inset 0 0 0 4px rgba(0,0,0,.14),inset 0 3px 14px rgba(0,0,0,.3),var(--e1)}
-.gm-war .wrd,.gm-lowu .lrds{display:flex;gap:5px;justify-content:center}
-.gm-war .wrd i,.gm-lowu .lrds i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.25);transition:background var(--t2),transform var(--t2)}
-.gm-war .wrd i.done{background:rgba(255,255,255,.75)}
-.gm-war .wrd i.on,.gm-lowu .lrds i.on{background:var(--gold);transform:scale(1.3)}
+.gm-lowu .lrds{display:flex;gap:5px;justify-content:center}
+.gm-lowu .lrds i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.25);transition:background var(--t2),transform var(--t2)}
+.gm-lowu .lrds i.on{background:var(--gold);transform:scale(1.3)}
 
 /* ================= card war ================= */
 .gm-war{gap:12px}
@@ -304,7 +303,6 @@
 .gm-fish .fseat{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border-radius:var(--r-m);color:#fff;
  background:rgba(0,0,0,.22);box-shadow:inset 0 3px 0 var(--c);transition:transform var(--t2) var(--ease),box-shadow var(--t2)}
 .gm-fish .fseat b{max-width:100%;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext}
-.gm-fish .fseat small{font-size:12px;font-weight:700;opacity:.9}
 .gm-fish .fseat.out{opacity:.4}
 .gm-fish .fbk{display:flex;align-items:center;direction:ltr;height:18px}
 .gm-fish .fbk i{width:12px;height:17px;border-radius:3px;margin-left:-8px;transform-origin:50% 120%;background:repeating-linear-gradient(45deg,#4AB1E8 0 2px,#3A9AD0 2px 4px);box-shadow:0 0 0 1.5px #fff,1px 1px 2px rgba(0,0,0,.3)}
@@ -352,7 +350,6 @@
 
 /* ================= development pass: new parts of the mind games ================= */
 /* guess the word: the length, a solved word in gold, and the box to type the whole word */
-.gm-word .wcat .wlen{font-style:normal;font-size:12px;font-weight:700;color:var(--mut)}
 .gm-word .wordbox .wl.sol{background:linear-gradient(#F6CD4F,#E9A92A);color:#5A3B00;box-shadow:0 3px 0 #B9801A;animation:mi-flip var(--t3) var(--ease)}
 .gm-word .wsolve{display:flex;gap:8px;width:100%;max-width:400px}
 .gm-word .wsolve .field{flex:1;min-width:0;margin:0;text-align:center;font-size:17px;font-weight:700}
@@ -376,8 +373,6 @@
 .gm-war .wfoes b{flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext}
 .gm-war .wfoes i{background:var(--bg,#EEF2F6);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
 .gm-war .whand .card.wc.sel{transform:translateY(-8px);box-shadow:0 0 0 3px var(--gold),var(--e2)}
-.gm-war .wmine{margin:0;font-size:13px;font-weight:700;color:var(--mut)}
-.gm-war .wmine b{color:var(--ink);font-size:16px}
 
 /* lowest unique: the prize ball, spent numbers, the chosen one */
 .gm-lowu .lhead{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
@@ -387,7 +382,6 @@
 .gm-lowu .lprize em{font-style:normal;font-size:12px;font-weight:800;opacity:.8}
 .gm-lowu .lnum.used{opacity:.25;text-decoration:line-through}
 .gm-lowu .lnum.sel{opacity:1;background:linear-gradient(#F8D978,#E9B33A);color:#5A3B00}
-.gm-lowu .lleft{margin:0;font-size:13px;font-weight:700;color:var(--mut)}
 
 /* two thirds: this round's target, and last round on a line from 0 to 100 */
 .gm-two3 .t3goal{display:flex;flex-direction:column;align-items:center;padding:6px 18px;border-radius:var(--r-l);background:#5D4E9E;color:#fff;box-shadow:0 3px 0 #43377A;animation:mi-pop var(--t2) var(--spring)}
@@ -405,13 +399,6 @@
 .gm-n99 .n9pile{width:44px;height:62px;display:grid;place-items:center;border-radius:8px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.2)}
 .gm-n99 .n9pile .card{width:42px;height:60px;margin:0}
 .gm-n99 .n9last{animation:mi-deal var(--t3) var(--ease)}
-.gm-n99 .n9lv{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;width:100%;max-width:440px}
-.gm-n99 .n9lv span{display:flex;align-items:center;gap:4px;min-width:0;max-width:46%;padding:2px 10px;border-radius:99px;font-size:13px;background:var(--surface);box-shadow:inset 3px 0 0 var(--c),var(--e1);transition:transform var(--t2)}
-.gm-n99 .n9lv span.on{transform:translateY(-2px);box-shadow:inset 3px 0 0 var(--c),0 0 0 2px var(--c),var(--e1)}
-.gm-n99 .n9lv span.out{opacity:.4}
-.gm-n99 .n9lv b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext}
-.gm-n99 .n9lv em{font-style:normal;color:#E5483F}
-.gm-n99 .n9lv em u{text-decoration:none;opacity:.25}
 .gm-n99 .n9two{display:flex;gap:3px}
 .gm-n99 .n9two button{border:0;font:inherit;font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px;background:#7D3C98;color:#fff;box-shadow:0 2px 0 #5B2C6F;cursor:pointer}
 .gm-n99 .n9two button:active{transform:translateY(2px);box-shadow:none}
@@ -449,8 +436,6 @@
 .gm-wires .bled{animation-iteration-count:4}
 .gm-wires .bsvg{filter:none}
 .gm-wires .wpass{width:100%;max-width:420px;margin:10px auto 0;padding:8px 10px;border-radius:var(--r-m);background:var(--surface);box-shadow:var(--e1);animation:mi-rise var(--t3) var(--ease)}
-.gm-wires .wpass p{margin:0 0 6px;font-size:13.5px;font-weight:700;text-align:center;color:var(--mut)}
-.gm-wires .wpass p b{color:var(--ink)}
 .gm-wires .wpass>div{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .gm-wires .wpt{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:40px;padding:7px 12px;border-radius:12px;font-weight:800;font-size:14px;color:#fff;background:var(--c,#2D4763);box-shadow:0 3px 0 rgba(0,0,0,.25);transition:transform var(--t1)}
 .gm-wires .wpt:active{transform:translateY(2px)}
@@ -461,8 +446,6 @@
 .gm-wires .wire.wscn .wh{box-shadow:0 0 0 2px rgba(255,216,77,.85),0 2px 3px rgba(0,0,0,.4)}
 .gm-wires .wire.bad .wh{box-shadow:0 0 0 2px #FF5A4E,0 2px 3px rgba(0,0,0,.4)}
 .gm-wires .wsafe.wbad{background:#C0392B}
-.gm-wires .wsec.wscan{background:#FFF4CC;color:#5B4A00;animation:mi-pop var(--t3) var(--spring)}
-@media (prefers-color-scheme:dark){.gm-wires .wsec.wscan{background:#4A3F12;color:#FFE9A6}}
 /* nine wires or more: two columns, so the board and its buttons fit a phone */
 .gm-wires .wset.two{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}
 
