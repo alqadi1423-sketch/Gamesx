@@ -122,7 +122,7 @@ function mCellHTML(d,i,bought){const q=MP[i],t=q[0],side=MSIDE(i),[r,c]=MPOS(i),
   else if(t==='tax')inner=`<span class="ic">💸</span><span class="nm">ضريبة</span><span class="pr">${q[2]}</span>`;
   else inner=`<span class="ic">${MICO[t]}</span><span class="nm">${q[1]}</span>`;
   return `<button class="mc ms${side} mt-${t} ${o!=='.'?'own':''} ${bought?'bought':''} ${d.mg[i]==='1'?'mort':''} ${S.mcell===i?'pick':''}" data-ga="cell" data-i="${i}" data-c="${i}" style="grid-row:${r};grid-column:${c};${oc?`--o:${oc}`:''}">${inner}<span class="tks">${toks}</span></button>`;}
-function mDetail(d,i){const q=MP[i],t=q[0],o=d.own[i];let s=`<div class="mdet"><button class="x" data-ga="cell" data-i="${i}">✕</button>`;
+function mDetail(d,i){const q=MP[i],t=q[0],o=d.own[i];let s=`<div class="mdet" data-ga="cell" data-i="${i}"><button class="x" data-ga="cell" data-i="${i}">✕</button>`;
   if(t==='p'){s+=`<div class="dh" style="background:${MGC[q[3]]}">${q[1]}</div><table>${['الإيجار','مع بيت','بيتين','3 بيوت','4 بيوت','فندق'].map((l,k)=>`<tr ${+d.hs[i]===k&&o!=='.'?'class="on"':''}><td>${l}</td><td>${q[4][k]}</td></tr>`).join('')}</table><small>سعر البيت ${q[5]} • السعر ${q[2]}<br>لو ملكت كل اللون يتضاعف الإيجار</small>`;}
   else if(t==='rr')s+=`<div class="dh" style="background:#2D4763">🚆 ${q[1]}</div><table>${[1,2,3,4].map(k=>`<tr><td>${k} محطة</td><td>${25*2**(k-1)}</td></tr>`).join('')}</table><small>السعر ${q[2]}</small>`;
   else if(t==='ut')s+=`<div class="dh" style="background:#7F8C8D">${i===12?'⚡':'💧'} ${q[1]}</div><small>الإيجار: مجموع الزهر × 4<br>ولو تملك الثنتين: × 10<br>السعر ${q[2]}</small>`;
@@ -164,11 +164,11 @@ GAMES.mono={name:'عقارات الحارة',cat:'board',lbc:'#C0392B',noTimer:f
     let c='';
     if(S.mcell!=null)c=mDetail(d,S.mcell);
     else{const fresh=d.rid&&once('md'+d.gid+'_'+d.rid);
-      c=`<div class="mlogo">عقارات الحارة</div>`;
+      c='';
       if(d.card)c+=`<div class="mcard ${fresh?'in':''}">🃏 ${d.card}</div>`;
       const canR=d.win==null&&my&&d.ph==='roll';if(fresh)S.moDieAt=Date.now();
       if(d.ph!=='auc')c+=`<${canR?'button data-ga="roll" aria-label="ارمِ"':'div'} class="mdice ${canR?'can':''}">${(d.dice[0]?d.dice:[6,6]).map(x=>`<span class="dice ${fresh?'land':''}">${diceSVG(x)}</span>`).join('')}</${canR?'button':'div'}>`;
-      if(d.ph!=='auc')c+=`<div class="mwho" style="--c:${col(d,s)}"><i></i>${!ctx.local&&s===ctx.v?'دورك':nm(d,s)} • ${money(d.cash[s])}${d.jail[s]?' • 🚔 في السجن':''}${d.free[s]?' • 🎫':''}</div>`;
+      if(d.ph!=='auc'&&(d.jail[s]||d.free[s]))c+=`<div class="mwho" style="--c:${col(d,s)}"><i></i>${[d.jail[s]?'🚔 في السجن':'',d.free[s]?'🎫':''].filter(Boolean).join(' • ')}</div>`;
       if(d.ph==='auc'){const i=d.auc;c+=`<div class="mbuy">🔨 مزاد: <b>${MP[i][1]}</b> (سعره ${MP[i][2]})</div>`;
         if(ctx.my&&ctx.v!=null&&ctx.v>=0){const b=Math.max(0,Math.min(+(S.draft.bid||0),d.cash[ctx.v]));
           c+=`<div class="mbid"><button class="sm" data-ga="bidm" data-i="50">−50</button><button class="sm" data-ga="bidm" data-i="10">−10</button><b>${b}</b><button class="sm" data-ga="bidp" data-i="10">+10</button><button class="sm" data-ga="bidp" data-i="50">+50</button></div><div class="macts"><button class="btn red" data-ga="bidgo" ${b>0?'':'disabled'}>زايد بـ ${b}</button><button class="btn navy" data-ga="bidno">ما أبي</button></div>`;}

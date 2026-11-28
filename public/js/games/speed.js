@@ -30,6 +30,8 @@ const waitCard=(d,ctx)=>{let me='',bad=false;if(d&&ctx&&ctx.v!=null&&ctx.v>=0){c
   return `<div class="spd spd-sent"><div class="spd-ck ${bad?'no':''}">${bad?'✗':'✓'}</div><div class="spdt">أرسلت</div>${me}<p class="note">ننتظر الباقين</p>${d?qzWho(d,ctx):''}</div>`;};
 // a bar that empties while something is on screen for ms
 const drainBar=ms=>`<div class="spbar"><i style="animation-duration:${ms}ms"></i></div>`;
+function spdView(o,d,ctx){if(d.win!=null)return `<div class="spd">${spdBoard(d)}</div>`;if(!ctx.my)return ctx.v>=0&&hasPicked(d,ctx.v)?waitCard(d,ctx):'';const st=spdState(d,ctx.v);
+    if(st.phase==='ready')return readyCard(o.title,o.art,d);return o.view(d,ctx,st);}
 function spdBase(o){return {name:o.name,cat:'quiz',lbc:o.lbc,icon:o.icon,
   // a bot answers right more often and faster on harder levels (a game can size it to its own round with o.bot)
   botPick(d,s,lv){if(o.bot)return o.bot(d,s,lv);const fast=o.name==='أسرع ضغطة'||o.name==='مبارزة السيوف';const R=fast?[0,[520,880],[360,560],[250,380]][lv]:[0,[5200,9000],[3200,5600],[2000,3600]][lv];
@@ -38,15 +40,15 @@ function spdBase(o){return {name:o.name,cat:'quiz',lbc:o.lbc,icon:o.icon,
   viewer:d=>simulViewer(d),coverMsg:d=>d.res||'',
   status:(d,ctx)=>simulStatus(d,ctx,`<small>جولة ${Math.min(d.rd+1,SPD_ROUNDS)} من ${SPD_ROUNDS}</small><br>`,true),
   winExtra:d=>d.res,resolve:(d,p)=>spdResolve(d,p,!!o.rank),noTimer:false,
-  render(d,ctx){if(d.win!=null)return `<div class="spd">${spdBoard(d)}</div>`;if(!ctx.my)return ctx.v>=0&&hasPicked(d,ctx.v)?waitCard(d,ctx):'';const st=spdState(d,ctx.v);
-    if(st.phase==='ready')return readyCard(o.title,o.art,d);return o.view(d,ctx,st);},
+  // o.cls: the game's own root around every phase (its zones in g-quiz.css); without it the markup stays as it was
+  render(d,ctx){const h=spdView(o,d,ctx);return o.cls&&h?`<div class="spx-root ${o.cls}">${h}</div>`:h;},
   click(a,i,d,ctx){if(!ctx.my)return;const st=spdState(d,ctx.v);
     if(a==='start'){o.start(d,st);render();return;}
     o.click(a,i,d,ctx,st);},
   after:o.after,q:o.q,num:o.num,s:o.s};}
 
 /* ---------- reaction ---------- */
-GAMES.react=spdBase({name:'أسرع ضغطة',lbc:'#C0392B',icon:iconE('#E74C3C','⚡'),title:'لما يصير المربع أخضر اضغط بأسرع ما يمكن',rank:true,
+GAMES.react=spdBase({cls:'spx-rc',name:'أسرع ضغطة',lbc:'#C0392B',icon:iconE('#E74C3C','⚡'),title:'لما يصير المربع أخضر اضغط بأسرع ما يمكن',rank:true,
   // people press in about 0.25 to 0.4 s; an easy bot is slower and jumps the gun now and then
   bot:(d,s,lv)=>{const R=[0,[360,620],[280,430],[215,310]][lv];return {ok:Math.random()>[0,.1,.05,.015][lv],ms:R[0]+rnd(R[1]-R[0])};},
   start(d,st){st.phase='wait';const wait=1500+Math.random()*2500;st.timer=setTimeout(()=>{if(S.sp===st){st.phase='go';st.t0=performance.now();render();}},wait);},
@@ -55,7 +57,7 @@ GAMES.react=spdBase({name:'أسرع ضغطة',lbc:'#C0392B',icon:iconE('#E74C3C'
 
 /* ---------- remember the number ---------- */
 const nmShow=d=>2200+d.rd*350;
-GAMES.nmem=spdBase({name:'تذكّر الرقم',lbc:'#2C6E8F',icon:iconE('#3A8DB8','🧠'),title:'يطلع لك رقم لثواني، احفظه واكتبه',rank:true,
+GAMES.nmem=spdBase({cls:'spx-nm',name:'تذكّر الرقم',lbc:'#2C6E8F',icon:iconE('#3A8DB8','🧠'),title:'يطلع لك رقم لثواني، احفظه واكتبه',rank:true,
   // longer numbers are harder to keep and slower to type
   bot:(d,s,lv)=>{const n=4+d.rd;return {ok:Math.random()<[0,.9-.12*d.rd,.96-.07*d.rd,.99-.03*d.rd][lv],ms:n*[0,620,460,330][lv]+600+rnd(900)};},
   num(d){const R=srng(d,'nm'+d.rd);let s='';for(let k=0;k<4+d.rd;k++)s+=Math.floor(R()*10);return s;},
@@ -78,7 +80,7 @@ const cntShow=d=>2600+d.rd*150;
 const shuffleR=(R,a)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 // five kinds of question: how many of one picture (0), which picture was most (1), how many of two pictures together (2),
 // how many more of one than another (3), and, on later rounds, which picture was least (4)
-GAMES.cnt=spdBase({name:'عدّ الأشكال',lbc:'#7D5BA6',icon:iconE('#9B7BC7','🔍'),title:'تطلع أشكال لثواني، وبعدها نسألك عنها: كم واحد؟ أي واحد أكثر؟',rank:true,
+GAMES.cnt=spdBase({cls:'spx-ct',name:'عدّ الأشكال',lbc:'#7D5BA6',icon:iconE('#9B7BC7','🔍'),title:'تطلع أشكال لثواني، وبعدها نسألك عنها: كم واحد؟ أي واحد أكثر؟',rank:true,
   bot:(d,s,lv)=>{const Q=GAMES.cnt.q(d);const hard=[0,0,.12,.18,.06][Q.ty]||0;return {ok:Math.random()<CNTA[lv]-d.rd*.03-hard,ms:[0,2300,1600,1050][lv]+(Q.ty>=2?600:0)+rnd([0,2200,1500,900][lv])};},
   q(d){const R=srng(d,'ct'+d.rd),I=k=>Math.floor(R()*k);const n=16+d.rd*4;
     const set=CNTS[I(CNTS.length)],em=shuffleR(R,[...set]).slice(0,4);
@@ -103,7 +105,7 @@ GAMES.cnt=spdBase({name:'عدّ الأشكال',lbc:'#7D5BA6',icon:iconE('#9B7BC
    or a picture turned the other way. The kind of round changes from game to game, the board grows every round ---------- */
 const OCL=[['ب','ت'],['ت','ث'],['ج','خ'],['ح','ج'],['س','ش'],['ص','ض'],['ط','ظ'],['ع','غ'],['ف','ق'],['د','ذ'],['ر','ز'],['ة','ه'],['ك','ل']];
 const OCF=['🐟','🐠','🐬','🚗','🚲','🐌','🦒','🐘','🐫','🚜','🦆','🐎','🚚','🛵','🐊','🦔'];
-GAMES.oddc=spdBase({name:'اللون المختلف',lbc:'#16816D',icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#1E9E86"/>${[0,1,2].map(r=>[0,1,2].map(c=>`<rect x="${12+c*27}" y="${12+r*27}" width="23" height="23" rx="5" fill="${r===1&&c===2?'#5fd0bb':'#47c4ad'}"/>`).join('')).join('')}</svg>`,title:'لوح فيه شي واحد يختلف شوي: لون، حرف، أو صورة مقلوبة. لقه بأسرع وقت',rank:true,
+GAMES.oddc=spdBase({cls:'spx-oc',name:'اللون المختلف',lbc:'#16816D',icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#1E9E86"/>${[0,1,2].map(r=>[0,1,2].map(c=>`<rect x="${12+c*27}" y="${12+r*27}" width="23" height="23" rx="5" fill="${r===1&&c===2?'#5fd0bb':'#47c4ad'}"/>`).join('')).join('')}</svg>`,title:'لوح فيه شي واحد يختلف شوي: لون، حرف، أو صورة مقلوبة. لقه بأسرع وقت',rank:true,
   // the board grows and the odd one gets closer every round; letters and turned pictures take a little longer to spot
   bot:(d,s,lv)=>{const Q=GAMES.oddc.q(d),slow=Q.ty===1||Q.ty===3?[0,700,450,250][lv]:0;return {ok:Math.random()<[0,.86,.93,.98][lv]-d.rd*.02-(Q.ty===1?.04:0),ms:[0,2100,1500,950][lv]+slow+d.rd*[0,350,250,150][lv]+rnd([0,2000,1300,700][lv])};},
   // ty 0 lighter colour, 1 letter, 2 hue, 3 turned picture
@@ -148,7 +150,7 @@ function sudoP(d,rd){rd=rd==null?d.rd:rd;const key=d.gid+':'+rd;if(SUC[key])retu
 const sudoOk=(L,b)=>{const P=suPeerList(L);return b.every((x,i)=>x>=1&&x<=L.n&&!P[i].some(j=>b[j]===x));};
 const suPeers=(L,i,j)=>suPeerList(L)[i].includes(j);
 function suBad(L,b){const P=suPeerList(L),bad=new Set();b.forEach((x,i)=>{if(x&&P[i].some(j=>b[j]===x))bad.add(i);});return bad;}
-GAMES.sudo=spdBase({name:'سودوكو سريع',lbc:'#34495E',icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#4A6582"/><rect x="14" y="14" width="72" height="72" rx="6" fill="#fff"/><path d="M50 14V86M14 50H86" stroke="#2D4763" stroke-width="3"/><path d="M32 14V86M68 14V86M14 32H86M14 68H86" stroke="#c9d6e4" stroke-width="1.5"/><text x="23" y="29" font-size="13" font-weight="800" fill="#2D4763" text-anchor="middle">1</text><text x="59" y="47" font-size="13" font-weight="800" fill="#EC6158" text-anchor="middle">4</text><text x="41" y="83" font-size="13" font-weight="800" fill="#2D4763" text-anchor="middle">3</text></svg>`,title:'كمّل اللوحة: كل صف وعمود ومربع فيه كل رقم مرة وحدة. تبدأ 4×4 سهلة وتكبر لين 6×6 صعبة',
+GAMES.sudo=spdBase({cls:'spx-su',name:'سودوكو سريع',lbc:'#34495E',icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#4A6582"/><rect x="14" y="14" width="72" height="72" rx="6" fill="#fff"/><path d="M50 14V86M14 50H86" stroke="#2D4763" stroke-width="3"/><path d="M32 14V86M68 14V86M14 32H86M14 68H86" stroke="#c9d6e4" stroke-width="1.5"/><text x="23" y="29" font-size="13" font-weight="800" fill="#2D4763" text-anchor="middle">1</text><text x="59" y="47" font-size="13" font-weight="800" fill="#EC6158" text-anchor="middle">4</text><text x="41" y="83" font-size="13" font-weight="800" fill="#2D4763" text-anchor="middle">3</text></svg>`,title:'كمّل اللوحة: كل صف وعمود ومربع فيه كل رقم مرة وحدة. تبدأ 4×4 سهلة وتكبر لين 6×6 صعبة',
   rank:true,
   // a bot needs a few seconds for each empty cell, more on bigger boards
   bot:(d,s,lv)=>{const P=sudoP(d);return {ok:Math.random()<[0,.78,.9,.97][lv],ms:P.holes.length*[0,2900,2000,1350][lv]*(P.L.n===6?1.25:1)+rnd(2500)};},
@@ -175,7 +177,7 @@ const tyN=c=>({'أ':'ا','إ':'ا','آ':'ا','ى':'ي','ة':'ه'}[c]||c);
 function tyHTML(s,v){const a=[...s],b=[...String(v||'')];let k=0;while(k<a.length&&k<b.length&&tyN(a[k])===tyN(b[k]))k++;const err=k<b.length&&k<a.length;
   return `<span class="ty-ok">${escH(a.slice(0,k).join(''))}</span><span class="ty-bad">${escH(err?a[k]:'')}</span><span class="ty-rest">${escH(a.slice(k+(err?1:0)).join(''))}</span>`;}
 const tyPct=(s,v)=>{const a=[...s],b=[...String(v||'')];let k=0;while(k<a.length&&k<b.length&&tyN(a[k])===tyN(b[k]))k++;return Math.round(k/a.length*100);};
-GAMES.typing=spdBase({name:'أسرع كتابة',lbc:'#8E44AD',icon:iconE('#A55CC4','⌨️'),title:'تطلع جملة، اكتبها بالضبط بأسرع وقت',
+GAMES.typing=spdBase({cls:'spx-ty',name:'أسرع كتابة',lbc:'#8E44AD',icon:iconE('#A55CC4','⌨️'),title:'تطلع جملة، اكتبها بالضبط بأسرع وقت',
   rank:true,
   // a sentence a round, from the list of its length; none repeats in one game
   s(d,rd){rd=rd==null?d.rd:rd;const L=SENT[tyLv(rd)],R=srng(d,'ty'+tyLv(rd));const o=[...L.keys()];for(let i=o.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[o[i],o[j]]=[o[j],o[i]];}return L[o[rd-[0,2,4][tyLv(rd)]]%L.length];},
@@ -216,9 +218,8 @@ GAMES.farkle={name:'عشرة آلاف',cat:'cards',lbc:'#7B241C',icon:iconE('#A9
     const rk=d.gid+':'+S.st.s,fresh=!!d.dice&&(d.rolled||bust)&&S.fkRoll!==rk;if(fresh)S.fkRoll=rk;
     const held=d.dice?[...d.used].map((u,i)=>u==='1'?i:-1).filter(i=>i>=0):[];
     const row=d.dice?[...d.dice].map((x,i)=>d.used[i]==='1'?'':`<button class="dice ${d.rolled&&S.sel.includes(i)?'held':''} ${d.rolled||bust?'':'fk-stale'} ${fresh?'roll':''}" id="fkd${i}" data-ga="sel" data-i="${i}" ${my&&d.rolled?'':'disabled'}>${diceSVG(+x)}</button>`).join(''):Array(6).fill('<i class="fk-gh"></i>').join('');
-    const lb=!d.dice&&Array.isArray(d.lb)&&d.lb[0]>=0&&d.lb[0]<d.pl.length?d.lb:null;
-    let s=`<div class="fk" style="--c:${col(d,t)}">${lb?`<div class="fk-bk" id="fkb${d.bk||0}" style="--c:${col(d,lb[0])}"><span>💰 ${nm(d,lb[0])} حفظ</span><b dir="ltr">+${+lb[1]||0}</b><small dir="ltr">${d.sc[lb[0]]} / ${d.goal}</small></div>`:''}<div class="fk-sc"><div class="fk-tot"><small>جمع الدور</small><b>${d.tot}</b>${sv?`<em>+${sv}</em>`:''}</div>
-      <div class="fk-goal"><div class="fk-gl"><span>${nm(d,t)}</span><span dir="ltr"><b>${sc}</b> / ${g}</span></div><div class="fk-bar"><i style="width:${pc(sc)}%"></i><u style="width:${pc(Math.min(d.tot+sv,g-sc))}%"></u></div></div></div>
+    let s=`<div class="fk" style="--c:${col(d,t)}"><div class="fk-sc"><div class="fk-tot"><small>جمع الدور</small><b>${d.tot}</b>${sv?`<em>+${sv}</em>`:''}</div>
+      <div class="fk-goal"><div class="fk-gl"><span>الهدف ${g}</span></div><div class="fk-bar"><i style="width:${pc(sc)}%"></i><u style="width:${pc(Math.min(d.tot+sv,g-sc))}%"></u></div></div></div>
       <div class="fk-felt ${bust?'bust':''}">${bust?'<div class="fk-bust">💥 ما سجّل شي</div>':''}<div class="fk-row">${row}</div>
       ${held.length?`<div class="fk-held"><small>محجوزة</small>${held.map(i=>`<div class="dice used">${diceSVG(+d.dice[i])}</div>`).join('')}</div>`:''}</div>`;
     if(my){if(!d.rolled)s+=`<div class="acts"><button class="btn red" data-ga="roll">ارمِ ${6-[...d.used].filter(x=>x==='1').length||6} زهرات</button>${d.tot>0?`<button class="btn navy" data-ga="bank">احفظ ${d.tot}</button>`:''}</div>`;

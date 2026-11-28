@@ -240,8 +240,8 @@ function p2GtMake(kd,def){return {name:def.name,cat:'party',lbc:def.lbc,noTimer:
   coverMsg:d=>d.ph==='ready'?(p2GtF(d)?'دورك توصف! لا تخلي أحد يشوف البطاقة':'دورك تمثّل! لا تخلي أحد يشوف الكلمة'):'',
   onSkip(nd){if(nd.win!=null)return nd;if(nd.out[nd.ac]==='1'&&nd.ph!=='end')return p2GtNext({...nd,last:`${nm(nd,nd.ac)} طلع`});return nd;},
   status(d,ctx){const who=ctx.v===d.ac&&!ctx.local?'<b class="yt">أنت</b>':nameTag(d,d.ac);const verb=p2GtF(d)?'يوصف':'يمثّل';const turn=`<small>الدور ${d.k+1} من ${d.K}${d.last?' • '+d.last:''}</small><br>`;
-    if(d.ph==='ready')return turn+`${who} ${verb} الحين${d.tm?` لفريق ${teamName(d.tm[d.ac])}`:''}`;
-    if(d.ph==='act')return turn+`${who} ${verb} • ${d.got.filter(g=>g[1]>=0).length} كلمات صح`;
+    if(d.ph==='ready')return turn+`${who} ${verb} الحين${d.tm?` لـ${teamName(d.tm[d.ac])}`:''}`;
+    if(d.ph==='act')return turn+`${who} ${verb}`;
     return turn+`خلص دور ${nameTag(d,d.ac)}: ${d.got.filter(g=>g[1]>=0).length} كلمات صح`;},
   render(d,ctx){return `<div class="p2-root p2-gt ${kd==='f'?'forbid':'mime'}">${GAMES['p_'+(kd==='f'?'forbid':'mime')].view(d,ctx)}</div>`;},
   view(d,ctx){const v=ctx.v,E=p2WbOf(d.w),ac=d.ac,iAc=v===ac&&!isBot(d,ac);const gs=p2GtGuessers(d),js=p2GtJudges(d);const verb=p2GtF(d)?'توصف':'تمثّل';
@@ -265,7 +265,7 @@ function p2GtMake(kd,def){return {name:def.name,cat:'party',lbc:def.lbc,noTimer:
       // a guesser (online), or a player of another team who watches
       const wp=d.wp||{c:'',s:''};h+=`<div class="p2-hidden"><small class="p2-cat">${escH(wp.c)}</small>${p2Slots(wp.s)}</div>`;
       if(v>=0&&gs.includes(v))h+=`<div class="p2-guess"><input class="field" data-draft="p2g" data-enter="send" maxlength="24" value="${escH(S.draft.p2g||'')}" placeholder="اكتب تخمينك" autocomplete="off" enterkeyhint="send"><button class="btn red" data-ga="send">خمّن</button></div>`;
-      else h+=`<p class="note">${d.tm?`فريق ${teamName(d.tm[ac])} يخمّن الحين`:'تتفرج على الجولة'}</p>`;
+      else h+=`<p class="note">${d.tm?`${teamName(d.tm[ac])} يخمّن الحين`:'تتفرج على الجولة'}</p>`;
       return h+score+feed;}
     // the turn's words, then the next actor
     const rows=d.got.map(([w,r])=>`<li class="${r>=0?'ok':r===-2?'bz':r===-3?'to':''}"><span>${P2W[w]?P2W[w].em:''}</span><b>${P2W[w]?P2W[w].w:''}</b><em>${r>=0?'✓ '+nm(d,r):r===-2?'🚨 ممنوعة':r===-3?'⏱ انتهى الوقت':'⏭ تخطاها'}</em></li>`).join('');
@@ -326,7 +326,7 @@ const p2PotUsed=(d,w)=>d.sd.some(x=>x[1]&&p2N(x[1])===p2N(w));
 GAMES.p_potato={name:'البطاطا الحارة',cat:'party',lbc:'#D35400',noTimer:true,
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#F39C12"/><path d="M20 56c0-18 15-28 33-26 22 2 33 13 31 30-2 18-18 28-36 27-17-1-28-13-28-31z" fill="#C68642"/><path d="M27 52c2-11 12-17 23-16" stroke="#E2B07A" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="40" cy="64" r="2.6" fill="#8B5A2B"/><circle cx="66" cy="52" r="2.4" fill="#8B5A2B"/><circle cx="68" cy="72" r="2.6" fill="#8B5A2B"/><path d="M56 31c4-8 10-12 16-12" stroke="#5D4037" stroke-width="3" fill="none"/><circle cx="74" cy="18" r="7" fill="#FFF3B0"/><circle cx="74" cy="18" r="3.5" fill="#E74C3C"/><path d="M14 30q-5-7 0-13M88 40q6-7 1-13" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
   init:n=>({ph:'pre',c:0,sd:[],lv:Array(n).fill(n<=4?2:1),L:n<=4?2:1,fz:-1,t0:0,rb:0,pc:0,ex:-1,last:''}),
-  points:d=>d.lv.map((l,s)=>d.out[s]==='1'?'💀':'❤️'.repeat(l)),
+  // the hearts are on the ring around the potato, not repeated in the strip
   // the fuse is the host's alone: nobody sees when it goes off
   mask:(d,seat)=>d.win!=null?d:{...d,fz:-1},
   net:{local:[]},
@@ -491,8 +491,8 @@ GAMES.p_who={name:'مين أنا',cat:'party',lbc:'#2E86C1',teams:'none',
             return `<button class="p2-thing sm2 ${wr||tk?'no':''}" data-ga="wg" data-i="${i}" ${wr||tk?'disabled':''}><span>${I.em}</span><b>${I.w}</b>${tk?`<small>مع ${nm(d,who)}</small>`:wr?'<small>غلط ✗</small>':''}</button>`;}).join('')}</div>`;}
         else h+=`<div class="p2-qs">${C.q.map((q,i)=>{const e=myQ(s).find(x=>x[1]===i);return `<button class="p2-q ${e?'done':''}" data-ga="wq" data-i="${i}">${q} ${e?p2Chip(e[2]):''}</button>`;}).join('')}</div>`;}
       else h+=`<p class="p2-lead small">${nm(d,s)} يفكر…</p>`;}
-    else{const s=d.ask,a=d.turn;h+=`<div class="p2-ask" style="--c:${col(d,s)}" data-k="wq${d.ql.length}"><small>${nm(d,s)} يسأل عن بطاقته</small><b>${C.q[d.cq]||''}</b></div>`;
-      if((ctx.local||v===a)&&!isBot(d,a)){const I=C.items[d.cd[s]];h+=`${I?`<p class="p2-lead small">بطاقة ${nm(d,s)}: ${I.em} <b>${I.w}</b></p>`:''}<div class="p2-yn"><button class="yes" data-ga="wa" data-i="1">نعم</button><button class="no" data-ga="wa" data-i="0">لا</button><button class="mid" data-ga="wa" data-i="2">أحيانًا</button></div>`;}
+    else{const s=d.ask,a=d.turn;h+=`<div class="p2-ask" style="--c:${col(d,s)}" data-k="wq${d.ql.length}"><b>${C.q[d.cq]||''}</b></div>`;
+      if((ctx.local||v===a)&&!isBot(d,a)){h+=`<div class="p2-yn"><button class="yes" data-ga="wa" data-i="1">نعم</button><button class="no" data-ga="wa" data-i="0">لا</button><button class="mid" data-ga="wa" data-i="2">أحيانًا</button></div>`;}
       else h+=`<p class="note">${nm(d,a)} يجاوب…</p>`;}
     // what each one learned about their own card
     const rows=d.pl.map((_,s)=>{const q=myQ(s);if(!q.length&&!d.wr.some(e=>e[0]===s))return '';return `<li style="--c:${col(d,s)}"><small>${nm(d,s)}</small><span>${q.slice(-4).map(([,qi,a])=>`${C.q[qi]} ${p2Chip(a)}`).join(' ')}${d.wr.filter(e=>e[0]===s).map(e=>`<i class="p2-x">✗ ${C.items[e[1]].w}</i>`).join('')}</span></li>`;}).join('');

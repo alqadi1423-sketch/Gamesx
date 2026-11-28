@@ -83,7 +83,7 @@ function pageStep(o) {
   const out = {};
   const d = S.st.d, G = GAMES[S.st.g];
   const vis = el => { const r = el.getBoundingClientRect(); if (el instanceof SVGElement ? (!r.width && !r.height) : (!r.width || !r.height)) return false; const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.display === 'none' || cs.pointerEvents === 'none') return false; let p = el; while (p && p !== document.body) { const c = getComputedStyle(p); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity === 0) return false; p = p.parentElement; } return true; };
-  const roots = [...app.querySelectorAll('.board, .status, .sheet.result')];
+  const roots = [...app.querySelectorAll('.board, .gnow, .gnote, .gwin, .sheet.result')];
   let cands = [];
   for (const r of roots) for (const el of r.querySelectorAll('[data-ga], [data-a], button, input, svg.pad, select')) {
     if (el.disabled || el.hasAttribute('disabled')) continue; if (!vis(el)) continue;
@@ -103,7 +103,7 @@ function pageStep(o) {
   out.ctxMy = null; try { if (d && G) out.ctxMy = mkCtx().my; } catch (e) { out.ctxErr = String(e.stack || e); }
   out.errEl = !!app.querySelector('.board .err');
   const txt = (app.querySelector('.board') || {}).innerText || '';
-  const st = (app.querySelector('.status') || {}).innerText || '';
+  const st = [...app.querySelectorAll('.gnow, .gnote, .gwin, .gnews')].map(e => e.innerText).join(' ');
   const sb = (app.querySelector('.players') || {}).innerText || '';
   const m = /(NaN|undefined|\[object|null\b|Infinity)/.exec(txt + '\n' + st + '\n' + sb); if (m) out.weird = m[1] + ' :: ' + (txt + ' || ' + st + ' || ' + sb).replace(/\s+/g, ' ').slice(Math.max(0, m.index - 80), m.index + 80);
   // invariants
@@ -234,7 +234,7 @@ async function runOne(browser, base, game, cfgName, seed) {
           await drainErrs('back');
           await page.locator(`[data-a=pick][data-g="${game}"]`).click(); await page.clock.runFor(100);
         } else {
-          const sel = info.result ? '.sheet.result [data-a=again]' : '.status [data-a=again]';
+          const sel = info.result ? '.sheet.result [data-a=again]' : '.gwin [data-a=again]';
           const ok = await page.click(sel, { timeout: 2000 }).then(() => true, () => false);
           if (!ok) { await ev(() => newRound()); res.notes.push('again button missing after win at step ' + step); }
           res.log.push('again');

@@ -61,8 +61,7 @@ GAMES.rps={name:'حجرة ورقة مقص',cat:'quiz',lbc:'#C76A2A',
   winExtra:d=>d.res,
   render(d,ctx){const duel=rpsDuel(d);if(d.win!=null)return `<div class="rps">${duel}</div>`;
     const v=ctx.v,mp=v!=null&&v>=0?seatPick(d,ctx,v,d.rd):null,gd=d.gd!=null&&d.gd>=0?d.gd:-1;
-    return `<div class="rps ${mp!=null?'picked':''}">${duel}${gd>=0?`<div class="rps-gold" id="rpg${d.rd}"><span class="rps-h k${gd} gold">${RPS[gd]}</span><span>${RPSN[gd]} هي الذهبية هالجولة: الفوز فيها بنقطتين</span></div>`:''}
-      <p class="rps-goal">أول واحد يوصل ${d.goal} نقاط يفوز</p><div class="row rps-pick">${RPS.map((e,k)=>`<button class="rpsb k${k} ${mp===k?'sel':''} ${k===gd?'gold':''}" data-ga="m" data-i="${k}" ${ctx.my?'':'disabled'}><span class="rps-h">${e}</span><small>${RPSN[k]}</small>${k===gd?'<em class="rps-x2">×2</em>':''}</button>`).join('')}</div>${qzWho(d,ctx)}${rpsHist(d,v)}</div>`;},
+    return `<div class="rps ${mp!=null?'picked':''}">${duel}${d.rd?'':`<p class="rps-goal">أول واحد يوصل ${d.goal} نقاط يفوز، والفوز باليد الذهبية بنقطتين</p>`}<div class="row rps-pick">${RPS.map((e,k)=>`<button class="rpsb k${k} ${mp===k?'sel':''} ${k===gd?'gold':''}" data-ga="m" data-i="${k}" ${ctx.my?'':'disabled'}><span class="rps-h">${e}</span><small>${RPSN[k]}</small>${k===gd?'<em class="rps-x2">×2</em>':''}</button>`).join('')}</div>${rpsHist(d,v)}</div>`;},
   click(a,k,d,ctx){if(!ctx.my||!(k>=0&&k<3))return;simulPick(d,ctx.v,k);},
   resolve(d,picks){const n=d.pl.length,pts=[...d.pts];const got=Array(n).fill(0);const gd=d.gd;
     picks=picks.map(p=>Number.isInteger(p)&&p>=0&&p<3?p:null);
@@ -89,11 +88,12 @@ const ROUNDS=10;
 const qTier=rd=>rd<4?1:rd<8?2:3;
 const QTN=['','سهل','متوسط','صعب'],QTP=['','نقطة','نقطتين','3 نقاط'];
 const pA=p=>Number.isInteger(p)&&p>=0?p%10:null,pX=p=>Number.isInteger(p)&&p>=10;
-// the question card: game chip, "question n of 10" with a progress strip, the question, and who has answered
-function qzCard(d,ctx,Q,rd,last,deep){const G=GAMES[S.st.g]||{};const t=deep?Q.t||qTier(rd):0;
-  return `<div class="qz-card ${t?'t'+t:''}" id="qzc${rd}${last?'f':''}"><div class="qz-hd"><span class="qz-cat"><i class="qz-ic">${G.icon||''}</i></span>${t?`<span class="qz-lv l${t}">${QTN[t]} • ${QTP[t]}</span>`:''}<span class="qz-n">${last?'السؤال الأخير':`سؤال <b>${rd+1}</b> من ${ROUNDS}`}</span></div>
-    <div class="qz-prog">${Array.from({length:ROUNDS},(_,k)=>`<i class="${k<rd||last?'done':k===rd?'cur':''} ${deep?'l'+qTier(k):''}"></i>`).join('')}</div>
-    <div class="qbox qz-q">${Q.q}</div>${last?'':qzWho(d,ctx)}</div>`;}
+// the question card: the level, "question n of 10" and the question. The game name is in the top bar and who has answered
+// is marked on the players strip, so the card does not repeat them
+// The streak and the ×2 chip sit in the card's header row after the level and the count
+function qzCard(d,ctx,Q,rd,last,deep,bar){const t=deep?Q.t||qTier(rd):0;
+  return `<div class="qz-card ${t?'t'+t:''}" id="qzc${rd}${last?'f':''}"><div class="qz-hd">${t?`<span class="qz-lv l${t}">${QTN[t]} • ${QTP[t]}</span>`:''}<span class="qz-n">${last?'السؤال الأخير':`سؤال <b>${rd+1}</b> من ${ROUNDS}`}</span>${bar||''}</div>
+    <div class="qbox qz-q ${stripT(Q.q).length>56?'lq':''}">${Q.q}</div></div>`;}
 const qzSgn=g=>g>0?'+'+g:g<0?'−'+(-g):'0';
 // the answer of the round before: the right option, this player's own wrong one, and who got it (with the deeper quiz: what each one earned)
 function qzRev(d,ctx,gen,deep,tail){const rd=d.rd-1;if(rd<0)return '';const P=gen(d,rd);const ok=deep&&d.gain?seatsOf(d).filter(s=>d.gain[s]>0):resOk(d);const v=ctx.v;
@@ -102,19 +102,11 @@ function qzRev(d,ctx,gen,deep,tail){const rd=d.rd-1;if(rd<0)return '';const P=ge
   return `<div class="qz-rev ${me}" id="qzr${d.rd}"><span class="qz-rl">${me==='ok'?'صح! ':me==='no'?'للأسف، ':''}جواب السؤال ${rd+1}</span>
     <span class="qz-chip ok"><i class="ol">${QL[P.a]}</i><span>${chipT(P.o[P.a])}</span><b>✓</b></span>${me==='no'?`<span class="qz-chip no"><i class="ol">${QL[mp]||''}</i><span>${chipT(P.o[mp])}</span><b>✗</b></span>`:''}
     ${deep?`<span class="qz-gns">${gn||'<small>محد جابها</small>'}</span>`:`<span class="qz-okp">${ok.length?ok.map(s=>pDot(d,s,'on')).join(''):'<small>محد جابها</small>'}</span>`}${tail||''}</div>`;}
-// the moment the answer lands: a big ✓ or ✗ with what this player earned. It shows for 1.4 s (a redraw then takes it away,
-// so it also shows in light motion), with a sound when one player holds the phone
-function qzFx(d,ctx,rd,P,keep){const v=ctx.v;if(v==null||v<0)return '';const mp=pA(seatPick(d,ctx,v,rd));if(mp==null)return '';const ok=mp===P.a;
-  const g=d.gain?d.gain[v]:ok?1:0;const k=d.gid+':'+rd+':'+v;
-  if(S.qzFx!==k){S.qzFx=k;S.qzFxAt=Date.now();if(!keep)setTimeout(()=>{if(S.qzFx===k)render();},1450);
-    if(S.mode!=='local'||!hasBots()||humanSeats(d).length===1)try{sfx(ok?'pop':'lose');}catch(e){}}
-  if(!keep&&Date.now()-S.qzFxAt>1400)return '';
-  return `<div class="qz-fx ${ok?'ok':'no'}" id="qzfx${rd}"><b>${ok?'✓':'✗'}</b>${d.gain?`<span dir="ltr">${qzSgn(g)}</span>`:''}</div>`;}
-// the total under the reveal climbs to its new value (one short count; light motion shows the number at once)
-const QZC=new Set();
-function qzCount(){let lite=false;try{lite=document.documentElement.classList.contains('lite');}catch(e){}
-  for(const e of document.querySelectorAll('.qz-tot[data-from]')){const k=e.id;if(QZC.has(k))continue;QZC.add(k);const a=+e.dataset.from,b=+e.dataset.to;if(a===b||lite)continue;
-    const t0=performance.now();e.textContent=String(a);const step=()=>{const f=Math.min(1,(performance.now()-t0)/420);e.textContent=String(Math.round(a+(b-a)*f));if(f<1)requestAnimationFrame(step);};requestAnimationFrame(step);}}
+// the moment the answer lands: a sound when one player holds the phone. The reveal card already says right or wrong
+// and what each one earned, so nothing is drawn over it
+function qzFx(d,ctx,rd,P){const v=ctx.v;if(v==null||v<0)return '';const mp=pA(seatPick(d,ctx,v,rd));if(mp==null)return '';
+  const k=d.gid+':'+rd+':'+v;if(S.qzFx!==k){S.qzFx=k;if(S.mode!=='local'||!hasBots()||humanSeats(d).length===1)try{sfx(mp===P.a?'pop':'lose');}catch(e){}}
+  return '';}
 // a bot is right more often on easier questions and on higher levels
 const QACC=[0,[.62,.42,.28],[.82,.66,.5],[.96,.88,.76]];
 function makeQuiz(o){const deep=!!o.deep;return {name:o.name,cat:'quiz',lbc:o.lbc,icon:o.icon,
@@ -131,21 +123,20 @@ function makeQuiz(o){const deep=!!o.deep;return {name:o.name,cat:'quiz',lbc:o.lb
   winExtra:d=>d.res+'<br>النقاط: '+d.pts.map((x,s)=>`${nm(d,s)} ${x}`).join('، '),
   render(d,ctx){const G=GAMES[S.st.g]||{};const sty=`style="--qc:${G.lbc||'#2E7D9A'}"`;
     const fin=d.win!=null,rd=fin?d.rd-1:d.rd;if(rd<0)return '';const Q=o.gen(d,rd);
-    const g2=Q.big||Q.o.every(t=>stripT(t).length<=7);const cls=`opts qz-opts ${g2?'g2':''} ${Q.big?'emo':''}`;
+    // two columns while every option is a short phrase (one fixed screen: four long rows would push the last answer off it)
+    const ln=Q.o.map(t=>stripT(t).length),g2=Q.big||ln.every(x=>x<=13);const cls=`opts qz-opts ${g2?'g2':''} ${g2&&!Q.big&&ln.some(x=>x>7)?'long':''} ${Q.big?'emo':''}`;
     const v=ctx.v,me=v!=null&&v>=0;
     if(fin){// the last question with its answer on the buttons and every player's marker on what they chose
       const okS=deep&&d.gain?seatsOf(d).filter(s=>d.gain[s]>0):resOk(d);const mk=k=>{const ss=seatsOf(d).filter(s=>{const p=pA(seatPick(d,ctx,s,rd));return p===k||(p==null&&k===Q.a&&okS.includes(s));});return ss.length?`<span class="qz-mk">${ss.map(s=>pDot(d,s,'on')).join('')}</span>`:'';};
       const mp=pA(me?seatPick(d,ctx,v,rd):null);
-      return `<div class="qz fin" ${sty}>${qzFx(d,ctx,rd,Q,true)}${qzCard(d,ctx,Q,rd,true,deep)}<div class="${cls}" id="qzo${rd}f">${Q.o.map((t,k)=>qzOpt(t,k,k===Q.a?'ok':k===mp?'no':'dim',true,mk(k))).join('')}</div></div>`;}
+      return `<div class="qz fin" ${sty}>${qzFx(d,ctx,rd,Q)}${qzCard(d,ctx,Q,rd,true,deep)}<div class="${cls}" id="qzo${rd}f">${Q.o.map((t,k)=>qzOpt(t,k,k===Q.a?'ok':k===mp?'no':'dim',true,mk(k))).join('')}</div></div>`;}
     const raw=me?seatPick(d,ctx,v,rd):null,mp=pA(raw);
     let bar='';
     if(deep&&me&&d.out[v]!=='1'){const key=d.gid+':'+rd+':'+v,on=S.qx===key&&ctx.my,x=d.x2?d.x2[v]:0,st=d.stk?d.stk[v]:0;
       const fire=st>=2?`<span class="qz-stk ${st>=3?'hot':''}" title="سلسلة">🔥 ${st}${st>=2?`<small>${st>=3?'+1 مع كل صح':'صح وحدة وتشتعل'}</small>`:''}</span>`:'';
       const xb=pX(raw)?'<span class="qz-x2 on done"><b>×2</b> ضاعفت</span>':ctx.my&&x>0?`<button class="qz-x2 ${on?'on':''}" data-ga="x2" aria-pressed="${on}"><b>×2</b> ${on?'مضاعف! اختر جوابك':'ضاعف'}<small>${x} باقي</small></button>`:'';
-      if(fire||xb)bar=`<div class="qz-bar">${fire}${xb}</div>`;}
-    if(me&&rd>0)setTimeout(qzCount,0);
-    const tot=deep&&me&&rd>0?`<div class="qz-me"><span>نقاطك</span><b class="qz-tot" id="qzt${d.gid}${rd}" data-from="${d.pts[v]-(d.gain?d.gain[v]:0)}" data-to="${d.pts[v]}">${d.pts[v]}</b></div>`:'';
-    return `<div class="qz ${mp!=null?'picked':''}" ${sty}>${rd>0?qzFx(d,ctx,rd-1,o.gen(d,rd-1)):''}${qzRev(d,ctx,o.gen,deep,tot)}${qzCard(d,ctx,Q,rd,false,deep)}${bar}<div class="${cls}" id="qzo${rd}">${Q.o.map((t,k)=>qzOpt(t,k,mp===k?'sel':'',!ctx.my,mp===k&&pX(raw)?'<em class="qz-xm">×2</em>':'')).join('')}</div></div>`;},
+      if(fire||xb)bar=`<span class="qz-bar">${fire}${xb}</span>`;}
+    return `<div class="qz ${mp!=null?'picked':''}" ${sty}>${rd>0?qzFx(d,ctx,rd-1,o.gen(d,rd-1)):''}${qzRev(d,ctx,o.gen,deep)}${qzCard(d,ctx,Q,rd,false,deep,bar)}<div class="${cls}" id="qzo${rd}">${Q.o.map((t,k)=>qzOpt(t,k,mp===k?'sel':'',!ctx.my,mp===k&&pX(raw)?'<em class="qz-xm">×2</em>':'')).join('')}</div></div>`;},
   click(a,k,d,ctx){if(!ctx.my)return;
     if(a==='x2'){if(!deep||!d.x2||!(d.x2[ctx.v]>0))return;const key=d.gid+':'+d.rd+':'+ctx.v;S.qx=S.qx===key?null:key;render();return;}
     if(a!=='m'||!Number.isInteger(k))return;const dbl=deep&&S.qx===d.gid+':'+d.rd+':'+ctx.v&&d.x2&&d.x2[ctx.v]>0;S.qx=null;simulPick(d,ctx.v,k+(dbl?10:0));},

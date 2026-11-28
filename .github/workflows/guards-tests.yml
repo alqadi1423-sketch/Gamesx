@@ -22,10 +22,17 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  game-tests:
-    name: game tests
+  # A change that touches most games (a shared stylesheet, the frame) plays hundreds of runs: one job ran out of its
+  # 120 minutes after 468 of them, all passing. So the games are split over 6 shards that run side by side; the
+  # "game tests" job below is the one check that sums them up.
+  game-shard:
+    name: game tests shard ${{ matrix.shard }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,14 +48,16 @@ jobs:
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           ALL: ${{ inputs.all }}
+          SHARD: ${{ matrix.shard }}
         run: |
           if [ "$ALL" = "true" ]; then node tools/guards/changed-games.js --all > "$RUNNER_TEMP/g.json"
           elif [ -n "$BASE" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then node tools/guards/changed-games.js --base="$BASE" > "$RUNNER_TEMP/g.json"
           else echo '{"smoke":[],"online":[],"why":["no base commit"]}' > "$RUNNER_TEMP/g.json"; fi
           node -e "const g=require('$RUNNER_TEMP/g.json');console.log(g.why.join('\n'));console.log('smoke:',g.smoke.join(',')||'-');console.log('online:',g.online.join(',')||'-')"
-          echo "smoke=$(node -p "require('$RUNNER_TEMP/g.json').smoke.join(',')")" >> "$GITHUB_OUTPUT"
-          echo "online=$(node -p "require('$RUNNER_TEMP/g.json').online.join(',')")" >> "$GITHUB_OUTPUT"
-          if [ -n "$BASE" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+          # this shard's share: every 6th game, starting at the shard number
+          echo "smoke=$(node -p "require('$RUNNER_TEMP/g.json').smoke.filter((_,i)=>i%6===$SHARD).join(',')")" >> "$GITHUB_OUTPUT"
+          echo "online=$(node -p "require('$RUNNER_TEMP/g.json').online.filter((_,i)=>i%6===$SHARD).join(',')")" >> "$GITHUB_OUTPUT"
+          if [ "$SHARD" = "0" ] && [ -n "$BASE" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
             echo "tests=$(git diff --name-only "$BASE" HEAD | grep -E '^tools/(test/|guards/(selftest|test-))' | tr '\n' ' ')" >> "$GITHUB_OUTPUT"; fi
       - name: Test tools
         if: steps.pick.outputs.smoke != '' || steps.pick.outputs.tests != ''
@@ -82,3 +91,17 @@ jobs:
               tools/test/online/*) node tools/guards/repeat.js --n=50 -- node tools/test/online/tfull.js 18978 ttt 4 60 ;;
             esac
           done
+
+  game-tests:
+    name: game tests
+    needs: game-shard
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every shard passed
+        env:
+          RESULT: ${{ needs.game-shard.result }}
+        run: |
+          echo "shards: $RESULT"
+          [ "$RESULT" = "success" ]

@@ -15,7 +15,7 @@ const QCU={
   side:(d,s)=>Number.isInteger(s)&&s>=0&&s<d.pl.length?d.sx[s]:-1,
   team:(d,side)=>TEAMS[d.tc[side]]||TEAMS[side],
   col:(d,side)=>QCU.team(d,side).c,
-  tn:(d,side)=>QCU.team(d,side).n,
+  tn:(d,side)=>'الفريق '+QCU.team(d,side).n,
   // a bot seat on one phone (it acts by itself)
   bot:(d,s)=>S.mode==='local'&&!!(d.bt&&d.bt[s]),
   me:(d,ctx)=>{const v=ctx&&ctx.v;return Number.isInteger(v)&&v>=0&&v<d.pl.length?v:-1;},
@@ -48,7 +48,7 @@ function qcBoard(d,me,ctx,under){const n=d.n,w=100/(n+.5),h=w*2/Math.sqrt(3),H=(
 function qcTeams(d,hn){const card=side=>{const on=d.win==null&&(d.ph==='pick'?d.sd===side:d.ph==='ans'&&d.q&&d.q.at===side);
     const who=QC.sideSeats(d,side).map(s=>nm(d,s)).join('، ');
     const dots=[...Array(QC.ROUNDS).keys()].map(j=>`<u class="${j<d.rw[side]?'on':''}"></u>`).join('');
-    return `<div class="qc-tm${on?' qc-on':''}" style="--c:${QCU.col(d,side)}" title="${escH(who)}">${QCI.hex}<b>${escH(QCU.tn(d,side))}</b><i class="qc-dir" role="img" aria-label="${side===0?'يوصّل فوق بتحت':'يوصّل يمين بيسار'}">${side===0?QCI.ud:QCI.lr}</i><span class="qc-rw" aria-label="كسب ${d.rw[side]} من ${QC.ROUNDS}">${dots}</span></div>`;};
+    return `<div class="qc-tm${on?' qc-on':''}" style="--c:${QCU.col(d,side)}" title="${escH(who)}" aria-label="${escH(QCU.tn(d,side))}">${QCI.hex}<i class="qc-dir" role="img" aria-label="${side===0?'يوصّل فوق بتحت':'يوصّل يمين بيسار'}">${side===0?QCI.ud:QCI.lr}</i><span class="qc-rw" aria-label="كسب ${d.rw[side]} من ${QC.ROUNDS}">${dots}</span></div>`;};
   return `<div class="qc-teams">${card(0)}<div class="qc-mid"><b>خلية ${escH(hn)}</b><small>الجولة ${d.rn}</small></div>${card(1)}</div>`;}
 // the question card: letter, question, clock
 function qcQ(d,extra){const q=d.q,left=q.dl?q.dl-Date.now():0;
@@ -98,7 +98,7 @@ GAMES.q_cell={name:'تحدي الخلية',cat:'quiz',lbc:'#B7791F',minP:2,maxP:
   status(d,ctx){const me=QCU.me(d,ctx);
     if(d.ph==='set')return 'اختاروا الإعدادات واضغطوا «ابدأ»';
     if(d.ph==='rend')return `الجولة ${d.rn} خلصت`;
-    if(d.ph==='pick')return `دور ${escH(QCU.tn(d,d.sd))} يختارون حرف`;
+    if(d.ph==='pick')return `${escH(QCU.tn(d,d.sd))} يختارون حرف`;
     if(d.ph==='q')return 'سؤال! مين يعرفه؟';
     if(d.ph==='ans'&&d.q){if(d.gm==='host')return 'اقرأ السؤال بصوت عالي';const at=d.q.at;return d.q.by>=0?(d.q.by===me?'<b class="yt">دورك تجاوب</b>':`${nameTag(d,d.q.by)} يجاوب`):`${escH(QCU.tn(d,at))} يجاوبون`;}
     return '';},

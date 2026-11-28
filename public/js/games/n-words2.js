@@ -70,9 +70,9 @@ function w2Known(w){const L=w2Lex();if(L.keys.has(w2K(w)))return true;
 /* ---------- the on-screen Arabic keyboard (wasla's layout) ---------- */
 const W2KR=['ضصثقفغعهخحج','شسيبلاتنمكط','ءئؤرذدزظوةى'];
 const W2KA=W2KR.join('');
-// o: {ga:'kk' key action, ok:action of the enter key, okTxt, del:true, cls:c=>'', dis:c=>false, rows}
+// o: {ga:'kk' key action, ok:action of the enter key, okTxt, del:true, noBtn (no enter button under the keys), cls:c=>'', dis:c=>false, rows}
 function w2Kb(o){const rows=o.rows||W2KR;
-  return `<div class="w2kb" ${o.ok&&!o.noEnter?`data-ok="${o.ok}"`:''}>${rows.map((r,ri)=>`<div>${[...r].map(c=>{const dis=o.dis&&o.dis(c);return `<button class="w2k ${o.cls?o.cls(c):''}" data-ga="${o.ga||'kk'}" data-i="${W2KA.indexOf(c)}" ${dis?'disabled':''}>${c}</button>`;}).join('')}${ri===rows.length-1&&o.del!==false&&o.ok?`<button class="w2k wide" data-ga="kdel" aria-label="امسح">⌫</button>`:''}</div>`).join('')}${o.ok?`<button class="btn w2kok ${o.okCls||''}" data-ga="${o.ok}" ${o.okDis?'disabled':''}>${o.okTxt||'إدخال'}</button>`:''}</div>`;}
+  return `<div class="w2kb" ${o.ok&&!o.noEnter?`data-ok="${o.ok}"`:''}>${rows.map((r,ri)=>`<div>${[...r].map(c=>{const dis=o.dis&&o.dis(c);return `<button class="w2k ${o.cls?o.cls(c):''}" data-ga="${o.ga||'kk'}" data-i="${W2KA.indexOf(c)}" ${dis?'disabled':''}>${c}</button>`;}).join('')}${ri===rows.length-1&&o.del!==false&&o.ok?`<button class="w2k wide" data-ga="kdel" aria-label="امسح">⌫</button>`:''}</div>`).join('')}${o.ok&&!o.noBtn?`<button class="btn w2kok ${o.okCls||''}" data-ga="${o.ok}" ${o.okDis?'disabled':''}>${o.okTxt||'إدخال'}</button>`:''}</div>`;}
 // typing into S.draft[key]: the key and delete taps of every typing game
 function w2Type(a,i,key,max){
   if(a==='kk'){const c=W2KA[i];if(!c)return true;const w=String(S.draft[key]||'');if([...w].length<max){S.draft[key]=w+c;render();}return true;}
@@ -549,7 +549,7 @@ GAMES.w_chain={name:'سلسلة الكلمات',cat:'words',lbc:'#2E7D5B',noTime
   render(d,ctx){const C=W2CATS[d.cat],end=d.win!=null;const my=ctx.my&&!end;const draft=my?String(S.draft.wch||''):'';
     const tail=d.w.slice(-6);const off=d.w.length-tail.length;
     let h=`<div class="w2-root w2ch"><div class="w2ch-top"><span class="w2chip"><i>${C[1]}</i>${C[0]}</span><span class="w2need ${d.need?'':'free'}" id="wn${d.w.length}"><small>${d.need?'تبدأ بـ':'الحرف'}</small><b>${d.need||'أي حرف'}</b></span></div>`;
-    h+=`<div class="w2chain">${tail.length?tail.map((w,k)=>{const j=off+k,s=d.by[j];const L=w2Last(w);return `<span class="w2lk ${j===d.w.length-1?'new':''}" style="--c:${col(d,s)}" data-k="c${j}">${escH(w.slice(0,-1))}<b>${escH(w.slice(-1))}</b></span>`;}).join('<i class="w2arw">←</i>'):'<span class="w2empty">أول واحد يبدأ بأي كلمة من التصنيف</span>'}</div>`;
+    h+=`<div class="w2chain">${tail.length?tail.map((w,k)=>{const j=off+k,s=d.by[j];const L=w2Last(w);return `<span class="w2lk ${j===d.w.length-1?'new':''}" style="--c:${col(d,s)}" data-k="c${j}">${escH(w.slice(0,-1))}<b>${escH(w.slice(-1))}</b></span>`;}).join('<i class="w2arw">←</i>'):''}</div>`;
     if(!end)h+=w2Clock(d.dl,w2ChT(d),col(d,d.turn));
     if(my){h+=w2TypedBox(draft,d.need?`كلمة تبدأ بـ«${d.need}»`:'اكتب أي كلمة من التصنيف')+w2Kb({ok:'ok',okTxt:'أرسل'})+`<button class="btn soft w2give" data-ga="give">ما عندي كلمة (−❤️)</button>`;}
     else if(!end)h+=`<p class="note">${nm(d,d.turn)} يفكر بكلمة…</p>`;
@@ -664,7 +664,7 @@ GAMES.w_crypt={name:'فك الشفرة',cat:'words',lbc:'#4B3A86',noTimer:false,
   render(d,ctx){const sel=S.w2sym&&S.w2sym.g===d.gid+d.rd?S.w2sym.n:-1;const my=ctx.my&&d.ph==='play'&&d.win==null;const show=d.ph==='show'||d.win!=null;
     const words=[];let cur=[];d.enc.forEach((n,i)=>{if(!n){words.push(cur);cur=[];}else cur.push([n,i]);});words.push(cur);
     const cnt=n=>d.enc.filter(x=>x===n).length;
-    let h=`<div class="w2-root w2cr"><div class="w2crt">${words.map(w=>`<span class="w2crw">${w.map(([n,i])=>{const c=d.kn[n]!=='-'?d.kn[n]:show&&d.k&&d.k[n]&&d.k[n]!=='?'?d.k[n]:'';return `<button class="w2cc ${c?'on':''} ${n===sel?'sel':''} ${show&&d.kn[n]==='-'?'rev':''}" data-ga="sym" data-i="${n}" ${my&&!c?'':'disabled'} data-k="${c?'o':''}"><b>${c}</b><small>${n}</small></button>`;}).join('')}</span>`).join('')}</div>`;
+    let h=`<div class="w2-root w2cr"><div class="w2crt" style="--mx:${Math.max(1,...words.map(w=>w.length))}">${words.map(w=>`<span class="w2crw">${w.map(([n,i])=>{const c=d.kn[n]!=='-'?d.kn[n]:show&&d.k&&d.k[n]&&d.k[n]!=='?'?d.k[n]:'';return `<button class="w2cc ${c?'on':''} ${n===sel?'sel':''} ${show&&d.kn[n]==='-'?'rev':''}" data-ga="sym" data-i="${n}" ${my&&!c?'':'disabled'} data-k="${c?'o':''}"><b>${c}</b><small>${n}</small></button>`;}).join('')}</span>`).join('')}</div>`;
     if(my){h+=sel>0?`<p class="w2lead">رقم <b>${sel}</b> يطلع ${cnt(sel)} ${cnt(sel)>2?'مرات':cnt(sel)===2?'مرتين':'مرة'}: وش حرفه؟</p>`:'<p class="w2lead">اختر رقم وبعدين الحرف اللي تتوقعه</p>';
       const used=new Set([...d.kn].filter(c=>c!=='-'));h+=w2Kb({ga:'L',dis:c=>sel<0||used.has(c==='ى'?'ي':c)||c==='ى',cls:c=>used.has(c)?'used':''});}
     else if(d.ph==='play'&&d.win==null)h+=`<p class="note">${nm(d,d.turn)} يفك الشفرة…</p>`;

@@ -98,9 +98,9 @@ GAMES.oldmaid={outDone:true,name:'الشايب',cat:'cards',lbc:'#7B3F61',noTime
     if(d.win!=null||v<0)return s;
     const t=d.turn,tg=nextSeat(d,t),my=ctx.my&&t===v,up=d.up||[],mine=cardsOf(d.hands[v]);
     const pr=`<div class="ompr">${d.pr?`<span data-k="p${d.pr}">${cardsOf(d.pr).map(miniCard).join('')}</span><small>زوج ${nm(d,d.pw)} طلع</small>`:''}</div>`;
-    // arranging: tap a card, then another to swap them; the selected one can be stuck up
+    // arranging: tap a card, then another to swap them; the selected one can be stuck up (the how-to shows only in the first round)
     if(d.ph==='arr'&&my){const fr=omFrom(d,t);let sel=S.omSel;if(!(sel>=0&&sel<mine.length)||S.omKey!==d.gid+d.ln)sel=null;
-      s+=`<div class="omt omarr" style="--c:${col(d,t)}">${pr}<p class="lbl">رتّب ورقك قبل ما يسحب منك ${fr!=null?nameTag(d,fr):''}</p><small class="omtip">اضغط ورقة ثم ورقة ثانية تبدّلهم، أو ارفع وحدة تغري بها أو تخدع</small></div>`;
+      s+=`<div class="omt omarr" style="--c:${col(d,t)}">${pr}<p class="lbl">رتّب ورقك قبل ما يسحب منك ${fr!=null?nameTag(d,fr):''}</p>${(d.ln||0)<d.pl.length?'<small class="omtip">اضغط ورقة ثم ورقة ثانية تبدّلهم، أو ارفع وحدة تغري بها أو تخدع</small>':''}</div>`;
       s+=`<div class="hand omhand omed">${mine.map((c,k)=>`<button id="om${v}${c}" class="omc ${k===up[v]?'up':''} ${k===sel?'sel':''}" data-ga="${sel!=null&&sel!==k?'sw':'sel'}" data-i="${sel!=null&&sel!==k?sel*100+k:k}">${cardHTML(c)}</button>`).join('')}</div>`;
       s+=`<div class="acts">${sel!=null?`<button class="btn navy" data-ga="up" data-i="${sel}">${sel===up[v]?'⬇ نزّلها':'⬆ ارفعها'}</button>`:''}<button class="btn navy" data-ga="mix">🔀 اخلط</button><button class="btn green" data-ga="ok">✓ خلصت</button></div>`;
       return s;}

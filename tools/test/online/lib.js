@@ -75,7 +75,7 @@ async function randomMove(page, opts = {}) {
       if (el.type === 'range') { const mn = +el.min || 0, mx = +el.max || 10; const v = mn + Math.floor(Math.random() * (mx - mn + 1)); el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); continue; }
       if (!el.value) { const W = opts.words || ['كتاب', 'باب', 'قلم', 'شمس', 'بحر', 'جمل']; el.value = W[Math.floor(Math.random() * W.length)]; el.dispatchEvent(new Event('input', { bubbles: true })); }
     }
-    const els = [...app.querySelectorAll('.board [data-ga], .status [data-ga]')].filter(e => !e.disabled && !e.hasAttribute('disabled'));
+    const els = [...app.querySelectorAll('.board [data-ga], .gnow [data-ga], .gnote [data-ga], .gwin [data-ga]')].filter(e => !e.disabled && !e.hasAttribute('disabled'));
     if (!els.length) return null;
     let pool = els;
     if (opts.prefer) { const p = els.filter(e => opts.prefer.includes(e.dataset.ga)); if (p.length && Math.random() < 0.7) pool = p; }

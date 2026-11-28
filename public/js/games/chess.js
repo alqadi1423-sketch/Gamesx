@@ -238,7 +238,7 @@ GAMES.dama={teams:'native',teamsOk:z=>z.length===2&&Math.abs(z[0]-z[1])<=1,name:
   onTimeout(d){const ms=dmMoves(d.b,d.sd);return dmDo(d,ms[rnd(ms.length)]);},
   points:d=>d.pl.map((_,s)=>(s%2?'الأسود ':'الأبيض ')+dmCount(d.b,s%2)),
   winText(d){if(d.win==='d')return d.end==='km'?'تعادل: شيخ ضد قطعة وحدة':d.end==='q'?'تعادل: 50 نقلة بدون أكل':'تعادل';return `فاز ${d.win%2?'الأسود':'الأبيض'}${d.end==='block'?'، الخصم ما عنده حركة':''}${d.end==='resign'?' بالاستسلام':''}${d.end==='left'?'، الخصم طلع':''}`;},
-  status(d,ctx){let s=d.last?`<small>${d.last}</small><br>`:'';s+=`${ctx.local||d.turn!==ctx.v?`دور ${tmName(d,d.sd)}`:'<b class="yt">دورك</b>'} <span class="chside ${d.sd?'bk':''}">${d.sd?'الأسود':'الأبيض'}</span>`;
+  status(d,ctx){let s=d.last?`<small>${d.last}</small><br>`:'';s+=`${ctx.local||d.turn!==ctx.v?`دور ${tmName(d,d.sd)}`:'<b class="yt">دورك</b>'}`;
     const ms=dmMoves(d.b,d.sd);if(ms[0]&&ms[0].caps.length)s+=`<br><small>الأكل إجباري${ms[0].caps.length>1?`، وبأكبر عدد (${ms[0].caps.length})`:''}</small>`;return s;},
   render(d,ctx){const my=ctx.my,s=d.sd,flip=!ctx.local&&tmMySide(d,ctx)===1;
     const k=d.b+d.sd;const ms=my?dmMoves(d.b,s):[];const P=S.dm&&S.dm.k===k?S.dm:null;

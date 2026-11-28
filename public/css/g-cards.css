@@ -352,9 +352,7 @@ button.ustack:active{transform:translate(2px,2px)}
    12. bingo
    ===================================================================== */
 .bingo{width:min(100%,380px);background:var(--c);border-radius:var(--r-xl);padding:10px 10px 10px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),var(--e2)}
-.bingo .bprog{max-width:none;display:flex;align-items:center;gap:10px;margin:0 2px 10px;flex-direction:row-reverse}
-.bingo .bprog>div{flex:1;background:rgba(0,0,0,.2);height:10px}
-.bingo .bprog i{background:#fff}
+.bingo .bprog{max-width:none;display:flex;align-items:center;gap:10px;justify-content:center;margin:0 2px 10px;flex-direction:row-reverse}
 .bingo .bprog>b{display:flex;gap:3px;margin:0;direction:rtl}
 .bingo .bprog>b span{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;background:rgba(0,0,0,.18);color:rgba(255,255,255,.55);font-size:15px;transition:background var(--t2),color var(--t2)}
 .bingo .bprog>b span.on{background:var(--gold);color:#5A3A00;animation:cd-pop var(--t3) var(--spring)}
@@ -380,7 +378,7 @@ button.ustack:active{transform:translate(2px,2px)}
 .pigbar i,.pigbar u{position:absolute;top:0;bottom:0;left:0;transition:width var(--t3) var(--ease),left var(--t3) var(--ease)}
 .pigbar i{background:var(--c)}
 .pigbar u{background:var(--c);opacity:.4;text-decoration:none}
-.pigbar span{position:relative;display:block;text-align:center;font-size:13px;font-weight:800;line-height:22px;color:var(--ink);direction:ltr}
+.pigbar span{position:relative;display:block;text-align:center;font-size:13px;font-weight:800;line-height:22px;color:var(--ink)}
 
 /* =====================================================================
    14. reversi: felt board, glossy discs that turn over
@@ -433,9 +431,6 @@ button.ustack:active{transform:translate(2px,2px)}
 @keyframes u-fo{from{transform:translateY(-130px) scale(.75) rotate(-14deg);opacity:0}}
 .upile>.utop.fm{animation:u-fm .36s var(--ease)}
 .upile>.utop.fo{animation:u-fo .36s var(--ease)}
-.ulp{position:absolute;top:6px;left:0;right:0;margin:auto;width:max-content;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  background:var(--c);color:#fff;font-weight:800;font-size:12.5px;line-height:20px;border-radius:99px;padding:0 10px;box-shadow:0 0 0 2px rgba(255,255,255,.85);animation:cd-pop var(--t2) var(--spring)}
-.ulp::before{content:'آخر ورقة: ';font-weight:700;opacity:.85}
 /* dominoes: the tile just laid keeps a ring in its player's colour */
 .chain .dom.dom.lp{box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 #D8CBAE,0 0 0 2.5px var(--c,var(--gold)),0 3px 8px rgba(0,0,0,.4)}
 @keyframes dm-fm{from{transform:translateY(170px) scale(1.15);opacity:.35}}
@@ -459,12 +454,6 @@ button.ustack:active{transform:translate(2px,2px)}
 .ompr .card.card.card.mini{--cwm:22px;margin:0 1px;padding:2px 0 0 3px}
 .ompr .card.mini b{font-size:11px}.ompr .card.mini .sv{width:8px;height:8px}
 .ompr small{color:rgba(255,255,255,.9);font-weight:700;font-size:12.5px}
-/* bingo: the number just called, as a ball */
-.bball{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;line-height:1;font-size:19px;font-weight:800;color:#2D4763;
-  background:radial-gradient(circle at 35% 30%,#fff 0 30%,#FFE7A3 70%,#F0B429 100%);box-shadow:0 2px 0 rgba(0,0,0,.25);animation:bb-in .38s var(--spring)}
-.bball small{font-size:8px;font-weight:800;color:#8A5A00;margin-bottom:-6px}
-@keyframes bb-in{from{transform:translateY(-40px) rotate(-200deg) scale(.6);opacity:0}}
-/* blackjack: the surrender button (a quiet white flag next to the main moves) */
 .btn.bjsur{background:#7D8A99;color:#fff;box-shadow:0 3px 0 #5B6573}
 .btn.bjsur small{font-weight:700;opacity:.85}
 /* old maid: a raised card sticks up out of the fan (the taker sees which), and the hand being arranged */
@@ -516,3 +505,56 @@ button.ustack:active{transform:translate(2px,2px)}
 .memg .cg.up.mx.miss{animation:mm-flip var(--t3) var(--ease),mm-no .36s .2s var(--ease)}
 @keyframes mm-take{0%{transform:scale(1.25) rotate(-6deg)}60%{transform:scale(.94)}100%{transform:none}}
 @keyframes mm-no{0%,100%{transform:none}25%{transform:translateX(-5px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
+
+/* ---------- zones (fixed screen): the table fills the middle, your hand and button at the bottom ---------- */
+#app.gframe>.board>.utable{flex:1 1 0;min-height:0;margin:0 0 8px;padding:0;container-type:size;--cwb:min(29cqw,52cqh);gap:14cqw}
+#app.gframe .utable .upile::before{width:calc(var(--cwb)*1.95);height:calc(var(--cwb)*1.95);margin:calc(var(--cwb)*-.975) 0 0 calc(var(--cwb)*-.975)}
+#app.gframe .utable .uring{width:calc(var(--cwb)*2.1);height:calc(var(--cwb)*2.1);margin:calc(var(--cwb)*-1.05) 0 0 calc(var(--cwb)*-1.05)}
+#app.gframe>.board>.uhand{--cw:62px;min-height:0;margin:0 0 10px}
+#app.gframe>.board>.utable~.row{margin:0}
+/* pig: the die is the game, so it is the big thing in the middle; the bank button at the bottom */
+#app.gframe>.board>.pigp{margin:auto 0;padding:22px 16px 18px}
+#app.gframe .pigp>.row{justify-content:center;gap:40px}
+#app.gframe .pigp .tapd{width:132px;height:132px;border-radius:30px;padding:16px}
+#app.gframe>.board>.pigp~.acts{margin-bottom:8px}
+/* ---------- zones (fixed screen): memory, hi-lo, dominoes, bingo, hand/konkan, old maid, reversi, simon ---------- */
+/* memory: the grid is as wide as the column allows, so its cards take the card shape (taller) and the grid sits in the middle */
+#app.gframe>.board>.memg{margin:auto 0}
+#app.gframe>.board>.memg .cg.mm{aspect-ratio:5/7}
+/* hi-lo: the table takes the room and its two cards grow with it; the streak and the guesses at the bottom */
+#app.gframe>.board>.hilo{flex:1 1 0;transition:none;min-height:160px;margin:0 0 8px;container-type:size;--cwb:clamp(92px,min(34cqw,60cqh),132px)}
+#app.gframe>.board>.hilo .hl-next .card.card.card.big{--cwb:clamp(70px,min(25cqw,46cqh),100px)}
+#app.gframe>.board>.hilo .hl-prev{--cw:clamp(34px,12cqw,46px)}
+/* dominoes: the table takes the room and the laid tiles grow with it (smaller again once the chain is long); your tiles at the bottom */
+#app.gframe>.board>.table:has(~.dhand){flex:1 1 0;min-height:150px;transition:none;margin:0 0 4px;container-type:size;overflow:clip}
+#app.gframe>.board>.table:has(~.dhand) .chain .dsv{width:clamp(56px,20cqw,72px);height:auto}
+#app.gframe>.board>.table:has(~.dhand) .chain .dbl .dsv{width:auto;height:clamp(54px,19cqw,70px)}
+#app.gframe>.board>.table:has(~.dhand) .chain:has(>:nth-child(13)) .dsv{width:56px}
+#app.gframe>.board>.table:has(~.dhand) .chain:has(>:nth-child(13)) .dbl .dsv{width:auto;height:54px}
+#app.gframe>.board>.dhand{margin:0 0 6px}
+/* bingo: the card is as wide as the column allows, so it sits in the middle and the button at the bottom */
+#app.gframe>.board>.bingo{margin:auto}
+#app.gframe>.board>.bingo~.acts{margin-top:0}
+/* hand and konkan: the felt (stock, discard, melds) takes the room; your hand and its buttons at the bottom */
+#app.gframe>.board>.htable{flex:1 0 auto;transition:none;display:flex;flex-direction:column;justify-content:center;--cw:60px}
+#app.gframe>.board>.hhand:not(.r2){--cw:56px}
+#app.gframe>.board>.hhand~.hact{margin-bottom:6px}
+/* old maid: the table with the cards to draw from takes the room; your hand and the buttons at the bottom */
+#app.gframe>.board>.omt:not(.omarr){flex:1 1 0;min-height:150px;transition:none;display:flex;flex-direction:column;justify-content:center;container-type:size}
+#app.gframe>.board>.omt.omarr{margin:auto 0}
+#app.gframe>.board>.omt>.omfrom{--cw:clamp(46px,min(16cqw,36cqh),64px)}
+#app.gframe>.board>.omhand{--cw:58px;min-height:96px}
+/* reversi and simon: the board is as wide as the column allows, so it sits in the middle */
+#app.gframe>.board>.revb{margin:auto 0}
+#app.gframe>.board>.simon{margin:auto}
+/* baloot: the oval takes the room and the trick cards grow with it; your hand at the bottom, the bids and calls under it.
+   The round's result: the oval shrinks to its seats and the panel's rows scroll inside it, its button in sight */
+#app.gframe>.board>.blt:not(.c2-root){flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+#app.gframe>.board>.blt:not(.c2-root)>*{flex:none}
+#app.gframe>.board>.blt:not(.c2-root)>.btable{flex:1 1 0;min-height:190px;transition:none;height:auto;margin:0 0 6px;container-type:size;border-radius:50%/44%;--cw:clamp(46px,min(16cqw,19cqh),62px);--cwb:clamp(66px,min(22cqw,30cqh),88px)}
+#app.gframe>.board>.blt:not(.c2-root)>.bhand{order:1;--cw:58px;margin:auto 0 4px}
+#app.gframe>.board>.blt:not(.c2-root)>.bhand~*,#app.gframe>.board>.blt:not(.c2-root)>.bopts,#app.gframe>.board>.blt:not(.c2-root)>.lbl{order:2}
+#app.gframe>.board>.blt:not(.c2-root)>.bopts{margin:2px 0 6px}
+#app.gframe>.board>.blt:not(.c2-root):has(>.bsum)>.btable{min-height:150px}
+#app.gframe>.board>.blt:not(.c2-root)>.bsum{flex:0 1 auto;min-height:0;overflow-y:auto;margin:6px auto 4px}
+#app.gframe>.board>.blt:not(.c2-root)>.bsum>button:last-child{position:sticky;bottom:0;z-index:1}

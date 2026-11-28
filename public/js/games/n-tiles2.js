@@ -124,7 +124,7 @@ GAMES.k_okey={name:'أوكي',cat:'cards',lbc:'#B5651D',teams:'none',
   status(d,ctx){const s=d.last?`<small>${d.last}</small><br>`:'';if(d.ph==='sum')return s+'انتهت الجولة';
     return s+k2Who(d,ctx)+(d.ph==='draw'?': اسحب من الكومة أو خذ الحجر المرمي':': ارمِ حجر');},
   render(d,ctx){const v=ctx.local?d.turn:ctx.v,my=ctx.my&&d.turn===v&&d.ph!=='sum',ok=d.ok,p=k2Prev(d,d.turn);
-    let h=`<div class="k2-root k2ok">${k2Seats(d,s=>`<i>${cardsOf(d.hands[s]).length}</i><em>${d.pts[s]}</em>`)}`;
+    let h=`<div class="k2-root k2ok">`;
     h+=`<div class="k2felt k2okt"><div class="k2okc"><div class="k2stk"><${my&&d.ph==='draw'?'button data-ga="draw"':'div'} class="k2pile">${k2okT('??',ok)}<small>${d.dk.length/2}</small></${my&&d.ph==='draw'?'button':'div'}><span>الكومة</span></div>
       <div class="k2stk"><div class="k2ind">${k2okT(d.ind,'')}</div><span>المؤشر</span></div><div class="k2stk"><div class="k2ind">${k2okT(ok,ok)}</div><span>الأوكي</span></div></div>
       <div class="k2okd">${d.pl.map((_,s)=>{const top=d.disc[s].slice(-2),take=my&&d.ph==='draw'&&s===p&&top;
@@ -265,14 +265,14 @@ GAMES.k_fives={name:'الدومينو الخمسات',cat:'cards',lbc:'#6B4F3A',
   redeal:d=>d.win!=null?d:{...k2fDeal(d),last:'انعادت الجولة من جديد'},
   net:{local:['tile']},
   viewer:d=>d.win!=null?null:d.turn,coverMsg:d=>d.last||'',
-  points:d=>d.pl.map((_,s)=>d.sc[k2fSi(d,s)]),
+  points:d=>d.pl.map((_,s)=>d.tm||d.ph==='sum'?d.sc[k2fSi(d,s)]:d.sc[k2fSi(d,s)]+' • '+cardsOf(d.hands[s]).length+' قطع'),
   winText:d=>`فاز ${(d.wins||[d.win]).map(s=>nm(d,s)).join(' و')} بـ${d.sc[k2fSi(d,d.win)]} نقطة`,
   pass(d){const ps=d.ps+1,nd={...d,ps,last:`${nameTag(d,d.turn)} مرّر`};if(ps>=aliveSeats(d).length)return k2fHandEnd(nd,-1);return {...nd,turn:nextSeat(d,d.turn)};},
   onTimeout(d){if(d.ph==='sum')return k2fNext(d);const L=k2fLegal(d,d.turn);if(L.length){const t=cardsOf(d.hands[d.turn])[L[0]];return k2fPlay(d,L[0],k2fFits(d,t)[0]);}
     if(d.bone)return k2dDraw(d,d.turn);return GAMES.k_fives.pass(d);},
   status(d,ctx){const s=d.last?`<small>${d.last}</small><br>`:'';if(d.ph==='sum')return s+'انتهت الجولة';return s+k2Who(d,ctx)+` • الهدف ${k2fT(d)}`;},
   render(d,ctx){const v=ctx.local?d.turn:ctx.v,my=ctx.my&&d.turn===v&&d.ph==='play';
-    let h=`<div class="k2-root k2fv">${k2Seats(d,s=>`<i>${cardsOf(d.hands[s]).length}</i><em>${d.sc[k2fSi(d,s)]}</em>${d.pairs&&!d.tm?`<u>${s%2?'🔷':'🔶'}</u>`:''}`,s=>d.turn===s&&d.ph==='play'&&d.win==null)}${k2fTable(d)}`;
+    let h=`<div class="k2-root k2fv">${k2fTable(d)}`;
     if(d.ph==='sum'){const r=d.sum;h+=`<div class="panel k2sum"><h3>${r&&r.w>=0?nameTag(d,r.w)+(cardsOf(d.hands[r.w]).length?' أقل نقاط':' خلّص قطعه')+' 🏆':'انقفل اللعب بتعادل'}</h3>
       ${d.pl.map((_,s)=>`<div class="bsr"><span>${nameTag(d,s)}</span><em>${r?r.pips[s]:0} بالقطع</em><b>${d.sc[k2fSi(d,s)]}</b></div>`).join('')}
       <div class="k2tot">${r?k2fSides(d).map((t,i)=>r.add[i]?`<span style="--c:${col(d,d.pl.findIndex((_,s)=>k2fSide(d,s)===t))}">+${r.add[i]}</span>`:'').join(''):''}</div>${ctx.my?k2Next(d):''}</div>`;return h+'</div>';}
@@ -350,20 +350,19 @@ GAMES.k_train={name:'قطار الدومينو',cat:'cards',lbc:'#8E3B2E',teams:
   redeal:d=>d.win!=null||d.ph==='opt'?d:{...k2tDeal(d),last:'انعادت الجولة من جديد'},
   net:{local:['tile']},
   viewer:d=>d.win!=null||d.ph==='opt'?null:d.turn,coverMsg:d=>d.last||'',
-  points:d=>d.sc.slice(),
+  points:d=>d.sc.map((x,s)=>d.ph==='play'?x+' • '+cardsOf(d.hands[s]).length+' قطع':x),
   winText:d=>`فاز ${(d.wins||[d.win]).map(s=>nm(d,s)).join(' و')} بأقل مجموع (${d.sc[d.win]})`,
   onTimeout(d){if(d.ph==='opt')return k2tDeal({...d,nr:4,dl:d.turn});if(d.ph==='sum')return k2tNext(d);const s=d.turn,L=k2tLegal(d,s);
     if(L.length)return k2tPlay(d,L[0],k2tFits(d,s,cardsOf(d.hands[s])[L[0]])[0]);if(d.bone&&!d.drew)return k2tDrawOne(d);return k2tPass(d);},
   status(d,ctx){const s=d.last?`<small>${d.last}</small><br>`:'';if(d.ph==='opt')return 'كم جولة نلعب؟';if(d.ph==='sum')return s+'انتهت الجولة';
     return s+k2Who(d,ctx)+` • جولة ${d.rd+1} من ${d.nr}`+(d.dbl?' • غطّ الدبل':'');},
-  render(d,ctx){const v=ctx.local?d.turn:ctx.v;let h=`<div class="k2-root k2tr">${k2Seats(d,s=>`<i>${cardsOf(d.hands[s]).length}</i><em>${d.sc[s]}</em>`,s=>d.turn===s&&d.ph==='play'&&d.win==null)}`;
+  render(d,ctx){const v=ctx.local?d.turn:ctx.v;let h=`<div class="k2-root k2tr">`;
     if(d.ph==='opt')return h+`<div class="panel k2opt"><h3>قطار الدومينو</h3><p>كل جولة تبدأ من دبل أصغر من اللي قبلها</p>${ctx.my?k2Btns([[4,'قصيرة: 4 جولات','navy'],[13,'كاملة: 13 جولة','blue']],'nr'):'<p class="note">ننتظر اختيار عدد الجولات</p>'}</div></div>`;
     const my=ctx.my&&d.turn===v&&d.ph==='play';const sel=my?k2Sel(d,'tr',d.hands[v]):[],si=sel.length?sel[0]:-1;const st=si>=0?cardsOf(d.hands[v])[si]:null;const can=st?k2tFits(d,v,st):[];
     h+=`<div class="k2felt k2tfelt"><div class="k2hub"><span class="dom dbl eng">${k2dV(k2dT(d.eng,d.eng),48,true)}</span><small>المحطة</small><span class="bone"><i></i>المخزن ${d.bone.length/2}</span></div>${['m',...d.pl.map((_,s)=>s).filter(s=>d.out[s]!=='1')].map(k=>k2tRow(d,k,v,can.includes(k))).join('')}</div>`;
     if(d.ph==='sum'){const r=d.sum;h+=`<div class="panel k2sum"><h3>${r.w>=0?nameTag(d,r.w)+' خلّص قطعه 🚂':'انقفل اللعب'}</h3>${d.pl.map((_,s)=>`<div class="bsr"><span>${nameTag(d,s)}</span><em>+${r.pips[s]}</em><b>${d.sc[s]}</b></div>`).join('')}${ctx.my?k2Next(d):''}</div>`;return h+'</div>';}
     if(v<0)return h+'</div>';const L=my?k2tLegal(d,v):[];
     if(my&&!L.length)h+=k2Btns([[0,d.bone&&!d.drew?'اسحب قطعة':'مرّر وافتح قطارك',d.bone&&!d.drew?'blue':'navy']],d.bone&&!d.drew?'draw':'pass');
-    else if(my&&st)h+='<p class="hint k2hint">اختر القطار من فوق (زر «هنا»)</p>';
     h+=`<p class="lbl hlbl">قطعك (${cardsOf(d.hands[v]).reduce((x,t)=>x+k2dPip(t),0)} نقطة)</p>`+k2dHand(d,v,L,my,si,true);return h+'</div>';},
   click(a,i,d,ctx){if(!ctx.my)return;const s=d.turn;
     if(a==='nr'){if(d.ph!=='opt'||![4,13].includes(i))return;act(k2tDeal({...d,nr:i,dl:d.turn}));return;}
@@ -473,7 +472,7 @@ GAMES.k_durak={name:'الأحمق',cat:'cards',lbc:'#4E5D2A',teams:'none',outDon
     if(d.ph==='take')return s+(me?'<b class="yt">تبي ترمي له زيادة؟</b>':`${nameTag(d,d.turn)} يرمي على ${nameTag(d,d.def)}`);
     return s+(me?`<b class="yt">${d.tb.length?'ترمي ورقة؟':'هاجم'}</b>`:`${nameTag(d,d.turn)} ${d.tb.length?'يرمي':'يهاجم'} ${nameTag(d,d.def)}`);},
   render(d,ctx){const v=ctx.local?d.turn:ctx.v,my=ctx.my&&d.turn===v&&d.win==null;
-    let h=`<div class="k2-root k2du">${k2Seats(d,s=>`<i>${d.out[s]==='1'?'✓':cardsOf(d.hands[s]).length}</i>${s===d.att&&d.win==null?'<u>⚔️</u>':s===d.def&&d.win==null?'<u>🛡️</u>':''}${d.fool===s?'<u>🃏</u>':''}`)}`;
+    let h=`<div class="k2-root k2du">`;
     h+=`<div class="k2felt k2dut"><div class="k2dutop"><div class="k2trump">${d.dk?`<span class="k2tc">${cardHTML(d.tc)}</span>`:''}${k2Stock(d.dk.length/2,false)}<em>الحكم <b class="${'hd'.includes(d.tr)?'rs':''}">${K2SN[d.tr]}</b></em></div>
       <span class="k2dc">مرمي ${d.dc||0}</span></div><div class="k2tbl">${d.tb.length?d.tb.map((p,k)=>`<span class="k2pair" data-k="p${k}${p[0]}">${cardHTML(p[0])}${p[1]?`<span class="k2over">${cardHTML(p[1])}</span>`:''}</span>`).join(''):`<p class="note">${d.win!=null?'':'الطاولة فاضية'}</p>`}</div>
       ${d.ph==='take'?`<p class="k2tk">${nm(d,d.def)} بياخذ الورق</p>`:''}</div>`;

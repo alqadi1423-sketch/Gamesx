@@ -168,6 +168,10 @@ button.pv-tile.can:active{transform:scale(.94)}
 .bct.rnd{grid-column:1/-1;flex-direction:row;gap:8px;min-height:52px;color:#fff;background:linear-gradient(180deg,#E2654A,#C84B30);box-shadow:var(--lip)}
 .bct.rnd b{font-size:17px}
 .bct:nth-child(3n+2){animation-delay:30ms}.bct:nth-child(3n){animation-delay:60ms}.bct.rnd{animation-delay:90ms}
+/* a short phone: the topics lie flat (the icon beside the name) so all twenty fit on one screen */
+@media (max-height:760px){.bcats{gap:6px}.bct{flex-direction:row;gap:5px;min-height:48px;padding:4px 5px}.bct span{font-size:21px;flex:none}
+ .bct b{font-size:13px;line-height:1.15;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-align:start}
+ .bct.rnd{min-height:46px}}
 /* the secret card: back (red, ?) flips to the word, or to the "you are out of the loop" side */
 .bscard{width:min(100%,320px);perspective:900px;margin:4px auto 2px}
 .bsback,.bsfront{border-radius:var(--r-xl);backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -548,3 +552,96 @@ button.pv-tile.can:active{transform:scale(.94)}
 .catsb .cround span{animation:pa-pop var(--t3) var(--spring) both}
 .catsb .cround span:nth-child(2){animation-delay:.06s}.catsb .cround span:nth-child(3){animation-delay:.12s}.catsb .cround span:nth-child(n+4){animation-delay:.18s}
 @media (prefers-color-scheme:dark){.catsb .cgoldp{color:#FFD86B!important}.catsb .cform label.gold span{color:#FFD86B}}
+
+/* ---------- zones (fixed screen): إنسان حيوان جماد, لو خيروك, أقرب تخمين ---------- */
+/* cats: the letter reel centred; your sheet's lines grow with the room (the inputs with them), the button at the bottom */
+#app.gframe>.board>.catsb{flex:1 1 0;min-height:0}
+#app.gframe>.board>.catsb:has(>.cform){container-type:size}
+#app.gframe .catsb>.cspin{margin-block:auto}
+#app.gframe .catsb>.cform{--rh:clamp(52px,(100cqh - 214px) / 5,66px);--cl:#EADFC6;background:repeating-linear-gradient(180deg,transparent 0 calc(var(--rh) - 1px),var(--cl) calc(var(--rh) - 1px) var(--rh)),#FFFDF4}
+#app.gframe .catsb>.cform label{height:var(--rh)}
+#app.gframe .catsb>.cform .field{height:calc(var(--rh) - 14px)}
+#app.gframe .catsb>.cform~.btn.wide{margin-top:auto}
+@media (prefers-color-scheme:dark){#app.gframe .catsb>.cform{--cl:#2C3A4A;background:repeating-linear-gradient(180deg,transparent 0 calc(var(--rh) - 1px),var(--cl) calc(var(--rh) - 1px) var(--rh)),var(--surface)}}
+/* major: the two choices are the game, they share the room as two big halves */
+#app.gframe>.board>.pq-major{flex:1 1 0;min-height:0}
+#app.gframe .pq-major>.wyr{flex:1 1 0;min-height:0}
+#app.gframe .pq-major>.wyr>.wyrc{flex:1 1 0;min-height:110px;max-height:230px}
+#app.gframe .pq-major>.lbl{margin-top:auto}
+#app.gframe .pq-major>.wyr:last-child{margin-bottom:auto}
+/* close: the question in the middle, your number and the send button at the bottom */
+#app.gframe>.board>.pq-close{flex:1 1 0;min-height:0}
+#app.gframe .pq-close>.pqq{margin-block:auto}
+#app.gframe .pq-close>.btn.wide{margin-bottom:8px}
+/* ---------- zones (fixed screen): برة السالفة and المافيا ----------
+   برة السالفة draws straight into the play area (no box of its own, so its objects size from the screen height, svh): its card, the «who asks whom» pair and the vote sit in the middle and
+   grow with the room, «فهمت» / «سأل وجاوب» at the bottom. المافيا keeps its night/day sky as the whole play area: the event
+   on top, the players to choose in the middle (their faces grow), skip and the log at the bottom. */
+#app.gframe>.board>.bscard{margin-block:auto;flex:none}
+#app.gframe>.board>.bscard .bspy{font-size:clamp(46px,11.5svh,84px)}
+#app.gframe>.board>.bscard~.big,#app.gframe>.board>.bdots~.big{margin:10px 0 0}
+#app.gframe>.board>.bqa2{margin:auto auto 4px;padding-block:clamp(16px,5svh,40px)}
+#app.gframe>.board>.bqa2 .bqp i{width:clamp(60px,12.5svh,96px);height:clamp(60px,12.5svh,96px)}
+#app.gframe>.board>.bqa2 .bqp i svg{width:50%;height:50%}
+#app.gframe>.board>.bdots{margin-bottom:auto}
+#app.gframe>.board>.bhead:has(+.bmore),#app.gframe>.board>.bhead:has(+.pvg){margin-top:auto}
+#app.gframe>.board>.bmore .bmb{min-height:clamp(104px,21.5svh,170px)}
+#app.gframe>.board>.bmore .bmb span{font-size:clamp(32px,6.5svh,52px)}
+#app.gframe>.board>.bhead+.pvg .pv-tile{padding-block:clamp(9px,2.5svh,18px)}
+#app.gframe>.board>.bhead+.pvg .pv-tile i{width:clamp(42px,8.5svh,62px);height:clamp(42px,8.5svh,62px)}
+#app.gframe>.board>.bmine,#app.gframe>.board>.bhints{flex:none}
+
+#app.gframe>.board>.mfb{flex:1 1 0;min-height:0;margin-top:0;overflow-y:auto;container-type:size}
+#app.gframe>.board>.mfb>*{flex:none}
+#app.gframe>.board>.mfb>.mfq{margin-top:auto}
+#app.gframe>.board>.mfb>.pvg{margin-block:auto}
+#app.gframe>.board>.mfb>.mfq+.pvg{margin-top:0}
+#app.gframe>.board>.mfb>.pvg .pv-tile{padding-block:clamp(9px,2.6cqh,16px)}
+#app.gframe>.board>.mfb>.pvg .pv-tile i{width:clamp(42px,9cqh,58px);height:clamp(42px,9cqh,58px)}
+#app.gframe>.board>.mfb>.mfcard,#app.gframe>.board>.mfb>.mfgone{margin-block:auto}
+#app.gframe>.board>.mfb>.mfset{flex:1 0 auto;display:flex;flex-direction:column}
+#app.gframe>.board>.mfb>.mfset>.big{margin-top:auto}
+/* the dawn's dead in one row each (face, name and how, the role turning over), so the day fits with the detective's answer */
+#app.gframe>.board>.mfb .mfdead{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;align-items:center;column-gap:8px;row-gap:0;min-width:0;width:100%;text-align:start}
+#app.gframe>.board>.mfb .mfdead>i{grid-row:1/3}
+#app.gframe>.board>.mfb .mfdead>b{grid-column:2}
+#app.gframe>.board>.mfb .mfdead>small{grid-column:2;grid-row:2}
+#app.gframe>.board>.mfb .mfdead>.mfrc{grid-column:3;grid-row:1/3}
+#app.gframe>.board>.mfb .mfev{margin-bottom:6px}
+#app.gframe>.board>.bcats{flex:1 1 auto;min-height:0;align-content:stretch}
+/* ---------- zones (fixed screen): draw and guess. The easel is the game: it takes the room the other rows leave
+   (--r* is the height each row present needs), the guesses list gets what is left; picking a word, waiting and the
+   result sit in the middle ---------- */
+#app.gframe>.board>.pdraw{flex:1 1 0;min-height:0;container-type:size;justify-content:center;
+  --pw:clamp(150px,min(100cqw,calc(100cqh - 66px - var(--r1,0px) - var(--r2,0px) - var(--r3,0px) - var(--r4,0px))),440px)}
+#app.gframe>.board>.pdraw:has(>.pcols){--r1:136px}
+#app.gframe>.board>.pdraw:has(>.ptap){--r2:82px}
+#app.gframe>.board>.pdraw:has(>.ptap>button:nth-child(4)){--r2:124px}
+#app.gframe>.board>.pdraw:has(>.ptap>button:nth-child(7)){--r2:166px}
+#app.gframe>.board>.pdraw:has(>.pguess){--r3:56px}
+#app.gframe>.board>.pdraw:has(>.pfeed){--r4:44px;justify-content:flex-start}
+#app.gframe>.board>.pdraw>.easel{width:var(--pw);flex:none}
+#app.gframe>.board>.pdraw>.preveal{width:calc(var(--pw) - 18px);flex:none}
+#app.gframe>.board>.pdraw>.pfeed{flex:1 1 0;min-height:36px;max-height:none}
+/* hide and seek cups: the table in the middle, the «sure?» button at the bottom */
+#app.gframe>.board>.cupsw{margin-top:auto}
+#app.gframe>.board:not(:has(>.cupx))>.cupsw+.note{margin-bottom:auto}
+#app.gframe>.board>.cupsw~.cupx{margin:auto auto 6px}
+/* ---------- zones (fixed screen): صح أو خطأ، مين المختلف، رتّب الحروف: the question in the middle, the answers at the bottom ---------- */
+/* .pq wraps the shared quiz board, so the rules at the end of g-quiz.css (.board>.qz) do not reach it: the same zones here.
+   The card and the last answer keep their height; the answer rows give way when the room is short (58px down to 40px) */
+#app.gframe>.board>.pq:is(.pq-tf,.pq-odd,.pq-scr){flex:1 1 0;min-height:0}
+#app.gframe>.board>.pq:is(.pq-tf,.pq-odd,.pq-scr)>.qz{flex:1 1 0;min-height:0;max-width:none;container-type:size;gap:8px}
+#app.gframe>.board>.pq:is(.pq-tf,.pq-odd,.pq-scr)>.qz>.qz-card{margin:auto 0}
+#app.gframe>.board>.pq:is(.pq-tf,.pq-odd,.pq-scr)>.qz>:is(.qz-card,.qz-rev){flex-shrink:0}
+#app.gframe>.board>.pq:is(.pq-tf,.pq-odd,.pq-scr)>.qz>.qz-opts{flex:0 1 auto;min-height:0;margin-bottom:8px;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(40px,58px)}
+#app.gframe>.board>.pq:is(.pq-tf,.pq-odd,.pq-scr)>.qz>.qz-opts .opt{min-height:0}
+#app.gframe>.board>.pq:is(.pq-odd,.pq-scr) .qz-opts.g2.long:not(.emo) .opt{gap:10px;padding:0 12px;font-size:inherit}
+/* صح أو خطأ: two answers only, so they stay side by side as two big buttons in thumb reach */
+#app.gframe>.board>.pq.pq-tf>.qz>.qz-opts.opts{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:minmax(72px,clamp(84px,22cqh,112px))}
+/* مين المختلف: the picture is the answer, so the 2x2 tiles and their pictures take their size from the room */
+#app.gframe>.board>.pq.pq-odd>.qz>.qz-opts.opts.emo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:minmax(64px,clamp(80px,25cqh,150px))}
+#app.gframe>.board>.pq-odd .qz-opts.emo .opt .ot{font-size:clamp(44px,12cqh,72px);line-height:1}
+/* رتّب الحروف: the letter tiles are the puzzle; up to 46px wide, all on one line */
+#app.gframe>.board>.pq-scr .qz-q .wordbox{flex-wrap:nowrap;width:100%;gap:5px}
+#app.gframe>.board>.pq-scr .qz-q .wordbox .wl{flex:0 1 46px;width:auto;min-width:0;height:auto;aspect-ratio:46/56;font-size:28px}

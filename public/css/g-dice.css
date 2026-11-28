@@ -155,15 +155,20 @@ button.dice:disabled{cursor:default}
 .cpyr .btn{margin:0;margin-inline-start:6px;padding:8px 14px}
 .cpyr .btn small{font-size:12px;opacity:.9}
 /* betting cards: the best card left for each camel, and its place now */
-.cbets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:min(100%,440px);margin:0 auto}
+.cbets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:min(100%,440px);margin:8px auto 0}
 .cbet{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:7px 2px 6px;border-radius:var(--r-m);background:var(--surface);color:var(--ink);box-shadow:inset 0 -4px 0 var(--c),0 3px 0 var(--edge),var(--e1);transition:transform var(--t1) var(--ease)}
 .cbet b{font-size:21px;line-height:1.1}
 .cbet small{font-size:11px;font-weight:800;color:var(--mut);white-space:nowrap}
 .cbet:active:not(:disabled){transform:translateY(3px);box-shadow:inset 0 -4px 0 var(--c)}
 .cbet:disabled{opacity:.55}
-.cmine{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;width:min(100%,440px);margin:8px auto 0}
-.cmine span{display:inline-flex;align-items:center;gap:4px;padding:2px 8px 2px 10px;border-radius:99px;background:var(--surface);font-weight:800;font-size:13px;box-shadow:inset 0 0 0 2px var(--c),var(--e1)}
-.cmine .cm{width:24px;height:13px;font-size:10px}
+/* the bets of the leg on each card: one chip per bet in the bettor's colour (three at most, the room is kept) */
+.cbt{display:flex;justify-content:center;gap:2px;min-height:15px}
+.cbt i{min-width:16px;height:15px;padding:0 3px;border-radius:5px;background:var(--c);color:#fff;font-style:normal;font-size:11px;font-weight:900;line-height:15px;text-align:center;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.clbl{text-align:center;margin:6px 0 4px}
+/* a short phone: the track, the pyramid and the cards tighten so the whole race stays on one screen */
+@media (max-height:700px){.ct{min-height:60px}.ct .cm{height:14px}.cpyr{margin-top:6px}.cpyr .btn{min-height:40px}.cwhip{margin-top:4px}.cwhip .btn{min-height:40px}.clbl{margin:4px 0 2px;font-size:14px;line-height:1.4}.cbet{gap:1px;padding:5px 2px 4px}.cbet .cm.big{width:40px;height:26px;padding:0;margin:4px 0 2px;font-size:17px}.cbet b{font-size:19px}}
+/* a narrow phone: the five dice and the roll button stay on one row */
+@media (max-width:400px){.cpyr{flex-wrap:nowrap;gap:5px}.cpyr .cd{width:29px;height:29px;font-size:15px;flex:none}.cpyr .btn{padding:8px 10px;margin-inline-start:4px;white-space:nowrap}}
 
 /* ================= lucky boxes ================= */
 .lgrid{display:grid;gap:8px;width:min(100%,420px);margin:0 auto;padding:12px;border-radius:var(--r-l);background:radial-gradient(120% 120% at 50% 0%,#9A3740,#6B1F27);box-shadow:inset 0 3px 10px rgba(0,0,0,.35),0 4px 0 #4E141B,var(--e1)}
@@ -188,7 +193,7 @@ button.dice:disabled{cursor:default}
 @keyframes lb-open{0%{transform:scale(.5) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}
 
 /* the bag, boxes left and bombs left; the bag glows while it holds coins */
-.lbag{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:min(100%,420px);margin:0 auto 8px}
+.lbag{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:min(100%,300px);margin:0 auto 8px}
 .lbag>div{display:flex;flex-direction:column;align-items:center;padding:5px 0 6px;border-radius:var(--r-m);background:var(--surface);box-shadow:var(--e1)}
 .lbag small{font-size:12px;font-weight:800;color:var(--mut)}
 .lbag b{font-size:20px;line-height:1.2;font-variant-numeric:tabular-nums}
@@ -199,7 +204,6 @@ button.dice:disabled{cursor:default}
 .lbag .lb-bm b{color:var(--bad)}
 .gbox.dbl{background:radial-gradient(circle at 50% 40%,#FFF3C4,#F5C84C);box-shadow:inset 0 0 0 3px var(--c),inset 0 3px 6px rgba(0,0,0,.12)}
 .gbox.dbl b{color:#8A5A00}
-.lb-tip{margin:4px 0 0}
 @media (prefers-color-scheme:dark){.lbag .lb-bag{background:linear-gradient(180deg,#4A3B12,#3B3115);color:#FFE2A8}.lbag .lb-bag small{color:#E8C66B}}
 
 /* ================= ludo and jakaro ================= */
@@ -376,12 +380,12 @@ button.dice:disabled{cursor:default}
 .lrv-h{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 6px;font-size:14px;font-weight:700;color:var(--mut);margin-bottom:6px}
 .lrv-h>b{color:var(--ink);font-size:15px}.lrv-h b.ok{color:var(--ok);font-size:18px}.lrv-h b.no{color:var(--bad);font-size:18px}
 .lrv-h .dice{width:24px;height:24px;padding:3px;flex:none;border-radius:6px}
-.lrv-rows{display:flex;flex-direction:column;gap:4px}
+.lrv-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
 .lrv-r{display:flex;align-items:center;gap:6px;padding:3px 6px;border-radius:10px;box-shadow:inset 3px 0 0 var(--c)}
 .lrv-r.ls{background:rgba(229,83,75,.1)}
-.lrv-r>i{font-style:normal;font-size:13px;font-weight:800;color:var(--c);width:58px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext}
-.lrv-r>span{display:flex;gap:3px;flex-wrap:wrap;flex:1}
-.lrv-r .dice{width:26px;height:26px;padding:3px;border-radius:7px;opacity:.45;animation:dl-pop .28s var(--spring) both;animation-delay:calc(var(--j)*40ms)}
+.lrv-r>i{font-style:normal;font-size:13px;font-weight:800;color:var(--c);width:46px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext}
+.lrv-r>span{display:flex;gap:2px;flex-wrap:wrap;flex:1;min-width:0}.lrv-r>span>b{color:var(--mut)}
+.lrv-r .dice{width:22px;height:22px;padding:2px;border-radius:6px;opacity:.45;animation:dl-pop .28s var(--spring) both;animation-delay:calc(var(--j)*40ms)}
 .lrv-r .dice.hit{opacity:1;box-shadow:var(--dc-edge),0 0 0 2px var(--gold),0 2px 0 #B9C7D6}
 .lrv-r>em{direction:ltr;unicode-bidi:isolate;font-style:normal;font-size:12px;font-weight:800;color:var(--bad);flex:none}
 /* monopoly: a place that was just bought stamps its owner's badge */
@@ -425,3 +429,91 @@ button.cd.can:active{transform:translateY(1px) scale(.95)}
 .twpads .tapbtn{width:min(42vw,160px);height:min(42vw,160px);margin:0;font-size:40px;display:grid;place-items:center;line-height:1.05}
 .twpads .tapbtn small{display:block;font-size:16px;font-weight:900}
 .twpads .tapbtn.last{opacity:.55;transform:translateY(4px)}
+
+/* ---------- zones (fixed screen): ludo, arena, tanks, dice wars, duel, tapping battle ---------- */
+/* ludo: the board as wide as the column, centred; the variant switch and a bigger die at the bottom, under the thumb */
+#app.gframe>.board>svg.lboard{max-width:min(500px,100%);margin-top:auto;margin-bottom:auto}
+#app.gframe>.board:has(>svg.lboard)>.segs.tttv{order:1;margin:10px auto 8px}
+#app.gframe>.board>svg.lboard~.lupanel{margin:12px auto 8px;min-height:84px}
+#app.gframe>.board>svg.lboard~.lupanel .ldie.tapd{width:84px;height:84px;padding:8px;border-radius:22px}
+/* arena: the ring takes the room over the moves and the fighters grow with it (two in a row, the odd one centred under them);
+   the fighter's height comes from the ring's height (--fr rows), so eight still fit */
+#app.gframe>.board>.arena{flex:1 1 0;min-height:0;container-type:size;align-content:center;--fr:1;overflow:hidden}
+#app.gframe>.board>.arena:has(>.fcard:nth-child(3)){--fr:2}
+#app.gframe>.board>.arena .fcard{justify-content:center}
+#app.gframe>.board>.arena .fsvg{width:auto;max-width:100%;height:clamp(60px,calc((100cqh - 28px - (var(--fr) - 1) * 8px) / var(--fr) - 62px),190px)}
+#app.gframe>.board>.arena>.fcard:last-child:nth-child(odd):not(:first-child){grid-column:1/-1;justify-self:center;width:calc(50% - 4px)}
+#app.gframe>.board>.arena:has(>.fcard:nth-child(5)) .fcard:last-child{grid-column:auto;width:auto}
+#app.gframe>.board>.arena~.acts{margin:12px auto 8px}
+#app.gframe>.board>.arena~.hint{margin:10px 0 0}
+#app.gframe>.board>.arena~.note{margin:10px 0 8px}
+/* tanks: the field grows upward (more sky, the ground stays at the bottom of the picture), the aim, weapon and fire at the bottom */
+#app.gframe>.board>svg.tanks{flex:1 0 auto;max-height:min(440px,100vw);background:#3E8ED0}
+#app.gframe>.board>svg.tanks~.aimc{margin-top:12px}
+#app.gframe>.board>svg.tanks~:last-child{margin-bottom:8px}
+/* dice wars: the map centred, the last fight and the end-turn button at the bottom */
+#app.gframe>.board>svg.dwmap{margin-top:auto;margin-bottom:auto}
+#app.gframe>.board>svg.dwmap~.acts{margin:12px auto 8px}
+/* sword duel: the scene is the game, so it fills the play area; on the start card the picture takes what is left, so the
+   card and last round's times always fit */
+#app.gframe>.board>button.duel{flex:1 1 0;min-height:240px;height:auto;max-height:560px;margin:0 auto 8px}
+#app.gframe>.board>.spd-ready:has(.duel.prev){flex:0 1 auto;min-height:0;margin-top:auto;margin-bottom:auto}
+#app.gframe>.board>.spd-ready:has(.duel.prev)>.spd-card{flex:0 1 auto;min-height:0}
+#app.gframe>.board>.spd-ready:has(.duel.prev)>.spr{flex:none}
+#app.gframe>.board>.spd-ready .spd-card>.duel.prev{flex:0 1 300px;min-height:96px;height:auto}
+#app.gframe>.board>.spd-ready .spd-card>.duel.prev .sam{height:min(80px,45%);bottom:min(36px,20%)}
+/* tapping battle: the start card centred; in play the button (or the two pads) fills the middle, the count over it */
+#app.gframe>.board>.spd-ready:has(>.spd-card>.tapbtn.prev){margin-top:auto;margin-bottom:auto}
+#app.gframe>.board>.spd.tw{flex:1 1 0;min-height:0;container-type:size;justify-content:center;padding-bottom:8px}
+#app.gframe>.board>.spd.tw>.tapbtn{width:clamp(160px,calc(100cqh - 210px),260px);height:clamp(160px,calc(100cqh - 210px),260px);margin:18px auto 0}
+#app.gframe>.board>.spd.tw .twpads .tapbtn{width:min(44cqw,calc(100cqh - 210px),200px);height:min(44cqw,calc(100cqh - 210px),200px)}
+/* the first round has no times under the card yet: the preview is as big as the real button */
+#app.gframe>.board>.spd-ready:not(:has(>.spr))>.spd-card>.tapbtn.prev{width:clamp(120px,calc(100dvh - 440px),200px);height:clamp(120px,calc(100dvh - 440px),200px);font-size:72px}
+/* in light mode every property gets a 0.01ms transition; a node reused from the pass-the-phone cover would otherwise start
+   from the cover's height for a frame, so the growing areas take their size at once */
+#app.gframe>.board>.arena,#app.gframe>.board>.spd.tw,#app.gframe>.board>.spd.tw>:not(.tapbtn),#app.gframe>.board>button.duel{transition-property:none}
+#app.gframe>.board>.spd-ready:has(>.spd-card>.tapbtn.prev),#app.gframe>.board>.spd-ready:has(>.spd-card>.tapbtn.prev)>*,#app.gframe>.board>.spd-ready:has(>.spd-card>.tapbtn.prev)>.spd-card>*{transition-property:none}
+#app.gframe>.board>.spd-ready:has(.duel.prev),#app.gframe>.board>.spd-ready:has(.duel.prev)>*,#app.gframe>.board>.spd-ready:has(.duel.prev)>.spd-card>*{transition-property:none}
+/* ---------- zones (fixed screen): the dice are the game, they get the room; the score sheet, bets and buttons stay at
+   the bottom ---------- */
+/* yatzy: the dice tray takes the room the sheet leaves; when it is tall enough the five dice sit three over two and
+   grow with it (held dice keep their bar under them) */
+#app.gframe>.board>.ytray:not(.d2-tray):has(+.acts+.ysheet){flex:1 1 0;min-height:86px;max-height:300px;container:zyt / size;padding:0;flex-wrap:wrap;align-content:center;gap:16px 9px}
+#app.gframe>.board>.ytray:not(.d2-tray)+.acts{margin:10px 0 0}
+/* three in a row: each die's side margin leaves room for three, never four */
+@container zyt (min-height:140px){
+  #app.gframe>.board>.ytray:not(.d2-tray)>.dice{--ds:clamp(56px,min(calc((100cqh - 46px)/2),calc((100cqw - 60px)/3)),96px);width:var(--ds);height:var(--ds);padding:calc(var(--ds)*.14);margin:0 calc((100cqw - 3*var(--ds) - 18px)/6 - 1px)}
+}
+/* shut the box: the flaps stand taller, the dice tray takes the room left and its two dice grow in it; the button at the bottom */
+#app.gframe>.board>.sbox>.stile{height:clamp(50px,14vh,112px);font-size:22px}
+#app.gframe>.board>.sbox+.stray{flex:1 1 0;min-height:94px;max-height:280px;margin:12px 0;container-type:size}
+#app.gframe>.board>.sbox+.stray>.tapd{--ds:clamp(70px,min(calc((100cqw - 110px)/2),calc(100cqh - 36px)),124px);width:var(--ds);height:var(--ds);padding:calc(var(--ds)*.12)}
+#app.gframe>.board>.sbox~.acts{margin:auto 0 6px}
+/* camel race: the track takes the room, its squares grow tall and the camels in them grow with them */
+#app.gframe>.board>.ctrack:has(>.crow){flex:1 1 0;min-height:0;display:flex;flex-direction:column;container-type:size;max-height:340px}
+#app.gframe>.board>.ctrack:has(>.crow)+.cpyr{margin-top:auto;padding-top:10px}
+#app.gframe>.board>.ctrack>.crow{flex:1 1 0;min-height:0;grid-template-rows:minmax(0,1fr)}
+#app.gframe>.board>.ctrack>.crow>.ct{min-height:0;--ch:clamp(15px,calc((100cqh - 48px)/2/5.2),30px)}
+#app.gframe>.board>.ctrack>.crow>.ct .cm{width:calc(var(--ch)*2);height:var(--ch);border-radius:calc(var(--ch)*.45);font-size:12px}
+#app.gframe>.board>.ctrack>.cfin{flex:none}
+#app.gframe>.board>.ctrack:has(>.crow)~.cbets{margin-bottom:6px}
+/* lucky boxes: up to 24 boxes go five in a row when the room allows, so each box is bigger; the grid in the middle,
+   the bank button at the bottom */
+@media (min-height:600px){
+  #app.gframe>.board>.lbag+.lgrid:not(:has(>.gbox:nth-child(25))){grid-template-columns:repeat(5,minmax(0,1fr))!important}
+}
+#app.gframe>.board>.lbag+.lgrid{margin:auto auto}
+#app.gframe>.board>.lbag+.lgrid+.acts{margin:0 0 6px}
+/* monopoly: the board keeps its full width and stands taller in the free height (side squares get taller, the middle
+   bigger for the deal and the dice); with the deal panel open under it, it gives way as before */
+#app.gframe>.board>.mboard{aspect-ratio:auto;flex:1 1 auto;height:min(calc(100vw - 28px),512px);max-height:min(calc((100vw - 28px)*1.6),760px)}
+/* liar's dice: the cups and dice on the table at the top, your bid (count, face) and the calls at the bottom; the three
+   calls share one row */
+#app.gframe>.board>.ltable+.stepper{margin-top:auto}
+#app.gframe>.board>.ltable~.acts{margin-top:10px}
+#app.gframe>.board>.ltable~.acts>.btn{min-width:0}
+#app.gframe>.board>.lrv~.note{display:none}
+#app.gframe>.board>.lrv .lrv-rows{gap:2px 4px}
+#app.gframe>.board>.lrv .lrv-r{padding-block:1px}
+#app.gframe>.board>.lrv .lrv-r .dice{width:19px;height:19px;padding:2px}
+#app.gframe>.board>.lrv .lrv-r>span{gap:1px}

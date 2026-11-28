@@ -83,12 +83,14 @@ const GAMES={};
 const cfg=()=>S.st.cfg||CFG0;
 /* teams: cfg.teams is how many teams (0 = everyone for himself), cfg.tm moves a player to another team.
    Each game stores its teams in d.tm (team of every seat) when it starts, so leaving or joining mid-game changes nothing */
-const TEAMS=[{n:'النمور',e:'🐯',c:'#E5483F'},{n:'الصقور',e:'🦅',c:'#2F80ED'},{n:'الذئاب',e:'🐺',c:'#6C7A89'},{n:'الفهود',e:'🐆',c:'#E8A33D'}];
+/* teams are colours only (the owner: «خلي الفرق ألوان مو أسماء حيوانات… يكفي تتغير الألوان حسب الفريق»): no names, no
+   emblems. n is the colour's word, kept for the few sentences that must name a team (who won) and for screen readers */
+const TEAMS=[{n:'الأحمر',c:'#E5483F'},{n:'الأزرق',c:'#2F80ED'},{n:'الأخضر',c:'#2F9E55'},{n:'الأصفر',c:'#E8A33D'}];
 function roleTeam(r,k,ps){const m=cfg().tm||{};if(m[r]!=null&&m[r]<k)return m[r];ps=ps||players();const i=ps.indexOf(r);return (i<0?r:i)%k;}
 const teamOf=(d,s)=>d&&d.tm?d.tm[s]:s;
 const teamSeats=(d,t)=>d.pl.map((_,s)=>s).filter(s=>teamOf(d,s)===t);
 const sameTeam=(d,a,b)=>a===b||(!!(d&&d.tm)&&d.tm[a]===d.tm[b]);
-const teamName=t=>`${TEAMS[t].e} ${TEAMS[t].n}`;
+const teamName=t=>`<b style="color:${TEAMS[t].c}">الفريق ${TEAMS[t].n}</b>`;
 // what a game does with teams: 'native' games pair seats themselves, 'none' games are played alone
 function teamPlan(g,pl){const k=cfg().teams||0,G=GAMES[g];if(!k||!G||G.teams==='none')return null;
   const by=[...Array(k)].map(()=>[]);pl.forEach(r=>by[roleTeam(r,k,pl)].push(r));const used=by.filter(x=>x.length);if(used.length<2)return null;
@@ -399,7 +401,7 @@ function forfeit(s){const d=S.st.d;if(!d||d.win!=null||!(s>=0)||d.out[s]==='1')r
 function askForfeit(){const d=S.st.d,s=forfeitSeat();if(!d||s<0||d.out[s]==='1')return;if(netDown())return;
   if(S.mode==='online'&&!amHost()){if(queueIntent({t:'out',gid:d.gid}))toast('انسحبت، اللعب يكمل للباقين');return;}
   forfeit(s);toast('انسحبت، اللعب يكمل للباقين');}
-function winTitle(d,G,ctx){if(d.tm&&typeof d.win==='number'&&TEAMS[d.tm[d.win]]&&!(G.winText&&G.winText(d))){const t=d.tm[d.win];return !ctx.local&&ctx.v>=0&&d.tm[ctx.v]===t?'فاز فريقك! 🎉':`فاز فريق ${teamName(t)}!`;}
+function winTitle(d,G,ctx){if(d.tm&&typeof d.win==='number'&&TEAMS[d.tm[d.win]]&&!(G.winText&&G.winText(d))){const t=d.tm[d.win];return !ctx.local&&ctx.v>=0&&d.tm[ctx.v]===t?'فاز فريقك! 🎉':`فاز ${teamName(t)}!`;}
   if(Array.isArray(d.wins)&&d.wins.length>1&&!(G.winText&&G.winText(d)))return !ctx.local&&d.wins.includes(ctx.v)?'فزتوا! 🎉':`فاز ${d.wins.map(w=>nm(d,w)).join(' و')}!`;return G.winText&&G.winText(d)||(d.win==='d'?'تعادل!':(!ctx.local&&d.win===ctx.v?'فزت! 🎉':`فاز ${nm(d,d.win)}!`));}
 function statusHTML(d,G,ctx){try{
   if(d.win!=null){
@@ -419,13 +421,35 @@ function statusHTML(d,G,ctx){try{
     if(oth.length)s+=`<br><span class="gone">🤖 يلعب عنه البوت: ${oth.map(r=>nm(d,d.pl.indexOf(r))).join('، ')}</span>`;}
   return s;}catch(e){console.error(e);return '';}
 }
-/* the status card always has the same height: one quiet line for what just happened, one line for what to do now,
-   and for the equal-rounds games a small row of who has moved this round (erLine, a part that starts <div class="st-er") */
-function statusBox(html){
-  const parts=String(html).split(/<br\s*\/?>/);const sub=[],main=[],row=[];
-  for(const p of parts){const t=p.trim();if(!t)continue;if(t.startsWith('<div class="st-er"'))row.push(t);else if(/^<small>[\s\S]*<\/small>$/.test(t)&&!/<small>[\s\S]*<small>/.test(t))sub.push(t.slice(7,-8));else main.push(t);}
-  return `<div class="st-sub">${sub.join(' • ')}</div><div class="st-main">${main.join(' ')}</div>${row.join('')}`;
-}
+/* the players strip already shows whose turn it is (the owner: «لا تكرر نفس التفاصيل بدون فايده»), so a status line that
+   starts with «دور <name>» or «دورك» keeps only what comes after it: what to do now. A side the player plays (الأبيض, اللي تحت)
+   stays as a small chip. A line where the rest only reads right after the name (it starts with «و») is kept whole */
+const ST_SIDE=/^(الأبيض|الأسود|الأحمر|الأزرق|الأصفر|الأخضر|الطول ↕|العرض ↔|اللي تحت|اللي فوق|اللي يمين|اللي يسار)(?=$|\s*[•:،(])/;
+function dropTurn(h,d,G){
+  if(d.win!=null||isSimul(G,d)||(typeof G.noTurn==='function'?G.noTurn(d):G.noTurn)||d.turn==null||d.pl[d.turn]==null)return h;
+  const me=nameTag(d,d.turn),heads0=['دور '+me,'<b class="yt">دورك</b>','دورك'];
+  const seg=heads0[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  return String(h).split(/(<br\s*\/?>)/).map((p,i)=>{if(i%2)return p;let t=p.trim();
+    // «… • دور X» or «دور X • …» in the middle of a line: the part goes, its neighbours stay
+    t=t.replace(new RegExp('\\s*•\\s*'+seg+'\\s*(?=$|•)','g'),'').replace(new RegExp('^'+seg+'\\s*•\\s*'),'').trim();if(!t)return '';
+    // a team whose turn it is («دور الأزرق والأصفر»): the strip marks the one who plays
+    const team=/^دور (?:<b style="color:[^"]*">[^<]*<\/b>\s*(?:و|،\s*)?)+/.exec(t),heads=team&&team[0].includes(me)?[team[0].trim(),...heads0]:heads0;const hd=heads.find(x=>t.startsWith(x)&&!/^[^\s•:،.(]/.test(t.slice(x.length)));if(!hd)return t;
+    let r=t.slice(hd.length).replace(/^\s*(<i [^>]*><\/i>\s*)?[•:،.]?\s*/,'').trim();if(/^و/.test(r))return t;
+    r=r.replace(/^\(فريق [^)]*\)\s*[•:،]?\s*/,'');if(/^(يختار|يحل|تختار)$/.test(r))r='';
+    const m=ST_SIDE.exec(r);if(m)r=`<span class="st-side">${m[1]}</span> `+r.slice(m[1].length).replace(/^\s*[•:،]\s*/,'');
+    else r=r.replace(/^(<span class="chside[^"]*">[^<]*<\/span>)\s*[•:،]\s*/,'$1 ');
+    return r.trim();}).join('');}
+/* the status of a game split into its places (renderGame): now (what to do, without the turn the strip shows), news (what
+   just happened), note (someone gone, the bot playing for someone, watching), win (the result and «again») */
+function gameParts(d,G,ctx){const o={now:'',news:'',note:'',win:''};
+  if(d.win!=null){o.win=statusHTML(d,G,ctx).replace(/<br\s*\/?>/g,' ');return o;}
+  const now=[],news=[],note=[];
+  for(const p of String(dropTurn(statusHTML(d,G,ctx),d,G)).split(/<br\s*\/?>/)){const t=p.trim();if(!t||t.startsWith('<div class="st-er"'))continue;
+    if(/class="(gone|abme)"/.test(t)||/^<small>تتفرج/.test(t))note.push(t);
+    else if(/^<small>[\s\S]*<\/small>$/.test(t)&&!/<small>[\s\S]*<small>/.test(t))news.push(t.slice(7,-8));else now.push(t);}
+  // a part may start or end with its own «•» (it followed the turn that went): no empty bullets
+  const tidy=x=>x.map(t=>t.replace(/^(\s|•|&bull;)+|(\s|•)+$/g,'')).filter(t=>/\S/.test(t.replace(/<[^>]*>/g,'')));
+  o.now=tidy(now).join(' ');o.news=tidy(news).join(' • ');o.note=note.join(' ');return o;}
 /* the match ends on the round that leaves one player alone at the top with the target or more (a tie at the top plays on).
    The winner is kept in that round's state (d.mw), so every device shows it on that result only, and the next round starts a new match */
 // with teams the players of the winning team share the lead, so a lead held only by them ends the match too
@@ -481,7 +505,7 @@ function render(){
   const screen=S.mode+'|'+(S.mode==='online'||S.mode==='local'?(S.st.g&&!S.browse&&S.st.d?'g:'+S.st.g:'grid'):'');
   // a new screen slides in once (style.css #app.scr-in); later patches of the same screen do not animate
   // a new screen starts as a plain page: a fixed-screen game (G.fit) sets it again
-  if(screen!==S.lastScreen)app.classList.remove('gfit');
+  if(screen!==S.lastScreen&&!/\|g:/.test(screen))app.classList.remove('gfit','gframe');
   if(screen!==S.lastScreen){S.lastScreen=screen;app.innerHTML='';S.lastHtml=null;window.scrollTo(0,0);app.dataset.s=S.mode==null?'home':/\|g:/.test(screen)?'game':S.mode==='online'||S.mode==='local'?'grid':S.mode;app.classList.add('scr-in');clearTimeout(S.scrT);S.scrT=setTimeout(()=>app.classList.remove('scr-in'),300);if(app.dataset.s==='grid')gridWarm();}
   // the chat stays at the newest line unless its reader scrolled up (then a "new messages" button shows)
   const mb0=app.querySelector('.msgs'),atBot=!mb0||mb0.scrollHeight-mb0.scrollTop-mb0.clientHeight<60;
@@ -629,9 +653,9 @@ function localLive(){const d=S.st.d;if(S.st.g&&d&&GAMES[S.st.g]&&d.win==null)ret
 function keepHuman(){if(humanSeats({pl:[...Array(S.localN).keys()]}).length)return false;delete S.bots[[...Array(S.localN).keys()].find(r=>S.bots[r])];toast('لازم لاعب واحد على الأقل يكون إنسان');save();return true;}
 /* teams: from four players up the host (or the one phone) splits the players into 2, 3 or 4 teams; a tap on a player's badge moves him on */
 function teamK(){const k=cfg().teams||0;return k&&players().length>=k*2?k:0;}
-function teamChip(r){const k=teamK();if(!k)return '';const t=roleTeam(r,k);return `<button class="tmc" style="--c:${TEAMS[t].c}" data-a="tmc" data-i="${r}" ${isHost()?'':'disabled'} aria-label="فريق ${TEAMS[t].n}، اضغط لتغييره">${TEAMS[t].e}</button>`;}
+function teamChip(r){const k=teamK();if(!k)return '';const t=roleTeam(r,k);return `<button class="tmc" style="--c:${TEAMS[t].c}" data-a="tmc" data-i="${r}" ${isHost()?'':'disabled'} aria-label="الفريق ${TEAMS[t].n}، اضغط لتغييره"><i class="tmdot"></i></button>`;}
 function teamSegs(){const n=players().length;if(n<4)return '';const k=teamK(),h=isHost();
-  return `<div class="tmset"><label class="lab">طريقة اللعب</label><div class="segs">${[0,2,3,4].filter(x=>!x||n>=x*2).map(x=>`<button class="seg ${k===x?'on':''}" data-a="teams" data-i="${x}" ${h?'':'disabled'}>${x?(x===2?'فريقين':x+' فرق'):'كل واحد لحاله'}</button>`).join('')}</div>${k?`<div class="tmleg">${TEAMS.slice(0,k).map((t,i)=>`<span style="--c:${t.c}">${t.e} ${t.n} <b>${players().filter(r=>roleTeam(r,k)===i).length}</b></span>`).join('')}</div><p class="note">اضغط الشعار لتغيير الفريق</p>`:''}</div>`;}
+  return `<div class="tmset"><label class="lab">طريقة اللعب</label><div class="segs">${[0,2,3,4].filter(x=>!x||n>=x*2).map(x=>`<button class="seg ${k===x?'on':''}" data-a="teams" data-i="${x}" ${h?'':'disabled'}>${x?(x===2?'فريقين':x+' فرق'):'كل واحد لحاله'}</button>`).join('')}</div>${k?`<div class="tmleg">${TEAMS.slice(0,k).map((t,i)=>`<span style="--c:${t.c}" aria-label="الفريق ${t.n}"><i class="tmdot"></i><b>${players().filter(r=>roleTeam(r,k)===i).length}</b></span>`).join('')}</div><p class="note">اضغط اللون لتغيير الفريق</p>`:''}</div>`;}
 function localSetup(){const n=S.localN,nb=[...Array(n).keys()].filter(r=>S.bots[r]).length;
   return `<div class="panel lsetup"><div class="ls-head"><span class="ph"><b>اللاعبين</b>${nb?`<small>${n-nb} ${n-nb>1?'أشخاص':'شخص'} و${nb} ${nb>1?'بوتات':'بوت'}</small>`:''}</span><div class="stepper"><button data-a="dec" aria-label="أقل" class="${n<=2?'dim':''}">−</button><b>${n}</b><button data-a="inc" aria-label="أكثر" class="${n>=MAXP?'dim':''}">+</button></div></div>
     <div class="names">${[...Array(n).keys()].map(r=>{const b=S.bots[r];return `<div class="lrow ${b?'bot':''}" style="--c:${COLS[r]}"><button class="lav" data-a="lkid" data-i="${r}" aria-label="غيّر الشخصية">${kface(r)}</button>${b?`<div class="lvl">${[1,2,3].map(l=>`<button class="${b===l?'on':''}" data-a="botL" data-i="${r}" data-v="${l}">${BOTL[l]}</button>`).join('')}</div>`:`<input class="field nm" data-draft="ln${r}" value="${escH(S.localNames[r]||'')}" placeholder="${b?BOTN[r]:NAMES[r]}" maxlength="14">`}${teamChip(r)}<button class="lbt ${b?'on':''}" data-a="botT" data-i="${r}" aria-label="لاعب أو بوت"><span>👤</span><span>🤖</span></button></div>`;}).join('')}</div>${teamSegs()}</div>`;}
@@ -703,17 +727,24 @@ function gMatch(k,q){if(!q)return true;let h=GQ_CACHE.get(k);if(h==null){const G
 function scoreBar(sc,d){try{
   const G=GAMES[S.st.g];let pts=null;try{pts=G.points?G.points(d):(Array.isArray(d.pts)?d.pts:null);}catch(e){}
   const simul=isSimul(G,d),n=d.pl.length,tm=Array.isArray(d.tm)&&d.tm.length===n&&d.tm.every(t=>TEAMS[t])?d.tm:null;
-  return `<div class="players ${n>4?'many':n>3?'four':''} ${tm?'teams':''}" style="--n:${Math.min(n,4)}">${d.pl.map((r,s)=>{const me=S.mode==='online'&&r===S.me;const label=me?'أنت':pname(r);const on=d.win==null&&!simul&&!(typeof G.noTurn==='function'?G.noTurn(d):G.noTurn)&&d.turn===s;
+  const isOn=s=>d.win==null&&!simul&&!(typeof G.noTurn==='function'?G.noTurn(d):G.noTurn)&&d.turn===s;
+  const tnum=!!tm&&!!pts&&pts.every(x=>typeof x==='number'||/^-?\d+$/.test(String(x)));
+  const pill=s=>{const r=d.pl[s],me=S.mode==='online'&&r===S.me,label=me?'أنت':pname(r),on=isOn(s);
+    // in a team a player's own colour word («الأخضر» on the red team) would fight the team's colour: the kid says who it is
+    const quiet=!!tm&&!me&&pnameText(r)===NAMES[r];
     const pk=(simul&&d.win==null&&d.out[s]!=='1'?(hasPicked(d,s)?'<u class="pk ok">✓</u>':'<u class="pk">…</u>'):'')+(d.win==null&&abOn(r)?'<u class="pk ab" title="يلعب عنه البوت" aria-label="يلعب عنه البوت">🤖</u>':'');
     const won=typeof d.win==='number'&&(d.win===s||(Array.isArray(d.wins)&&d.wins.includes(s)));
-    return `<div class="pt ${on?'on':''} ${me?'me':''} ${won?'won':''} ${d.out[s]==='1'?(G.outDone?'done':'out'):''}" data-r="${r}" style="--c:${COLS[r]}${tm?`;--tc:${TEAMS[tm[s]].c}`:''}"><i>${kface(r,{mood:won?'g':d.out[s]==='1'&&!G.outDone?'sad':on?'g':null})}${sc[r]?`<b>${escH(sc[r])}</b>`:''}${tm?`<s class="tmb">${TEAMS[tm[s]].e}</s>`:''}</i><div class="tx"><span>${label}</span>${pts?`<em>${escH(pts[s])}</em>`:''}</div>${pk}</div>`;}).join('')}</div>${tm?teamStrip(d,pts):''}`;}catch(e){console.error(e);return '';}
+    // with teams every player takes the team's colour: the colour is the team, no name and no emblem
+    return `<div class="pt ${on?'on':''} ${me?'me':''} ${won?'won':''} ${d.out[s]==='1'?(G.outDone?'done':'out'):''}" data-r="${r}" style="--c:${tm?TEAMS[tm[s]].c:COLS[r]}"${quiet?` aria-label="${label}"`:''}><i>${kface(r,{mood:won?'g':d.out[s]==='1'&&!G.outDone?'sad':on?'g':null})}${sc[r]?`<b>${escH(sc[r])}</b>`:''}</i><div class="tx">${quiet?'':`<span>${label}</span>`}${pts&&!tnum?`<em>${escH(pts[s]).replace(/^(\S+) (\D.*)$/,'$1<small> $2</small>')}</em>`:''}</div>${pk}</div>`;};
+  const cls=`players ${n>4?'many':n>3?'four':''} ${tm?'teams':''}`;
+  if(!tm)return `<div class="${cls}" style="--n:${Math.min(n,4)}">${d.pl.map((_,s)=>pill(s)).join('')}</div>`;
+  // teams: the players of a team sit together on a band of its colour, with the team's total at its end when the game counts
+  // (then a player's own points are not repeated on him)
+  return `<div class="${cls}" style="--n:${Math.min(n,4)}">${[...new Set(tm)].map(t=>{const ss=teamSeats(d,t),tot=tnum?ss.reduce((a,s)=>a+Math.max(0,+pts[s]||0),0):null;
+    return `<div class="ptg ${d.win!=null&&d.wt===t?'won':''} ${ss.some(isOn)?'now':''}" style="--tc:${TEAMS[t].c};--k:${ss.length}" role="group" aria-label="الفريق ${TEAMS[t].n}">${ss.map(pill).join('')}${tot!=null?`<b class="ptg-t">${tot}</b>`:''}</div>`;}).join('')}</div>`;}catch(e){console.error(e);return '';}
 }
-// with teams: one chip per team under the players, with the team's total when the game counts points
-function teamStrip(d,pts){const ts=[...new Set(d.tm)];const num=pts&&pts.every(x=>typeof x==='number'||/^-?\d+$/.test(String(x)));
-  return `<div class="tstrip">${ts.map(t=>{const ss=teamSeats(d,t);const tot=num?ss.reduce((a,s)=>a+Math.max(0,+pts[s]||0),0):null;const won=d.win!=null&&d.wt===t;
-    return `<span class="${won?'won':''}" style="--c:${TEAMS[t].c}"><i>${TEAMS[t].e}</i>${TEAMS[t].n}${tot!=null?` <b>${tot}</b>`:''}</span>`;}).join('')}</div>`;}
 // pass the phone: the next player's colour, kid and name, and nothing of the game under it
-const coverHTML=(d,v,m)=>`<div class="cover" style="--c:${col(d,v)}">${typeof CASTX!=='undefined'?CASTX.cover(d,v):`<svg class="cv-bg" viewBox="0 0 40 40" aria-hidden="true">${SHP[d.pl[v]]('#fff')}</svg>`}${m?`<div class="msg">${m}</div>`:''}<i class="cv-av">${kface(d.pl[v])}</i><p>الجهاز الحين لـ</p><h2>${nm(d,v)}</h2>${d.tm&&TEAMS[d.tm[v]]?`<p class="cv-tm" style="--tc:${TEAMS[d.tm[v]].c}">${teamName(d.tm[v])}</p>`:''}<p class="cv-hint">خل الباقين ما يشوفون الشاشة 🙈</p><button class="big" data-a="reveal" data-i="${v}">أنا ${nm(d,v)}، ورّني</button></div>`;
+const coverHTML=(d,v,m)=>`<div class="cover" style="--c:${col(d,v)}">${typeof CASTX!=='undefined'?CASTX.cover(d,v):`<svg class="cv-bg" viewBox="0 0 40 40" aria-hidden="true">${SHP[d.pl[v]]('#fff')}</svg>`}${m?`<div class="msg">${m}</div>`:''}<i class="cv-av">${kface(d.pl[v])}</i><p>الجهاز الحين لـ</p><h2>${nm(d,v)}</h2>${d.tm&&TEAMS[d.tm[v]]?`<p class="cv-tm" style="--tc:${TEAMS[d.tm[v]].c}">الفريق ${TEAMS[d.tm[v]].n}</p>`:''}<p class="cv-hint">خل الباقين ما يشوفون الشاشة 🙈</p><button class="big" data-a="reveal" data-i="${v}">أنا ${nm(d,v)}، ورّني</button></div>`;
 function renderGame(){
   const {g,sc}=S.st,G=GAMES[g],d=dView();const ctx=mkCtx(d);let body=null,cover=false;
   if(S.mode==='local'&&G.viewer&&hasBots()){const hs=humanSeats(d);const v=d.win==null&&hs.length>1&&ctx.v>=0?ctx.v:null;
@@ -734,13 +765,22 @@ function renderGame(){
   // the status card takes the colour of whoever plays now (or of the winner)
   const acc=cover?null:d.win==null?(isSimul(G,d)?null:col(d,d.turn)):typeof d.win==='number'?col(d,d.win):null;
   const fv=favGames().includes(g);
-  /* G.fit: a game drawn for one fixed screen (no scrolling): it shows its own players and status, the page takes the
-     phone's height and the board fills what is left (#app.gfit in style.css). Each game opts in for itself */
-  const fit=!!G.fit&&!cover;app.classList.toggle('gfit',fit);
-  // fixed screen online: the room code is a small chip in the top bar (tap to copy) instead of a bar of its own
-  const chip=fit&&S.mode==='online'?(S.via==='near'?`<span class="gcode" aria-label="غرفة قريبة">📶</span>`:`<button class="gcode ltr" data-a="copy" aria-label="نسخ رمز الغرفة ${escH(S.code)}">${escH(S.code)}</button>`):'';
-  OUT=`${topBar(G.name,S.mode==='online'?'browse':'grid',`${chip}<button class="ib fvb ${fv?'on':''}" data-a="fav" data-g="${g}" aria-label="${fv?'شيلها من المفضلة':'أضفها للمفضلة'}" aria-pressed="${fv}">${ICO_STAR}</button><button class="ib" data-a="m-help" aria-label="القواعد">؟</button><button class="ib" data-a="m-settings" aria-label="إعدادات اللعبة">⚙️</button>`,true)}${roomBar(false,fit)}${fit?'':scoreBar(sc,d)}
-  ${fit?'':`<div class="status ${cover?'nil':''} ${acc?'acc':''} ${d.win!=null?'over':''} ${ctx.my&&!cover&&S.mode==='online'?'mine':''} ${S.pend?'pend':''}"${acc?` style="--c:${acc}"`:''}>${cover||typeof CASTX==='undefined'?'':CASTX.status(g,d,ctx)}${cover?'':statusBox(statusHTML(d,G,ctx))}<div class="tbar" style="${left==null?'display:none':''}"><i style="width:${left==null?0:left/cfg().timer*100}%"></i></div></div>`}<div class="board ${enter?'enter':''} ${S.pend?'wait':''}">${body}</div>
+  /* the frame of every game (#app.gframe in style.css, the owner's rule: one fixed screen, the general design the same in
+     every game): the page takes the phone's height, the bars are compact, the room code is a chip in the top bar, and the
+     board fills what is left. G.fit: the game also shows its own players and status (no strip, no status card) */
+  const fit=!!G.fit&&!cover;app.classList.add('gframe');
+  /* no status card (the owner: «حتى لو تلغيها وترتب محتواها… في اماكنها المناسبه»). What it said goes where it belongs:
+     whose turn → the players strip; what to do now (or else what just happened) → a quiet line under the game's name in
+     the top bar, so nothing covers the board; the clock → a thin line under the strip;
+     a player gone or played by the bot → a notice bar, only while it lasts; the end → a bar with the result and «again» */
+  const gp=cover||fit?{now:'',news:'',note:'',win:''}:gameParts(d,G,ctx);
+  // under the game's name: what to do now, or else what just happened (nothing is drawn over the board)
+  const sub=gp.now?`<small class="gnow">${gp.now}</small>`:gp.news?`<small class="gnow gnews">${gp.news}</small>`:'';
+app.classList.toggle('gfit',fit);
+  // the room code is a small chip in the top bar (tap to copy) instead of a bar of its own
+  const chip=S.mode==='online'?(S.via==='near'?`<span class="gcode" aria-label="غرفة قريبة">📶</span>`:`<button class="gcode ltr" data-a="copy" aria-label="نسخ رمز الغرفة ${escH(S.code)}">${escH(S.code)}</button>`):'';
+  OUT=`${topBar(sub?`<span class="gtt">${G.name}</span>${sub}`:G.name,S.mode==='online'?'browse':'grid',`${chip}<button class="ib fvb ${fv?'on':''}" data-a="fav" data-g="${g}" aria-label="${fv?'شيلها من المفضلة':'أضفها للمفضلة'}" aria-pressed="${fv}">${ICO_STAR}</button><button class="ib" data-a="m-help" aria-label="القواعد">؟</button><button class="ib" data-a="m-settings" aria-label="إعدادات اللعبة">⚙️</button>`,true)}${roomBar(false,true)}${fit?'':scoreBar(sc,d)}
+  ${gp.win?`<div class="gwin" style="--c:${acc||'var(--gold)'}">${gp.win}</div>`:''}${gp.note?`<div class="gnote">${gp.note}</div>`:''}${fit?'':`<div class="tbar gtb" style="${left==null||cover?'display:none':''}"><i style="width:${left==null?0:left/cfg().timer*100}%"></i></div>`}<div class="board ${enter?'enter':''} ${S.pend?'wait':''}">${body}</div>
   ${S.mode==='online'?fabs():''}
   ${d.win!=null&&S.showResult&&!cover?resultHTML(d,G,ctx):''}`;
 }
@@ -760,7 +800,7 @@ function resultHTML(d,G,ctx){
   return `<div class="sheet-bg" data-a="closeres"><div class="sheet result ${d.win==='d'?'draw':mine?'mine':'lost'}" style="--c:${c}">
     <div class="rs-top"><i class="rs-rays"></i>${typeof CASTX!=='undefined'?CASTX.top(S.st.g,d,ctx,mine):''}<div class="trophy">${d.win==='d'?'<span class="rs-emo">🤝</span>':mine?TROPHY:MEDAL}</div></div>
     <div class="rs-ban"><h2>${winTitle(d,G,ctx)}</h2></div>${G.winExtra?`<p class="note">${G.winExtra(d,ctx)}</p>`:''}
-    ${ml!=null?`<p class="hint rs-match">🏅 ${d.tm&&d.pl.includes(ml)&&TEAMS[d.tm[d.pl.indexOf(ml)]]?`فريق ${teamName(d.tm[d.pl.indexOf(ml)])} فاز`:ml===S.me?'أنت فزت':pname(ml)+' فاز'} بالمباراة! (${S.st.sc[ml]} نقاط)</p>`:matchTie()?'<p class="hint rs-match">🤝 تعادل على الصدارة، نكمل لين يتقدم واحد</p>':''}
+    ${ml!=null?`<p class="hint rs-match">🏅 ${d.tm&&d.pl.includes(ml)&&TEAMS[d.tm[d.pl.indexOf(ml)]]?`${teamName(d.tm[d.pl.indexOf(ml)])} فاز`:ml===S.me?'أنت فزت':pname(ml)+' فاز'} بالمباراة! (${S.st.sc[ml]} نقاط)</p>`:matchTie()?'<p class="hint rs-match">🤝 تعادل على الصدارة، نكمل لين يتقدم واحد</p>':''}
     <div class="rs-st"><p class="lbl">نقاط الجلسة</p>${pod}${rows?`<div class="rs-list ${rs.length>4?'two':''}">${rows}</div>`:''}</div>
     <div class="rs-acts">${againBtn('btn red rs-main')}${ng?`<button class="btn soft rs-next" data-a="next" data-g="${ng}"><span class="gi">${GAMES[ng].icon}</span><span class="rs-nx"><small>العبوا بعدها</small><b>${GAMES[ng].name}</b></span></button>`:''}<div class="rs-sec"><button class="btn soft" data-a="${S.mode==='online'?'browse':'grid'}">قائمة الألعاب</button><button class="btn soft" data-a="closeres">شوف اللوحة</button></div></div></div></div>`;
 }

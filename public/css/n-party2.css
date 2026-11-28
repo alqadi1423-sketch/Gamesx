@@ -239,11 +239,8 @@ button.p2-st:active{transform:translateY(2px)}
 .p2-easel{position:relative;padding:10px;border-radius:var(--r-l);background:linear-gradient(180deg,#C8A27A,#A47C55);box-shadow:0 4px 0 rgba(0,0,0,.18)}
 .p2-drw{display:block;width:100%;aspect-ratio:1;border-radius:8px;background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);touch-action:none}
 .p2-easel.live .p2-drw{box-shadow:inset 0 0 0 3px var(--gold);cursor:crosshair}
-.p2-kind{position:absolute;top:14px;inset-inline-start:16px;padding:1px 9px;border-radius:99px;background:rgba(45,71,99,.85);color:#fff;font-size:12px;font-weight:800}
-.p2-legend{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
-.p2-legend span{padding:2px 9px;border-radius:99px;background:var(--surface);box-shadow:inset 0 0 0 2px var(--c);font-weight:800;font-size:13px}
-.p2-legend span.on{background:var(--c);color:#fff}
-.p2-mine-row{display:flex;justify-content:center}
+.p2-kind{align-self:center;padding:1px 9px;border-radius:99px;background:rgba(45,71,99,.85);color:#fff;font-size:12px;font-weight:800}
+.p2-mine-row{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap}
 .p2-mine{padding:4px 12px;border-radius:99px;background:var(--paper);color:var(--paper-ink);box-shadow:inset 0 0 0 2px var(--paper-line);font-weight:700}
 .p2-mine.fake{background:#2B2140;color:#FFD84D;box-shadow:none}
 
@@ -291,3 +288,91 @@ button.p2-st:active{transform:translateY(2px)}
 .p2-root .p2-fskip{align-self:center}
 .p2-st small.nm{width:auto;height:auto;padding:2px 9px;border-radius:99px;background:var(--c);color:#fff;font-size:12px;max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .p2-num{display:inline-block;direction:ltr;unicode-bidi:isolate}
+
+/* ---------- zones (fixed screen): party games (2) ----------
+   Each game fills the play area as one column (a size container, so its objects take their size from the room):
+   the card, question or table in the middle, what the player taps at the bottom. Text keeps its size; the objects grow. */
+#app.gframe>.board>.p2-root{flex:1 1 0;min-height:0;container-type:size}
+#app.gframe>.board>.p2-root .big{margin:0}
+/* تمثيل صامت / الكلمات الممنوعة: clock and the turn's dots on top, the word card in the middle, the guessers' names and skip at the bottom */
+#app.gframe>.board>.p2-gt>.p2-clk{order:-2}
+#app.gframe>.board>.p2-gt>.p2-score{order:-1}
+#app.gframe>.board>.p2-gt>.p2-card,#app.gframe>.board>.p2-gt>.p2-botact{margin-block:auto;width:100%;padding-block:clamp(16px,5cqh,36px)}
+#app.gframe>.board>.p2-gt>.p2-card .p2-em{font-size:clamp(42px,15cqh,96px)}
+#app.gframe>.board>.p2-gt>.p2-card .p2-fb{margin-top:clamp(10px,3cqh,22px)}
+#app.gframe>.board>.p2-gt>.p2-card .p2-fb li{padding-block:clamp(5px,1.6cqh,11px)}
+#app.gframe>.board>.p2-gt>.p2-ready,#app.gframe>.board>.p2-gt>.p2-wait{flex:1 1 auto;min-height:0}
+#app.gframe>.board>.p2-gt>.p2-ready>.p2-cardback,#app.gframe>.board>.p2-gt>.p2-wait>.p2-cardback{margin:auto auto 6px;width:clamp(150px,44cqh,230px);height:clamp(110px,32cqh,170px)}
+#app.gframe>.board>.p2-gt .p2-cardback b{font-size:clamp(40px,12cqh,72px)}
+#app.gframe>.board>.p2-gt>.p2-ready>.big{margin-top:auto;align-self:stretch}
+#app.gframe>.board>.p2-gt>.p2-wait>:last-child{margin-bottom:auto}
+#app.gframe>.board>.p2-gt>.p2-sum{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+#app.gframe>.board>.p2-gt>.p2-sum>ul{min-height:0;overflow-y:auto;margin-bottom:auto;padding:2px}
+#app.gframe>.board>.p2-gt>.p2-sum>.big{margin-top:10px}
+/* البطاطا الحارة: the category on top, the ring of players in the middle, the pass button at the bottom */
+#app.gframe>.board>.p2-pot>.p2-potring{margin-block:auto;flex:none}
+#app.gframe>.board>.p2-pot>.p2-potring~*{flex:none}
+/* عشرين سؤال / مين أنا: the holder (or everyone's cards) on top, the questions so far in the middle (they scroll),
+   choosing a question or answering at the bottom; a long question list scrolls inside its own box */
+#app.gframe>.board>.p2-q20>*,#app.gframe>.board>.p2-who>*{flex:none}
+#app.gframe>.board>.p2-q20>.p2-log,#app.gframe>.board>.p2-who>.p2-log{order:1;flex:1 1 0;min-height:76px;max-height:none;margin-bottom:auto}
+#app.gframe>.board>.p2-q20>:not(.p2-q20top):not(.p2-peek):not(.p2-log),#app.gframe>.board>.p2-who>:not(.p2-heads):not(.p2-log){order:2}
+#app.gframe>.board>.p2-q20>.p2-qs,#app.gframe>.board>.p2-who>.p2-qs,#app.gframe>.board>.p2-q20>.p2-things,#app.gframe>.board>.p2-who>.p2-things,#app.gframe>.board>.p2-q20>.p2-chips{flex:0 1 auto;min-height:88px;overflow-y:auto;padding:2px 2px 4px}
+#app.gframe>.board>.p2-q20>.p2-reveal{flex:1 1 auto;justify-content:center}
+#app.gframe>.board>.p2-q20>.p2-reveal span{font-size:clamp(52px,16cqh,100px)}
+#app.gframe>.board>.p2-q20>.p2-pick3,#app.gframe>.board>.p2-q20>.p2-wait{margin-block:auto}
+#app.gframe>.board>.p2-q20>.p2-pick3 .p2-thing{padding-block:clamp(12px,5cqh,30px)}
+#app.gframe>.board>.p2-q20>.p2-pick3 .p2-thing span{font-size:clamp(34px,10cqh,60px)}
+#app.gframe>.board>.p2-who:not(:has(>.p2-log))>.p2-heads,#app.gframe>.board>.p2-q20>.p2-peek,#app.gframe>.board>.p2-q20>.p2-q20top:not(:has(+.p2-peek)){margin-bottom:auto}
+/* ربط الكلمات: the five links and the hidden word in the middle, the bids at the bottom */
+#app.gframe>.board>.p2-link>*{flex:none}
+#app.gframe>.board>.p2-link>.p2-chain{margin-top:auto}
+#app.gframe>.board>.p2-link .p2-lnk{min-height:clamp(56px,13cqh,92px);justify-content:center}
+#app.gframe>.board>.p2-link>.p2-target{margin-bottom:auto;padding-block:clamp(12px,5cqh,34px)}
+#app.gframe>.board>.p2-link>.p2-target span{font-size:clamp(36px,11cqh,72px)}
+#app.gframe>.board>.p2-gt>.p2-row{flex-wrap:nowrap}
+#app.gframe>.board>.p2-gt>.p2-row>*{flex:1 1 0;min-width:0;min-height:48px}
+/* حقيقتين وكذبة: the three lines in the middle, «سلّم» at the bottom; then the three statements to vote on in the middle */
+#app.gframe>.board>.p2-tt>*{flex:none}
+#app.gframe>.board>.p2-tt>.p2-ttin:nth-child(2){margin-top:auto}
+#app.gframe>.board>.p2-tt>.p2-ttin:nth-child(4){margin-bottom:auto}
+#app.gframe>.board>.p2-tt>.p2-ttin{padding-block:clamp(4px,1.5cqh,10px)}
+#app.gframe>.board>.p2-tt>.p2-stm{margin-block:auto;min-height:0}
+#app.gframe>.board>.p2-tt .p2-st{padding-block:clamp(12px,3.5cqh,22px)}
+#app.gframe>.board>.p2-tt>.p2-lead.small:first-child{margin-top:auto}
+#app.gframe>.board>.p2-tt>.p2-waitl:last-child{margin-bottom:auto}
+/* مين الأكثر: the question card in the middle, the players to choose at the bottom */
+#app.gframe>.board>.p2-most>*{flex:none}
+#app.gframe>.board>.p2-most>.p2-qcard{margin-block:auto;padding-block:clamp(16px,6cqh,40px)}
+#app.gframe>.board>.p2-most .p2-pt{padding-block:clamp(9px,2.5cqh,16px)}
+#app.gframe>.board>.p2-most .p2-pt i{width:clamp(42px,10cqh,60px);height:clamp(42px,10cqh,60px)}
+#app.gframe>.board>.p2-most>.p2-votes{flex:0 1 auto;min-height:0;overflow-y:auto}
+/* قصة متسلسلة: the story page in the middle (it scrolls when long), the secret word and the line to add at the bottom */
+#app.gframe>.board>.p2-story>*{flex:none}
+#app.gframe>.board>.p2-story>.p2-paper{flex:0 1 auto;min-height:90px;max-height:none;margin-block:auto}
+#app.gframe>.board>.p2-story>.p2-stm{flex:0 1 auto;min-height:0;overflow-y:auto}
+/* الرسام المزيف: the easel takes the room (square, as big as fits), the controls under it */
+#app.gframe>.board>.p2-fake>*{flex:none}
+#app.gframe>.board>.p2-fake>.p2-easel{flex:1 1 0;min-height:0;max-height:calc(100cqw + 20px);container-type:size;display:grid;place-items:center;padding:8px}
+#app.gframe>.board>.p2-fake>.p2-easel>.p2-drw{width:min(100cqw,100cqh);height:auto}
+#app.gframe>.board>.p2-fake>.p2-card{margin-block:auto;width:100%;padding-block:clamp(16px,6cqh,40px)}
+#app.gframe>.board>.p2-fake>.p2-easel~.p2-things{flex:0 1 auto;min-height:0;overflow-y:auto;padding:2px}
+#app.gframe>.board>.p2-fake>.p2-waitl:last-child{margin-bottom:auto}
+/* توقع الأغلبية: already a full form; only the button margins go so it fits with many players */
+#app.gframe>.board>.p2-maj>*{flex:none}
+#app.gframe>.board>.p2-maj>.p2-qcard{margin-bottom:auto}
+/* سؤال وجواب: the asker on top, the question (or the answers to match) in the middle, writing and naming at the bottom */
+#app.gframe>.board>.p2-qa>*{flex:none}
+#app.gframe>.board>.p2-qa>.p2-stm,#app.gframe>.board>.p2-qa>.p2-qcard:not(:has(~.p2-ansl)),#app.gframe>.board>.p2-qa>.p2-ansl{margin-block:auto}
+#app.gframe>.board>.p2-qa>.p2-qcard:not(:has(~.p2-ansl)){padding-block:clamp(16px,6cqh,40px)}
+#app.gframe>.board>.p2-qa .p2-st{padding-block:clamp(12px,3.5cqh,22px)}
+#app.gframe>.board>.p2-qa>.p2-ansl{flex:0 1 auto;min-height:0;overflow-y:auto;padding:2px}
+#app.gframe>.board>.p2-qa>.note:last-child{margin-bottom:auto}
+/* المزاد: the row of boxes on top, the box on the block in the middle, the bids at the bottom */
+#app.gframe>.board>.p2-auc>*{flex:none}
+#app.gframe>.board>.p2-auc>.p2-bigbox{margin-block:auto;padding-block:clamp(12px,5cqh,34px)}
+#app.gframe>.board>.p2-auc>.p2-bigbox>span{font-size:clamp(52px,14cqh,96px)}
+#app.gframe>.board>.p2-auc>.p2-votes{flex:0 1 auto;min-height:0;overflow-y:auto}
+#app.gframe>.board>.p2-fake>.p2-easel{margin-bottom:auto}
+#app.gframe>.board>.p2-fake>.p2-card .p2-em{font-size:clamp(42px,15cqh,96px)}
+#app.gframe>.board>.p2-maj>.p2-votes{flex:0 1 auto;min-height:0;overflow-y:auto}

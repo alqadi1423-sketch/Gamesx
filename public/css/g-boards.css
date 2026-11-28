@@ -286,3 +286,21 @@ svg.bd-tv{border-radius:12px;box-shadow:0 6px 0 #3E220F,0 12px 24px rgba(0,0,0,.
 .bd-tv .tvgh:active{opacity:.6}
 /* equal rounds (mind.js): this round's own dig waits for the round's end, marked in the player's colour */
 .bd-tr .sand.pend{box-shadow:inset 0 0 0 3px var(--c,#B07B2A),inset 0 -3px 0 rgba(120,80,20,.22)}
+
+/* ---------- zones (fixed screen): the board in the middle as wide as the column, the switch, buttons and dice at the bottom ----------
+   these boards are square (or wider than tall), so the column's width is their limit: the board sits centred in the room
+   that is left, and what the player presses (the variant switch before the first move, radar, flag, resign, dice) goes under it */
+#app.gframe>.board>.ttt.bd-ttt,#app.gframe>.board>svg.bd-dots,#app.gframe>.board>.sl.bd-sl,#app.gframe>.board>.cw.bd-cw,#app.gframe>.board>.cellgrid.bd-c4,#app.gframe>.board>.cellgrid.bd-gm,#app.gframe>.board>.cellgrid.bd-tr,#app.gframe>.board>.cellgrid.bd-mn,#app.gframe>.board>.chwrap.bd-ch,#app.gframe>.board>svg.bd-tv:not(.b2mb){margin-top:auto;margin-bottom:auto}
+#app.gframe>.board>.sea.bd-sea.edit{margin-top:auto;margin-bottom:auto}
+#app.gframe>.board:is(:has(>.bd-ttt),:has(>.bd-dots),:has(>.bd-sl),:has(>.bd-cw),:has(>.bd-c4),:has(>.bd-gm),:has(>.sea.edit))>.segs.tttv{order:1;margin:10px auto 8px}
+#app.gframe>.board>.sea.edit~.acts{margin-bottom:8px}
+#app.gframe>.board>:is(.bd-tr,.bd-mn)~.mnbar{margin:10px 0 8px}
+/* snakes and ladders: the die is what you press every turn, so it is bigger and sits at the bottom with the waiting tokens over it */
+#app.gframe>.board>.bd-sl~.start{margin-top:10px}
+#app.gframe>.board>.bd-sl~.row{margin:10px 0 8px}
+#app.gframe>.board>.bd-sl~.row>.tapd{width:96px;height:96px;padding:10px;border-radius:24px}
+/* chess and dama: the board in the middle with each side's taken pieces on it; resign and draw at the bottom */
+#app.gframe>.board>.bd-ch~.chact{margin:10px 0 8px}
+/* backgammon: the board in the middle, the dice bigger at the bottom */
+#app.gframe>.board>.bd-tv:not(.b2mb)~.tvbar{margin:12px 0 8px;min-height:96px}
+#app.gframe>.board>.bd-tv:not(.b2mb)~.tvbar .tapd{width:80px;height:80px;padding:8px}

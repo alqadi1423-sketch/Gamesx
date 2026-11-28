@@ -80,7 +80,7 @@ GAMES.tavla={teams:'native',teamsOk:z=>z.length===2&&Math.abs(z[0]-z[1])<=1,name
     if(d.ph==='open')s+=`${who} ${side}: ارمِ زهرة وحدة، الأعلى يبدأ`;
     else if(d.ph==='dbl')s+=`${me?'<b class="yt">دورك</b>':`دور ${tmName(d,1-d.sd)}`}: ${tmName(d,d.sd)} يبي يضاعف إلى ${d.cube*2}`;
     else if(d.ph==='roll')s+=`${who} ${side}: ارمِ الزهر`;
-    else s+=`${who} ${side}: باقي ${d.mv.join(' و')}${d.bar[d.sd]?' • لازم تدخّل حجرك المضروب أول':''}`;
+    else s+=`${who} ${side}: ${d.bar[d.sd]?'لازم تدخّل حجرك المضروب أول':'حرّك حجارك'}`;
     if(d.cube>1)s+=` <span class="tvcube">×${d.cube}</span>`;return s;},
   render(d,ctx){const s=d.sd,my=ctx.my,flip=!ctx.local&&tmMySide(d,ctx)===1;
     const asked=d.ph==='dbl';const myAct=asked?(ctx.local||(ctx.v>=0&&ctx.v===tmNow(d,1-s))):my;

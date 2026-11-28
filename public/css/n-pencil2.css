@@ -241,3 +241,47 @@ button.pnxc:active{background:#E1E6F7}
 .pnrl{gap:10px;font-size:13px}
 .pnrl i{display:inline-block;width:18px;height:9px;border-radius:3px;background:linear-gradient(160deg,#A39A8A,#7D7466);box-shadow:inset 0 0 0 1.5px var(--c)}
 @media (prefers-color-scheme:dark){.pngn{fill:#E8C26A}}
+
+/* ---------- zones (fixed screen): the board takes the middle and grows with the play area (square boards stay square),
+   the board's own line stays under it, choices and buttons go to the bottom ---------- */
+#app.gframe>.board>.pnz{flex:1 1 0;min-height:0;width:100%;display:flex;flex-direction:column;container:pnz/size}
+/* the board sits in the middle of the free room; the options row before the first move and the action rows sit at the bottom */
+#app.gframe .pnz>.pnsim,#app.gframe .pnz>.pndm,#app.gframe .pnz>.pnkl,#app.gframe .pnz>.pncy,#app.gframe .pnz>.pnnb,#app.gframe .pnz>.pnrw,#app.gframe .pnz>.pn6,#app.gframe .pnz>.pnfb,#app.gframe .pnz>.pntw,#app.gframe .pnz>.pnlb,#app.gframe .pnz>.pnhb,#app.gframe .pnz>.pnxw,#app.gframe .pnz>.pngb{flex:none;margin-top:auto;margin-bottom:auto}
+#app.gframe .pnz>.pnsim:has(~.pnnote,~.pnleg),#app.gframe .pnz>.pndm:has(~.pnnote,~.pnleg),#app.gframe .pnz>.pnnb:has(~.pnnote,~.pnleg),#app.gframe .pnz>.pnrw:has(~.pnnote,~.pnleg),#app.gframe .pnz>.pnlb:has(~.pnnote,~.pnleg),#app.gframe .pnz>.pnhb:has(~.pnnote,~.pnleg),#app.gframe .pnz>.pnxw:has(~.pnnote,~.pnleg){margin-bottom:4px}
+#app.gframe .pnz>.pnsim~.pnnote:not(:has(~.pnnote,~.pnleg)),#app.gframe .pnz>.pnsim~.pnleg:not(:has(~.pnnote,~.pnleg)),#app.gframe .pnz>.pndm~.pnnote:not(:has(~.pnnote,~.pnleg)),#app.gframe .pnz>.pndm~.pnleg:not(:has(~.pnnote,~.pnleg)),#app.gframe .pnz>.pnnb~.pnnote:not(:has(~.pnnote,~.pnleg)),#app.gframe .pnz>.pnnb~.pnleg:not(:has(~.pnnote,~.pnleg)),#app.gframe .pnz>.pnrw~.pnnote:not(:has(~.pnnote,~.pnleg)),#app.gframe .pnz>.pnrw~.pnleg:not(:has(~.pnnote,~.pnleg)),#app.gframe .pnz>.pnlb~.pnnote:not(:has(~.pnnote,~.pnleg)),#app.gframe .pnz>.pnlb~.pnleg:not(:has(~.pnnote,~.pnleg)),#app.gframe .pnz>.pnhb~.pnnote:not(:has(~.pnnote,~.pnleg)),#app.gframe .pnz>.pnhb~.pnleg:not(:has(~.pnnote,~.pnleg)),#app.gframe .pnz>.pnxw~.pnnote:not(:has(~.pnnote,~.pnleg)),#app.gframe .pnz>.pnxw~.pnleg:not(:has(~.pnnote,~.pnleg)){margin-bottom:auto}
+#app.gframe .pnz>.pnopt{order:9;flex:none;margin:6px auto 4px}
+#app.gframe .pnz>.pnrm{order:9;flex:none;margin:8px auto 4px}
+#app.gframe .pnz>.pnkl~.chact,#app.gframe .pnz>.pntc,#app.gframe .pnz>.pnfp,#app.gframe .pnz>.pncc{flex:none;margin-bottom:6px}
+/* square boards: as wide as the column allows, and never taller than the room under the rail */
+#app.gframe .pnz>.pnsim{width:min(100cqw,100cqh - 34px,560px)}
+#app.gframe .pnz>.pndm{width:min(100cqw - 16px,100cqh - 44px,560px)}
+#app.gframe .pnz>.pnnb{width:min(100cqw - 6px,100cqh - 20px,560px)}
+#app.gframe .pnz>.pn6{width:min(100cqw,100cqh - 20px,560px)}
+#app.gframe .pnz>.pnrw{width:min(100cqw,100cqh - 120px,560px)}
+#app.gframe .pnz>.pnfb{width:min(100cqw - 8px,100cqh - 80px,560px)}
+#app.gframe .pnz>.pnhb{width:min(100cqw,(100cqh - 90px) * 1.2,520px)}
+#app.gframe .pnz>.pnlb{width:min(100cqw,100cqh - 110px,500px)}
+/* light cycles: the arena grows to the room left above the direction pad */
+#app.gframe .pnz>.pncy{width:min(100cqw - 6px,100cqh - 16px,560px)}
+#app.gframe .pnz>.pncy:has(~.pncc){width:min(100cqw - 6px,100cqh - 224px,560px)}
+#app.gframe .pnz>.pncc{margin-top:auto}
+/* kayles: the pins stand as tall as their width allows (a real pin is about 3.4 times as tall as it is wide) */
+#app.gframe .pnz>.pnkl{width:100%}
+#app.gframe .pnkl .pnkp{height:max(min(96px,22vw),min(calc((100cqw - 24px) / var(--n) * 3.4),44cqh))}
+/* towers: the blocks get bigger when there is height for eight of them */
+#app.gframe .pnz>.pntw{--bh:clamp(12px,calc((100cqh - 200px) / var(--mx,8) - 2px),36px);width:min(100%,460px)}
+#app.gframe .pntw .pntr{min-height:calc(var(--mx,8) * (var(--bh) + 2px) + 24px)}
+#app.gframe .pntw .pntr{flex-wrap:nowrap;gap:6px}
+#app.gframe .pntw .pntb{width:min(calc(var(--bh) * 1.6),calc((min(100cqw,460px) - 16px - (var(--nt,4) - 1) * 6px) / var(--nt,4)));height:var(--bh)}
+/* notakto: one board grows to the room; two or three boards stand one above the other when the room is tall enough for that to make them bigger */
+#app.gframe .pnz>.pnxw{width:min(100cqw,100cqh - 90px,560px)}
+#app.gframe .pnz>.pnxw.k1{grid-template-columns:minmax(0,min(100cqw,100cqh - 70px,420px))}
+@container pnz (max-aspect-ratio:5/6){
+ #app.gframe .pnz>.pnxw.k2{grid-template-columns:minmax(0,min(100cqw,(100cqh - 82px) / 2));justify-content:center}
+}
+@container pnz (max-aspect-ratio:5/9){
+ #app.gframe .pnz>.pnxw.k3{grid-template-columns:minmax(0,min(100cqw,(100cqh - 106px) / 3));justify-content:center}
+ #app.gframe .pnz>.pnxw.k3 .pnxb:last-child{width:auto;justify-self:stretch}
+}
+/* golden sticks: the picture keeps its shape, as wide as the column */
+#app.gframe .pnz>.pngb{width:min(100cqw,(100cqh - 10px) * 100 / 74,560px)}

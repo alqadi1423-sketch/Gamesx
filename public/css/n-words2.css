@@ -181,3 +181,71 @@ html.lite .w2-root *{animation:none!important;transition:none!important}
 .w2pl{word-spacing:3px;color:var(--ink)}
 .w2kok{width:100%;min-height:46px;margin-top:2px;background:var(--ok);box-shadow:0 3px 0 #2C7149}
 .w2kok.soft{background:var(--surface-2);color:var(--ink);box-shadow:0 3px 0 var(--edge)}
+/* w_poem: the hand as small two-column cards, so six verses fit on one screen with the table */
+.w2hand.mini{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.w2hand.mini .w2vs{padding:6px 30px;border-radius:12px;min-height:44px;display:flex;align-items:center;justify-content:center}
+.w2hand.mini .w2vs p{font-size:13px;line-height:1.35;gap:0}
+.w2hand.mini .w2vs p span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.w2hand.mini .w2vs p span+span,.w2hand.mini .w2vs .w2vp{display:none}
+.w2hand.mini .w2vl{width:22px;height:22px;margin-top:-11px;font-size:13px;border-radius:7px}
+.w2hand.mini .w2vl.s{inset-inline-start:4px}
+.w2hand.mini .w2vl.r{inset-inline-end:4px}
+
+/* ---------- zones (fixed screen): the word races (w_grid, w_hive, w_ladder, w_cross). The clock and the word you are
+   typing on top, the puzzle (tray, hive, ladder tiles, crossword) takes the middle and sizes its tiles from it, the
+   keyboard and the buttons at the bottom (thumb reach). The ready card and the round's results are centred. ---------- */
+#app.gframe>.board>.w2race{flex:1 1 0;min-height:0;gap:8px}
+#app.gframe>.board>.w2race>:first-child{margin-top:auto}
+#app.gframe>.board>.w2race>:last-child{margin-bottom:auto}
+#app.gframe>.board>.w2race>.w2clock{margin-top:0;flex:none}
+#app.gframe>.board>.w2race>.w2clock~:last-child{margin-bottom:0}
+#app.gframe .w2race>.w2sum{min-height:0;overflow:auto;flex:0 1 auto}
+#app.gframe .w2race>.w2stage{flex:1 1 0;min-height:0;width:100%;container-type:size;display:grid;place-items:center}
+#app.gframe .w2race>.w2acts{flex:none}
+#app.gframe .w2race .w2acts>.w2quit{flex:.8 1 0;min-height:46px}
+#app.gframe .w2race>.w2typed,#app.gframe .w2race>.w2gw>.w2typed{min-height:46px}
+/* letter grid: the tray is as big as the square the middle allows */
+#app.gframe .w2race .w2stage>.w2grid{width:min(100cqw,100cqh,440px)}
+#app.gframe .w2race>.w2found{max-height:58px;flex:none}
+/* letter hive: the seven cells grow with the middle */
+#app.gframe .w2race>.w2hive{flex:1 1 0;min-height:0;width:100%;height:auto;margin:0;container-type:size;--hs:min(31cqw,32cqh,104px)}
+#app.gframe .w2race>.w2hive>.w2hx{width:calc(var(--hs)*.974);height:calc(var(--hs)*.87);margin:calc(var(--hs)*-.435) 0 0 calc(var(--hs)*-.487);transform:translate(calc(var(--x)*var(--hs)),calc(var(--y)*var(--hs)))}
+#app.gframe .w2race>.w2hive>.w2hx:active{transform:translate(calc(var(--x)*var(--hs)),calc(var(--y)*var(--hs))) scale(.92)}
+/* word ladder: the three letters of the current word are the board */
+#app.gframe .w2race>.w2cur{flex:1 1 0;min-height:0;width:100%;container-type:size;align-items:center;gap:10px}
+#app.gframe .w2race>.w2cur>.w2lt{height:min(100cqh - 8px,108px);width:min(86cqh,92px,30cqw)}
+#app.gframe .w2race>.w2lead{flex:none}
+/* mini crossword: the cells take the square the middle allows (7x7 at most) */
+#app.gframe .w2race .w2stage>.w2xg{--cs:min((100cqw - 12px - (var(--w) - 1) * 3px) / var(--w),(100cqh - 12px - (var(--h) - 1) * 3px) / var(--h),56px);grid-template-columns:repeat(var(--w),var(--cs));grid-auto-rows:var(--cs)}
+#app.gframe .w2race .w2xg>.w2xc{font-size:min(22px,var(--cs) * .55)}
+#app.gframe .w2race>.w2xclue{flex:none;min-height:40px;padding:7px 12px}
+#app.gframe .w2race:has(>.w2stage>.w2xg) .w2k{height:40px}
+/* ---------- zones (fixed screen): the turn word games (w_chain, w_rope, w_crypt, w_poem, w_long) ---------- */
+#app.gframe>.board>.w2ch,#app.gframe>.board>.w2rp,#app.gframe>.board>.w2cr,#app.gframe>.board>.w2po,#app.gframe>.board>.w2lg{flex:1 1 0;min-height:0}
+/* w_chain: the chain of words in the middle, the clock, your word and the keyboard at the bottom */
+#app.gframe .w2ch>.w2chain{margin-block:auto;max-height:100%;overflow:auto;flex:0 1 auto;min-height:46px}
+#app.gframe .w2ch>.w2ch-top,#app.gframe .w2ch>.w2clock,#app.gframe .w2ch>.w2typed,#app.gframe .w2ch>.w2kb{flex:none}
+#app.gframe .w2ch>.w2all{margin-bottom:auto}
+/* w_rope: the balloon is the scene and grows with the middle; the word slots and the letters at the bottom */
+#app.gframe .w2rp>.w2rp-top{flex:1 1 0;min-height:0;container-type:size;align-items:center}
+#app.gframe .w2rp>.w2rp-top>.w2bal{height:min(100cqh,280px);width:min(71.4cqh,100cqw - 170px)}
+#app.gframe .w2rp>.w2bal{flex:1 1 0;min-height:0;width:100%;max-height:300px;margin-block:auto}
+#app.gframe .w2rp>.w2slots,#app.gframe .w2rp>.w2abc{flex:none}
+#app.gframe .w2rp>.w2lead:first-child{margin-top:auto}
+#app.gframe .w2rp>.w2picks:last-child{margin-bottom:auto}
+/* w_crypt: the coded sentence is the board in the middle, its cells sized from the width and the longest word */
+#app.gframe .w2cr>.w2crt{margin-block:auto;flex:0 1 auto;min-height:0;overflow:auto;container-type:inline-size;--cw:min(34px,(100cqw - 16px - (var(--mx) - 1) * 3px) / var(--mx))}
+#app.gframe .w2cr .w2cc{width:var(--cw)}
+#app.gframe .w2cr .w2cc b{width:var(--cw);height:calc(var(--cw) * 1.15);font-size:min(24px,var(--cw) * .66)}
+#app.gframe .w2cr>.w2kb,#app.gframe .w2cr>.w2lead,#app.gframe .w2cr>.w2tried{flex:none}
+/* w_poem: the verses on the table in the middle, your hand at the bottom */
+#app.gframe .w2po>.w2tbl,#app.gframe .w2po>.w2empty{margin-block:auto}
+#app.gframe .w2po>.w2hand,#app.gframe .w2po>.w2ch-top,#app.gframe .w2po>.w2acts{flex:none}
+/* a big hand (eight verses and more): the older verse on the table slides under the top one like a pile, so nothing leaves the screen */
+#app.gframe .w2po>.w2tbl{flex:0 1 auto;min-height:0;overflow:hidden;justify-content:flex-end;padding-top:10px}
+/* w_longest: the nine letters are big tiles (five and four) at the bottom, the word you build above them */
+#app.gframe .w2lg .w2lslots,#app.gframe .w2lg .w2ltiles{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:330px}
+#app.gframe .w2lg .w2lslots i,#app.gframe .w2lg .w2ltiles .w2lt{aspect-ratio:auto;height:clamp(50px,9vh,76px);font-size:26px}
+#app.gframe .w2lg>.w2lslots{margin-block:auto}
+#app.gframe .w2lg>.w2typed{margin-block:auto}
+#app.gframe .w2lg>.w2ready{margin-bottom:auto}

@@ -125,14 +125,14 @@ function bPlay(d,c){if(!d.pd&&!d.bq)d={...d,bq:bQ(d)};const h=(d.tl+cardsOf(d.tk
   const tk=cardsOf(nd.tk);
   if(tk.length<4)return {...nd,turn:d.ctl[(h+1)%4]};
   const w=(d.tl+bTrickWin(d,tk))%4;const ab=[...d.ab],tc=[...d.tc];const t=bTeam(w);ab[t]+=tk.reduce((x,y)=>x+bVal(d,y),0);tc[t]++;
-  nd={...nd,ab,tc,tl:w,tk:'',lt:{c:tk,from:d.tl,w},ekka:false,turn:d.ctl[w],last:`${bName(d,w)} أكل اللمّة${tk.reduce((x,y)=>x+bVal(d,y),0)?` (${tk.reduce((x,y)=>x+bVal(d,y),0)})`:''}`};
+  nd={...nd,ab,tc,tl:w,tk:'',lt:{c:tk,from:d.tl,w},ekka:false,turn:d.ctl[w],last:''};// who took it and its points are on the «آخر لمّة» row
   if(tc[0]+tc[1]===1)nd=bProjWinner(nd);
   if(tc[0]+tc[1]===8){ab[t]+=10;return bScore({...nd,ab});}
   return nd;}
 function bProjWinner(d){// after the first trick: the team with the best single project scores all of its declared projects
   let best=null,bh=null;const ord=bOrd(d);
   for(const h of ord)for(const p of d.pj[h]){if(!best||bCmpP(p,best)>0){best=p;bh=h;}}
-  return {...d,pjw:best?bTeam(bh):null,last:d.last+(best?` • المشاريع لفريق ${bTeamName(d,bTeam(bh))}`:'')};}
+  return {...d,pjw:best?bTeam(bh):null,last:best?`المشاريع لفريق ${bTeamName(d,bTeam(bh))}`:d.last};}
 function bScore(d){const t=bTeam(d.decl),o=1-t,mult=d.mult,hk=d.md==='h';const TOT=hk?16:26;
   const projPts=[0,0];if(d.pjw!=null){for(let h=0;h<4;h++)if(bTeam(h)===d.pjw)for(const p of d.pj[h])projPts[d.pjw]+=bPGame(p,d.md);}
   // Baloot is lost when both cards sit in a counted hundred of trumps or four kings / queens
@@ -203,7 +203,7 @@ GAMES.baloot={teams:'native',teamsOk:z=>z.length===2&&Math.abs(z[0]-z[1])<=1,nam
     // the hand drawn at the bottom; a spectator or a member sitting out this deal sees it face down
     const watch=!mine.length,me=mine.includes(ah)?ah:mine[0]!=null?mine[0]:(v>=0?v%2:0);
     const pos=h=>({0:'b',1:'r',2:'t',3:'l'})[(h-me+4)%4];
-    let h=`<div class="blt"><div class="bsc"><span class="t0 ${bTeam(me)===0?'us':''}"><i>${bTeam(me)===0?'لنا':'لهم'}</i><b>${d.sc[0]}</b></span><span class="bmode">${d.md?`${d.md==='h'?`حكم <em class="${'hd'.includes(d.tr)?'rs':''}">${BSN[d.tr]}</em>`:d.bt==='a'?'أشكل':'صن'}${d.mult>1?` <u>${({2:'دبل',3:'ثري',4:'فور',5:'قهوة'})[d.mult]}${d.lock?' مقفول':''}</u>`:''}`:`<em class="${'hd'.includes(d.pub[1])?'rs':''}">${BSN[d.pub[1]]}</em> الشراء`}</span><span class="t1 ${bTeam(me)===1?'us':''}"><i>${bTeam(me)===1?'لنا':'لهم'}</i><b>${d.sc[1]}</b></span></div>`;
+    let h=`<div class="blt"><div class="bsc"><span class="bmode" style="flex:1;justify-content:center">${d.md?`${d.md==='h'?`حكم <em class="${'hd'.includes(d.tr)?'rs':''}">${BSN[d.tr]}</em>`:d.bt==='a'?'أشكل':'صن'}${d.mult>1?` <u>${({2:'دبل',3:'ثري',4:'فور',5:'قهوة'})[d.mult]}${d.lock?' مقفول':''}</u>`:''}`:`<em class="${'hd'.includes(d.pub[1])?'rs':''}">${BSN[d.pub[1]]}</em> الشراء`}</span></div>`;
     h+='<div class="btable">';
     for(let k=0;k<4;k++){const p=pos(k);const isMine=mine.includes(k);const cnt=cardsOf(d.hands[k]).length;
       h+=`<div class="bseat ${p} ${ah===k&&d.ph!=='sum'?'on':''} ${d.decl===k?'decl':''}" style="--c:${col(d,d.ctl[k])}"><span class="bnm">${bName(d,k)}${d.decl===k?' 👑':''}${d.dl===k?' <small>موزّع</small>':''}</span>`;
