@@ -833,3 +833,7 @@ GAMES.g_hacken={...PNTEAM,name:'الشبكة الذهبية',cat:'mind',lbc:'#B8
   bot:(d,s,lv)=>pngDo(d,pngBot(d,lv)),
   botDelay:()=>500+rnd(400)};
 HELP.g_hacken='الشبكة الذهبية (على فكرة لعبة «هاكنبوش»): أعواد حمراء وزرقاء واقفة على أرض ذهبية، بعضها فوق بعض مثل الأشجار. فريق الأحمر يقطع في دوره عود أحمر واحد، وفريق الأزرق يقطع عود أزرق. أي عود ما عاد واصل للأرض (لا بنفسه ولا عن طريق عيدان ثانية) يطيح معه، حتى لو كان من لون خصمك. اللي يجي دوره وما بقى له عود بلونه يخسر. نصيحة: اقطع من فوق عشان ما تطيّح عيدانك، وحاول تقطع تحت عيدان خصمك. الفريق اللي يبدأ يتبدل كل جولة، والرسمة تتغير كل جولة. إذا أكثر من لاعبين: فريقين يتناوبون.';
+// the play area (fixed screen): every board here sits in one wrapper that takes the room left under the player rail, so the
+// board can be sized from that room (cqw/cqh in n-pencil2.css); markup only, the games themselves are unchanged
+['g_sim','g_domin','g_kayles','g_cycles','g_knight','g_kings','g_conn6','g_swallow','g_tower','g_lines','g_chomp','g_notakto','g_hacken'].forEach(id=>{
+  const G=GAMES[id],r=G.render;G.render=function(d,ctx){return `<div class="pnz">${r.call(this,d,ctx)}</div>`;};});

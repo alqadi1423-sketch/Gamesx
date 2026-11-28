@@ -157,3 +157,11 @@
 .u2wl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:100%}
 .u2wl span{padding:3px 10px;border-radius:999px;background:var(--surface);box-shadow:var(--e1);font-weight:800;font-size:15px}
 .u2wl span.ok{background:var(--c);color:#fff;text-decoration:line-through;opacity:.85}
+
+/* ---------- zones (fixed screen): the clock on top, the puzzle board in the middle of the free room,
+   the tools, the number pad and the action buttons at the bottom in thumb reach ---------- */
+#app.gframe>.board>.u2-root.u2go{flex:1 1 0;min-height:0}
+#app.gframe .u2-root.u2go>*{flex:none}
+#app.gframe .u2-root.u2go>:is(.u2grid,.u2nn,.u2sl,.u2mzw,.u2fu,.u2nlw,.u2skw){margin-top:auto}
+#app.gframe .u2-root.u2go>:is(.u2grid,.u2nn,.u2sl,.u2mzw,.u2fu,.u2nlw,.u2skw,.u2n,.u2wl):not(:has(~:is(.u2n,.u2wl))){margin-bottom:auto}
+#app.gframe .u2-root.u2go>.u2acts{margin-bottom:4px}
