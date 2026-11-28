@@ -23,3 +23,18 @@
 
 @keyframes zq-in{from{opacity:0;transform:scale(.85)}}
 html.lite .zq-fl.big,html.lite .zq-emo{animation:none}
+
+/* ---------- zones (fixed screen): أعلام الدول، فوازير الإيموجي: the picture takes its size from the room ---------- */
+/* the shared quiz zones (end of g-quiz.css) already put the question in the middle and the answers at the bottom.
+   The flag sits in a column that takes what the card has left: up to 150px high, smaller when the last answer and the
+   streak bar take room (it never gets cut off). Flag answers (2x2) and the emoji line take their size from the board */
+#app.gframe>.board>.qz:has(.zq-fl,.zq-emo){container-type:size}
+#app.gframe>.board>.qz:has(.zq-fl.big)>.qz-card{display:flex;flex-direction:column;flex-shrink:1;min-height:0}
+#app.gframe>.board>.qz:has(.zq-fl.big)>.qz-card>.qz-q{flex:1 1 auto;min-height:0}
+#app.gframe>.board>.qz .zq-flq{position:relative;flex:0 1 clamp(84px,26cqh,150px);min-height:44px;width:100%}
+/* (.big is also the shared big-button class of style.css: its padding drew a white frame inside the flag) */
+#app.gframe>.board>.qz .zq-fl.big{position:absolute;inset:0;margin:auto;padding:0;width:auto;height:100%;max-width:100%}
+#app.gframe>.board>.qz>.qz-opts.emo:has(.zq-fl){grid-auto-rows:minmax(64px,clamp(80px,24cqh,140px))}
+#app.gframe>.board>.qz .qz-opts.emo .opt .zq-fl{--h:clamp(56px,15cqh,92px)}
+#app.gframe>.board>.qz .zq-emo{font-size:clamp(40px,10cqh,64px)}
+#app.gframe>.board>.qz:has(>.qz-rev) .zq-emo{font-size:clamp(40px,calc(10cqh - 16px),60px)}

@@ -530,3 +530,13 @@
 #app.gframe .gm-war>.wlast:has(>:nth-child(7)){gap:4px;flex-wrap:nowrap}
 #app.gframe .gm-war>.wlast:has(>:nth-child(7))>.wl1{flex:0 1 36px;max-width:36px}
 #app.gframe .gm-war>.wlast:has(>:nth-child(7)) .wl1 b{width:34px;height:46px;font-size:20px}
+/* ---------- zones (fixed screen): أكمل المثل، أكمل التسلسل، لون الكلمة: the question in the middle, the answers as full rows at the bottom ---------- */
+/* .gm-root wraps the shared quiz board, so the rules at the end of g-quiz.css (.board>.qz) do not reach it: the same zones here.
+   The card and the last answer keep their height; the answer rows give way when the room is short (58px down to 40px) */
+#app.gframe>.board>.gm-root:is(.gm-prov,.gm-seq,.gm-stroop){flex:1 1 0;min-height:0}
+#app.gframe>.board>.gm-root:is(.gm-prov,.gm-seq,.gm-stroop)>.qz{flex:1 1 0;min-height:0;max-width:none;gap:8px}
+#app.gframe>.board>.gm-root:is(.gm-prov,.gm-seq,.gm-stroop)>.qz>.qz-card{margin:auto 0}
+#app.gframe>.board>.gm-root:is(.gm-prov,.gm-seq,.gm-stroop)>.qz>:is(.qz-card,.qz-rev){flex-shrink:0}
+#app.gframe>.board>.gm-root:is(.gm-prov,.gm-seq,.gm-stroop)>.qz>.qz-opts{flex:0 1 auto;min-height:0;margin-bottom:8px;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(40px,58px)}
+#app.gframe>.board>.gm-root:is(.gm-prov,.gm-seq,.gm-stroop)>.qz>.qz-opts .opt{min-height:0}
+#app.gframe>.board>.gm-root:is(.gm-prov,.gm-seq,.gm-stroop) .qz-opts.g2.long:not(.emo) .opt{gap:10px;padding:0 12px;font-size:inherit}
