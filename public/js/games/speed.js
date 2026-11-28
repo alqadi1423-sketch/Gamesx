@@ -216,9 +216,8 @@ GAMES.farkle={name:'عشرة آلاف',cat:'cards',lbc:'#7B241C',icon:iconE('#A9
     const rk=d.gid+':'+S.st.s,fresh=!!d.dice&&(d.rolled||bust)&&S.fkRoll!==rk;if(fresh)S.fkRoll=rk;
     const held=d.dice?[...d.used].map((u,i)=>u==='1'?i:-1).filter(i=>i>=0):[];
     const row=d.dice?[...d.dice].map((x,i)=>d.used[i]==='1'?'':`<button class="dice ${d.rolled&&S.sel.includes(i)?'held':''} ${d.rolled||bust?'':'fk-stale'} ${fresh?'roll':''}" id="fkd${i}" data-ga="sel" data-i="${i}" ${my&&d.rolled?'':'disabled'}>${diceSVG(+x)}</button>`).join(''):Array(6).fill('<i class="fk-gh"></i>').join('');
-    const lb=!d.dice&&Array.isArray(d.lb)&&d.lb[0]>=0&&d.lb[0]<d.pl.length?d.lb:null;
-    let s=`<div class="fk" style="--c:${col(d,t)}">${lb?`<div class="fk-bk" id="fkb${d.bk||0}" style="--c:${col(d,lb[0])}"><span>💰 ${nm(d,lb[0])} حفظ</span><b dir="ltr">+${+lb[1]||0}</b><small dir="ltr">${d.sc[lb[0]]} / ${d.goal}</small></div>`:''}<div class="fk-sc"><div class="fk-tot"><small>جمع الدور</small><b>${d.tot}</b>${sv?`<em>+${sv}</em>`:''}</div>
-      <div class="fk-goal"><div class="fk-gl"><span>${nm(d,t)}</span><span dir="ltr"><b>${sc}</b> / ${g}</span></div><div class="fk-bar"><i style="width:${pc(sc)}%"></i><u style="width:${pc(Math.min(d.tot+sv,g-sc))}%"></u></div></div></div>
+    let s=`<div class="fk" style="--c:${col(d,t)}"><div class="fk-sc"><div class="fk-tot"><small>جمع الدور</small><b>${d.tot}</b>${sv?`<em>+${sv}</em>`:''}</div>
+      <div class="fk-goal"><div class="fk-gl"><span>الهدف ${g}</span></div><div class="fk-bar"><i style="width:${pc(sc)}%"></i><u style="width:${pc(Math.min(d.tot+sv,g-sc))}%"></u></div></div></div>
       <div class="fk-felt ${bust?'bust':''}">${bust?'<div class="fk-bust">💥 ما سجّل شي</div>':''}<div class="fk-row">${row}</div>
       ${held.length?`<div class="fk-held"><small>محجوزة</small>${held.map(i=>`<div class="dice used">${diceSVG(+d.dice[i])}</div>`).join('')}</div>`:''}</div>`;
     if(my){if(!d.rolled)s+=`<div class="acts"><button class="btn red" data-ga="roll">ارمِ ${6-[...d.used].filter(x=>x==='1').length||6} زهرات</button>${d.tot>0?`<button class="btn navy" data-ga="bank">احفظ ${d.tot}</button>`:''}</div>`;

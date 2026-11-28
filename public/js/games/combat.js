@@ -28,7 +28,6 @@ const ARA={atk:['⚔️','هجوم'],def:['🛡️','دفاع'],heal:['💚','ع
 GAMES.arena={name:'حلبة القتال',cat:'fight',lbc:'#922B21',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#B03A2E"/><circle cx="50" cy="50" r="38" fill="#E6B0AA"/><circle cx="50" cy="50" r="30" fill="#F5B7B1"/><path d="M28 72L62 30M38 72L72 30" stroke="#2D4763" stroke-width="6" stroke-linecap="round"/><path d="M26 68l10 6M60 26l10 6" stroke="#F0B429" stroke-width="6" stroke-linecap="round"/></svg>`,
   init:n=>({rd:0,hp:Array(n).fill(100),en:Array(n).fill(1),anim:null,res:'',maxRd:20}),
-  points:d=>d.hp.map(h=>Math.max(0,h)+'❤'),
   viewer:d=>simulViewer(d),coverMsg:d=>d.res||'',
   status:(d,ctx)=>simulStatus(d,ctx,`<small>جولة ${d.rd+1} من ${d.maxRd}</small><br>`),
   winExtra:d=>d.res,
