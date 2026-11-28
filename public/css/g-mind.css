@@ -456,3 +456,8 @@
 .gm-mm .mmr.pend{background:rgba(255,255,255,.08)}
 .gm-mm .mmr .mmwait{justify-self:end;font-size:16px;line-height:1}
 .gm-word .kb .key.pend{box-shadow:0 3px 0 var(--line),inset 0 0 0 3px var(--c,#3E7C59);opacity:1}
+
+/* ---------- zones (fixed screen): the count in the middle, the steps at the bottom ---------- */
+#app.gframe>.board>.gm-c31{flex:1 1 0;min-height:0}
+#app.gframe .gm-c31>.cdial{margin:auto 0}
+#app.gframe .gm-c31>.csteps{margin-bottom:8px}

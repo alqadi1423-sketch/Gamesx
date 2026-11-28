@@ -424,7 +424,7 @@ function statusHTML(d,G,ctx){try{
 /* the players strip already shows whose turn it is (the owner: «لا تكرر نفس التفاصيل بدون فايده»), so a status line that
    starts with «دور <name>» or «دورك» keeps only what comes after it: what to do now. A side the player plays (الأبيض, اللي تحت)
    stays as a small chip. A line where the rest only reads right after the name (it starts with «و») is kept whole */
-const ST_SIDE=/^(الأبيض|الأسود|الأحمر|الأزرق|الأصفر|الأخضر|الطول ↕|العرض ↔|اللي تحت|اللي فوق)(?=$|\s*[•:،(])/;
+const ST_SIDE=/^(الأبيض|الأسود|الأحمر|الأزرق|الأصفر|الأخضر|الطول ↕|العرض ↔|اللي تحت|اللي فوق|اللي يمين|اللي يسار)(?=$|\s*[•:،(])/;
 function dropTurn(h,d,G){
   if(d.win!=null||isSimul(G,d)||(typeof G.noTurn==='function'?G.noTurn(d):G.noTurn)||d.turn==null||d.pl[d.turn]==null)return h;
   const me=nameTag(d,d.turn),heads0=['دور '+me,'<b class="yt">دورك</b>','دورك'];

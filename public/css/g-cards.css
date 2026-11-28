@@ -505,3 +505,15 @@ button.ustack:active{transform:translate(2px,2px)}
 .memg .cg.up.mx.miss{animation:mm-flip var(--t3) var(--ease),mm-no .36s .2s var(--ease)}
 @keyframes mm-take{0%{transform:scale(1.25) rotate(-6deg)}60%{transform:scale(.94)}100%{transform:none}}
 @keyframes mm-no{0%,100%{transform:none}25%{transform:translateX(-5px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
+
+/* ---------- zones (fixed screen): the table fills the middle, your hand and button at the bottom ---------- */
+#app.gframe>.board>.utable{flex:1 1 0;min-height:0;margin:0 0 8px;padding:0;container-type:size;--cwb:min(29cqw,52cqh);gap:14cqw}
+#app.gframe .utable .upile::before{width:calc(var(--cwb)*1.95);height:calc(var(--cwb)*1.95);margin:calc(var(--cwb)*-.975) 0 0 calc(var(--cwb)*-.975)}
+#app.gframe .utable .uring{width:calc(var(--cwb)*2.1);height:calc(var(--cwb)*2.1);margin:calc(var(--cwb)*-1.05) 0 0 calc(var(--cwb)*-1.05)}
+#app.gframe>.board>.uhand{--cw:62px;min-height:0;margin:0 0 10px}
+#app.gframe>.board>.utable~.row{margin:0}
+/* pig: the die is the game, so it is the big thing in the middle; the bank button at the bottom */
+#app.gframe>.board>.pigp{margin:auto 0;padding:22px 16px 18px}
+#app.gframe .pigp>.row{justify-content:center;gap:40px}
+#app.gframe .pigp .tapd{width:132px;height:132px;border-radius:30px;padding:16px}
+#app.gframe>.board>.pigp~.acts{margin-bottom:8px}

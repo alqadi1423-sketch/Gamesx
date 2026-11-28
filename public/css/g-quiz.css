@@ -358,3 +358,11 @@ button.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 va
 .ocg .cg.oc-f i.fl{transform:scaleX(-1)}
 .spd .opts.emo .opt{min-height:84px}
 .spd .opts.emo .opt .ot{font-size:40px;line-height:1}
+
+/* ---------- zones (fixed screen): the question in the middle, the answers as full rows at the bottom (thumb reach) ---------- */
+#app.gframe>.board>.qz{flex:1 1 0;min-height:0;max-width:none}
+#app.gframe>.board>.qz>.qz-card{margin:auto 0}
+#app.gframe>.board>.qz .qz-opts.g2:not(.emo){grid-template-columns:1fr}
+#app.gframe>.board>.qz .qz-opts.g2.long:not(.emo) .opt{gap:10px;padding:0 12px;font-size:inherit}
+#app.gframe>.board>.qz .qz-opts:not(.emo) .opt{min-height:58px}
+#app.gframe>.board>.qz>.qz-opts{margin-bottom:8px}

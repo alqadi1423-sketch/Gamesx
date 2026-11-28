@@ -135,3 +135,10 @@ button.b2pt{cursor:pointer}
 .b2bd+.note,.b2bd+p.note{margin-top:18px}
 /* the action row stays in place when it is not your turn */
 .chact.b2off{visibility:hidden}
+
+/* ---------- zones (fixed screen): the mancala board stands upright and fills the play area; one column per side ---------- */
+#app.gframe>.board>.b2ow{flex:1 1 0;min-height:0;display:flex;justify-content:center;align-items:stretch;container-type:size;padding:4px 0 8px}
+#app.gframe .b2ow .owbd{flex-direction:column;width:min(100cqw,54cqh);padding:10px;gap:8px;border-radius:44px}
+#app.gframe .b2ow .owrw{direction:rtl;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));grid-auto-flow:column;gap:6px 14px;place-items:center}
+#app.gframe .b2ow .owp{width:auto;height:100%;max-width:100%}
+#app.gframe .b2ow .owt{width:auto;height:64px;flex:none;flex-direction:row;gap:8px}
