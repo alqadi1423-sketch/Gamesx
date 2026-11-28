@@ -165,7 +165,7 @@ GAMES.c_shakba={name:'شكبة',cat:'cards',lbc:'#A0522D',
       <div class="bsr"><span>البرميلة (السبعات)</span><em></em><b>${nmS(r.bar)}</b></div><div class="bsr"><span>السبعة الحية 7♦</span><em></em><b>${nmS(r.hay)}</b></div>
       ${c2fsSides(d).map((t,i)=>`<div class="bsr tot"><span>${c2fsSideName(d,t)}</span><em>+${r.add[i]}</em><b>${d.sc[i]}</b></div>`).join('')}
       ${ctx.my&&d.win==null?'<button class="big green" data-ga="next">الجولة التالية</button>':''}</div>`;return h+'</div>';}
-    if(pend&&opts.length>1)h+=`<p class="lbl c2lb">وش تاكل بـ ${c2Mini(pend)}؟</p><div class="fs-opts">${opts.map((o,i)=>`<button class="btn navy" data-ga="take" data-i="${i}">${o.map(c2Mini).join('')}</button>`).join('')}<button class="btn" data-ga="take" data-i="-1">رجوع</button></div>`;
+    if(pend&&opts.length>1)h+=`<div class="lbl c2lb c2ask">وش تاكل بـ ${c2Mini(pend)}؟</div><div class="fs-opts">${opts.map((o,i)=>`<button class="btn navy" data-ga="take" data-i="${i}">${o.map(c2Mini).join('')}</button>`).join('')}<button class="btn" data-ga="take" data-i="-1">رجوع</button></div>`;
     if(v>=0&&d.hands[v]!=null)h+=c2fsHand(d,v,my,pend);return h+'</div>';},
   click(a,i,d,ctx){if(!ctx.my)return;if(a==='next'&&d.ph==='sum'){act(c2skNext(d));return;}if(d.ph!=='play')return;
     if(a==='card'){const c=cardsOf(d.hands[d.turn])[i];if(!c)return;const o=c2skOpts(cardsOf(d.fl),c);if(o.length>1){S.sel=[c2skSelKey(d),c];render();return;}S.sel=[];act(c2skPlay(d,c,o[0]||null));return;}
