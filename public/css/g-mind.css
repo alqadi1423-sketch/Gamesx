@@ -461,3 +461,18 @@
 #app.gframe>.board>.gm-c31{flex:1 1 0;min-height:0}
 #app.gframe .gm-c31>.cdial{margin:auto 0}
 #app.gframe .gm-c31>.csteps{margin-bottom:8px}
+
+/* ---------- zones (fixed screen): ثلثين المتوسط, إكس أو المضاعفة, فك القنبلة ---------- */
+/* two3: the target on top, your number centred, the slider and the button at the bottom */
+#app.gframe>.board>.gm-two3{flex:1 1 0;min-height:0}
+#app.gframe .gm-two3>.t3card{margin-block:auto}
+#app.gframe .gm-two3>.btn.wide{margin-bottom:8px}
+/* uxo: the square board is as wide as the screen; it sits in the middle */
+#app.gframe>.board>.gm-uxo{flex:1 1 0;min-height:0;justify-content:center}
+/* wires: the bomb fills the room and its wires get thicker (easier to hit); pass and scan at the bottom */
+#app.gframe>.board>.gm-wires{flex:1 1 0;min-height:0}
+#app.gframe .gm-wires>.bombx{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+#app.gframe .gm-wires>.bombx>.wset{flex:1 1 0;min-height:0;justify-content:center}
+#app.gframe .gm-wires>.bombx>.wset:not(.two)>.wire{flex:1 1 0;height:auto;min-height:30px;max-height:56px}
+#app.gframe .gm-wires>.bombx>.wset.two{grid-auto-rows:minmax(0,1fr)}
+#app.gframe .gm-wires>.bombx>.wset.two>.wire{height:auto;min-height:26px;max-height:56px;align-self:center;width:100%}

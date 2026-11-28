@@ -65,9 +65,9 @@ GAMES.w_grid=w2Race({name:'شبكة الحروف',lbc:'#B8742A',rounds:3,T:()=>9
   timeUp:(d,st)=>({w:(st.found||[]).slice(0,80)}),
   view(d,ctx,st){const G=w2Grid(d,d.rd);const p=st.path||[];const w=p.map(i=>G.g[i]).join('');const last=p[p.length-1];
     const nb=last==null?null:new Set(w2Nb(last,W2GZ));
-    return `<div class="w2gw">${w2TypedBox(w,'المس الحروف بالترتيب')}</div><div class="w2grid" style="--z:${W2GZ}">${G.g.map((c,i)=>{const k=p.indexOf(i);return `<button class="w2gt ${k>=0?'on':''} ${i===last?'last':''} ${nb&&nb.has(i)&&k<0?'nb':''}" data-ga="t" data-i="${i}">${c}${k>=0?`<small>${k+1}</small>`:''}</button>`;}).join('')}</div>
-      <div class="w2acts"><button class="btn soft" data-ga="clr" ${p.length?'':'disabled'}>مسح</button><button class="btn" data-ga="ok" ${p.length>=3?'':'disabled'}>أرسل الكلمة</button></div>
-      <div class="w2found"><b>${st.found.length}</b> ${st.found.length>10||!st.found.length?'كلمة':'كلمات'}${st.found.map(x=>`<span>${escH(w2LDisp(x))}</span>`).join('')}</div><button class="btn soft w2quit" data-ga="quit">خلصت</button>`;},
+    return `<div class="w2gw">${w2TypedBox(w,'المس الحروف بالترتيب')}</div><div class="w2stage"><div class="w2grid" style="--z:${W2GZ}">${G.g.map((c,i)=>{const k=p.indexOf(i);return `<button class="w2gt ${k>=0?'on':''} ${i===last?'last':''} ${nb&&nb.has(i)&&k<0?'nb':''}" data-ga="t" data-i="${i}">${c}${k>=0?`<small>${k+1}</small>`:''}</button>`;}).join('')}</div></div>
+      <div class="w2found"><b>${st.found.length}</b> ${st.found.length>10||!st.found.length?'كلمة':'كلمات'}${st.found.map(x=>`<span>${escH(w2LDisp(x))}</span>`).join('')}</div>
+      <div class="w2acts"><button class="btn soft w2quit" data-ga="quit">خلصت</button><button class="btn soft" data-ga="clr" ${p.length?'':'disabled'}>مسح</button><button class="btn" data-ga="ok" ${p.length>=3?'':'disabled'}>أرسل الكلمة</button></div>`;},
   click(a,i,d,ctx,st){const G=w2Grid(d,d.rd);const p=st.path;
     if(a==='clr'){st.path=[];render();return;}
     if(a==='t'){if(!(i>=0&&i<G.g.length))return;const k=p.indexOf(i);
@@ -466,10 +466,10 @@ GAMES.w_cross=w2Race({name:'كلمات متقاطعة',lbc:'#2D5B8C',rounds:2,T:
   begin(d,st){const X=w2Xw(w2XId(d,d.rd));st.f=X.g.map(()=>'');st.sel=X.words[0].cs[0];st.dn=X.words[0].dn;st.pen=0;},
   timeUp(d,st){const X=w2Xw(w2XId(d,d.rd));const n=X.g.filter(Boolean).length;const ok=X.g.filter((c,i)=>c&&st.f[i]===c).length;return {ok:0,f:Math.round(ok/n*100)/100,ms:0};},
   view(d,ctx,st){const X=w2Xw(w2XId(d,d.rd));const cw=w2XWord(X,st.sel,st.dn)||w2XWord(X,st.sel,1-st.dn);const on=new Set(cw?cw.cs:[]);
-    const grid=`<div class="w2xg" style="--w:${X.W};--h:${X.H}">${X.g.map((c,i)=>{if(!c)return '<i class="w2xb"></i>';const n=X.starts.indexOf(i)+1;const f=st.f[i];
-      return `<button class="w2xc ${i===st.sel?'sel':''} ${on.has(i)?'on':''} ${f&&f===c&&st.chk?'ok':''}" data-ga="c" data-i="${i}">${n&&X.words.some(w=>w.cs[0]===i)?`<small>${n}</small>`:''}${f?escH(f):''}</button>`;}).join('')}</div>`;
+    const grid=`<div class="w2stage"><div class="w2xg" style="--w:${X.W};--h:${X.H}">${X.g.map((c,i)=>{if(!c)return '<i class="w2xb"></i>';const n=X.starts.indexOf(i)+1;const f=st.f[i];
+      return `<button class="w2xc ${i===st.sel?'sel':''} ${on.has(i)?'on':''} ${f&&f===c&&st.chk?'ok':''}" data-ga="c" data-i="${i}">${n&&X.words.some(w=>w.cs[0]===i)?`<small>${n}</small>`:''}${f?escH(f):''}</button>`;}).join('')}</div></div>`;
     // no clue list under the keyboard: the banner shows the clue of the word you are on, and tapping a cell changes it
-    return `<div class="w2xclue">${cw?`<b>${cw.n} ${cw.dn?'عمودي':'أفقي'}</b> ${escH(cw.clue)}`:''}</div>${grid}${w2Kb({ga:'kk',ok:'hint',okTxt:'اكشف حرف (+10 ث)',okCls:'soft',noEnter:true,dis:c=>'ءئؤى'.includes(c)})}<button class="btn soft w2quit" data-ga="quit">استسلم</button>`;},
+    return `<div class="w2xclue">${cw?`<b>${cw.n} ${cw.dn?'عمودي':'أفقي'}</b> ${escH(cw.clue)}`:''}</div>${grid}${w2Kb({ga:'kk',ok:'hint',noEnter:true,noBtn:true,dis:c=>'ءئؤى'.includes(c)})}<div class="w2acts"><button class="btn soft w2quit" data-ga="quit">استسلم</button><button class="btn soft" data-ga="hint">اكشف حرف (+10 ث)</button></div>`;},
   click(a,i,d,ctx,st){const X=w2Xw(w2XId(d,d.rd));
     const step=k=>{const w=w2XWord(X,st.sel,st.dn);if(!w)return;const j=w.cs.indexOf(st.sel)+k;if(j>=0&&j<w.cs.length)st.sel=w.cs[j];};
     const done=()=>{if(X.g.every((c,j)=>!c||st.f[j]===c)){try{sfx('win');}catch(e){}w2RSend(d,ctx.v,{ok:1,f:1,ms:Math.round(Date.now()-st.t0+st.pen*10000)});}};

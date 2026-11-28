@@ -552,3 +552,24 @@ button.pv-tile.can:active{transform:scale(.94)}
 .catsb .cround span{animation:pa-pop var(--t3) var(--spring) both}
 .catsb .cround span:nth-child(2){animation-delay:.06s}.catsb .cround span:nth-child(3){animation-delay:.12s}.catsb .cround span:nth-child(n+4){animation-delay:.18s}
 @media (prefers-color-scheme:dark){.catsb .cgoldp{color:#FFD86B!important}.catsb .cform label.gold span{color:#FFD86B}}
+
+/* ---------- zones (fixed screen): إنسان حيوان جماد, لو خيروك, أقرب تخمين ---------- */
+/* cats: the letter reel centred; your sheet's lines grow with the room (the inputs with them), the button at the bottom */
+#app.gframe>.board>.catsb{flex:1 1 0;min-height:0}
+#app.gframe>.board>.catsb:has(>.cform){container-type:size}
+#app.gframe .catsb>.cspin{margin-block:auto}
+#app.gframe .catsb>.cform{--rh:clamp(52px,(100cqh - 214px) / 5,66px);--cl:#EADFC6;background:repeating-linear-gradient(180deg,transparent 0 calc(var(--rh) - 1px),var(--cl) calc(var(--rh) - 1px) var(--rh)),#FFFDF4}
+#app.gframe .catsb>.cform label{height:var(--rh)}
+#app.gframe .catsb>.cform .field{height:calc(var(--rh) - 14px)}
+#app.gframe .catsb>.cform~.btn.wide{margin-top:auto}
+@media (prefers-color-scheme:dark){#app.gframe .catsb>.cform{--cl:#2C3A4A;background:repeating-linear-gradient(180deg,transparent 0 calc(var(--rh) - 1px),var(--cl) calc(var(--rh) - 1px) var(--rh)),var(--surface)}}
+/* major: the two choices are the game, they share the room as two big halves */
+#app.gframe>.board>.pq-major{flex:1 1 0;min-height:0}
+#app.gframe .pq-major>.wyr{flex:1 1 0;min-height:0}
+#app.gframe .pq-major>.wyr>.wyrc{flex:1 1 0;min-height:110px;max-height:230px}
+#app.gframe .pq-major>.lbl{margin-top:auto}
+#app.gframe .pq-major>.wyr:last-child{margin-bottom:auto}
+/* close: the question in the middle, your number and the send button at the bottom */
+#app.gframe>.board>.pq-close{flex:1 1 0;min-height:0}
+#app.gframe .pq-close>.pqq{margin-block:auto}
+#app.gframe .pq-close>.btn.wide{margin-bottom:8px}
