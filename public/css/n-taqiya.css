@@ -9,7 +9,7 @@
 .tq-c{display:flex;align-items:center;gap:4px;height:28px;padding:0 9px;border-radius:12px;background:#0E1626;font-size:13px;font-weight:800;white-space:nowrap;flex:none}
 .tq-c b{font-size:15px}.tq-clk{direction:ltr}.tq-clk.low b{color:#FF8A80}
 .tq-looks u{width:10px;height:10px;border-radius:50%;background:#2E3E50;text-decoration:none}.tq-looks u.on{background:#FFD84D;box-shadow:0 0 0 2px rgba(255,216,77,.3)}
-.tq-who{margin-inline-start:auto;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}.tq-run{background:#EC6158;margin-inline-start:auto}
+.tq-run{background:#EC6158;margin-inline-start:auto}
 /* the stage: the courtyard from above, or from my place */
 .tq-stage{position:relative;background:#2B3852;border-radius:0 0 16px 16px;overflow:hidden}
 .tq-root>.tq-stage{flex:0 1 calc(100cqw * 440 / 360);min-height:120px;container-type:size;display:flex;align-items:center;justify-content:center}
@@ -45,11 +45,10 @@ html.lite .tq-stage.turn .tq-fp{animation:none}
 .tq-fw,.tq-sh{transition:transform .22s linear,opacity .22s linear}
 .tq-hb,.tq-ear{transition:opacity .2s linear}
 html.lite .tq-w,html.lite .tq-fw,html.lite .tq-sh{transition:none}
-/* the chant, a word a step */
-.tq-chant{position:absolute;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:5px;align-items:center;padding:5px 14px;border-radius:20px;background:rgba(10,16,28,.82);box-shadow:inset 0 0 0 1.5px rgba(255,216,77,.35);font-size:16px;font-weight:800;white-space:nowrap;pointer-events:none}
-.tq-chant span{color:rgba(255,255,255,.4)}.tq-chant span.done{color:#fff}.tq-chant span.on{color:#FFD84D;text-decoration:underline 3px;text-underline-offset:6px}
+/* the chant, a word a step: at the end of the HUD row, never over the courtyard */
+.tq-chant{margin-inline-start:auto;flex:0 1 auto;min-width:0;overflow:hidden;display:flex;gap:4px;align-items:center;height:28px;padding:0 10px;border-radius:12px;background:#0E1626;box-shadow:inset 0 0 0 1.5px rgba(255,216,77,.35);font-size:13.5px;font-weight:800;white-space:nowrap;pointer-events:none}
+.tq-chant span{color:rgba(255,255,255,.4)}.tq-chant span.done{color:#fff}.tq-chant span.on{color:#FFD84D;text-decoration:underline 2px;text-underline-offset:4px}
 .tq-chant em{font-style:normal;font-size:13px}
-.r-sit .tq-chant{top:36px}
 .tq-pull{position:absolute;top:0;left:50%;transform:translateX(-50%);padding:3px 16px 5px;border-radius:0 0 16px 16px;background:rgba(10,16,28,.88);box-shadow:inset 0 -2px 0 #FFD84D;color:#FFD84D;font-size:12.5px;font-weight:800;white-space:nowrap;cursor:pointer}
 /* the dock: under the stage, in the screen */
 .tq-dock{padding:8px 4px 0}
