@@ -552,3 +552,40 @@ button.pv-tile.can:active{transform:scale(.94)}
 .catsb .cround span{animation:pa-pop var(--t3) var(--spring) both}
 .catsb .cround span:nth-child(2){animation-delay:.06s}.catsb .cround span:nth-child(3){animation-delay:.12s}.catsb .cround span:nth-child(n+4){animation-delay:.18s}
 @media (prefers-color-scheme:dark){.catsb .cgoldp{color:#FFD86B!important}.catsb .cform label.gold span{color:#FFD86B}}
+
+/* ---------- zones (fixed screen): برة السالفة and المافيا ----------
+   برة السالفة draws straight into the play area (no box of its own, so its objects size from the screen height, svh): its card, the «who asks whom» pair and the vote sit in the middle and
+   grow with the room, «فهمت» / «سأل وجاوب» at the bottom. المافيا keeps its night/day sky as the whole play area: the event
+   on top, the players to choose in the middle (their faces grow), skip and the log at the bottom. */
+#app.gframe>.board>.bscard{margin-block:auto;flex:none}
+#app.gframe>.board>.bscard .bspy{font-size:clamp(46px,11.5svh,84px)}
+#app.gframe>.board>.bscard~.big,#app.gframe>.board>.bdots~.big{margin:10px 0 0}
+#app.gframe>.board>.bqa2{margin:auto auto 4px;padding-block:clamp(16px,5svh,40px)}
+#app.gframe>.board>.bqa2 .bqp i{width:clamp(60px,12.5svh,96px);height:clamp(60px,12.5svh,96px)}
+#app.gframe>.board>.bqa2 .bqp i svg{width:50%;height:50%}
+#app.gframe>.board>.bdots{margin-bottom:auto}
+#app.gframe>.board>.bhead:has(+.bmore),#app.gframe>.board>.bhead:has(+.pvg){margin-top:auto}
+#app.gframe>.board>.bmore .bmb{min-height:clamp(104px,21.5svh,170px)}
+#app.gframe>.board>.bmore .bmb span{font-size:clamp(32px,6.5svh,52px)}
+#app.gframe>.board>.bhead+.pvg .pv-tile{padding-block:clamp(9px,2.5svh,18px)}
+#app.gframe>.board>.bhead+.pvg .pv-tile i{width:clamp(42px,8.5svh,62px);height:clamp(42px,8.5svh,62px)}
+#app.gframe>.board>.bmine,#app.gframe>.board>.bhints{flex:none}
+
+#app.gframe>.board>.mfb{flex:1 1 0;min-height:0;margin-top:0;overflow-y:auto;container-type:size}
+#app.gframe>.board>.mfb>*{flex:none}
+#app.gframe>.board>.mfb>.mfq{margin-top:auto}
+#app.gframe>.board>.mfb>.pvg{margin-block:auto}
+#app.gframe>.board>.mfb>.mfq+.pvg{margin-top:0}
+#app.gframe>.board>.mfb>.pvg .pv-tile{padding-block:clamp(9px,2.6cqh,16px)}
+#app.gframe>.board>.mfb>.pvg .pv-tile i{width:clamp(42px,9cqh,58px);height:clamp(42px,9cqh,58px)}
+#app.gframe>.board>.mfb>.mfcard,#app.gframe>.board>.mfb>.mfgone{margin-block:auto}
+#app.gframe>.board>.mfb>.mfset{flex:1 0 auto;display:flex;flex-direction:column}
+#app.gframe>.board>.mfb>.mfset>.big{margin-top:auto}
+/* the dawn's dead in one row each (face, name and how, the role turning over), so the day fits with the detective's answer */
+#app.gframe>.board>.mfb .mfdead{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;align-items:center;column-gap:8px;row-gap:0;min-width:0;width:100%;text-align:start}
+#app.gframe>.board>.mfb .mfdead>i{grid-row:1/3}
+#app.gframe>.board>.mfb .mfdead>b{grid-column:2}
+#app.gframe>.board>.mfb .mfdead>small{grid-column:2;grid-row:2}
+#app.gframe>.board>.mfb .mfdead>.mfrc{grid-column:3;grid-row:1/3}
+#app.gframe>.board>.mfb .mfev{margin-bottom:6px}
+#app.gframe>.board>.bcats{flex:1 1 auto;min-height:0;align-content:stretch}
