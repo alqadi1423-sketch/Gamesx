@@ -1086,7 +1086,7 @@ body.rxon .chatpop{top:auto;bottom:calc(8px + var(--rxh));left:max(14px,calc(50%
 }
 /* reduced motion: no loops, shakes or slides; what carries a message (reactions, turn banner, toasts, damage) just fades */
 @media (prefers-reduced-motion:reduce){
- *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important;transition-property:none!important;scroll-behavior:auto!important}
  .floatrx,.ytb,.dmg,.toast{animation-name:rmfade!important;animation-timing-function:linear!important}
  .floatrx{animation-duration:1.8s!important}.ytb{animation-duration:1.7s!important}.toast{animation-duration:2s!important}.dmg{animation-duration:1.3s!important;transform:translate(-50%,-20px)}
  .cupb{transition-duration:400ms!important}
