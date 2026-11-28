@@ -89,7 +89,9 @@ GAMES.s_cword=s2Base({name:'لون الكلمة السريع',cls:'s2cw',lbc:'#7
 HELP.s_cword='تطلع كلمات ألوان وحدة ورا الثانية، وكل كلمة مكتوبة بلون. اضغط زر «تطابق» بس إذا لون الخط هو نفس الكلمة (مثلًا «أحمر» مكتوبة بالأحمر). كل ما اضغطت أسرع على الكلمات المطابقة قل وقتك، واللي تفوتك تنحسب عليك بوقتها كامل، والضغطة الغلط تزيد وقتك 0.4 ثانية. أكثر من غلطتين في الجولة (ضغطة غلط أو كلمة مطابقة فاتتك) وتطلع منها بدون نقاط. الأقل وقت ياخذ نقطتين وكل واحد ضبط ياخذ نقطة، وبعد خمس جولات اللي نقاطه أكثر يفوز. مع الفرق تنجمع نقاط كل فريق.';
 
 /* ---------- 2. balloon pop: balloons rise, pop only the ones in your own colour ---------- */
-const S2PH=360;
+// the sky's height in px: it takes the room the screen leaves (n-speed2.css), so the rise is measured on every frame
+let S2PH=360;
+const s2poSky=()=>{const e=document.querySelector('.s2po-sky');if(e&&e.clientHeight)S2PH=e.clientHeight;};
 // the round's balloons: lane, colour slot (0 = yours, 1..3 = others), when it leaves the ground and its sway
 const s2poQ=s2Memo(d=>{const R=srng(d,'po'+d.rd),rd=d.rd,n=18+rd*2,U=3500-rd*280,gap=560-rd*40,a=[];let ln=-1;
   for(let i=0;i<n;i++){let l;do l=s2I(R,5);while(l===ln);ln=l;a.push({l,k:R()<.42?0:1+s2I(R,3),t:600+i*gap+s2I(R,180),w:s2I(R,628)/100});}
@@ -108,7 +110,7 @@ GAMES.s_pop=s2Base({name:'فرقع البالونات',cls:'s2po',lbc:'#2F86DA',
   legend:'النتيجة = بالوناتك اللي فرقعتها ناقص الغلط',
   bot(d,s,lv){const Q=s2poQ(d);let sc=0;for(const b of Q.a){if(!b.k){if(Math.random()<[0,.62,.8,.93][lv])sc++;}else if(Math.random()<[0,.12,.05,.015][lv])sc--;}return {ok:true,sc};},
   start(d,st){const Q=s2poQ(d);st.pop={};st.got=0;st.bad=0;st.vis='';st.bst=[];
-    s2Loop(st,st=>{const el=s2Now()-st.t0;let vis='';const now=[];
+    s2Loop(st,st=>{s2poSky();const el=s2Now()-st.t0;let vis='';const now=[];
       Q.a.forEach((b,i)=>{if(el>=b.t&&el<=b.t+Q.U&&!st.pop[i]){vis+=i+',';now.push(i);}});
       if(st.bst.length&&st.bst[0].e<el)st.bst=st.bst.filter(x=>x.e>=el),vis+='b';
       if(vis!==st.vis){st.vis=vis;render();}else now.forEach(i=>{const e=document.getElementById('s2b'+i);if(e)e.style.transform=s2poTf(Q.a[i],el,Q.U);});

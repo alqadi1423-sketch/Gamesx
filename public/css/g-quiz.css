@@ -366,3 +366,57 @@ button.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 va
 #app.gframe>.board>.qz .qz-opts.g2.long:not(.emo) .opt{gap:10px;padding:0 12px;font-size:inherit}
 #app.gframe>.board>.qz .qz-opts:not(.emo) .opt{min-height:58px}
 #app.gframe>.board>.qz>.qz-opts{margin-bottom:8px}
+
+/* ---------- zones (fixed screen): speed challenges react, nmem, cnt, oddc, sudo, typing (root .spx-root in speed.js).
+   The thing to react to takes the room; the start button, the keypad and the answers sit at the bottom ---------- */
+#app.gframe>.board>.spx-root{flex:1 1 0;min-height:0;width:100%;max-width:440px;margin:0 auto;display:flex;flex-direction:column;align-items:center;container-type:size}
+/* before a round: the game's picture in the middle, last round's times under it, «جاهز، ابدأ» at the bottom */
+#app.gframe>.board>.spx-root>.spd-ready{flex:1 1 auto;min-height:0;gap:8px;padding:0 0 8px}
+#app.gframe>.board>.spx-root>.spd-ready>.spd-card{display:contents}
+#app.gframe>.board>.spx-root>.spd-ready .rdyi{flex:none;width:clamp(72px,26cqh,140px);height:clamp(72px,26cqh,140px);margin:auto 0 4px;border-radius:clamp(20px,6cqh,32px)}
+#app.gframe>.board>.spx-root>.spd-ready:has(>.spr) .rdyi{width:clamp(56px,14cqh,100px);height:clamp(56px,14cqh,100px);border-radius:clamp(16px,4cqh,24px)}
+#app.gframe>.board>.spx-root>.spd-ready>.spr{width:100%}
+/* six players or more: last round's board needs the room, so the picture steps aside (the rule stays) */
+#app.gframe>.board>.spx-root>.spd-ready:has(.spr-r:nth-child(7)) .rdyi{display:none}
+#app.gframe>.board>.spx-root>.spd-ready .spd-go{order:1;margin:auto 0 0;min-height:56px}
+/* sent, and the end: centred */
+#app.gframe>.board>.spx-root>.spd{margin:auto 0}
+/* react: the pad is the whole middle */
+#app.gframe>.board>.spx-rc>.rpad{flex:1 1 0;height:auto;min-height:0;margin:4px 0 12px}
+#app.gframe .spx-rc>.rpad .rp-i{font-size:clamp(54px,18cqh,96px)}
+/* nmem: the digits as big as the row allows; then the question in the middle and the field and «أرسل» at the bottom */
+#app.gframe .spx-nm .nmnum i{flex:0 1 clamp(54px,19cqw,84px);height:auto;aspect-ratio:3/4;font-size:clamp(40px,12cqw,58px)}
+#app.gframe .spx-nm .nmnum:has(>i:nth-child(7)) i{font-size:clamp(30px,9cqw,46px)}
+#app.gframe .spx-nm .nmnum+.spbar{margin-top:8px}
+#app.gframe>.board>.spx-nm>.spd:has(>input){flex:1 1 auto;margin:0;padding:0 0 8px}
+#app.gframe>.board>.spx-nm>.spd:has(>input)>.spdt{margin-top:auto}
+#app.gframe>.board>.spx-nm>.spd>input.code{margin:auto 0 0;max-width:none;min-height:64px}
+/* cnt: the pictures fill the middle (fewer columns, so each picture is bigger); then the question and the answers at the bottom */
+#app.gframe>.board>.spx-ct>.spd:has(>.cgrid){flex:1 1 auto;margin:0;padding:0 0 8px;justify-content:center;--c:4;--r:4}
+#app.gframe>.board>.spx-ct>.spd:has(>.cgrid>span:nth-child(17)){--r:5}
+#app.gframe>.board>.spx-ct>.spd:has(>.cgrid>span:nth-child(21)){--r:6}
+#app.gframe>.board>.spx-ct>.spd:has(>.cgrid>span:nth-child(25)){--r:7}
+#app.gframe>.board>.spx-ct>.spd:has(>.cgrid>span:nth-child(29)){--c:5}
+#app.gframe .spx-ct .cgrid{grid-template-columns:repeat(var(--c),minmax(0,1fr));width:min(100%,calc((100cqh - 60px) * var(--c) / var(--r)));max-width:none;padding:10px;gap:6px;font-size:min(calc((100cqw - 40px) / var(--c) * .58),calc((100cqh - 80px) / var(--r) * .58))}
+#app.gframe>.board>.spx-ct>.spd:has(>.cnt-q){flex:1 1 auto;margin:0;padding:0 0 8px}
+#app.gframe .spx-ct .cnt-q{margin:auto 0}
+#app.gframe .spx-ct .qz-opts .opt{min-height:clamp(64px,15cqh,96px)}
+#app.gframe .spx-ct .qz-opts.emo .opt{min-height:clamp(84px,19cqh,128px)}
+#app.gframe .spx-ct .qz-opts.emo .opt .ot{font-size:clamp(40px,10cqh,60px)}
+/* oddc: the board is a square as big as the room under its line */
+#app.gframe>.board>.spx-oc>.spd{flex:1 1 auto;margin:0;padding:0 0 8px}
+#app.gframe .spx-oc .ocg{width:min(100%,calc(100cqh - 76px));margin:auto 0;padding:clamp(8px,2.4cqw,12px);gap:clamp(5px,1.8cqw,8px)}
+#app.gframe .spx-oc .ocg .cg.oc-l{font-size:min(calc((100cqh - 76px) / 9),calc(100cqw / 9))}
+#app.gframe .spx-oc .ocg .cg.oc-f{font-size:min(calc((100cqh - 76px) / 10),calc(100cqw / 10))}
+/* sudo: the grid takes what the keypad leaves; the numbers and «خلصت» at the bottom */
+#app.gframe>.board>.spx-su>.sudo{width:min(100%,calc(100cqh - 214px));margin:auto 0 0}
+#app.gframe .spx-su>.sudo .su{font-size:calc(min(100cqw,100cqh - 214px) / 4 * .42)}
+#app.gframe .spx-su>.sudo.s6 .su{font-size:calc(min(100cqw,100cqh - 214px) / 6 * .5)}
+#app.gframe>.board>.spx-su>.su-n{margin:6px 0 0}
+#app.gframe>.board>.spx-su>.supad{margin:auto 0 0;width:100%;max-width:none}
+#app.gframe>.board>.spx-su>.supad .btn{min-height:clamp(52px,11cqh,64px)}
+#app.gframe>.board>.spx-su>.btn.wide{margin:10px 0 8px}
+/* typing: the sentence in the middle, the field and «أرسل» at the bottom (by the keyboard) */
+#app.gframe>.board>.spx-ty>.tybox{margin:auto 0}
+#app.gframe>.board>.spx-ty>input.field{min-height:56px}
+#app.gframe>.board>.spx-ty>.btn.wide{margin:10px 0 8px}
