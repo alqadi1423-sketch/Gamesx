@@ -447,7 +447,9 @@ function gameParts(d,G,ctx){const o={now:'',news:'',note:'',win:''};
   for(const p of String(dropTurn(statusHTML(d,G,ctx),d,G)).split(/<br\s*\/?>/)){const t=p.trim();if(!t||t.startsWith('<div class="st-er"'))continue;
     if(/class="(gone|abme)"/.test(t)||/^<small>تتفرج/.test(t))note.push(t);
     else if(/^<small>[\s\S]*<\/small>$/.test(t)&&!/<small>[\s\S]*<small>/.test(t))news.push(t.slice(7,-8));else now.push(t);}
-  o.now=now.join(' ');o.news=news.join(' • ');o.note=note.join(' ');return o;}
+  // a part may start or end with its own «•» (it followed the turn that went): no empty bullets
+  const tidy=x=>x.map(t=>t.replace(/^(\s|•|&bull;)+|(\s|•)+$/g,'')).filter(t=>/\S/.test(t.replace(/<[^>]*>/g,'')));
+  o.now=tidy(now).join(' ');o.news=tidy(news).join(' • ');o.note=note.join(' ');return o;}
 /* the match ends on the round that leaves one player alone at the top with the target or more (a tie at the top plays on).
    The winner is kept in that round's state (d.mw), so every device shows it on that result only, and the next round starts a new match */
 // with teams the players of the winning team share the lead, so a lead held only by them ends the match too
