@@ -38,7 +38,8 @@ function u2NTap(a,i,pz,st,n,peers){const w=st.w;
     return true;}
   return false;}
 const u2Notes=(m,n)=>m?`<small class="u2nt">${u2Rng(n,k=>m&(1<<(k+1))?k+1:'').filter(Boolean).join(' ')}</small>`:'';
-const u2Pad=(n,st,k)=>`<div class="u2np" style="--k:${k||n+1}">${u2Rng(n,k=>`<button class="btn navy" data-ga="n" data-i="${k+1}">${k+1}</button>`).join('')}<button class="btn soft" data-ga="n" data-i="0" aria-label="امسح">⌫</button></div>${u2Seg('pm',[[0,'✍️ رقم'],[1,'✏️ ملاحظات']],st.pm?1:0)}`;
+// the digits, ⌫ and the notes switch share one row, so the grid, the pad and the actions fit one screen
+const u2Pad=(n,st,k)=>`<div class="u2np" style="--k:${k||n+2}">${u2Rng(n,k=>`<button class="btn navy" data-ga="n" data-i="${k+1}">${k+1}</button>`).join('')}<button class="btn soft" data-ga="n" data-i="0" aria-label="امسح">⌫</button><button class="btn soft u2pm ${st.pm?'on':''}" data-ga="pm" data-i="${st.pm?0:1}" aria-pressed="${!!st.pm}">ملاحظات</button></div>`;
 
 /* ========== 6. فوتوشيكي (futoshiki): a latin square with greater/smaller signs between neighbours ========== */
 // signs: h has n-1 per row ('l' left smaller, 'g' left bigger, '.'), v has n-1 per column ('u' top smaller, 'd' top bigger, '.')

@@ -23,12 +23,12 @@ GAMES.war={name:'حرب الأوراق',cat:'cards',lbc:'#3A5F8F',
     // the prize sits on the felt as a gold card (a new node each round, so it deals in), with a tie carried over on top;
     // beside it the rounds and the prizes still to come, then the last round's cards and what each other player still holds
     let s=`<div class="gm-root gm-war"><div class="mtab wtab"><div class="wprize" data-k="p${d.rd}"><small>الجائزة</small><b class="ltr">${d.prize+pot}</b>${pot?`<em>${d.prize} + ${pot} من التعادل</em>`:''}</div>
-    <div class="wrds"><span class="wrd">${[0,1,2,3,4,5,6].map(k=>`<i class="${k<d.rd?'done':k===d.rd?'on':''}"></i>`).join('')}</span><small>جولة ${d.rd+1} من 7</small>
+    <div class="wrds"><small>جولة ${d.rd+1} من 7</small>
     ${d.left.length?`<span class="wnext"><small>الجوائز الجاية</small>${[...d.left].sort((a,b)=>b-a).map(x=>`<i>${x}</i>`).join('')}</span>`:''}</div></div>${warLast(d)}`;
     // your cards first (the move), then what the others still hold
     const foes=`<div class="wfoes">${d.pl.map((_,o)=>o===v||d.out[o]==='1'?'':`<span style="--c:${col(d,o)}"><b>${nm(d,o)}</b>${warFree(d,o).map(c=>`<i>${c}</i>`).join('')}</span>`).join('')}</div>`;
     s+=`<div class="hand whand">${[1,2,3,4,5,6,7].map(c=>!free.includes(c)?`<div class="card big wc dim">${c}</div>`:c===mp?`<div class="card big wc sel">${c}</div>`:`<button class="card ${ctx.my?'pick':''} big wc" data-ga="m" data-i="${c}" ${ctx.my?'':'disabled'}>${c}</button>`).join('')}</div>`;
-    return s+(me?`<p class="wmine">نقاطك <b class="ltr">${d.pts[v]}</b></p>`:'')+foes+'</div>';},
+    return s+foes+'</div>';},
   click(a,c,d,ctx){if(!ctx.my||!warFree(d,ctx.v).includes(c))return;simulPick(d,ctx.v,c);},
   // a tie keeps the prize on the table and it adds to the next one (on the last round it is lost)
   resolve(d,picks){const val=d.prize+(d.pot||0);const v=picks.map(x=>x==null?-1:x);const mx=Math.max(...v);const top=v.map((x,s)=>x===mx&&x>0?s:-1).filter(s=>s>=0);const pts=[...d.pts];
@@ -68,8 +68,7 @@ GAMES.lowu={name:'أصغر رقم فريد',cat:'quiz',lbc:'#2E6F73',
     if(d.win!=null)return `<div class="gm-root gm-lowu">${last}</div>`;
     return `<div class="gm-root gm-lowu"><div class="lhead"><div class="lprize" data-k="p${d.rd}"><small>الجائزة</small><b class="ltr">${val}</b>${d.pot?`<em>+${d.pot} من قبل</em>`:''}</div>
       <div class="lrds">${Array(d.rounds).fill(0).map((_,k)=>`<i class="${k<d.rd?'done':k===d.rd?'on':''}"></i>`).join('')}</div></div>${last}
-      <div class="lgrid">${Array(d.max).fill(0).map((_,k)=>{const n=k+1,u=me&&!free.includes(n);return `<button class="lnum ${u?'used':''} ${mp===n?'sel':''}" data-ga="m" data-i="${n}" ${ctx.my&&!u?'':'disabled'}>${n}</button>`;}).join('')}</div>
-      ${me?`<p class="lleft">باقي معك ${free.length} أرقام و${d.rounds-d.rd} جولات</p>`:''}</div>`;},
+      <div class="lgrid">${Array(d.max).fill(0).map((_,k)=>{const n=k+1,u=me&&!free.includes(n);return `<button class="lnum ${u?'used':''} ${mp===n?'sel':''}" data-ga="m" data-i="${n}" ${ctx.my&&!u?'':'disabled'}>${n}</button>`;}).join('')}</div></div>`;},
   click(a,k,d,ctx){if(!ctx.my||!luFree(d,ctx.v).includes(k))return;simulPick(d,ctx.v,k);},
   resolve(d,picks){const cnt={};picks.forEach(x=>{if(x!=null)cnt[x]=(cnt[x]||0)+1;});const u=Object.keys(cnt).map(Number).filter(x=>cnt[x]===1).sort((a,b)=>a-b);const pts=[...d.pts];let w=-1;
     const val=(d.prize||1)+(d.pot||0),rd=d.rd+1,fin=rd>=d.rounds;if(u.length){w=picks.indexOf(u[0]);pts[w]+=val;}
@@ -354,7 +353,8 @@ GAMES.wires={name:'فك القنبلة',cat:'mind',lbc:'#3B3B3B',
   net:{host:['cut','pass','scan'],local:['scm']},
   viewer:d=>d.win==null?d.turn:null,
   coverMsg:d=>d.last||'',
-  status:(d,ctx)=>(d.last?`<small>${d.last}</small><br>`:'')+turnTxt(d,ctx),
+  // while scanning, what to do now is the line under the game name (not a line on the board)
+  status:(d,ctx)=>(d.last?`<small>${d.last}</small><br>`:'')+(ctx.my&&d.win==null&&S.wscan===d.gid+':'+d.nb+':'+d.turn?'اختار سلك تفحصه بالسر':turnTxt(d,ctx)),
   // a bomb device: a counter of wires still in, then the wires between two terminal strips. A cut wire is a new node,
   // so its two halves spring apart once; a new bomb (someone went out) is a new device, so it shakes in
   render(d,ctx){const v=ctx.local?d.turn:ctx.v;const my=ctx.my&&d.win==null;const kn=v>=0&&Array.isArray(d.kn[v])?d.kn[v].filter(i=>i>=0):[];
@@ -364,13 +364,13 @@ GAMES.wires={name:'فك القنبلة',cat:'mind',lbc:'#3B3B3B',
     <div class="wset ${d.k>8?'two':''}">${[...Array(d.k).keys()].map(i=>{const c=WCOL[i][0];if(d.cut.includes(i))return `<div class="wire cut ${d.win!=null&&i===d.bomb?'deadly':''}" style="--c:${c}"><i class="wh a"></i><i class="wh b"></i></div>`;
       const known=kn.includes(i),bad=kb.includes(i),tag=my?'button':'div';
       return `<${tag} class="wire ${known?'known':''} ${bad?'bad':''} ${d.win!=null&&i===d.bomb?'deadly':''} ${scan?'wscn':''}" style="--c:${c}" ${my?`data-ga="${scan?'scan':'cut'}" data-i="${i}" aria-label="${scan?'افحص':'قص'} السلك ${WCOL[i][1]}"`:''}><i class="wh"></i>${known?'<s class="wsafe">سليم ✓</s>':bad?'<s class="wsafe wbad">💣 هذا هو!</s>':''}</${tag}>`;}).join('')}</div></div>`;
-    if(v>=0&&d.out[v]!=='1'&&d.win==null){const k2=kn.filter(i=>!d.cut.includes(i)),b2=kb.filter(i=>!d.cut.includes(i));
-      s+=`<p class="wsec">${b2.length?`🤫 فحصت ولقيتها: <b style="color:${WCOL[b2[0]][0]}">${WCOL[b2[0]][1]}</b> هو سلك التفجير! كل الباقي سليم`:k2.length?`🤫 سر بينك وبين نفسك: ${k2.map(i=>`<b style="color:${WCOL[i][0]}">${WCOL[i][1]}</b>`).join(' و')} سليم`:'الأسلاك اللي تعرفها انقصت، الحين حظك'}</p>`;}
-    if(scan)s+=`<p class="wsec wscan">🔍 اختار سلك تفحصه بالسر، وبعدها تقص</p>`;
+    // the safe wires you know already wear «سليم ✓» on the board, so a line is written only when a scan found the deadly one
+    if(v>=0&&d.out[v]!=='1'&&d.win==null){const b2=kb.filter(i=>!d.cut.includes(i));
+      if(b2.length)s+=`<p class="wsec">🤫 فحصت ولقيتها: <b style="color:${WCOL[b2[0]][0]}">${WCOL[b2[0]][1]}</b> هو سلك التفجير! كل الباقي سليم</p>`;}
     // the pass: with three or more still in, you choose who gets the bomb next (the turn goes on from them)
     // the one move per bomb: scan a wire in secret (then cut), or pass (with three or more: choose who gets the bomb)
     if(my&&d.ps[d.turn]!=='1'){const al=aliveSeats(d).filter(x=>x!==d.turn);
-      s+=`<div class="wpass"><p>حركة وحدة لكل قنبلة: <b>🔍 افحص</b> أو <b>⏭ مرّر</b></p><div><button class="wpt scm ${scan?'on':''}" data-ga="scm">🔍 ${scan?'إلغاء الفحص':'افحص سلك'}</button>`+
+      s+=`<div class="wpass"><div><button class="wpt scm ${scan?'on':''}" data-ga="scm">🔍 ${scan?'إلغاء الفحص':'افحص سلك'}</button>`+
         (al.length>1?al.map(x=>`<button class="wpt ${d.ps[x]==='1'?'used':''}" style="--c:${col(d,x)}" data-ga="pass" data-i="${x}">⏭ ${nm(d,x)}${d.ps[x]==='1'?'<small>ما عنده ورقة</small>':''}</button>`).join(''):`<button class="wpt" data-ga="pass" data-i="${al[0]??-1}">⏭ مرّر</button>`)+'</div></div>';}
     return s+'</div>';},
   click(a,i,d,ctx){if(!ctx.my||d.win!=null)return;const t=d.turn;
@@ -407,7 +407,7 @@ GAMES.fish={name:'صيد السمك',cat:'cards',lbc:'#1F6F8B',hide:{seat:['hand
   // the table: every other player as a seat (cards held, books made; on your turn the seats are who you ask), and the pond
   render(d,ctx){const v=ctx.local?(d.win!=null?0:ctx.v):ctx.v;const nk=d.dk.length/2;
     const pond=`<div class="fpond"><div class="fstk ${nk?'':'none'}">${nk?cardHTML('??'):''}</div><small>باقي في المخزن ${nk}</small></div>`;
-    const seat=(i,my,ts)=>{const n=d.hands[i].length/2,can=my&&ts.includes(i);const in_=`<b>${nm(d,i)}</b><span class="fbk">${'<i></i>'.repeat(Math.min(n,5))}<em>${n}</em></span><small>📚 ${d.books[i].length}</small>${((d.kn||[])[i]||'')?`<span class="fkn">عنده ${[...d.kn[i]].map(r=>`<b class="ltr">${RKN(r)}</b>`).join('')}</span>`:''}`;
+    const seat=(i,my,ts)=>{const n=d.hands[i].length/2,can=my&&ts.includes(i);const in_=`<b>${nm(d,i)}</b><span class="fbk">${'<i></i>'.repeat(Math.min(n,5))}<em>${n}</em></span>${((d.kn||[])[i]||'')?`<span class="fkn">عنده ${[...d.kn[i]].map(r=>`<b class="ltr">${RKN(r)}</b>`).join('')}</span>`:''}`;
       return can?`<button class="fseat can ${i===S.tgt?'sel':''}" style="--c:${col(d,i)}" data-ga="tgt" data-i="${i}">${in_}</button>`:`<div class="fseat ${d.out[i]==='1'?'out':''}" style="--c:${col(d,i)}">${in_}</div>`;};
     if(v<0||d.win!=null)return `<div class="gm-root gm-fish"><div class="mtab ftab"><div class="fseats">${d.pl.map((_,i)=>seat(i,false,[])).join('')}</div>${pond}</div></div>`;
     const hand=cardsOf(d.hands[v]).sort((a,b)=>rv(a)-rv(b));const my=ctx.my&&d.turn===v;let ts=[];
@@ -463,17 +463,18 @@ GAMES.n99={name:'لعبة 99',cat:'cards',lbc:'#5B2C6F',hide:{seat:['hands'],all
   onSkip:(nd,d)=>d&&nd.win==null&&d.out[d.turn]!=='1'&&nd.out[d.turn]==='1'?{...nd,turn:uStep(nd,d.turn,1,nd.dir)}:nd,
   onTimeout:d=>{const t=d.turn;const h=cardsOf(d.hands[t]);const ok=h.map((c,i)=>v99(c,d.tot)<=99?i:-1).filter(i=>i>=0);return GAMES.n99.play(d,ok.length?ok[0]:-1);},
   status:(d,ctx)=>(d.last?`<small>${d.last}</small><br>`:'')+turnTxt(d,ctx),
+  // the lives left are the number on the players strip (one digit keeps the names whole; with one life each nothing shows)
+  points:d=>lives99(d.pl.length)>1?(d.lv||d.pl.map(()=>1)):null,
   // the running total as a meter on the felt (green, then orange, then red near 99); beside it the direction, the pile and the
-  // card just played (a new node each play, so it lands on the pile); the players with their lives under it
-  render(d,ctx){const v=ctx.local?(d.win!=null?0:ctx.v):ctx.v;const hot=d.tot>89?'hot':d.tot>69?'warm':'';const nk=d.dk.length/2;const lv=d.lv||d.pl.map(()=>1);const L=Math.max(...lv,1)>1||lives99(d.pl.length)>1;
+  // card just played (a new node each play, so it lands on the pile)
+  render(d,ctx){const v=ctx.local?(d.win!=null?0:ctx.v):ctx.v;const hot=d.tot>89?'hot':d.tot>69?'warm':'';const nk=d.dk.length/2;
     let s=`<div class="gm-root gm-n99"><div class="mtab n9tab"><div class="n9m ${hot}"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="42" pathLength="100"/><circle class="fl" cx="50" cy="50" r="42" pathLength="100" style="stroke-dasharray:${Math.round(Math.min(99,d.tot)/99*1000)/10} 100"/></svg><b class="ltr" data-k="${d.tot}">${d.tot}</b><small>لا تتعدى 99</small></div>
     <div class="n9side"><div class="n9dir"><span>${d.dir>0?'↻':'↺'}</span><small>الدور</small></div><div class="n9pile">${d.lc?`<div class="n9last" data-k="c${d.pc}">${cardHTML(d.lc)}</div>`:''}</div><div class="fstk ${nk?'':'none'}">${nk?cardHTML('??'):''}</div></div></div>
-    <div class="n9lv">${d.pl.map((_,o)=>`<span class="${o===d.turn&&d.win==null?'on':''} ${d.out[o]==='1'?'out':''}" style="--c:${col(d,o)}"><b>${nm(d,o)}</b>${L?`<em>${'❤'.repeat(lv[o])}${'<u>❤</u>'.repeat(Math.max(0,lives99(d.pl.length)-lv[o]))}</em>`:''}</span>`).join('')}</div>`;
+`;
     if(v<0||d.win!=null)return s+'</div>';const my=ctx.my&&d.turn===v;const h=cardsOf(d.hands[v]);
     // a card with two ways to play gets two small buttons under it; the card itself plays the first way
-    s+=`<p class="lbl">أوراقك</p><div class="hand n9hand">${h.map((c,i)=>{const ok=v99(c,d.tot)<=99,two=my&&ok&&alt99(c,d.tot)&&v99(c,d.tot,1)<=99;
+    s+=`<div class="hand n9hand">${h.map((c,i)=>{const ok=v99(c,d.tot)<=99,two=my&&ok&&alt99(c,d.tot)&&v99(c,d.tot,1)<=99;
       return `<div class="n9c ${my&&!ok?'no':''}">${my&&ok?cardHTML(c,true,'pick" data-ga="m" data-i="'+i):cardHTML(c,true,my?'dim':'')}${two?`<span class="n9two"><button class="ltr" data-ga="m" data-i="${i}">${lab99(c,d.tot)}</button><button class="ltr" data-ga="alt" data-i="${i}">${lab99(c,d.tot,1)}</button></span>`:`<small class="ltr">${c[0]==='T'?'±10':c[0]==='A'?'+1 / +11':lab99(c,d.tot)}</small>`}</div>`;}).join('')}</div>`;
-    s+=`<div class="legend"><span dir="ltr">K = 99</span><span dir="ltr">10 = −10 / +10</span><span dir="ltr">A = +1 / +11</span><span dir="ltr">J Q = +10</span><span dir="ltr">9 = +0</span><span>4 يعكس الدور</span></div>`;
     if(my&&!h.some(c=>v99(c,d.tot)<=99))s+=`<div class="acts"><button class="btn red" data-ga="m" data-i="-1">ما عندي ورقة 😵</button></div>`;
     return s+'</div>';},
   play(d,i,alt){const t=d.turn;const h=cardsOf(d.hands[t]);

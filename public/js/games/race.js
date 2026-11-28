@@ -77,7 +77,7 @@ GAMES.ludo={name:'لودو',cat:'board',lbc:'#B03A2E',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#fff"/><rect width="40" height="40" fill="#EC6158"/><rect x="60" width="40" height="40" fill="#4CB97F"/><rect y="60" width="40" height="40" fill="#4AB1E8"/><rect x="60" y="60" width="40" height="40" fill="#F0B429"/>${[[20,20],[80,20],[20,80],[80,80]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="13" fill="#fff"/>`).join('')}<path d="M40 40L50 50L60 40Z" fill="#4CB97F"/><path d="M40 40L50 50L40 60Z" fill="#EC6158"/><path d="M60 60L50 50L40 60Z" fill="#4AB1E8"/><path d="M60 60L50 50L60 40Z" fill="#F0B429"/><rect x="40" y="0" width="20" height="40" fill="none" stroke="#c9d6e4" stroke-width="1.5"/><rect x="47" y="6" width="6" height="34" fill="#4CB97F" opacity=".5"/><circle cx="20" cy="20" r="7" fill="#EC6158"/><circle cx="80" cy="80" r="7" fill="#F0B429"/></svg>`,
   init:n=>({T:LT(n),tk:Array(n*LT(n)).fill(-1),roll:null,six:0,die:6,dsid:0,mv:null,last:'',vr:LUV}),
   points:d=>d.pl.map((r,s)=>{let f=0;for(let k=0;k<d.T;k++)if(d.tk[s*d.T+k]===luT(d)+4)f++;return f+'/'+d.T;}),
-  status:(d,ctx)=>(d.last?`<small>${d.last}</small><br>`:'')+turnTxt(d,ctx)+(d.vr&&d.win==null?'<br><small>قطعتين لك بمربع = زوج محمي 🛡</small>':''),
+  status:(d,ctx)=>(d.last?`<small>${d.last}</small><br>`:'')+turnTxt(d,ctx),
   onSkip:nd=>S.st.d&&S.st.d.turn!==nd.turn?{...nd,roll:null,six:0}:nd,
   onTimeout:d=>{if(d.roll!=null){const mv=luMovable(d,d.turn,d.roll);return mv.length?luApply(d,d.turn,mv[0],d.roll):{...d,roll:null,turn:nextSeat(d,d.turn)};}return luRoll(d,true);},
   render(d,ctx){const n=d.pl.length,A=starArms(n),G=starGeo(A),T=13*A,s0=d.turn,my=ctx.my;
@@ -113,8 +113,8 @@ GAMES.ludo={name:'لودو',cat:'board',lbc:'#B03A2E',
         <ellipse cy=".3" rx=".38" ry=".13" fill="rgba(0,0,0,.28)"/><g class="pb"><ellipse cy=".24" rx=".33" ry=".11" fill="${shade(c,-.42)}"/><path d="M-.3 .22C-.3 -.05-.16-.12-.13-.22A.24 .24 0 1 1 .13 -.22C.16-.12 .3-.05 .3 .22Q0 .34-.3 .22Z" fill="url(#lup${t.s})" stroke="${shade(c,-.45)}" stroke-width=".04"/><path d="M-.18 .14C-.18 0-.11-.08-.08-.14" fill="none" stroke="rgba(255,255,255,.55)" stroke-width=".05" stroke-linecap="round"/><ellipse cx="-.07" cy="-.43" rx=".08" ry=".06" fill="rgba(255,255,255,.85)"/></g></g>`;}
     v+='</svg>';
     let lab='';
-    if(d.win==null){if(my&&d.roll==null)lab='';
-      else if(my)lab='<b class="hint">اختار القطعة</b>';
+    // the top line already says «يختار القطعة» and the pieces that can move bob, so your own turn needs no label
+    if(d.win==null){if(my)lab='';
       else lab=`<span class="note">ينتظر ${nm(d,s0)}</span>`;}
     const fresh=!ctx.bot&&!d.dsid&&d.tk.every(x=>x<0)&&d.win==null;
     return (fresh?`<div class="segs tttv">${[['0','كلاسيكية'],['1','الزوج محمي']].map(([k,t])=>`<button class="seg ${+k===(d.vr||0)?'on':''}" data-ga="vr" data-i="${k}" ${my?'':'disabled'}>${t}</button>`).join('')}</div>`:'')+v+dieBox(d,my,lab,my&&d.roll==null&&d.win==null);},

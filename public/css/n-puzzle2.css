@@ -81,6 +81,9 @@
 /* number pad and notes (futoshiki, cages, kakuro) */
 .u2np{display:grid;grid-template-columns:repeat(var(--k),minmax(0,1fr));gap:6px;width:100%;max-width:420px}
 .u2np .btn{min-height:46px;padding:0;font-size:21px;min-width:0}
+.u2np .u2pm{font-size:13px;font-weight:800}
+.u2np .u2pm.on{background:var(--navy);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+@media (prefers-color-scheme:dark){.u2np .u2pm.on{background:#E7EEF6;color:#111923}}
 .u2nt{display:block;font-size:10px;line-height:1.05;font-weight:700;color:var(--mut);letter-spacing:-.5px;padding:0 2px;word-break:break-all}
 
 /* futoshiki: cells with signs between them */
