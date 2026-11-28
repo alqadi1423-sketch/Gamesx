@@ -366,3 +366,33 @@ button.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 va
 #app.gframe>.board>.qz .qz-opts.g2.long:not(.emo) .opt{gap:10px;padding:0 12px;font-size:inherit}
 #app.gframe>.board>.qz .qz-opts:not(.emo) .opt{min-height:58px}
 #app.gframe>.board>.qz>.qz-opts{margin-bottom:8px}
+
+/* ---------- zones (fixed screen): حجرة ورقة مقص: the hands of the last round in the middle, your three hands at the bottom ---------- */
+/* the hands are the game, so they take their size from the room (.rps is a size container); the text stays as it is */
+#app.gframe>.board>.rps{flex:1 1 0;min-height:0;max-width:none;container-type:size;gap:8px}
+#app.gframe>.board>.rps>.rps-duel{margin:auto 0;padding:10px 10px 14px;--pw:min(100px,calc((100cqw - 56px) / 3),22cqh)}
+#app.gframe>.board>.rps>.rps-duel:has(.rps-p:nth-child(4)){--pw:min(84px,calc((100cqw - 64px) / 4),20cqh)}
+#app.gframe>.board>.rps>.rps-duel:has(.rps-p:nth-child(6)){--pw:min(76px,calc((100cqw - 64px) / 4),16cqh)}
+#app.gframe>.board>.rps>.rps-duel.two{--pw:min(128px,calc((100cqw - 90px) / 2),26cqh)}
+#app.gframe>.board>.rps .rps-row{gap:8px 10px}
+#app.gframe>.board>.rps .rps-p{width:var(--pw)}
+#app.gframe>.board>.rps .rps-p .rps-h{width:calc(var(--pw) - 12px);height:calc(var(--pw) - 12px);font-size:calc(var(--pw) * .5)}
+#app.gframe>.board>.rps>.rps-goal{margin:auto 0}
+#app.gframe>.board>.rps>.rps-duel~.rps-goal{margin:0}
+#app.gframe>.board>.rps>.rps-hist{order:1}
+#app.gframe>.board>.rps>.rps-pick{order:2;margin:0 0 10px}
+#app.gframe>.board>.rps .rpsb{max-width:none;height:clamp(136px,32cqh,190px);container-type:inline-size}
+#app.gframe>.board>.rps .rpsb .rps-h{width:min(80cqw,112px);height:min(80cqw,112px);font-size:min(46cqw,64px)}
+
+/* ---------- zones (fixed screen), the quiz board: the question card is never cut off ---------- */
+/* with many players the last answer and the streak bar can leave less room than the card and four 58px rows need, and the
+   card (overflow:hidden) used to shrink and hide the end of the question. Now the card and the last answer keep their
+   height and the answer rows give way instead: 58px while there is room, down to 40px when there is not (and the board gaps are 8px) */
+#app.gframe>.board>.qz{gap:8px}
+#app.gframe>.board>.qz>:is(.qz-card,.qz-rev){flex-shrink:0}
+#app.gframe>.board>.qz>.qz-opts{flex:0 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(40px,58px)}
+#app.gframe>.board>.qz>.qz-opts.emo{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-rows:minmax(64px,80px)}
+#app.gframe>.board>.qz>.qz-opts.opts .opt{min-height:0}
+/* six players or more: the points of the last question sit on one line (tighter chips), so the last answer stays two lines */
+#app.gframe>.board .qz>.qz-rev .qz-gns:has(>.qz-g:nth-child(6)){gap:2px}
+#app.gframe>.board .qz>.qz-rev .qz-gns:has(>.qz-g:nth-child(6))>.qz-g{gap:2px;padding:1px 3px 1px 1px}
