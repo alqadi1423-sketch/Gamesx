@@ -429,3 +429,48 @@ button.cd.can:active{transform:translateY(1px) scale(.95)}
 .twpads .tapbtn{width:min(42vw,160px);height:min(42vw,160px);margin:0;font-size:40px;display:grid;place-items:center;line-height:1.05}
 .twpads .tapbtn small{display:block;font-size:16px;font-weight:900}
 .twpads .tapbtn.last{opacity:.55;transform:translateY(4px)}
+
+/* ---------- zones (fixed screen): ludo, arena, tanks, dice wars, duel, tapping battle ---------- */
+/* ludo: the board as wide as the column, centred; the variant switch and a bigger die at the bottom, under the thumb */
+#app.gframe>.board>svg.lboard{max-width:min(500px,100%);margin-top:auto;margin-bottom:auto}
+#app.gframe>.board:has(>svg.lboard)>.segs.tttv{order:1;margin:10px auto 8px}
+#app.gframe>.board>svg.lboard~.lupanel{margin:12px auto 8px;min-height:84px}
+#app.gframe>.board>svg.lboard~.lupanel .ldie.tapd{width:84px;height:84px;padding:8px;border-radius:22px}
+/* arena: the ring takes the room over the moves and the fighters grow with it (two in a row, the odd one centred under them);
+   the fighter's height comes from the ring's height (--fr rows), so eight still fit */
+#app.gframe>.board>.arena{flex:1 1 0;min-height:0;container-type:size;align-content:center;--fr:1;overflow:hidden}
+#app.gframe>.board>.arena:has(>.fcard:nth-child(3)){--fr:2}
+#app.gframe>.board>.arena .fcard{justify-content:center}
+#app.gframe>.board>.arena .fsvg{width:auto;max-width:100%;height:clamp(60px,calc((100cqh - 28px - (var(--fr) - 1) * 8px) / var(--fr) - 62px),190px)}
+#app.gframe>.board>.arena>.fcard:last-child:nth-child(odd):not(:first-child){grid-column:1/-1;justify-self:center;width:calc(50% - 4px)}
+#app.gframe>.board>.arena:has(>.fcard:nth-child(5)) .fcard:last-child{grid-column:auto;width:auto}
+#app.gframe>.board>.arena~.acts{margin:12px auto 8px}
+#app.gframe>.board>.arena~.hint{margin:10px 0 0}
+#app.gframe>.board>.arena~.note{margin:10px 0 8px}
+/* tanks: the field grows upward (more sky, the ground stays at the bottom of the picture), the aim, weapon and fire at the bottom */
+#app.gframe>.board>svg.tanks{flex:1 0 auto;max-height:min(440px,100vw);background:#3E8ED0}
+#app.gframe>.board>svg.tanks~.aimc{margin-top:12px}
+#app.gframe>.board>svg.tanks~:last-child{margin-bottom:8px}
+/* dice wars: the map centred, the last fight and the end-turn button at the bottom */
+#app.gframe>.board>svg.dwmap{margin-top:auto;margin-bottom:auto}
+#app.gframe>.board>svg.dwmap~.acts{margin:12px auto 8px}
+/* sword duel: the scene is the game, so it fills the play area; on the start card the picture takes what is left, so the
+   card and last round's times always fit */
+#app.gframe>.board>button.duel{flex:1 1 0;min-height:240px;height:auto;max-height:560px;margin:0 auto 8px}
+#app.gframe>.board>.spd-ready:has(.duel.prev){flex:0 1 auto;min-height:0;margin-top:auto;margin-bottom:auto}
+#app.gframe>.board>.spd-ready:has(.duel.prev)>.spd-card{flex:0 1 auto;min-height:0}
+#app.gframe>.board>.spd-ready:has(.duel.prev)>.spr{flex:none}
+#app.gframe>.board>.spd-ready .spd-card>.duel.prev{flex:0 1 300px;min-height:96px;height:auto}
+#app.gframe>.board>.spd-ready .spd-card>.duel.prev .sam{height:min(80px,45%);bottom:min(36px,20%)}
+/* tapping battle: the start card centred; in play the button (or the two pads) fills the middle, the count over it */
+#app.gframe>.board>.spd-ready:has(>.spd-card>.tapbtn.prev){margin-top:auto;margin-bottom:auto}
+#app.gframe>.board>.spd.tw{flex:1 1 0;min-height:0;container-type:size;justify-content:center;padding-bottom:8px}
+#app.gframe>.board>.spd.tw>.tapbtn{width:clamp(160px,calc(100cqh - 210px),260px);height:clamp(160px,calc(100cqh - 210px),260px);margin:18px auto 0}
+#app.gframe>.board>.spd.tw .twpads .tapbtn{width:min(44cqw,calc(100cqh - 210px),200px);height:min(44cqw,calc(100cqh - 210px),200px)}
+/* the first round has no times under the card yet: the preview is as big as the real button */
+#app.gframe>.board>.spd-ready:not(:has(>.spr))>.spd-card>.tapbtn.prev{width:clamp(120px,calc(100dvh - 440px),200px);height:clamp(120px,calc(100dvh - 440px),200px);font-size:72px}
+/* in light mode every property gets a 0.01ms transition; a node reused from the pass-the-phone cover would otherwise start
+   from the cover's height for a frame, so the growing areas take their size at once */
+#app.gframe>.board>.arena,#app.gframe>.board>.spd.tw,#app.gframe>.board>.spd.tw>:not(.tapbtn),#app.gframe>.board>button.duel{transition-property:none}
+#app.gframe>.board>.spd-ready:has(>.spd-card>.tapbtn.prev),#app.gframe>.board>.spd-ready:has(>.spd-card>.tapbtn.prev)>*,#app.gframe>.board>.spd-ready:has(>.spd-card>.tapbtn.prev)>.spd-card>*{transition-property:none}
+#app.gframe>.board>.spd-ready:has(.duel.prev),#app.gframe>.board>.spd-ready:has(.duel.prev)>*,#app.gframe>.board>.spd-ready:has(.duel.prev)>.spd-card>*{transition-property:none}

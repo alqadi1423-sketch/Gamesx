@@ -32,7 +32,7 @@ GAMES.arena={name:'حلبة القتال',cat:'fight',lbc:'#922B21',
   status:(d,ctx)=>simulStatus(d,ctx,`<small>جولة ${d.rd+1} من ${d.maxRd}</small><br>`),
   winExtra:d=>d.res,
   render(d,ctx){const v=ctx.v;const fresh=d.anim&&once('ar'+d.gid+d.rd);const choosing=ctx.my&&S.arA&&(S.arA==='atk'||S.arA==='spc');
-    const n=d.pl.length,cols=n<=3?n:n===4?2:n<=6?3:4;
+    const n=d.pl.length,cols=n<=2?n:n<=4?2:n<=6?3:4;
     let s=`<div class="arena" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${d.pl.map((r,i)=>{const a=d.anim&&d.anim[i];const dead=d.out[i]==='1';const pose=dead?'dead':a?a.a:'';
       const tg=choosing&&!dead&&i!==v&&!sameTeam(d,i,v);
       return `<${tg?'button':'div'} class="fcard ${dead?'dead':''} ${tg?'tgt':''} ${fresh&&a&&a.dmg?'hit':''}" ${tg?`data-ga="tgt" data-i="${i}"`:''} style="--c:${col(d,i)}">
@@ -106,7 +106,7 @@ GAMES.tanks={name:'معركة الدبابات',cat:'fight',lbc:'#4D5656',
   tkDrive(d,t,dir){const x=d.tx[t],to=Math.max(4,Math.min(96,x+dir*9));if(Math.abs(to-x)<2||d.tx.some((o,k)=>k!==t&&d.out[k]!=='1'&&Math.abs(o-to)<6&&Math.sign(o-x)===dir))return null;return to;},
   render(d,ctx){const my=ctx.my;const t=d.turn;const ang=tkAng(d,t),pow=tkPow(d,t);
     const Y=y=>60-y;const terr='M0 60 '+d.h.map((y,x)=>`L${x} ${Y(y).toFixed(1)}`).join(' ')+' L100 60Z';const w=d.wind;
-    let s=`<svg viewBox="0 0 100 60" class="tanks" id="tkf"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3E8ED0"/><stop offset=".7" stop-color="#A9D4F2"/><stop offset="1" stop-color="#E6F3FB"/></linearGradient><linearGradient id="grd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6BCF7F"/><stop offset=".12" stop-color="#3DAA5A"/><stop offset="1" stop-color="#1E6B3C"/></linearGradient></defs>
+    let s=`<svg viewBox="0 0 100 60" preserveAspectRatio="xMidYMax meet" class="tanks" id="tkf"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3E8ED0"/><stop offset=".7" stop-color="#A9D4F2"/><stop offset="1" stop-color="#E6F3FB"/></linearGradient><linearGradient id="grd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6BCF7F"/><stop offset=".12" stop-color="#3DAA5A"/><stop offset="1" stop-color="#1E6B3C"/></linearGradient></defs>
       <rect width="100" height="60" fill="url(#sky)"/><circle cx="86" cy="10" r="4.5" fill="#FDF2B3"/><circle cx="86" cy="10" r="7" fill="#FDF2B3" opacity=".25"/>
       <path d="M0 40Q15 28 30 36T60 32T100 34V60H0Z" fill="#8FC1E3" opacity=".55"/>
       <g class="clouds ${w>0?'r':w<0?'l':''}" style="--sp:${w?Math.max(6,30-Math.abs(w)*5):0}s"><g opacity=".9"><ellipse cx="20" cy="12" rx="6" ry="2.4" fill="#fff"/><ellipse cx="23" cy="10.5" rx="3.5" ry="2.4" fill="#fff"/></g><g opacity=".75"><ellipse cx="62" cy="7" rx="5" ry="1.9" fill="#fff"/><ellipse cx="60" cy="5.8" rx="2.8" ry="1.9" fill="#fff"/></g></g>
