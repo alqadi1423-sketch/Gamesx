@@ -250,13 +250,13 @@ const DWP=(()=>{const dist=[[1]];for(let n=1;n<=8;n++){const p=dist[n-1],q=Array
   const P=[];for(let a=1;a<=8;a++){P[a]=[];for(let b=1;b<=8;b++){let w=0;const A=dist[a],B=dist[b];let cb=0;const cum=B.map(x=>cb+=x);A.forEach((x,s)=>{if(x&&s>0)w+=x*(s-1>=cum.length?1:cum[s-1]);});P[a][b]=w;}}return P;})();
 // easy attacks at random, medium when it has at least as many dice; hard weighs the odds, how much the win joins its lands (more new
 // dice each turn) and what a loss leaves open, and stops when nothing is worth it
-GAMES.dwars.bot=(d,s,lv)=>{const ts=String(s);const o=[];for(let i=0;i<d.own.length;i++)if(d.own[i]===ts&&+d.dice[i]>1)for(const b of dwNb(i))if(d.own[b]!=='.'&&d.own[b]!==ts&&!sameTeam(d,+d.own[b],s)&&(lv===3||+d.dice[i]>=+d.dice[b]))o.push([i,b]);
+GAMES.dwars.bot=(d,s,lv)=>{const ts=String(s);const o=[];for(let i=0;i<d.own.length;i++)if(d.own[i]===ts&&+d.dice[i]>1)for(const b of dwNb(i,d.own.length))if(d.own[b]!=='.'&&d.own[b]!==ts&&!sameTeam(d,+d.own[b],s)&&(lv===3||+d.dice[i]>=+d.dice[b]))o.push([i,b]);
   if(!o.length||(lv===1&&Math.random()<.3))return dwEnd(d);let pick;
   if(lv===1)pick=pickR(o);
   else if(lv===2)pick=o.sort((x,y)=>(+d.dice[y[0]]-+d.dice[y[1]])-(+d.dice[x[0]]-+d.dice[x[1]]))[0];
   else{const L0=dwLargest(d.own,s);let bv=.2;
     // how many foe dice stand next to land i (a land left with one die next to big stacks is easy prey)
-    const threat=(own,dice,i)=>dwNb(i).reduce((m,b)=>own[b]!=='.'&&own[b]!==ts&&!sameTeam(d,+own[b],s)?Math.max(m,+dice[b]):m,0);
+    const threat=(own,dice,i)=>dwNb(i,own.length).reduce((m,b)=>own[b]!=='.'&&own[b]!==ts&&!sameTeam(d,+own[b],s)?Math.max(m,+dice[b]):m,0);
     for(const [a,b] of o){const na=+d.dice[a],nb=+d.dice[b],p=DWP[na][nb];if(p<.42)continue;const own=setAt(d.own,b,ts),dice=setAt(setAt(d.dice,b,String(na-1)),a,'1');
       const dl=dwLargest(own,s)-L0,def=+d.own[b],gone=![...own].includes(String(def));
       const v=p*(1+dl*.9+(gone?4:0)-(threat(own,dice,b)>na?.5:0))-(1-p)*(.7+(threat(d.own,setAt(d.dice,a,'1'),a)>2?.4:0))+Math.random()*.05;

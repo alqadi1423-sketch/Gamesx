@@ -145,12 +145,18 @@ button.b2pt{cursor:pointer}
 
 /* ---------- zones (fixed screen): morris, seega, halma, mahbusa: the board centred in the play area, the stones to place, dice and buttons at the bottom ----------
    these boards are square or wider than tall, so the column's width is their limit; the free height goes around the board, not under the buttons */
-#app.gframe>.board>.b2bd:is(.b2m9,.b2m3,.b2sg,.b2hm),#app.gframe>.board>svg.b2mb{margin-top:auto;margin-bottom:auto}
+#app.gframe>.board>.b2bd:is(.b2m9,.b2m3,.b2sg,.b2hm){margin-top:auto;margin-bottom:auto}
 #app.gframe>.board>.b2bd:is(.b2m9,.b2m3,.b2sg)~.b2hand{margin:12px 0 0}
 #app.gframe>.board>.b2bd:is(.b2m9,.b2m3,.b2sg)~.b2hand .b2-stone{width:30px;height:30px}
 #app.gframe>.board>.b2bd:is(.b2m9,.b2m3,.b2sg,.b2hm)~.chact{margin:10px 0 8px}
 #app.gframe>.board>.b2bd:is(.b2m9,.b2m3,.b2sg)~.b2hand:last-child{margin-bottom:8px}
-/* mahbusa: the dice bigger, over the action row */
-#app.gframe>.board>svg.b2mb~.tvbar{margin:12px 0 0;min-height:96px}
-#app.gframe>.board>svg.b2mb~.tvbar .tapd{width:80px;height:80px;padding:8px}
-#app.gframe>.board>svg.b2mb~.chact{margin:10px 0 8px}
+/* mahbusa (approved proposal 2026-11-28): the board stands upright and takes all the height the dice and the resign row leave;
+   the drawing turns in n-boards2b.js, the checkers' numbers and locks stay upright */
+.b2mbwrap{display:flex;justify-content:center}
+.b2mbwrap>svg.b2mb{width:min(100%,340px)}
+#app.gframe>.board>.b2mbwrap{flex:1 1 0;min-height:0;align-self:stretch;align-items:center;container-type:size;margin-top:4px}
+#app.gframe>.board>.b2mbwrap>svg.b2mb{width:min(100cqw,calc(100cqh * 280 / 340));height:auto;max-width:none}
+#app.gframe .b2mbwrap>svg.b2mb .tvk.sel{transform:translateX(-2px)}
+#app.gframe>.board>.b2mbwrap~.tvbar{margin:10px 0 0;min-height:84px}
+#app.gframe>.board>.b2mbwrap~.tvbar .tapd{width:72px;height:72px;padding:7px}
+#app.gframe>.board>.b2mbwrap~.chact{margin:8px 0 8px}

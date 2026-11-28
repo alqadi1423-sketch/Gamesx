@@ -290,7 +290,7 @@ svg.bd-tv{border-radius:12px;box-shadow:0 6px 0 #3E220F,0 12px 24px rgba(0,0,0,.
 /* ---------- zones (fixed screen): the board in the middle as wide as the column, the switch, buttons and dice at the bottom ----------
    these boards are square (or wider than tall), so the column's width is their limit: the board sits centred in the room
    that is left, and what the player presses (the variant switch before the first move, radar, flag, resign, dice) goes under it */
-#app.gframe>.board>.ttt.bd-ttt,#app.gframe>.board>svg.bd-dots,#app.gframe>.board>.sl.bd-sl,#app.gframe>.board>.cw.bd-cw,#app.gframe>.board>.cellgrid.bd-c4,#app.gframe>.board>.cellgrid.bd-gm,#app.gframe>.board>.cellgrid.bd-tr,#app.gframe>.board>.cellgrid.bd-mn,#app.gframe>.board>.chwrap.bd-ch,#app.gframe>.board>svg.bd-tv:not(.b2mb){margin-top:auto;margin-bottom:auto}
+#app.gframe>.board>.ttt.bd-ttt,#app.gframe>.board>svg.bd-dots,#app.gframe>.board>.sl.bd-sl,#app.gframe>.board>.cw.bd-cw,#app.gframe>.board>.cellgrid.bd-c4,#app.gframe>.board>.cellgrid.bd-gm,#app.gframe>.board>.cellgrid.bd-tr,#app.gframe>.board>.cellgrid.bd-mn,#app.gframe>.board>.chwrap.bd-ch{margin-top:auto;margin-bottom:auto}
 #app.gframe>.board>.sea.bd-sea.edit{margin-top:auto;margin-bottom:auto}
 #app.gframe>.board:is(:has(>.bd-ttt),:has(>.bd-dots),:has(>.bd-sl),:has(>.bd-cw),:has(>.bd-c4),:has(>.bd-gm),:has(>.sea.edit))>.segs.tttv{order:1;margin:10px auto 8px}
 #app.gframe>.board>.sea.edit~.acts{margin-bottom:8px}
@@ -301,6 +301,21 @@ svg.bd-tv{border-radius:12px;box-shadow:0 6px 0 #3E220F,0 12px 24px rgba(0,0,0,.
 #app.gframe>.board>.bd-sl~.row>.tapd{width:96px;height:96px;padding:10px;border-radius:24px}
 /* chess and dama: the board in the middle with each side's taken pieces on it; resign and draw at the bottom */
 #app.gframe>.board>.bd-ch~.chact{margin:10px 0 8px}
-/* backgammon: the board in the middle, the dice bigger at the bottom */
-#app.gframe>.board>.bd-tv:not(.b2mb)~.tvbar{margin:12px 0 8px;min-height:96px}
-#app.gframe>.board>.bd-tv:not(.b2mb)~.tvbar .tapd{width:80px;height:80px;padding:8px}
+/* backgammon (approved proposal 2026-11-28): the board stands upright and takes all the height the dice leave; the drawing turns
+   in tavla.js, the checkers' numbers and the cube stay upright. The dice and the double button stay at the bottom */
+.tvwrap{display:flex;justify-content:center}
+.tvwrap>svg.tvb.tvup{width:min(100%,340px)}
+#app.gframe>.board>.tvwrap{flex:1 1 0;min-height:0;align-self:stretch;align-items:center;container-type:size;margin-top:4px}
+#app.gframe>.board>.tvwrap>svg.tvb.tvup{width:min(100cqw,calc(100cqh * 280 / 340));height:auto;max-width:none}
+#app.gframe .tvwrap>svg.tvup .tvk.sel{transform:translateX(-2px)}
+#app.gframe>.board>.tvwrap~.tvbar{margin:10px 0 8px;min-height:84px}
+#app.gframe>.board>.tvwrap~.tvbar .tapd{width:72px;height:72px;padding:7px}
+/* connect four (approved proposal 2026-11-28): a row of big arrows over the columns is where you tap to drop a disc;
+   the arrows and the board sit together in the middle of the play area */
+.c4drop{display:grid;width:min(100%,420px);padding:0 8px;margin:0 auto 6px;box-sizing:border-box}
+.c4drop .c4a{height:52px;padding:0;background:none;display:grid;place-items:center;border-radius:10px}
+.c4drop .c4a svg{height:100%;width:auto;max-width:100%;fill:var(--c);stroke:rgba(0,0,0,.18);stroke-width:1.2;stroke-linejoin:round;transition:transform var(--t1)}
+.c4drop .c4a:disabled svg{fill:#9AB3CF;stroke:none;opacity:.35}
+.c4drop .c4a:active:not(:disabled) svg{transform:translateY(4px)}
+#app.gframe>.board>.c4drop{margin:auto auto 6px;flex:none}
+#app.gframe>.board>.c4drop~.cellgrid.bd-c4{margin-top:0}

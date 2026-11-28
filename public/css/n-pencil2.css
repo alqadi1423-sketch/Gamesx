@@ -265,9 +265,27 @@ button.pnxc:active{background:#E1E6F7}
 #app.gframe .pnz>.pncy{width:min(100cqw - 6px,100cqh - 16px,560px)}
 #app.gframe .pnz>.pncy:has(~.pncc){width:min(100cqw - 6px,100cqh - 224px,560px)}
 #app.gframe .pnz>.pncc{margin-top:auto}
-/* kayles: the pins stand as tall as their width allows (a real pin is about 3.4 times as tall as it is wide) */
-#app.gframe .pnz>.pnkl{width:100%}
-#app.gframe .pnkl .pnkp{height:max(min(96px,22vw),min(calc((100cqw - 24px) / var(--n) * 3.4),44cqh))}
+/* kayles (approved proposal 2026-11-28): the lane stands upright and we look down on it: the pins go from the top to the bottom,
+   so the row uses the height. --s is one pin's place along the lane; a standing pin is seen from above (its head and red band),
+   the whole place across the lane is its tap target, and a knocked pin lies on the lane beside its place */
+#app.gframe .pnz>.pnkl{flex:1 1 0;min-height:0;width:100%;margin:4px 0 10px;padding:0;background:none;box-shadow:none;border-radius:0;overflow:visible;
+ container-type:size;display:flex;align-items:center;justify-content:center;--s:min(calc((100cqh - 32px) / var(--n)),calc((100cqw - 24px) / 3.4),64px)}
+#app.gframe .pnkl>.pnkr{flex:none;flex-direction:column;align-items:stretch;gap:0;width:calc(var(--s) * 3.4 + 24px);padding:14px 12px;border-radius:18px;
+ background:linear-gradient(90deg,rgba(0,0,0,.05) 1px,transparent 1px) 0 0/18px 100%,linear-gradient(180deg,#DDB070,#EBC98F);
+ box-shadow:0 0 0 3px #A47336,0 7px 0 3px rgba(0,0,0,.14),0 12px 20px rgba(0,0,0,.14)}
+#app.gframe .pnkl .pnkp{flex:none;width:100%;height:var(--s);border-radius:10px}
+#app.gframe .pnkl .pnkp i{inset-inline-start:50%;inset-inline-end:auto;top:50%;bottom:auto;width:calc(var(--s) * .86);height:calc(var(--s) * .86);margin:calc(var(--s) * -.43) 0 0 calc(var(--s) * -.43);
+ transform-origin:50% 50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.4' cy='.36' r='.7'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.7' stop-color='%23F6F0E2'/%3E%3Cstop offset='1' stop-color='%23D9CDB4'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='20' cy='20' r='19' fill='url(%23g)' stroke='%239C8F78' stroke-width='1'/%3E%3Ccircle cx='20' cy='20' r='12' fill='none' stroke='%23D9433A' stroke-width='2.6'/%3E%3Ccircle cx='20' cy='20' r='7.5' fill='%23FFFDF8' stroke='%23E2D8C4' stroke-width='1'/%3E%3Cpath d='M15.5 16.5Q17 14.6 19.6 14.4' stroke='%23fff' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+#app.gframe .pnkl .pnkp::after{inset-inline-start:50%;inset-inline-end:auto;top:50%;bottom:auto;width:calc(var(--s) * .9);height:calc(var(--s) * .9);margin:calc(var(--s) * -.45 + 3px) 0 0 calc(var(--s) * -.45);border-radius:50%}
+#app.gframe .pnkl .pnkp.dn i{width:calc(var(--s) * .62);height:calc(var(--s) * 2.1);margin:calc(var(--s) * -1.05) 0 0 calc(var(--s) * -.31);transform:rotate(90deg);opacity:.32;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 60' preserveAspectRatio='none'%3E%3Cpath d='M10 1.5C14 1.5 14.6 9 13.1 14C12.2 17 12.2 18.5 13.6 22C18 32 17.2 48 14.6 58.5H5.4C2.8 48 2 32 6.4 22C7.8 18.5 7.8 17 6.9 14C5.4 9 6 1.5 10 1.5Z' fill='%23FBF7EE' stroke='%239C8F78' stroke-width='.8'/%3E%3Cpath d='M7 15.4H13M7 18.6H13' stroke='%23D9433A' stroke-width='1.5'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+#app.gframe .pnkl .pnkp.dn i[data-k]{animation:pnkdown .38s ease-in}
+#app.gframe .pnkl .pnkp.dn::after{display:none}
+#app.gframe .pnkl .pnkp.sel i{transform:scale(1.14)}
+#app.gframe .pnkl .pnkp.to i{transform:scale(1.07)}
+#app.gframe .pnkl.my .pnkp.up:active i{transform:scale(.94)}
+#app.gframe .pnkl .pnkp.sel::after,#app.gframe .pnkl .pnkp.to::after{height:calc(var(--s) * 1.02);width:calc(var(--s) * 1.02);margin:calc(var(--s) * -.51) 0 0 calc(var(--s) * -.51)}
+@keyframes pnkdown{0%{transform:rotate(0) scale(.5);opacity:1}100%{transform:rotate(90deg);opacity:.32}}
 /* towers: the blocks get bigger when there is height for eight of them */
 #app.gframe .pnz>.pntw{--bh:clamp(12px,calc((100cqh - 200px) / var(--mx,8) - 2px),36px);width:min(100%,460px)}
 #app.gframe .pntw .pntr{min-height:calc(var(--mx,8) * (var(--bh) + 2px) + 24px)}
@@ -283,5 +301,6 @@ button.pnxc:active{background:#E1E6F7}
  #app.gframe .pnz>.pnxw.k3{grid-template-columns:minmax(0,min(100cqw,(100cqh - 106px) / 3));justify-content:center}
  #app.gframe .pnz>.pnxw.k3 .pnxb:last-child{width:auto;justify-self:stretch}
 }
-/* golden sticks: the picture keeps its shape, as wide as the column */
-#app.gframe .pnz>.pngb{width:min(100cqw,(100cqh - 10px) * 100 / 74,560px)}
+/* golden sticks: the picture keeps its shape and is as big as the room allows. Since the approved proposal of 2026-11-28 it is
+   drawn tall (taller plants, more branches); --pgr is its width over its height, written by n-pencil2.js */
+#app.gframe .pnz>.pngb{width:min(100cqw,(100cqh - 10px) * var(--pgr,1.35),560px)}

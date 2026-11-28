@@ -43,8 +43,11 @@ GAMES.c4={name:'أربعة في صف',cat:'board',lbc:'#2F6FB5',
     // the column just pulled: its discs are new nodes and slide down one hole
     const lp=d.lp&&d.lp[1]===(d.nmv||0)?d.lp[0]:-1;
     let h=fresh?`<div class="segs tttv">${[['0','كلاسيكية'],['1','تقدر تسحب من تحت']].map(([v,t])=>`<button class="seg ${+v===(d.vr||0)?'on':''}" data-ga="vr" data-i="${v}" ${ctx.my?'':'disabled'}>${t}</button>`).join('')}</div>`:'';
+    // a row of big arrows over the columns: tap the arrow of the column to drop your disc (approved proposal 2026-11-28)
+    const can=c=>ctx.my&&d.win==null&&d.b[c]==='.';
+    h+=`<div class="c4drop" style="grid-template-columns:repeat(${C},minmax(0,1fr));gap:${C>9?3:4}px;--c:${col(d,d.turn)}">${Array.from({length:C},(_,c)=>`<button class="c4a" data-ga="m" data-i="${c}" aria-label="نزّل هنا" ${can(c)?'':'disabled'}><svg viewBox="0 0 24 32"><path d="M7 2h10v12h6L12 30 1 14h6z"/></svg></button>`).join('')}</div>`;
     h+=`<div class="cellgrid bd-c4" style="grid-template-columns:repeat(${C},minmax(0,1fr));gap:${C>9?3:4}px;--c:${col(d,d.turn)}">${[...d.b].map((v,i)=>{const c=i%C;
-      return `<button class="cg ${nx.has(i)?'nx':''}" data-ga="m" data-i="${c}" ${ctx.my&&d.b[c]==='.'?'':'disabled'}>${v==='.'?'<i class="hole"></i>':`<i class="dk ${d.ln&&d.ln.includes(i)?'won':''} ${i===lm?'lm':''} ${c===lp?'pp':''}" ${c===lp?`data-k="p${d.nmv}_${i}"`:''} style="--c:${col(d,+v)};--r:${(i-c)/C+1}"></i>`}</button>`;}).join('')}</div>`;
+      return `<button class="cg ${nx.has(i)?'nx':''}" disabled>${v==='.'?'<i class="hole"></i>':`<i class="dk ${d.ln&&d.ln.includes(i)?'won':''} ${i===lm?'lm':''} ${c===lp?'pp':''}" ${c===lp?`data-k="p${d.nmv}_${i}"`:''} style="--c:${col(d,+v)};--r:${(i-c)/C+1}"></i>`}</button>`;}).join('')}</div>`;
     // the pull buttons sit under the columns whose bottom disc is yours
     if(d.vr&&ctx.my&&d.win==null){const me=String(d.turn),row=d.b.slice((R-1)*C);
       h+=`<div class="c4pull" style="grid-template-columns:repeat(${C},minmax(0,1fr));gap:${C>9?3:4}px">${[...row].map((v,c)=>v===me?`<button class="c4p" data-ga="pop" data-i="${c}" aria-label="اسحب" style="--c:${col(d,d.turn)}">⬇</button>`:'<i></i>').join('')}</div>`;}

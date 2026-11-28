@@ -153,10 +153,12 @@ GAMES.tanks={name:'معركة الدبابات',cat:'fight',lbc:'#4D5656',
 };
 
 /* ---------- dice wars ---------- */
-const DW_W=7,DW_H=8;
-function dwNb(i){const r=Math.floor(i/DW_W),c=i%DW_W,o=r%2?[[-1,0],[-1,1],[0,-1],[0,1],[1,0],[1,1]]:[[-1,-1],[-1,0],[0,-1],[0,1],[1,-1],[1,0]];
-  return o.map(([dr,dc])=>[r+dr,c+dc]).filter(([rr,cc])=>rr>=0&&rr<DW_H&&cc>=0&&cc<DW_W).map(([rr,cc])=>rr*DW_W+cc);}
-function dwLargest(own,s){const seen=new Set();let best=0;const ss=String(s);for(let i=0;i<own.length;i++){if(own[i]!==ss||seen.has(i))continue;let n=0;const st=[i];seen.add(i);while(st.length){const k=st.pop();n++;for(const b of dwNb(k))if(own[b]===ss&&!seen.has(b)){seen.add(b);st.push(b);}}best=Math.max(best,n);}return best;}
+// the map is 7 lands wide and 10 tall (approved proposal 2026-11-28: it was 7x8; the taller map fills the phone's height).
+// The neighbours come from the map's own size (N lands), so a game saved on the old 7x8 map still plays right
+const DW_W=7,DW_H=10;
+function dwNb(i,N){const H=N?Math.ceil(N/DW_W):DW_H,r=Math.floor(i/DW_W),c=i%DW_W,o=r%2?[[-1,0],[-1,1],[0,-1],[0,1],[1,0],[1,1]]:[[-1,-1],[-1,0],[0,-1],[0,1],[1,-1],[1,0]];
+  return o.map(([dr,dc])=>[r+dr,c+dc]).filter(([rr,cc])=>rr>=0&&rr<H&&cc>=0&&cc<DW_W).map(([rr,cc])=>rr*DW_W+cc);}
+function dwLargest(own,s){const seen=new Set();let best=0;const ss=String(s);for(let i=0;i<own.length;i++){if(own[i]!==ss||seen.has(i))continue;let n=0;const st=[i];seen.add(i);while(st.length){const k=st.pop();n++;for(const b of dwNb(k,own.length))if(own[b]===ss&&!seen.has(b)){seen.add(b);st.push(b);}}best=Math.max(best,n);}return best;}
 /* end of turn: one new die for every land in the biggest joined block, dropped at random on lands that are not full. Dice that find no
    room wait in the store (stk, up to 64) and come out with the next turn's new dice, as in the classic game */
 function dwEnd(d){const t=d.turn,ts=String(t);let dice=[...d.dice].map(Number);const stk=d.pl.map((_,k)=>(d.stk||[])[k]||0);const got=dwLargest(d.own,t);let add=got+stk[t];const mine=[...d.own].map((o,i)=>o===ts?i:-1).filter(i=>i>=0);
@@ -174,10 +176,10 @@ GAMES.dwars={name:'حرب الزهر',cat:'fight',lbc:'#1A5276',
   points:d=>d.pl.map((r,s)=>[...d.own].filter(o=>o===String(s)).length+'⬢'+((d.stk||[])[s]?` 📦${d.stk[s]}`:'')),
   onTimeout:d=>dwEnd(d),
   status:(d,ctx)=>(d.last&&d.last.msg?`<small>${d.last.msg}</small><br>`:'')+turnTxt(d,ctx),
-  render(d,ctx){const my=ctx.my,t=d.turn,ts=String(t);let sel=my?S.dwSel:null;if(sel!=null&&(d.own[sel]!==ts||+d.dice[sel]<2))sel=null;const targets=sel!=null?new Set(dwNb(sel).filter(b=>d.own[b]!=='.'&&d.own[b]!==ts&&!sameTeam(d,+d.own[b],t))):new Set();
-    const w=100/(DW_W+0.5),r=w/Math.sqrt(3),vh=(DW_H-1)*1.5*r+2*r;
+  render(d,ctx){const my=ctx.my,t=d.turn,ts=String(t);let sel=my?S.dwSel:null;if(sel!=null&&(d.own[sel]!==ts||+d.dice[sel]<2))sel=null;const targets=sel!=null?new Set(dwNb(sel,d.own.length).filter(b=>d.own[b]!=='.'&&d.own[b]!==ts&&!sameTeam(d,+d.own[b],t))):new Set();
+    const w=100/(DW_W+0.5),r=w/Math.sqrt(3),vh=(Math.ceil(d.own.length/DW_W)-1)*1.5*r+2*r;
     const hex=(cx,cy)=>[0,1,2,3,4,5].map(k=>{const a=Math.PI/180*(60*k-90);return (cx+r*0.97*Math.cos(a)).toFixed(2)+','+(cy+r*0.97*Math.sin(a)).toFixed(2);}).join(' ');
-    let s=`<svg viewBox="0 0 100 ${vh.toFixed(1)}" class="dwmap">`;
+    let s=`<div class="dwwrap" style="--dwr:${(100/vh).toFixed(4)}"><svg viewBox="0 0 100 ${vh.toFixed(1)}" class="dwmap">`;
     for(let i=0;i<d.own.length;i++){const o=d.own[i];if(o==='.')continue;const rr=Math.floor(i/DW_W),cc=i%DW_W;const cx=w/2+cc*w+(rr%2?w/2:0),cy=r+rr*1.5*r;const n=+d.dice[i];
       const mine=o===ts,can=my&&((mine&&n>1)||targets.has(i));const cls=`${sel===i?'sel':''} ${targets.has(i)?'tg':''} ${d.last&&(d.last.a===i||d.last.b===i)&&once('dw'+d.gid+d.sid+'_'+i)?'flash':''}`;
       s+=`<g class="hx ${cls}" ${can?`data-ga="cell" data-i="${i}"`:''}><polygon points="${hex(cx,cy)}" fill="${sel===i?COLS[d.pl[+o]]:LIGHT[d.pl[+o]]}" stroke="${COLS[d.pl[+o]]}" stroke-width="${sel===i||targets.has(i)?1.1:.5}"/>
@@ -185,7 +187,7 @@ GAMES.dwars={name:'حرب الزهر',cat:'fight',lbc:'#1A5276',
     // the new dice of the turn just ended: a small «+n» rises from each land that got some
     if(d.last&&d.last.rf&&pigNew('dwf'+d.gid+':'+d.sid)){for(const [i,k] of d.last.rf){const rr=Math.floor(i/DW_W),cc=i%DW_W;const cx=w/2+cc*w+(rr%2?w/2:0),cy=r+rr*1.5*r;
       s+=`<text class="dwplus" x="${cx.toFixed(2)}" y="${(cy-3.2).toFixed(2)}" text-anchor="middle" font-size="3.4" font-weight="900" data-k="f${d.sid}_${i}">+${k}</text>`;}}
-    s+='</svg>';
+    s+='</svg></div>';
     if(d.last&&d.last.ra){const L=d.last;const sa=L.ra.reduce((a,b)=>a+b,0),sb=L.rb.reduce((a,b)=>a+b,0);const fresh=once('dwr'+d.gid+d.sid);
       s+=`<div class="dwroll ${fresh?'shake':''}"><div class="${L.win?'w':''}" style="--c:${col(d,L.sa)}"><b>${nm(d,L.sa)}</b><span>${L.ra.map(x=>`<i class="dice ${fresh?'roll':''}">${diceSVG(x)}</i>`).join('')}</span><em>${sa}</em></div><strong>${L.win?'🏆':'🛡️'}</strong><div class="${L.win?'':'w'}" style="--c:${col(d,L.sb)}"><b>${nm(d,L.sb)}</b><span>${L.rb.map(x=>`<i class="dice ${fresh?'roll':''}">${diceSVG(x)}</i>`).join('')}</span><em>${sb}</em></div></div>`;}
     if(my)s+=`<div class="acts">${sel!=null?'<button class="btn navy" data-ga="unsel">إلغاء</button>':''}<button class="btn blue" data-ga="end">إنهاء الدور ⏭</button></div>`;
@@ -195,7 +197,7 @@ GAMES.dwars={name:'حرب الزهر',cat:'fight',lbc:'#1A5276',
     if(a==='end'){S.dwSel=null;act(dwEnd(d));return;}
     if(a!=='cell')return;
     if(d.own[i]===ts){S.dwSel=+d.dice[i]>1?(S.dwSel===i?null:i):null;render();return;}
-    const from=S.dwSel;if(from==null||!dwNb(from).includes(i)||d.own[i]==='.'||d.own[i]===ts||sameTeam(d,+d.own[i],t))return;
+    const from=S.dwSel;if(from==null||!dwNb(from,d.own.length).includes(i)||d.own[i]==='.'||d.own[i]===ts||sameTeam(d,+d.own[i],t))return;
     const na=+d.dice[from],nb=+d.dice[i];const ra=Array(na).fill(0).map(()=>1+rnd(6)),rb=Array(nb).fill(0).map(()=>1+rnd(6));const win=ra.reduce((x,y)=>x+y,0)>rb.reduce((x,y)=>x+y,0);
     const def=+d.own[i];let own=d.own,dice=d.dice;
     if(win){own=setAt(own,i,ts);dice=setAt(setAt(dice,i,String(na-1)),from,'1');}else dice=setAt(dice,from,'1');

@@ -774,16 +774,29 @@ HELP.g_notakto='العلامات (لعبة «نوتاكتو»): كم لوحة إ
 // red and blue sticks stand on a golden ground. The red side cuts one red stick a turn, the blue side one blue stick; every
 // stick no longer joined to the ground falls too. Whoever has no stick of its colour left to cut loses
 // the picture: nodes [x,y] (y 62 is the ground), sticks [a,b,colour 0 red / 1 blue]
+// The picture stands tall (approved proposal 2026-11-28): longer sticks, taller plants and more branches, so it fills the
+// play area instead of a wide strip. The ground stays at y 62 and the plants grow up past y 0; the picture's top (vt) is kept
+// in the state, and a picture saved before has none, so it is drawn as before (0 to 74)
+// The picture stands tall (approved proposal 2026-11-28): longer sticks, taller plants and more branches up top, so it fills the
+// play area instead of a wide strip. About as many sticks as before (so the fair-picture check and the hard bot still see the
+// whole game). The ground stays at y 62 and the plants grow up past y 0; the picture's top (vt) is kept in the state, and a
+// picture saved before has none, so it is drawn as before (0 to 74)
 function pngGen(){const N=[],E=[];const node=(x,y)=>{N.push([Math.round(x*10)/10,Math.round(y*10)/10]);return N.length-1;};const col=()=>rnd(2);
-  const kinds=pnShuf(['stalk','fork','stalk','tree','arch','stalk']).slice(0,4);let x=12;
-  for(const k of kinds){const w=k==='arch'?26:k==='fork'||k==='tree'?22:14;const cx=x+w/2;
-    if(k==='arch'){const g1=node(x+3,62),g2=node(x+w-3,62),a=node(x+4,46),b=node(x+w-4,46),t=node(cx,33);E.push([g1,a,col()],[a,t,col()],[t,b,col()],[b,g2,col()]);}
-    else{const g=node(cx,62);let p=g;const h=k==='stalk'?2+rnd(3):1+rnd(2);for(let j=0;j<h;j++){const q=node(cx+(j%2?2:-2)*(k==='stalk'?1:0),62-(j+1)*11);E.push([p,q,col()]);p=q;}
-      if(k!=='stalk'){const top=N[p];const L=node(top[0]-8,top[1]-10),R=node(top[0]+8,top[1]-10);E.push([p,L,col()],[p,R,col()]);
-        if(k==='tree'){const L2=node(top[0]-10,top[1]-21);E.push([L,L2,col()]);}}}
-    x+=w+6;}
+  const L=23;// one stick's rise
+  const up=(p,dx,dy)=>{const q=node(N[p][0]+dx,N[p][1]-(dy||L));E.push([p,q,col()]);return q;};
+  const kinds=pnShuf(['stalk','fork','tree','arch','stalk','fork']).slice(0,4);let x=8;
+  for(const k of kinds){const w=k==='arch'?24:k==='tree'?26:k==='fork'?22:12;const cx=x+w/2;
+    if(k==='arch'){const g1=node(x+3,62),g2=node(x+w-3,62),a=node(x+4,62-L),b=node(x+w-4,62-L),t=node(cx,62-2*L);
+      E.push([g1,a,col()],[a,t,col()],[t,b,col()],[b,g2,col()]);if(rnd(2))up(t,1.5);}
+    else if(k==='stalk'){let p=node(cx,62);for(let j=0,h=3+rnd(2);j<h;j++)p=up(p,j%2?2:-2);}
+    else{let p=node(cx,62);for(let j=0,h=1+rnd(2);j<h;j++)p=up(p,j%2?1.5:-1.5);
+      const sp=k==='tree'?9:7;const l=up(p,-sp,L*.85),r=up(p,sp,L*.85);
+      if(k==='tree'){up(l,-3.5,L*.8);up(r,rnd(2)?3:-2.5,L*.85);}
+      else if(rnd(2))up(rnd(2)?l:r,0,L*.8);}
+    x+=w+5;}
   // squeeze into the width
-  const mx=Math.max(...N.map(n=>n[0]))+10;N.forEach(n=>{n[0]=Math.round(n[0]*100/Math.max(100,mx)*10)/10;});return {N,E};}
+  const mx=Math.max(...N.map(n=>n[0]))+8;N.forEach(n=>{n[0]=Math.round(n[0]*100/Math.max(100,mx)*10)/10;});
+  return {N,E,vt:Math.floor(Math.min(...N.map(n=>n[1]))-7)};}
 const pngGround=(N,i)=>N[i][1]>=62;
 // alive mask (bit per stick) after cutting: only what still reaches the ground stays
 function pngKeep(N,E,m){const seen=new Set();const q=[];N.forEach((n,i)=>{if(pngGround(N,i)){seen.add(i);q.push(i);}});let keep=0;
@@ -811,11 +824,14 @@ GAMES.g_hacken={...PNTEAM,name:'الشبكة الذهبية',cat:'mind',lbc:'#B8
   // a fair picture: the side that opens loses with best play. A picture that leans to one colour gets one of that
   // colour's sticks painted over, and is looked at again
   init:()=>{let G=pngGen();
-    for(let t=0;t<40;t++){const all=(1<<G.E.length)-1,key=pngKey(G.E),bud={n:80000};let w0,w1;
+    // (mostly a stick near the top is painted over: it moves the balance a little, so the look-again settles instead of swinging;
+    // a picture that has not settled after 25 looks is drawn again; a slow phone stops looking after about half a second)
+    const t0=performance.now();for(let t=0;t<100&&performance.now()-t0<500;t++){if(t&&!(t%25))G=pngGen();const all=(1<<G.E.length)-1,key=pngKey(G.E),bud={n:80000};let w0,w1;
       try{w0=pngWin(G.N,G.E,all,0,bud,key);w1=pngWin(G.N,G.E,all,1,bud,key);}catch(x){if(x!==PNSTOP)throw x;G=pngGen();continue;}
       if(!w0&&!w1)break;const lean=w0?0:1;const ks=G.E.map((e,k)=>e[2]===lean?k:-1).filter(k=>k>=0);if(!ks.length){G=pngGen();continue;}
-      const k=pnRnd(ks);G={N:G.N,E:G.E.map((e,j)=>j===k?[e[0],e[1],1-lean]:e)};}
-    return {N:G.N,E:G.E,m:((1<<G.E.length)-1).toString(36),sd:0,tr:[0,0],lm:-1,fell:[],mvn:0,last:''};},
+      const hi=ks.map(k=>[Math.min(G.N[G.E[k][0]][1],G.N[G.E[k][1]][1]),k]).sort((x,y)=>x[0]-y[0]);
+      const k=Math.random()<.7?hi[rnd(Math.min(2,hi.length))][1]:pnRnd(ks);G={...G,E:G.E.map((e,j)=>j===k?[e[0],e[1],1-lean]:e)};}
+    return {N:G.N,E:G.E,vt:G.vt,m:((1<<G.E.length)-1).toString(36),sd:0,tr:[0,0],lm:-1,fell:[],mvn:0,last:''};},
   onTimeout(d){return pngDo(d,pngBot(d,1));},
   points:d=>{const m=parseInt(d.m,36);const n=[0,1].map(s=>d.E.filter((e,k)=>(m>>k&1)&&e[2]===s).length);return d.pl.map((_,s)=>`${s%2?'🔵':'🔴'} ${n[s%2]} عود`);},
   winText:d=>pnWinTxt(d,PNKN2,{none:'الخصم ما بقى له عود يقطعه'}),
@@ -828,7 +844,7 @@ GAMES.g_hacken={...PNTEAM,name:'الشبكة الذهبية',cat:'mind',lbc:'#B8
     N.forEach(([x,y],i)=>{if(used.has(i)&&y<62)g+=`<circle cx="${x}" cy="${y}" r="1.6" class="pngn"/>`;});
     if(d.lm>=0){const [a,b]=d.E[d.lm];const x=(N[a][0]+N[b][0])/2,y=(N[a][1]+N[b][1])/2;g+=`<path class="pngx" data-k="x${d.mvn}" d="M${x-2} ${y-2}l4 4M${x+2} ${y-2}l-4 4"/>`;}
     if(my)d.E.forEach(([a,b,c],k)=>{if((m>>k&1)&&c===s)g+=`<path class="pngh" data-ga="cut" data-i="${k}" d="M${P(a)}L${P(b)}"/>`;});
-    return `<div class="pngb ${my?'my':''}"><svg viewBox="0 0 100 74">${g}</svg></div>`;},
+    const vt=d.vt||0;return `<div class="pngb ${my?'my':''}" style="--pgr:${(100/(74-vt)).toFixed(4)}"><svg viewBox="0 ${vt} 100 ${74-vt}">${g}</svg></div>`;},
   click(a,i,d,ctx){if(!ctx.my||a!=='cut')return;if(pngMine(d,d.sd).includes(i))act(pngDo(d,i));},
   bot:(d,s,lv)=>pngDo(d,pngBot(d,lv)),
   botDelay:()=>500+rnd(400)};

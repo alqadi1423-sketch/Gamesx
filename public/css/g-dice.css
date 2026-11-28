@@ -451,9 +451,12 @@ button.cd.can:active{transform:translateY(1px) scale(.95)}
 #app.gframe>.board>svg.tanks{flex:1 0 auto;max-height:min(440px,100vw);background:#3E8ED0}
 #app.gframe>.board>svg.tanks~.aimc{margin-top:12px}
 #app.gframe>.board>svg.tanks~:last-child{margin-bottom:8px}
-/* dice wars: the map centred, the last fight and the end-turn button at the bottom */
-#app.gframe>.board>svg.dwmap{margin-top:auto;margin-bottom:auto}
-#app.gframe>.board>svg.dwmap~.acts{margin:12px auto 8px}
+/* dice wars: the map (7x10 since the approved proposal of 2026-11-28) takes the height the last fight and the end-turn button
+   leave, as big as its shape allows; --dwr is the map's width over its height, written by combat.js */
+.dwwrap{width:100%}
+#app.gframe>.board>.dwwrap{flex:1 1 0;min-height:0;align-self:stretch;display:flex;align-items:center;justify-content:center;container-type:size}
+#app.gframe>.board>.dwwrap>svg.dwmap{width:min(100cqw,calc((100cqh - 12px) * var(--dwr) + 12px));max-width:none;height:auto;margin:0}
+#app.gframe>.board>.dwwrap~.acts{margin:12px auto 8px}
 /* sword duel: the scene is the game, so it fills the play area; on the start card the picture takes what is left, so the
    card and last round's times always fit */
 #app.gframe>.board>button.duel{flex:1 1 0;min-height:240px;height:auto;max-height:560px;margin:0 auto 8px}
