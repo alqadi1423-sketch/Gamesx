@@ -269,9 +269,10 @@ button.pnxc:active{background:#E1E6F7}
 #app.gframe .pnz>.pnkl{width:100%}
 #app.gframe .pnkl .pnkp{height:max(min(96px,22vw),min(calc((100cqw - 24px) / var(--n) * 3.4),44cqh))}
 /* towers: the blocks get bigger when there is height for eight of them */
-#app.gframe .pnz>.pntw{--bh:clamp(24px,calc((100cqh - 200px) / 8 - 2px),36px);width:min(100%,460px)}
-#app.gframe .pntw .pntr{min-height:calc(8 * (var(--bh) + 2px) + 24px)}
-#app.gframe .pntw .pntb{width:calc(var(--bh) * 1.6);height:var(--bh)}
+#app.gframe .pnz>.pntw{--bh:clamp(12px,calc((100cqh - 200px) / var(--mx,8) - 2px),36px);width:min(100%,460px)}
+#app.gframe .pntw .pntr{min-height:calc(var(--mx,8) * (var(--bh) + 2px) + 24px)}
+#app.gframe .pntw .pntr{flex-wrap:nowrap;gap:6px}
+#app.gframe .pntw .pntb{width:min(calc(var(--bh) * 1.6),calc((min(100cqw,460px) - 16px - (var(--nt,4) - 1) * 6px) / var(--nt,4)));height:var(--bh)}
 /* notakto: one board grows to the room; two or three boards stand one above the other when the room is tall enough for that to make them bigger */
 #app.gframe .pnz>.pnxw{width:min(100cqw,100cqh - 90px,560px)}
 #app.gframe .pnz>.pnxw.k1{grid-template-columns:minmax(0,min(100cqw,100cqh - 70px,420px))}

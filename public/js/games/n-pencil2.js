@@ -613,7 +613,7 @@ GAMES.g_tower={...PNTEAM,name:'البرج',cat:'mind',lbc:'#8E5A2B',
   winText:d=>pnWinTxt(d,PNKN2,{last:'أخذ آخر قطعة'}),
   status:(d,ctx)=>pnStat(d,ctx,PNKN2,'',1),
   render(d,ctx){const my=ctx.my,P=pnSel(d);const sel=P&&P.i<d.t.length?P:null;
-    let h=`<div class="pntw"><div class="pntr">${d.t.map((n,i)=>{let blk='';for(let j=n-1;j>=0;j--){const top=n-j;const take=sel&&sel.i===i&&top<=sel.n;const can=my&&top<=3;
+    let h=`<div class="pntw" style="--mx:${Math.max(8,...d.t)};--nt:${d.t.length}"><div class="pntr">${d.t.map((n,i)=>{let blk='';for(let j=n-1;j>=0;j--){const top=n-j;const take=sel&&sel.i===i&&top<=sel.n;const can=my&&top<=3;
         blk+=`<${can?'button':'div'} class="pntb ${take?'up':''} ${can?'can':''}" style="--c:${PNTC[(i*2+j)%6]}"${can?` data-ga="b" data-i="${i*100+top}"`:''}></${can?'button':'div'}>`;}
       return `<div class="pntt ${d.lm&&d.lm.i===i&&!d.lm.a?'lm':''}" data-k="t${i}-${n}"><div class="pnts">${blk}</div><b>${n}</b></div>`;}).join('')}</div></div>`;
     if(my&&sel){const m=d.t[sel.i]-sel.n;h+=`<div class="pntc"><p class="pnnote">تاخذ ${sel.n} من البرج، ويبقى فيه ${m}</p><div class="row chact"><button class="btn pngo" data-ga="go" data-i="0">${m?'خذ بدون تقسيم':'خذها'}</button>${[...Array(Math.floor(m/2))].map((_,a)=>`<button class="btn" data-ga="go" data-i="${a+1}">قسّم ${a+1} و${m-a-1}</button>`).join('')}</div></div>`;}
