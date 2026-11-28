@@ -461,3 +461,37 @@
 #app.gframe>.board>.gm-c31{flex:1 1 0;min-height:0}
 #app.gframe .gm-c31>.cdial{margin:auto 0}
 #app.gframe .gm-c31>.csteps{margin-bottom:8px}
+
+/* ---------- zones (fixed screen): guess the word: the category and the hidden word in the middle, the letters and the solve row at the bottom ---------- */
+#app.gframe>.board>.gm-word{flex:1 1 0;min-height:0}
+#app.gframe .gm-word>*{flex:none}
+#app.gframe .gm-word>.wcat{margin-top:auto}
+#app.gframe .gm-word>.wordbox{margin-bottom:auto}
+#app.gframe .gm-word>.wordbox .wl{width:min(60px,calc((100% - (var(--n) - 1) * 5px) / var(--n)))}
+#app.gframe .gm-word>:last-child{margin-bottom:6px}
+
+/* ---------- zones (fixed screen): guess the number: the open window and the guesses in the middle, the number board at the bottom ---------- */
+#app.gframe>.board>.gm-num{flex:1 1 0;min-height:0}
+#app.gframe .gm-num>*{flex:none}
+#app.gframe .gm-num>.nrng{margin-top:auto}
+#app.gframe .gm-num>:has(+.ngrid){margin-bottom:auto}
+#app.gframe .gm-num>.segs.numv{order:9;margin:8px auto 0}
+#app.gframe .gm-num>:last-child{margin-bottom:6px}
+
+/* ---------- zones (fixed screen): matchsticks: the piles fill the play area and the sticks stand as tall as their pile ---------- */
+#app.gframe>.board>.gm-nim{flex:1 1 0;min-height:0}
+#app.gframe .gm-nim>.segs.nimv{order:9;margin:8px auto 4px}
+#app.gframe .gm-nim>.piles{flex:1 1 0;min-height:0;justify-content:center;margin-bottom:4px}
+#app.gframe .gm-nim .pilecard{flex:1 1 0;min-height:0;max-height:120px}
+#app.gframe .gm-nim .sticks{align-self:stretch;align-items:stretch;min-height:0}
+#app.gframe .gm-nim .match,#app.gframe .gm-nim .mg{height:auto;max-height:104px;align-self:flex-end;height:100%}
+
+/* ---------- zones (fixed screen): code breaker: the board in the middle with all its rows open, the colours and the buttons at the bottom ---------- */
+#app.gframe>.board>.gm-mm{flex:1 1 0;min-height:0}
+#app.gframe .gm-mm>*{flex:none}
+#app.gframe .gm-mm>.mmb{flex:0 1 auto;min-height:0;margin-top:auto;display:flex;flex-direction:column}
+#app.gframe .gm-mm .mmh{flex:0 1 auto;min-height:0;max-height:none}
+#app.gframe .gm-mm>.mmleg{margin-bottom:auto}
+#app.gframe .gm-mm .mmr{min-height:50px}
+#app.gframe .gm-mm .mmb .hole,#app.gframe .gm-mm .mmb .peg{width:34px;height:34px}
+#app.gframe .gm-mm>.acts{margin-bottom:6px}
