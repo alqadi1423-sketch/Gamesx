@@ -517,3 +517,44 @@ button.ustack:active{transform:translate(2px,2px)}
 #app.gframe .pigp>.row{justify-content:center;gap:40px}
 #app.gframe .pigp .tapd{width:132px;height:132px;border-radius:30px;padding:16px}
 #app.gframe>.board>.pigp~.acts{margin-bottom:8px}
+/* ---------- zones (fixed screen): memory, hi-lo, dominoes, bingo, hand/konkan, old maid, reversi, simon ---------- */
+/* memory: the grid is as wide as the column allows, so its cards take the card shape (taller) and the grid sits in the middle */
+#app.gframe>.board>.memg{margin:auto 0}
+#app.gframe>.board>.memg .cg.mm{aspect-ratio:5/7}
+/* hi-lo: the table takes the room and its two cards grow with it; the streak and the guesses at the bottom */
+#app.gframe>.board>.hilo{flex:1 1 0;transition:none;min-height:160px;margin:0 0 8px;container-type:size;--cwb:clamp(92px,min(34cqw,60cqh),132px)}
+#app.gframe>.board>.hilo .hl-next .card.card.card.big{--cwb:clamp(70px,min(25cqw,46cqh),100px)}
+#app.gframe>.board>.hilo .hl-prev{--cw:clamp(34px,12cqw,46px)}
+/* dominoes: the table takes the room and the laid tiles grow with it (smaller again once the chain is long); your tiles at the bottom */
+#app.gframe>.board>.table:has(~.dhand){flex:1 1 0;min-height:150px;transition:none;margin:0 0 4px;container-type:size;overflow:clip}
+#app.gframe>.board>.table:has(~.dhand) .chain .dsv{width:clamp(56px,20cqw,72px);height:auto}
+#app.gframe>.board>.table:has(~.dhand) .chain .dbl .dsv{width:auto;height:clamp(54px,19cqw,70px)}
+#app.gframe>.board>.table:has(~.dhand) .chain:has(>:nth-child(13)) .dsv{width:56px}
+#app.gframe>.board>.table:has(~.dhand) .chain:has(>:nth-child(13)) .dbl .dsv{width:auto;height:54px}
+#app.gframe>.board>.dhand{margin:0 0 6px}
+/* bingo: the card is as wide as the column allows, so it sits in the middle and the button at the bottom */
+#app.gframe>.board>.bingo{margin:auto}
+#app.gframe>.board>.bingo~.acts{margin-top:0}
+/* hand and konkan: the felt (stock, discard, melds) takes the room; your hand and its buttons at the bottom */
+#app.gframe>.board>.htable{flex:1 0 auto;transition:none;display:flex;flex-direction:column;justify-content:center;--cw:60px}
+#app.gframe>.board>.hhand:not(.r2){--cw:56px}
+#app.gframe>.board>.hhand~.hact{margin-bottom:6px}
+/* old maid: the table with the cards to draw from takes the room; your hand and the buttons at the bottom */
+#app.gframe>.board>.omt:not(.omarr){flex:1 1 0;min-height:150px;transition:none;display:flex;flex-direction:column;justify-content:center;container-type:size}
+#app.gframe>.board>.omt.omarr{margin:auto 0}
+#app.gframe>.board>.omt>.omfrom{--cw:clamp(46px,min(16cqw,36cqh),64px)}
+#app.gframe>.board>.omhand{--cw:58px;min-height:96px}
+/* reversi and simon: the board is as wide as the column allows, so it sits in the middle */
+#app.gframe>.board>.revb{margin:auto 0}
+#app.gframe>.board>.simon{margin:auto}
+/* baloot: the oval takes the room and the trick cards grow with it; your hand at the bottom, the bids and calls under it.
+   The round's result: the oval shrinks to its seats and the panel's rows scroll inside it, its button in sight */
+#app.gframe>.board>.blt:not(.c2-root){flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+#app.gframe>.board>.blt:not(.c2-root)>*{flex:none}
+#app.gframe>.board>.blt:not(.c2-root)>.btable{flex:1 1 0;min-height:190px;transition:none;height:auto;margin:0 0 6px;container-type:size;border-radius:50%/44%;--cw:clamp(46px,min(16cqw,19cqh),62px);--cwb:clamp(66px,min(22cqw,30cqh),88px)}
+#app.gframe>.board>.blt:not(.c2-root)>.bhand{order:1;--cw:58px;margin:auto 0 4px}
+#app.gframe>.board>.blt:not(.c2-root)>.bhand~*,#app.gframe>.board>.blt:not(.c2-root)>.bopts,#app.gframe>.board>.blt:not(.c2-root)>.lbl{order:2}
+#app.gframe>.board>.blt:not(.c2-root)>.bopts{margin:2px 0 6px}
+#app.gframe>.board>.blt:not(.c2-root):has(>.bsum)>.btable{min-height:150px}
+#app.gframe>.board>.blt:not(.c2-root)>.bsum{flex:0 1 auto;min-height:0;overflow-y:auto;margin:6px auto 4px}
+#app.gframe>.board>.blt:not(.c2-root)>.bsum>button:last-child{position:sticky;bottom:0;z-index:1}

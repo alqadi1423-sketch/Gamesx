@@ -509,3 +509,24 @@
 #app.gframe .gm-mm .mmr{min-height:50px}
 #app.gframe .gm-mm .mmb .hole,#app.gframe .gm-mm .mmb .peg{width:34px;height:34px}
 #app.gframe .gm-mm>.acts{margin-bottom:6px}
+/* ---------- zones (fixed screen): war, go fish, 99, lowest unique: the table in the middle, your cards or numbers at the bottom ---------- */
+#app.gframe>.board>.gm-war,#app.gframe>.board>.gm-fish,#app.gframe>.board>.gm-n99,#app.gframe>.board>.gm-lowu{flex:1 1 0;min-height:0}
+#app.gframe .gm-war>.wtab{flex:1 0 auto;transition:none}
+/* go fish: the seats to ask and the pond keep their size, centred; the hand at the bottom */
+#app.gframe .gm-fish>.lbl{margin-top:auto}
+#app.gframe .gm-fish>.ftab{margin:0 0 auto}
+#app.gframe .gm-fish>.ftab:first-child{margin-top:auto}
+/* 99: the table takes the room and the count's dial grows with it (its number keeps its size) */
+#app.gframe .gm-n99>.n9tab{flex:1 1 0;min-height:190px;transition:none;container-type:size}
+#app.gframe .gm-n99 .n9m{width:clamp(148px,min(60cqw,80cqh),210px);height:clamp(148px,min(60cqw,80cqh),210px)}
+#app.gframe .gm-war>.whand{order:1;margin-bottom:6px}
+#app.gframe .gm-fish>.fhand{--cw:58px;margin-bottom:6px}
+#app.gframe .gm-n99>.n9hand{margin-bottom:6px}
+/* lowest unique: little to show, so the prize sits in the middle and the numbers at the bottom */
+#app.gframe .gm-lowu>.lhead{margin:auto 0 0}
+#app.gframe .gm-lowu>.lgrid{margin:auto 0 6px}
+/* war with many players: the others' cards in two columns, the last round's picks smaller, so all fits one screen */
+#app.gframe .gm-war>.wfoes:has(>:nth-child(5)){display:grid;grid-template-columns:1fr 1fr}
+#app.gframe .gm-war>.wlast:has(>:nth-child(7)){gap:4px;flex-wrap:nowrap}
+#app.gframe .gm-war>.wlast:has(>:nth-child(7))>.wl1{flex:0 1 36px;max-width:36px}
+#app.gframe .gm-war>.wlast:has(>:nth-child(7)) .wl1 b{width:34px;height:46px;font-size:20px}
