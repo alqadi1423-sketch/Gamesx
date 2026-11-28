@@ -20,11 +20,18 @@ const pnFresh=d=>!d.mvn&&d.win==null;
 const PNTEAM={teams:'native',teamsOk:z=>z.length===2&&Math.abs(z[0]-z[1])<=1,onSkip:tmSkip,
   start:d=>{const s0=(d.st||0)%2;return {...d,sd:s0,s0,turn:tmNow(d,s0)};}};
 const pnChip=(s,names)=>`<span class="pnchip c${s}">${names[s]}</span>`;
-function pnStat(d,ctx,names,tail){let s=d.last?`<small>${d.last}</small><br>`:'';const me=!ctx.local&&d.turn===ctx.v;
-  s+=`${me?'<b class="yt">دورك</b>':`دور ${pnTm(d,d.sd)}`} ${pnChip(d.sd,names)}`;return s+(tail?' '+tail:'');}
+// a side word that is the player's own name («الأحمر» playing الأحمر) says nothing new: the strip already colours him
+const pnWord=n=>String(n).replace(/^[^\u0600-\u06FF]+/,'');
+const pnSame=(d,s,n)=>d.pl[s]!=null&&pnameText(d.pl[s])===pnWord(n);
+// noSide: the sides are only labels (who moved does not change the board), so no side chip at all
+function pnStat(d,ctx,names,tail,noSide){let s=d.last?`<small>${d.last}</small><br>`:'';const me=!ctx.local&&d.turn===ctx.v;
+  const chip=noSide||pnSame(d,d.turn,names[d.sd])?'':' '+pnChip(d.sd,names);
+  s+=`${me?'<b class="yt">دورك</b>':`دور ${pnTm(d,d.sd)}`}${chip}`;return s+(tail?' '+tail:'');}
 function pnWinTxt(d,names,why){if(d.win==='d')return (why&&why.d)||'تعادل';const sd=d.win%2;
   return `فاز ${names[sd]}${d.end==='resign'?' بالاستسلام':d.end==='left'?'، الخصم طلع':why&&why[d.end]?'، '+why[d.end]:''}`;}
-const pnPts=names=>d=>d.pl.map((_,s)=>names[s%2]);
+// the side in the strip only where it is news: not on a player whose name is the side, and with three or more players
+// only its mark (the word pushed the names out of the strip)
+const pnPts=names=>d=>{const a=d.pl.map((_,s)=>{const n=names[s%2],w=pnWord(n);return pnSame(d,s,n)?'':d.pl.length>2&&w!==n?n.slice(0,n.length-w.length).trim():n;});return a.some(x=>x)?a:null;};
 // the option row shown before the first move (sizes, number of boards ...)
 const pnOpts=(d,ctx,ga,list,cur)=>pnFresh(d)&&!ctx.bot?`<div class="segs pnopt">${list.map(([v,t])=>`<button class="seg ${v===cur?'on':''}" data-ga="${ga}" data-i="${v}" ${ctx.my?'':'disabled'}>${t}</button>`).join('')}</div>`:'';
 
@@ -89,7 +96,7 @@ GAMES.g_sim={...PNTEAM,name:'المثلثات',cat:'mind',lbc:'#B23A48',
     const tri=d.tri?`<path class="pnstri s${d.win==null?0:1-d.win%2}" d="M${d.tri.map(k=>PNSXY[k].map(v=>v.toFixed(1)).join(' ')).join('L')}Z"/>`:'';
     const dots=PNSXY.map(([x,y],k)=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.2" class="pnsd ${d.tri&&d.tri.includes(k)?'tr':''}"/>`).join('');
     return `<div class="pnsim ${my?'my':''} t${d.sd}"><svg viewBox="0 0 100 100">${tri}${ln}${dots}${hit}</svg></div>
-      <div class="pnleg"><span>${pnChip(0,PNSN)} ${pnTm(d,0)}</span><span>${pnChip(1,PNSN)} ${pnTm(d,1)}</span></div>${d.win==null?`<p class="pnnote">${(n=>n?`${PNSN[d.sd]}: باقي ${n} خط بدون خطر`:`${PNSN[d.sd]}: كل الخطوط الباقية تسكّر مثلث!`)(pnsSafe(d.b,c))}</p>`:''}`;},
+      ${d.win==null?`<p class="pnnote">${(n=>n?`${PNSN[d.sd]}: باقي ${n} خط بدون خطر`:`${PNSN[d.sd]}: كل الخطوط الباقية تسكّر مثلث!`)(pnsSafe(d.b,c))}</p>`:''}`;},
   click(a,i,d,ctx){if(!ctx.my||a!=='e'||!(i>=0&&i<15)||d.b[i]!=='.')return;
     if(pnsTri(d.b,i,String(d.sd))&&pnsSafe(d.b,String(d.sd))){const P=pnSel(d);if(!P||P.e!==i){toast('هذا الخط يسكّر مثلث بلونك! اضغطه مرة ثانية إذا متأكد');pnPick(d,{e:i});return;}}
     S.pn=null;act(pnsDo(d,i));},
@@ -168,13 +175,13 @@ GAMES.g_kayles={...PNTEAM,name:'القناني',cat:'mind',lbc:'#7C4A9E',
   onTimeout(d){return pnkDo(d,pnRnd(pnkMoves(d.p)));},
   points:pnPts(['🔴 الأحمر','🔵 الأزرق']),
   winText:d=>pnWinTxt(d,PNKN2,{last:'طرح آخر قنينة'}),
-  status:(d,ctx)=>pnStat(d,ctx,PNKN2),
+  status:(d,ctx)=>pnStat(d,ctx,PNKN2,'',1),
   render(d,ctx){const my=ctx.my,P=pnSel(d),N=d.p.length;const lm=new Set(d.lm||[]);let h=pnOpts(d,ctx,'n',[[9,'9 قناني'],[13,'13'],[17,'17']],N);
     const to=P?[P.i-1,P.i+1].filter(j=>d.p[j]==='1'):[];
     h+=`<div class="pnkl ${my?'my':''}" style="--n:${N}"><div class="pnkr">`;
     for(let i=0;i<N;i++){const up=d.p[i]==='1',tap=my&&up;
       h+=`<${tap?'button':'div'} class="pnkp ${up?'up':'dn'} ${lm.has(i)?'lm':''} ${P&&P.i===i?'sel':''} ${to.includes(i)?'to':''}"${tap?` data-ga="p" data-i="${i}"`:''}><i${!up&&lm.has(i)?` data-k="f${d.mvn}"`:''}></i></${tap?'button':'div'}>`;}
-    h+='</div></div>';if(d.win==null&&!(my&&P))h+=`<p class="pnnote">باقي ${[...d.p].filter(x=>x==='1').length} قنينة واقفة • اطرح وحدة أو ثنتين جنب بعض</p>`;
+    h+='</div></div>';
     if(my&&P)h+=`<div class="row chact"><button class="btn" data-ga="one">اطرح هذي بس</button>${to.length?'<small class="pnhint">أو اضغط القنينة اللي جنبها تطرح ثنتين</small>':''}</div>`;
     return h;},
   click(a,i,d,ctx){if(!ctx.my)return;
@@ -247,7 +254,6 @@ GAMES.g_cycles={name:'الدراجات',cat:'board',lbc:'#1D2B4F',
   init:n=>{const z=PNCZ[n]||19,st=pncStarts(n,z);return {z,hd:st.map(x=>x.i),dr:st.map(x=>x.dir),pth:st.map(x=>[x.i]),add:Array(n).fill(0),cr:[],rd:0,res:''};},
   privOk:(d,r,o,p)=>p.pick==null||p.pick===NOPICK||pncOk(p.pick),
   viewer:d=>simulViewer(d),coverMsg:d=>d.res||'',
-  points:d=>d.pl.map((_,s)=>d.out[s]==='1'?'💥':`${d.pth[s].length} 🛞`),
   status:(d,ctx)=>simulStatus(d,ctx,`<small>${d.res?d.res+' • ':''}جولة ${d.rd+1}</small><br>`,true),
   winText:d=>d.win==='d'?'تعادل: كل الباقين اصطدموا بنفس اللحظة':'',
   winExtra:d=>d.res,
@@ -420,7 +426,7 @@ GAMES.g_kings={name:'سباق الملوك',cat:'board',lbc:'#A8541E',
     const to=my&&mode===0?new Set(pnrSteps(d,t)):new Set();const lm=new Set(d.lm||[]);const at={};d.kg.forEach((k,s)=>{if(d.out[s]!=='1')at[k]=s;});
     let anc=new Set();if(my&&mode&&can)for(let i=0;i<z*z;i++)if(pnrBarOk(d,i,mode-1))anc.add(i);
     const ghost=P&&P.g!=null?[P.g,P.g+(mode===2?z:1)]:[];
-    let h='';if(my)h+=`<div class="segs pnrm">${PNRM.map((x,k)=>`<button class="seg ${k===mode?'on':''}" data-ga="mode" data-i="${k}" ${k&&!can?'disabled':''}>${x}${k?` <small>${d.wl[t]}</small>`:''}</button>`).join('')}</div>`;
+    let h='';if(my)h+=`<div class="segs pnrm">${PNRM.map((x,k)=>`<button class="seg ${k===mode?'on':''}" data-ga="mode" data-i="${k}" ${k&&!can?'disabled':''}>${x}</button>`).join('')}</div>`;
     // the goal sides: a strip in the colour of every king that runs to it
     const goals=[[],[],[],[]];d.pl.forEach((_,s)=>{if(d.out[s]!=='1')goals[[1,0,3,2][s%4]].push(col(d,s));});
     const strip=(k,cls)=>`<div class="pnrg ${cls}">${goals[k].map(c=>`<i style="background:${c}"></i>`).join('')}</div>`;
@@ -430,7 +436,7 @@ GAMES.g_kings={name:'سباق الملوك',cat:'board',lbc:'#A8541E',
     h+='</div>';d.br.forEach(([i,o,s],k)=>{const r=i/z|0,c=i%z;h+=`<i class="pnrs ${k===d.br.length-1&&d.lm&&d.lm[0]===i?'nw':''}" data-k="s${k}" style="left:${(c/z*100).toFixed(3)}%;top:${(r/z*100).toFixed(3)}%;width:${((o?1:2)/z*100).toFixed(3)}%;height:${((o?2:1)/z*100).toFixed(3)}%;--c:${col(d,s)}"></i>`;});
     h+='</div></div>';
     h+=`<div class="pnleg pnrl">${d.pl.map((_,s)=>d.out[s]==='1'?'':`<span style="--c:${col(d,s)}"><i></i>${nm(d,s)} ${d.wl[s]}</span>`).join('')}</div>`;
-    if(my&&mode)h+=`<p class="pnnote">${P&&P.g!=null?'اضغط الحاجز مرة ثانية تثبّته':'اختار مكان الحاجز (ما يصير يسكّر طريق أحد)'} • باقي لك ${d.wl[t]}</p>`;
+    if(my&&mode)h+=`<p class="pnnote">${P&&P.g!=null?'اضغط الحاجز مرة ثانية تثبّته':'اختار مكان الحاجز (ما يصير يسكّر طريق أحد)'}</p>`;
     return h;},
   after(d){const L=d.lm;if(!L||d.b[L[1]]!=='.')return;const k='nr'+d.gid+':'+d.mvn;if(S.pnFx===k)return;S.pnFx=k;const q=x=>app.querySelector(`.pnrgd>:nth-child(${x+1})`);const el=q(L[1]),f=q(L[0]);if(el&&f)bdFly(el.querySelector('.pnrk'),[f],260);},
   click(a,i,d,ctx){if(!ctx.my)return;const P=pnSel(d),t=d.turn;
@@ -605,13 +611,12 @@ GAMES.g_tower={...PNTEAM,name:'البرج',cat:'mind',lbc:'#8E5A2B',
   onTimeout(d){return pntDo(d,pntBot(d,1));},
   points:pnPts(['🔴 الأحمر','🔵 الأزرق']),
   winText:d=>pnWinTxt(d,PNKN2,{last:'أخذ آخر قطعة'}),
-  status:(d,ctx)=>pnStat(d,ctx,PNKN2),
+  status:(d,ctx)=>pnStat(d,ctx,PNKN2,'',1),
   render(d,ctx){const my=ctx.my,P=pnSel(d);const sel=P&&P.i<d.t.length?P:null;
     let h=`<div class="pntw"><div class="pntr">${d.t.map((n,i)=>{let blk='';for(let j=n-1;j>=0;j--){const top=n-j;const take=sel&&sel.i===i&&top<=sel.n;const can=my&&top<=3;
         blk+=`<${can?'button':'div'} class="pntb ${take?'up':''} ${can?'can':''}" style="--c:${PNTC[(i*2+j)%6]}"${can?` data-ga="b" data-i="${i*100+top}"`:''}></${can?'button':'div'}>`;}
       return `<div class="pntt ${d.lm&&d.lm.i===i&&!d.lm.a?'lm':''}" data-k="t${i}-${n}"><div class="pnts">${blk}</div><b>${n}</b></div>`;}).join('')}</div></div>`;
     if(my&&sel){const m=d.t[sel.i]-sel.n;h+=`<div class="pntc"><p class="pnnote">تاخذ ${sel.n} من البرج، ويبقى فيه ${m}</p><div class="row chact"><button class="btn pngo" data-ga="go" data-i="0">${m?'خذ بدون تقسيم':'خذها'}</button>${[...Array(Math.floor(m/2))].map((_,a)=>`<button class="btn" data-ga="go" data-i="${a+1}">قسّم ${a+1} و${m-a-1}</button>`).join('')}</div></div>`;}
-    else if(d.win==null)h+=`<p class="pnnote">${d.t.reduce((a,b)=>a+b,0)} قطعة في ${d.t.length} ${d.t.length>2?'أبراج':'برج'} • خذ من 1 إلى 3 من فوق</p>`;
     return h;},
   click(a,i,d,ctx){if(!ctx.my)return;
     if(a==='b'){const ti=Math.floor(i/100),k=i%100;if(!(ti>=0&&ti<d.t.length)||k<1||k>3||k>d.t[ti])return;const P=pnSel(d);pnPick(d,P&&P.i===ti&&P.n===k?null:{i:ti,n:k});return;}
@@ -663,7 +668,6 @@ GAMES.g_lines={...PNTEAM,name:'الخطوط',cat:'mind',lbc:'#2E7D6B',
     let pts='';for(let i=0;i<T.N;i++){const [x,y]=xy(i),lf=3-g[i];const tap=my&&(P?to.has(i)||i===P.a:can.has(i));
       pts+=`<${tap?'button':'div'} class="pnld l${lf} ${P&&P.a===i?'sel':''} ${to.has(i)?'to':''}" style="left:${(x/W*100).toFixed(2)}%;top:${(y/H*100).toFixed(2)}%"${tap?` data-ga="d" data-i="${i}"`:''}>${lf}</${tap?'button':'div'}>`;}
     h+=`<div class="pnlb ${my?'my':''}" style="aspect-ratio:${W}/${H}">${sv}${pts}</div>`;
-    if(d.win==null)h+=`<p class="pnnote">الرقم على كل نقطة = كم خط باقي لها • باقي ${pnlMoves(d.e,T).length} خط ممكن</p>`;
     return h;},
   click(a,i,d,ctx){if(!ctx.my)return;
     if(a==='sz'){if(!pnFresh(d)||!PNLS[i])return;PNLZ=i;const [R,C]=PNLS[i];act({...d,R,C,e:'.'.repeat(pnlTab(R,C).E.length)});return;}
@@ -699,7 +703,7 @@ GAMES.g_chomp={...PNTEAM,name:'صندوق الألوان',cat:'mind',lbc:'#B5462
   onTimeout(d){const [c,r]=pnhBot(d,1);return pnhDo(d,c,r);},
   points:pnPts(['🔴 الأحمر','🔵 الأزرق']),
   winText:d=>pnWinTxt(d,PNKN2,{chili:'الخصم أكل الحبة الحارّة'}),
-  status:(d,ctx)=>pnStat(d,ctx,PNKN2),
+  status:(d,ctx)=>pnStat(d,ctx,PNKN2,'',1),
   render(d,ctx){const R=d.R,C=d.C,my=ctx.my,P=pnSel(d);const ate=d.ate||d.h;let h=pnOpts(d,ctx,'sz',PNHS.map(([r,c],k)=>[k,`${r}×${c}`]),PNHS.findIndex(([r,c])=>r===R&&c===C));
     h+=`<div class="pnhb ${my?'my':''}"><div class="pnhg" style="grid-template-columns:repeat(${C},minmax(0,1fr))">`;
     for(let r=R-1;r>=0;r--)for(let c=0;c<C;c++){const here=r<d.h[c],was=r<ate[c];const chili=!c&&!r;const pre=P&&here&&c>=P.c&&r>=P.r;
@@ -707,7 +711,6 @@ GAMES.g_chomp={...PNTEAM,name:'صندوق الألوان',cat:'mind',lbc:'#B5462
       h+=`<${my?'button':'div'} class="pnhc ${pre?'pre':''} ${P&&P.c===c&&P.r===r?'sel':''}"${my?` data-ga="e" data-i="${c*10+r}"`:''}>${chili?'<i class="pnhs chili">🌶️</i>':`<i class="pnhs" style="--k:${PNHC[(r*3+c)%7]}"></i>`}</${my?'button':'div'}>`;}
     h+='</div></div>';
     if(my&&P)h+=`<p class="pnnote">${!P.c&&!P.r?'هذي الحبة الحارّة! إذا أكلتها تخسر. اضغطها مرة ثانية إذا متأكد':'اضغط نفس الحبة مرة ثانية تاكلها هي وكل اللي فوقها ويمينها'}</p>`;
-    else if(d.win==null)h+=`<p class="pnnote">باقي ${d.h.reduce((a,x)=>a+x,0)} حبة • لا تاكل الحبة الحارّة 🌶️</p>`;
     return h;},
   click(a,i,d,ctx){if(!ctx.my)return;
     if(a==='sz'){if(!pnFresh(d)||!PNHS[i])return;PNHZ=i;const [R,C]=PNHS[i];act({...d,R,C,h:Array(C).fill(R)});return;}
@@ -751,7 +754,7 @@ GAMES.g_notakto={...PNTEAM,name:'العلامات',cat:'mind',lbc:'#3D4E8C',
   onTimeout(d){return pnxDo(d,pnxBot(d,1));},
   points:pnPts(['🔴 الأحمر','🔵 الأزرق']),
   winText:d=>pnWinTxt(d,PNKN2,{lastboard:'الخصم قفّل آخر لوحة'}),
-  status:(d,ctx)=>pnStat(d,ctx,PNKN2),
+  status:(d,ctx)=>pnStat(d,ctx,PNKN2,'',1),
   render(d,ctx){const K=d.K,my=ctx.my;let h=pnOpts(d,ctx,'k',[[1,'لوحة'],[2,'لوحتين'],[3,'3 لوحات'],[4,'4 لوحات']],K);
     const left=[...Array(K)].filter((_,k)=>!pnxDead(d.b,k)).length;
     h+=`<div class="pnxw k${K}">`;for(let k=0;k<K;k++){const L=pnxLine(pnxMask(d.b,k));
@@ -759,7 +762,7 @@ GAMES.g_notakto={...PNTEAM,name:'العلامات',cat:'mind',lbc:'#3D4E8C',
         h+=`<${tap?'button':'div'} class="pnxc ${q===d.lm?'lm':''}"${tap?` data-ga="x" data-i="${q}"`:''}>${v!=='.'?`<i class="pnxx s${v}"></i>`:''}</${tap?'button':'div'}>`;}
       if(L){const a=L[0],z=L[2];h+=`<svg class="pnxln" viewBox="0 0 3 3" data-k="ln${k}"><path d="M${a%3+.5} ${(a/3|0)+.5}L${z%3+.5} ${(z/3|0)+.5}"/></svg>`;}
       h+='</div>';}
-    h+='</div>';if(d.win==null)h+=`<p class="pnnote">${left===1?'آخر لوحة! اللي يقفّلها يخسر':`باقي ${left} لوحات مفتوحة • اللي يقفّل آخر لوحة يخسر`}</p>`;return h;},
+    h+='</div>';if(d.win==null&&left===1)h+=`<p class="pnnote">آخر لوحة! اللي يقفّلها يخسر</p>`;return h;},
   click(a,i,d,ctx){if(!ctx.my)return;
     if(a==='k'){if(!pnFresh(d)||![1,2,3,4].includes(i))return;PNXK=i;act({...d,K:i,b:'.'.repeat(9*i)});return;}
     if(a!=='x'||d.b[i]!=='.'||pnxDead(d.b,i/9|0))return;act(pnxDo(d,i));},
@@ -825,7 +828,7 @@ GAMES.g_hacken={...PNTEAM,name:'الشبكة الذهبية',cat:'mind',lbc:'#B8
     N.forEach(([x,y],i)=>{if(used.has(i)&&y<62)g+=`<circle cx="${x}" cy="${y}" r="1.6" class="pngn"/>`;});
     if(d.lm>=0){const [a,b]=d.E[d.lm];const x=(N[a][0]+N[b][0])/2,y=(N[a][1]+N[b][1])/2;g+=`<path class="pngx" data-k="x${d.mvn}" d="M${x-2} ${y-2}l4 4M${x+2} ${y-2}l-4 4"/>`;}
     if(my)d.E.forEach(([a,b,c],k)=>{if((m>>k&1)&&c===s)g+=`<path class="pngh" data-ga="cut" data-i="${k}" d="M${P(a)}L${P(b)}"/>`;});
-    return `<div class="pngb ${my?'my':''}"><svg viewBox="0 0 100 74">${g}</svg></div><div class="pnleg"><span>${pnChip(0,PNKN2)} يقطع الأحمر</span><span>${pnChip(1,PNKN2)} يقطع الأزرق</span></div>`;},
+    return `<div class="pngb ${my?'my':''}"><svg viewBox="0 0 100 74">${g}</svg></div>`;},
   click(a,i,d,ctx){if(!ctx.my||a!=='cut')return;if(pngMine(d,d.sd).includes(i))act(pngDo(d,i));},
   bot:(d,s,lv)=>pngDo(d,pngBot(d,lv)),
   botDelay:()=>500+rnd(400)};

@@ -338,7 +338,8 @@ GAMES.b_halma={teams:'none',name:'القفز',cat:'board',lbc:'#3F7FBF',
   points:d=>d.pl.map((_,s)=>{const k=s%d.K;return `🎯 ${b2hmIn(d.b,k,b2hmGoal(d,k))}/10`;}),
   winText(d){const k=d.win%d.K;return `فاز ${b2hmName(d,k)}${d.end==='goal'?': وصّل كل كراته':d.end==='long'?': طالت اللعبة وعنده أكثر كرات واصلة':d.end==='left'?'، الباقين طلعوا':''}`;},
   status(d,ctx){let s=d.last?`<small>${d.last}</small><br>`:'';const me=!ctx.local&&d.turn===ctx.v;
-    return s+`${me?'<b class="yt">دورك</b>':`دور ${b2hmName(d,d.sd)}`} <i class="b2hmc" style="--c:${b2hmCol(d,d.sd)}"></i> • وصّل كراتك للرأس المقابل`;},
+    // the camp's colour dot only when players share camps (the strip colours the player, not the camp); the goal is the rule
+    return s+`${me?'<b class="yt">دورك</b>':`دور ${b2hmName(d,d.sd)}`}${d.K<d.pl.length?` <i class="b2hmc" style="--c:${b2hmCol(d,d.sd)}"></i>`:''}`;},
   render(d,ctx){const my=ctx.my,k=d.sd,goal=b2hmGoal(d,k),P=b2Sel(d),c=String(k);let to=new Map(),mv=new Set();
     if(my){for(let i=0;i<121;i++)if(d.b[i]===c&&b2hmDests(d.b,i,k,goal).size)mv.add(i);if(P)to=b2hmDests(d.b,P.f,k,goal);}
     const L=d.lm||[];const pts=B2HMXY.map(([x,y],i)=>{const v=d.b[i];const tap=my&&(mv.has(i)||to.has(i));
@@ -456,7 +457,7 @@ GAMES.b_mahbusa={...B2TEAM,name:'المحبوسة',cat:'board',lbc:'#7A2B26',
   status(d,ctx){let s=d.last?`<small>${d.last}</small><br>`:'';const me=!ctx.local&&d.turn===ctx.v;const who=me?'<b class="yt">دورك</b>':`دور ${b2Tm(d,d.sd)}`;
     const side=`<span class="chside ${d.sd?'mbr':''}">${d.sd?'الأحمر':'الأبيض'}</span>`;
     if(d.ph==='open')return s+`${who} ${side}: ارمِ زهرة وحدة، الأعلى يبدأ`;if(d.ph==='roll')return s+`${who} ${side}: ارمِ الزهر`;
-    const pinned=d.pin.filter(x=>x===d.sd).length;return s+`${who} ${side}: باقي ${d.mv.join(' و')}${pinned?` • عندك ${pinned} محبوس`:''}`;},
+    const pinned=d.pin.filter(x=>x===d.sd).length;return s+`${who} ${side}${pinned?`: عندك ${pinned} محبوس`:''}`;},
   render(d,ctx){const s=d.sd,my=ctx.my,flip=b2Flip(d,ctx),al=d.ph==='move'&&my?b2mbAllowed(b2mbT(d),s,d.mv):[];const P=b2Sel(d),sel=P?P.f:null;
     const dests=new Set(al.filter(m=>m.from===sel).map(m=>m.to)),srcs=new Set(al.map(m=>m.from));
     let h=b2mbBoard(d,flip,srcs,sel,dests,my)+'<div class="tvbar">';

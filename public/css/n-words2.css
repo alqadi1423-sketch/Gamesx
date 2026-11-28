@@ -181,3 +181,12 @@ html.lite .w2-root *{animation:none!important;transition:none!important}
 .w2pl{word-spacing:3px;color:var(--ink)}
 .w2kok{width:100%;min-height:46px;margin-top:2px;background:var(--ok);box-shadow:0 3px 0 #2C7149}
 .w2kok.soft{background:var(--surface-2);color:var(--ink);box-shadow:0 3px 0 var(--edge)}
+/* w_poem: the hand as small two-column cards, so six verses fit on one screen with the table */
+.w2hand.mini{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.w2hand.mini .w2vs{padding:6px 30px;border-radius:12px;min-height:44px;display:flex;align-items:center;justify-content:center}
+.w2hand.mini .w2vs p{font-size:13px;line-height:1.35;gap:0}
+.w2hand.mini .w2vs p span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.w2hand.mini .w2vs p span+span,.w2hand.mini .w2vs .w2vp{display:none}
+.w2hand.mini .w2vl{width:22px;height:22px;margin-top:-11px;font-size:13px;border-radius:7px}
+.w2hand.mini .w2vl.s{inset-inline-start:4px}
+.w2hand.mini .w2vl.r{inset-inline-end:4px}

@@ -468,9 +468,8 @@ GAMES.w_cross=w2Race({name:'كلمات متقاطعة',lbc:'#2D5B8C',rounds:2,T:
   view(d,ctx,st){const X=w2Xw(w2XId(d,d.rd));const cw=w2XWord(X,st.sel,st.dn)||w2XWord(X,st.sel,1-st.dn);const on=new Set(cw?cw.cs:[]);
     const grid=`<div class="w2xg" style="--w:${X.W};--h:${X.H}">${X.g.map((c,i)=>{if(!c)return '<i class="w2xb"></i>';const n=X.starts.indexOf(i)+1;const f=st.f[i];
       return `<button class="w2xc ${i===st.sel?'sel':''} ${on.has(i)?'on':''} ${f&&f===c&&st.chk?'ok':''}" data-ga="c" data-i="${i}">${n&&X.words.some(w=>w.cs[0]===i)?`<small>${n}</small>`:''}${f?escH(f):''}</button>`;}).join('')}</div>`;
-    const list=dn=>X.words.filter(w=>w.dn===dn).map(w=>`<button class="w2xl ${cw===w?'on':''} ${w.cs.every(i=>st.f[i]===X.g[i])?'done':''}" data-ga="cl" data-i="${X.words.indexOf(w)}"><b>${w.n}</b>${escH(w.clue)}<small>(${w.cs.length})</small></button>`).join('');
-    return `<div class="w2xclue">${cw?`<b>${cw.n} ${cw.dn?'عمودي':'أفقي'}</b> ${escH(cw.clue)}`:''}</div>${grid}${w2Kb({ga:'kk',ok:'hint',okTxt:'اكشف حرف (+10 ث)',okCls:'soft',noEnter:true,dis:c=>'ءئؤى'.includes(c)})}
-      <div class="w2xls"><div><h4>أفقي</h4>${list(0)}</div><div><h4>عمودي</h4>${list(1)}</div></div><p class="note">كشف الحرف يزيد وقتك 10 ثواني${st.pen?` (كشفت ${st.pen})`:''}</p><button class="btn soft w2quit" data-ga="quit">استسلم</button>`;},
+    // no clue list under the keyboard: the banner shows the clue of the word you are on, and tapping a cell changes it
+    return `<div class="w2xclue">${cw?`<b>${cw.n} ${cw.dn?'عمودي':'أفقي'}</b> ${escH(cw.clue)}`:''}</div>${grid}${w2Kb({ga:'kk',ok:'hint',okTxt:'اكشف حرف (+10 ث)',okCls:'soft',noEnter:true,dis:c=>'ءئؤى'.includes(c)})}<button class="btn soft w2quit" data-ga="quit">استسلم</button>`;},
   click(a,i,d,ctx,st){const X=w2Xw(w2XId(d,d.rd));
     const step=k=>{const w=w2XWord(X,st.sel,st.dn);if(!w)return;const j=w.cs.indexOf(st.sel)+k;if(j>=0&&j<w.cs.length)st.sel=w.cs[j];};
     const done=()=>{if(X.g.every((c,j)=>!c||st.f[j]===c)){try{sfx('win');}catch(e){}w2RSend(d,ctx.v,{ok:1,f:1,ms:Math.round(Date.now()-st.t0+st.pen*10000)});}};
@@ -667,7 +666,8 @@ GAMES.w_poem={name:'المساجلة',cat:'words',lbc:'#6B4226',
     else if(d.win==null)h+=`<p class="w2empty">${nm(d,d.turn)} يفتتح المساجلة بأي بيت</p>`;
     const hand=v!=null&&v>=0?d.h[v]:null;const mine=ctx.my&&d.win==null&&d.turn===v;
     if(hand&&hand.length&&hand.every(id=>id>=0)){const can=hand.some(id=>w2PoOk(d,id));
-      h+=`<div class="w2hand"><div class="w2sh">أبياتك ${hand.length}</div>${hand.map((id,i)=>{const ok=mine&&w2PoOk(d,id);return card(id,ok?'can':mine?'no':'','',ok?`data-ga="p" data-i="${i}"`:'');}).join('')}</div>`;
+      // the hand as small cards (first letter, the first half, last letter): the strip already counts the verses
+      h+=`<div class="w2hand mini">${hand.map((id,i)=>{const ok=mine&&w2PoOk(d,id);return card(id,ok?'can':mine?'no':'','',ok?`data-ga="p" data-i="${i}"`:'');}).join('')}</div>`;
       if(mine&&!can)h+=`<div class="w2acts">${!d.drew&&d.dk.length?'<button class="btn" data-ga="dr">اسحب بيت</button>':''}${d.drew||!d.dk.length?'<button class="btn soft" data-ga="ps">مرّر</button>':''}</div>`;}
     else if(d.win==null)h+=`<p class="note">${nm(d,d.turn)} يدوّر بيت…</p>`;
     return h+'</div>';},

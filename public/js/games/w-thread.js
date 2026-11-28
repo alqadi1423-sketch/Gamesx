@@ -30,8 +30,6 @@ const WTH={
   mode:(d)=>{const bots=S.mode==='local'&&d.pl.some(r=>S.bots&&S.bots[r]);const n=d.pl.length;return n===2&&!bots?'duo':n>=4&&!bots?'vs':'coop';},
   human:(d,s)=>!(S.mode==='local'&&S.bots&&S.bots[d.pl[s]]),
   ghost:{k:'',t:0},
-  // a small notebook beside the clue-giver's face
-  NB:`<svg class="wth-nbi" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="1.5" width="10" height="13" rx="1.5" fill="#FFF7E2" stroke="#17233A"/><path d="M2.5 1.5h2.5v13H2.5z" fill="#EC6158"/><path d="M7 5h4M7 8h4M7 11h3" stroke="#8DA2B8"/></svg>`,
 };
 // one tile of the board
 function wthTile(d,i,me,o){const r=d.r[i],w=WT.W[d.b[i]],fin=d.win!=null,cls=['wth-t'];let mark='',lab=w;
@@ -51,13 +49,14 @@ function wthTeams(d){const fin=d.win!=null;
   if(d.md==='duo'){const f=WT.foundOf(d);return `<div class="wth-teams wth-one"><div class="wth-tm wth-on" style="--c:#2F9E55"><span class="wth-em" aria-hidden="true">🧵</span><div class="wth-tmx"><b class="wth-nm">لقيتوا ${f} من 15</b><div class="wth-tk" aria-label="باقي ${d.tk} أدوار">${[...Array(9).keys()].map(j=>`<u class="${j<d.tk?'on':''}"></u>`).join('')}</div></div><span class="wth-cnt">${d.tk}<small>أدوار</small></span></div></div>`;}
   const card=side=>{const ss=d.md==='coop'&&side===1?[]:d.pl.map((_,s)=>s).filter(s=>d.sx[s]===side);const now=!fin&&d.sd===side&&d.md==='vs';
     const left=WT.totalOf(d,side)-WT.foundOf(d,side);
-    const kids=ss.map(s=>`<span class="wth-kd${s===d.cg[side]?' wth-cg':''}${WT.alive(d,s)?'':' wth-gone'}" title="${nm(d,s)}${s===d.cg[side]?'، الملمّح':''}">${kface(d.pl[s])}${s===d.cg[side]?WTH.NB:''}</span>`).join('');
-    return `<div class="wth-tm${now?' wth-on':''}" style="--c:${WTH.col(d,side)}"><span class="wth-em" aria-hidden="true">${WTH.emo(d,side)}</span><div class="wth-tmx"><b class="wth-nm">${WTH.tname(d,side)}</b>${kids?`<div class="wth-kids">${kids}</div>`:'<small class="wth-sim">يكشف كلمة كل دور</small>'}</div><span class="wth-cnt" aria-label="باقي ${left}">${left}<small>باقي</small></span></div>`;};
+    // the players' faces are in the strip already: only who gives the clues
+    const kids=ss.length&&d.cg[side]!=null&&d.pl[d.cg[side]]!=null?`الملمّح: ${nm(d,d.cg[side])}`:'';
+    return `<div class="wth-tm${now?' wth-on':''}" style="--c:${WTH.col(d,side)}"><span class="wth-em" aria-hidden="true">${WTH.emo(d,side)}</span><div class="wth-tmx"><b class="wth-nm">${WTH.tname(d,side)}</b><small class="wth-sim">${kids||'يكشف كلمة كل دور'}</small></div><span class="wth-cnt" aria-label="باقي ${left}">${left}<small>باقي</small></span></div>`;};
   return `<div class="wth-teams">${card(0)}${card(1)}</div>`;}
 // the clue form, for the clue-giver in the clue phase
 function wthForm(d){const v=(S.draft&&S.draft.wthc)||'',n=Number.isInteger(S.wthN)?S.wthN:1,e=WT.clueErr(v,WT.openWords(d));
   return `<div class="wth-form"><label class="wth-lab" for="wthc">تلميحك: كلمة وحدة ورقم</label><div class="wth-row"><input id="wthc" class="wth-in" data-draft="wthc" data-enter="clue" value="${escH(v)}" maxlength="15" autocomplete="off" autocapitalize="off" spellcheck="false" dir="rtl" enterkeyhint="send" placeholder="مثلًا: بحر"><button class="wth-send" data-ga="clue" ${e?'disabled':''}>أرسل</button></div>
-    <span class="wth-chk ${v.trim()?(e?'no':'ok'):''}" aria-live="polite">${v.trim()?(e?WTH.ERR[e]:'✓ تمام'):'الكلمة ما تكون من اللوحة ولا جزء منها'}</span>
+    <span class="wth-chk ${v.trim()?(e?'no':'ok'):''}" aria-live="polite">${v.trim()?(e?WTH.ERR[e]:'✓ تمام'):''}</span>
     <div class="wth-nums" role="group" aria-label="كم كلمة؟">${[1,2,3,4,5,6,7,8,9,0,10].map(k=>`<button class="wth-n${k===n?' on':''}" data-ga="wn" data-i="${k}" aria-pressed="${k===n}" aria-label="${k===10?'بلا حد':k===0?'صفر: ولا كلمة':k}">${WTH.num(k)}</button>`).join('')}</div></div>`;}
 // the line under the board
 function wthDock(d,me,guess){const fin=d.win!=null,giv=WT.giver(d);
@@ -101,7 +100,7 @@ GAMES.w_thread={name:'طرف الخيط',cat:'words',lbc:'#24496B',minP:2,maxP:8
     if(a==='g'){if(!WT.canGuess(d,me)){if(d.ph==='guess'&&me===WT.giver(d))toast('أنت الملمّح، فريقك يخمّن');return;}
       if(!WT.pickable(d,i))return;act(d.pk===i?WT.guess(d,i,me,Math.random):WT.pick(d,me,i));}},
   onDraft(k,v){if(k!=='wthc')return;const d=S.st.d;if(!d||d.ph!=='clue')return;const e=WT.clueErr(v,WT.openWords(d));
-    const c=app.querySelector('.wth-chk'),b=app.querySelector('.wth-send');if(c){c.textContent=v.trim()?(e?WTH.ERR[e]:'✓ تمام'):'الكلمة ما تكون من اللوحة ولا جزء منها';c.className='wth-chk '+(v.trim()?(e?'no':'ok'):'');}if(b)b.disabled=!!e;},
+    const c=app.querySelector('.wth-chk'),b=app.querySelector('.wth-send');if(c){c.textContent=v.trim()?(e?WTH.ERR[e]:'✓ تمام'):'';c.className='wth-chk '+(v.trim()?(e?'no':'ok'):'');}if(b)b.disabled=!!e;},
   onSkip:nd=>WT.onLeave(nd),
   // a side with nobody left to guess (the others left): the host's bot guesses for it, a tile every 1.6 seconds
   host(d){if(!WT.needsGhost(d))return null;const k=d.gid+':'+d.lg.length+':'+d.gn+':'+d.pk;if(WTH.ghost.k!==k){WTH.ghost={k,t:Date.now()};return null;}

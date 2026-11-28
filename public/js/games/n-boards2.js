@@ -160,7 +160,7 @@ GAMES.b_morris9={...B2TEAM,name:'التسعة',cat:'board',lbc:'#6B4E2E',
   onTimeout(d){if(d.rm)return b2m9Take(d,b2Rnd(b2m9Rm(d.b,1-d.sd)));return b2m9Do(d,b2Rnd(b2m9Moves(d.b,d.sd,d.hand)));},
   points:d=>d.pl.map((_,s)=>`${s%2?'⚫':'⚪'} ${b2m9Cnt(d.b,s%2)+d.hand[s%2]}`),
   winText:d=>b2WinTxt(d,B2M9N,{two:'الخصم بقى عنده حجرين',block:'الخصم انحبس وما عنده حركة',q:'تعادل: 50 حركة لكل واحد بدون خط',rep:'تعادل: نفس الوضع تكرر 3 مرات'}),
-  status(d,ctx){const s=d.sd;const t=d.rm?'شيل حجر من الخصم':d.hand[s]?`حط حجر (باقي ${d.hand[s]})`:b2m9Cnt(d.b,s)===3?'عندك 3 حجار: تطير لأي مكان':'حرّك حجر';return b2Stat(d,ctx,B2M9N,'• '+t);},
+  status(d,ctx){const s=d.sd;const t=d.rm?'شيل حجر من الخصم':d.hand[s]?'حط حجر':b2m9Cnt(d.b,s)===3?'عندك 3 حجار: تطير لأي مكان':'حرّك حجر';return b2Stat(d,ctx,B2M9N,'• '+t);},
   render(d,ctx){const my=ctx.my,s=d.sd,c=String(s),flip=b2Flip(d,ctx);const P=b2Sel(d);const st=my&&!d.rm?b2m9Steps(d.b,s,d.hand):[];
     const rm=my&&d.rm?new Set(b2m9Rm(d.b,1-s)):new Set();const mv=new Set(st.filter(x=>x[0]>=0).map(x=>x[0]));
     const to=new Set(st.filter(x=>x[0]===(P?P.f:-1)).map(x=>x[1]));const pts=[];
@@ -328,7 +328,7 @@ GAMES.b_seega={...B2TEAM,name:'السيجة',cat:'board',lbc:'#9B6A2F',
     if(d.ch>=0)return b2sgDo(d,{stop:1});const ms=b2sgMoves(d.b,d.sd,-1);return ms.length?b2sgDo(d,b2Rnd(ms)):b2sgAfter(d,1-d.sd,false);},
   points:d=>d.pl.map((_,s)=>`${s%2?'⚫':'⚪'} ${b2sgCnt(d.b,s%2)+d.hand[s%2]}`),
   winText:d=>b2WinTxt(d,B2M9N,{all:'أكل كل حجار الخصم',more:'عنده حجار أكثر لما وقف الأكل',eq:'تعادل: الحجار متساوية'}),
-  status(d,ctx){const t=d.ph==='place'?`• حط حجر ${d.pp?'ثاني':'(حجرين بالدور)'}، الوسط يبقى فاضي`:d.ch>=0?'• كمّل الأكل بنفس الحجر أو اضغط خلاص':'• حرّك حجر مربع واحد';return b2Stat(d,ctx,B2M9N,t);},
+  status(d,ctx){const t=d.ph==='place'?`• حط حجر ${d.pp?'ثاني':'(حجرين بالدور)'}`:d.ch>=0?'• كمّل الأكل بنفس الحجر أو اضغط خلاص':'• حرّك حجر مربع واحد';return b2Stat(d,ctx,B2M9N,t);},
   render(d,ctx){const my=ctx.my,s=d.sd,flip=b2Flip(d,ctx),P=b2Sel(d);const place=d.ph==='place';
     const ms=my&&!place?b2sgMoves(d.b,s,d.ch):[];const f=d.ch>=0?d.ch:P?P.f:-1;const mv=new Set(ms.map(m=>m.f));const to=new Set(ms.filter(m=>m.f===f).map(m=>m.t));
     const pts=B2SGXY.map(([x,y],i)=>{const v=d.b[i];const tap=my&&(place?v==='.'&&i!==12:mv.has(i)||to.has(i));
