@@ -142,3 +142,15 @@ button.b2pt{cursor:pointer}
 #app.gframe .b2ow .owrw{direction:rtl;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));grid-auto-flow:column;gap:6px 14px;place-items:center}
 #app.gframe .b2ow .owp{width:auto;height:100%;max-width:100%}
 #app.gframe .b2ow .owt{width:auto;height:64px;flex:none;flex-direction:row;gap:8px}
+
+/* ---------- zones (fixed screen): morris, seega, halma, mahbusa: the board centred in the play area, the stones to place, dice and buttons at the bottom ----------
+   these boards are square or wider than tall, so the column's width is their limit; the free height goes around the board, not under the buttons */
+#app.gframe>.board>.b2bd:is(.b2m9,.b2m3,.b2sg,.b2hm),#app.gframe>.board>svg.b2mb{margin-top:auto;margin-bottom:auto}
+#app.gframe>.board>.b2bd:is(.b2m9,.b2m3,.b2sg)~.b2hand{margin:12px 0 0}
+#app.gframe>.board>.b2bd:is(.b2m9,.b2m3,.b2sg)~.b2hand .b2-stone{width:30px;height:30px}
+#app.gframe>.board>.b2bd:is(.b2m9,.b2m3,.b2sg,.b2hm)~.chact{margin:10px 0 8px}
+#app.gframe>.board>.b2bd:is(.b2m9,.b2m3,.b2sg)~.b2hand:last-child{margin-bottom:8px}
+/* mahbusa: the dice bigger, over the action row */
+#app.gframe>.board>svg.b2mb~.tvbar{margin:12px 0 0;min-height:96px}
+#app.gframe>.board>svg.b2mb~.tvbar .tapd{width:80px;height:80px;padding:8px}
+#app.gframe>.board>svg.b2mb~.chact{margin:10px 0 8px}
