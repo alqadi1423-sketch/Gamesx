@@ -38,6 +38,12 @@
   "ar": "الثمانيات صارت بنقاط جزاء، وأيقونات أوضح"
  },
  "_note": "Input for tools/gen-game-logs.js. Per commit (short hash): ar = one Arabic line for the game logs, games = games this commit touches that the diff scan cannot see, per = a line for one game instead of ar, skip = never list it.",
+ "9dba0f5": {
+  "ar": "بنك أسئلة أكبر، المرحلة الأولى (طلب صاحب المشروع): ٤٠٣٠ سؤال جديد كل دفعة راجعها مراجعَين مستقلين، والمجموع ٤٣٩٤. تنحمّل بالخلفية على جوال المضيف بس",
+  "games": [
+   "q_cell"
+  ]
+ },
  "7e54cf1": {
   "ar": "مساحة الشاشة (طلب صاحب المشروع): شي اللعب (الزر، الشبكة، الملعب) ياخذ المساحة اللي تناسبه في نص الشاشة، والأزرار تحت عند الإبهام، والألعاب اللي كانت تطلع من الشاشة صارت تكفيها"
  },
