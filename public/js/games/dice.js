@@ -40,7 +40,7 @@ GAMES.yatzy={name:'خمس زهرات',cat:'cards',lbc:'#B03A48',
     // a roll is new the first time it is drawn (also for bots and online players): those dice tumble, held ones stay put
     const filled=card.filter(v=>v>=0).length,fresh=d.rolls>0&&d.win==null&&once(`yz${d.gid}_${t}_${filled}_${d.rolls}_${d.dice}`);
     let s=`<div class="ytray ${fresh&&yIsY(d.dice)?"yz":""}">${[...d.dice].map((x,i)=>dieBtn(d.rolls?+x:0,d.rolls>0&&d.held[i]==='1',ctx.my&&d.rolls>0&&d.rolls<3?`data-ga="hold" data-i="${i}"`:'',fresh&&d.held[i]!=='1'?'roll':'')).join('')}</div>`;
-    s+=`<div class="acts"><button class="btn yroll" style="background:${col(d,t)}" data-ga="roll" ${ctx.my&&d.rolls<3?'':'disabled'}>ارمِ (${3-d.rolls} باقي)<span class="yleft">${[0,1,2].map(k=>`<i class="${k<3-d.rolls?'on':''}"></i>`).join('')}</span></button></div>`;
+    s+=`<div class="acts"><button class="btn yroll" style="background:${col(d,t)}" data-ga="roll" ${ctx.my&&d.rolls<3?'':'disabled'}>ارمِ<span class="yleft">${[0,1,2].map(k=>`<i class="${k<3-d.rolls?'on':''}"></i>`).join('')}</span></button></div>`;
     const up=card.slice(0,6).reduce((a,b)=>a+Math.max(b,0),0);const opts=d.rolls?yOpts(card,d.dice):[];
     const best=opts.length?Math.max(...opts.map(o=>o[1])):0;
     if(d.rolls&&yIsY(d.dice)&&card[11]>=0)s+=`<p class="hint" style="text-align:center">خمسة متشابهة مرة ثانية!${card[11]===50?' +100 مكافأة،':''} وتنحسب جوكر</p>`;
@@ -48,7 +48,7 @@ GAMES.yatzy={name:'خمس زهرات',cat:'cards',lbc:'#B03A48',
       return v>=0?`<div class="yc done">${lab}<b>${v}</b></div>`:`<button class="yc ${d.rolls&&op?(pv?(pv===best?'pv top':'pv'):'zero'):''}" data-ga="score" data-i="${k}" ${ctx.my&&d.rolls&&op?'':'disabled'}>${lab}<b>${d.rolls?pv:''}</b></button>`;};
     s+=`<div class="ysheet ycard" style="--c:${col(d,t)}"><div class="ycol">${[0,1,2,3,4,5].map(row).join('')}<div class="ybon ${up>=63?'got':''}"><span>المكافأة</span><div class="ybar"><i style="width:${Math.min(100,Math.round(up/63*100))}%"></i></div><b>${up>=63?'+35':up+'/63'}</b></div></div>
       <div class="ycol">${[6,7,8,9,10,11,12].map(row).join('')}</div>
-      <div class="ytot">${card[13]?`<span class="yxb">مكافأة الخمسة <b>+${card[13]*100}</b></span>`:''}<span>المجموع</span><b>${yTotal(card)}</b></div></div>`;
+      ${card[13]?`<div class="ytot"><span class="yxb">مكافأة الخمسة <b>+${card[13]*100}</b></span></div>`:''}</div>`;
     return s;},
   click(a,i,d,ctx){
     if(!ctx.my)return;const t=d.turn;
@@ -122,8 +122,8 @@ GAMES.liar={name:'زهر الكذب',cat:'cards',lbc:'#4A3A6B',points:d=>d.n.map
     // the last call: every cup lifted, the dice that counted lit up, and who lost a die
     if(!d.bid&&d.rv&&d.rv.dice){const R=d.rv,hitF=x=>+x===R.f||(R.f!==1&&+x===1);
       s+=`<div class="lrv" id="lrv${d.r}"><div class="lrv-h"><b>${R.k==='calza'?'بالضبط؟':'كذاب؟'}</b> المزايدة ${R.q} × <span class="dice">${diceSVG(R.f)}</span> • كان فيه <b class="${R.cnt>=R.q?'ok':'no'}">${R.cnt}</b></div>
-        <div class="lrv-rows">${R.dice.map((x,i)=>x?`<div class="lrv-r ${R.ls===i?'ls':''}" style="--c:${col(d,i)}"><i>${nm(d,i)}</i><span>${[...x].map((v,j)=>`<span class="dice ${hitF(v)?'hit':''}" style="--j:${j}">${diceSVG(+v)}</span>`).join('')}</span>${R.ls===i?'<em>−1 🎲</em>':''}</div>`:'').join('')}</div></div>`;}
-    s+=d.bid?`<div class="lbid" id="lb${d.r}_${d.bid.q}_${d.bid.f}" style="--c:${col(d,d.bid.s)}"><small>المزايدة</small><b>${d.bid.q}</b><em>×</em><span class="dice">${diceSVG(d.bid.f)}</span><i>من ${nm(d,d.bid.s)}</i></div>`:'<div class="lbid none"><small>ما فيه مزايدة للحين</small></div>';
+        <div class="lrv-rows">${R.dice.map((x,i)=>x?`<div class="lrv-r ${R.ls===i?'ls':''}" style="--c:${col(d,i)}"><i>${nm(d,i)}</i><span>${[...x].filter(hitF).map((v,j)=>`<span class="dice hit" style="--j:${j}">${diceSVG(+v)}</span>`).join('')||'<b>—</b>'}</span>${R.ls===i?'<em>−1 🎲</em>':''}</div>`:'').join('')}</div></div>`;}
+    s+=d.bid?`<div class="lbid" id="lb${d.r}_${d.bid.q}_${d.bid.f}" style="--c:${col(d,d.bid.s)}"><small>المزايدة</small><b>${d.bid.q}</b><em>×</em><span class="dice">${diceSVG(d.bid.f)}</span><i>من ${nm(d,d.bid.s)}</i></div>`:d.rv&&d.rv.dice?'':'<div class="lbid none"><small>ما فيه مزايدة للحين</small></div>';
     // the table: everyone's cup with how many dice is still under it, then your own dice
     const p=v>=0?ctx.priv[d.pl[v]]:null;
     s+=`<div class="ltable"><div class="lcups">${d.pl.map((r,i)=>{const c=col(d,i),dead=d.out[i]==='1';
@@ -142,16 +142,16 @@ GAMES.liar={name:'زهر الكذب',cat:'cards',lbc:'#4A3A6B',points:d=>d.n.map
     if(!ctx.my)return;const t=d.turn;
     if(a==='bid'){const q=S.lq,f=S.lf;if(!liarOk(d.bid,q,f)){toast(!d.bid&&f===1?'ما تبدأ المزايدة على الواحد':d.bid&&d.bid.f===1&&f!==1?`من الواحد لازم ${d.bid.q*2+1} أو أكثر`:'لازم تزايد أعلى من اللي قبلك');return;}
       S.lq=null;S.lf=null;act({...d,bid:{q,f,s:t},turn:nextSeat(d,t),last:`${nm(d,t)} زايد: ${q} زهرات وجهها ${f}`});return;}
-    if((a==='call'||a==='calza')&&d.bid){let cnt=0,missing=false;const all=[];d.pl.forEach((r,s)=>{if(d.out[s]==='1')return;const p=S.priv[r];if(!p||p.r!==d.r){missing=true;return;}cnt+=[...p.dice].filter(x=>+x===d.bid.f||(d.bid.f!==1&&+x===1)).length;all.push(`${nm(d,s)} ${p.dice}`);});
+    if((a==='call'||a==='calza')&&d.bid){let cnt=0,missing=false;d.pl.forEach((r,s)=>{if(d.out[s]==='1')return;const p=S.priv[r];if(!p||p.r!==d.r){missing=true;return;}cnt+=[...p.dice].filter(x=>+x===d.bid.f||(d.bid.f!==1&&+x===1)).length;});
       if(missing){toast('انتظر الباقين');return;}
       // the dice of the round stay open on the table until the next bid: everyone sees what was there
       const rv={q:d.bid.q,f:d.bid.f,s:d.bid.s,by:t,k:a,cnt,dice:d.pl.map((r,x)=>d.out[x]==='1'?'':(S.priv[r]||{}).dice||'')};
       if(a==='calza'){const n=[...d.n],start=d.pl.length>4?4:5,hit=cnt===d.bid.q;let out=d.out;if(hit)n[t]=Math.min(start,n[t]+1);else{n[t]--;if(n[t]<=0)out=setAt(out,t,'1');}const al=aliveSeats(d,out);S.lq=null;S.lf=null;
-        act({...d,n,out,r:d.r+1,bid:null,rv:{...rv,ls:hit?-1:t},turn:out[t]==='1'?nextSeat(d,t,out):t,win:al.length===1?al[0]:null,last:`${nm(d,t)} قال بالضبط! كان فيه ${cnt}، ${hit?'وصدق ورجعت له زهرة 🎯':'وغلط وخسر زهرة'}. (${all.join('، ')})`});return;}
+        act({...d,n,out,r:d.r+1,bid:null,rv:{...rv,ls:hit?-1:t},turn:out[t]==='1'?nextSeat(d,t,out):t,win:al.length===1?al[0]:null,last:`${nm(d,t)} قال بالضبط ${hit?'وصدق ورجعت له زهرة 🎯':'وغلط وخسر زهرة'}`});return;}
       const loser=cnt>=d.bid.q?t:d.bid.s;const n=[...d.n];n[loser]--;let out=d.out;if(n[loser]<=0)out=setAt(out,loser,'1');const al=aliveSeats(d,out);
       S.lq=null;S.lf=null;
       act({...d,n,out,r:d.r+1,bid:null,rv:{...rv,ls:loser},turn:out[loser]==='1'?nextSeat(d,loser,out):loser,win:al.length===1?al[0]:null,
-        last:`${nm(d,t)} قال كذاب! كان فيه ${cnt} من وجه ${d.bid.f}، فخسر ${nm(d,loser)} زهرة. (${all.join('، ')})`});}
+        last:`${nm(d,t)} قال كذاب، فخسر ${nm(d,loser)} زهرة`});}
   }
 };
 
@@ -203,7 +203,7 @@ GAMES.shut={name:'أغلق الصندوق',cat:'cards',lbc:'#6B4226',
     // tiles that were up the last time this box was drawn flip down now (remembered on this screen only, the state is not touched)
     const pk=d.gid+'_'+t;S.shPrev=S.shPrev||{};const prev=S.shPrev[pk]||b;S.shPrev[pk]=b;
     const anim=!!d.dice&&once(`sh${d.gid}_${t}_${b}_${d.dice}_${d.done}`);const live=ctx.my&&d.roll;
-    let s=`<p class="lbl" style="text-align:center">صندوق ${nameTag(d,t)}</p><div class="sbox ${live?'live':''}">${[...b].map((c,k)=>c==='1'?`<button class="stile ${S.sel.includes(k+1)?'sel':''}" data-ga="tile" data-i="${k+1}" ${live?'':'disabled'}>${k+1}</button>`:`<div class="stile shut ${prev[k]==='1'?'flip':''}"><span>${k+1}</span></div>`).join('')}</div>`;
+    let s=`<div class="sbox ${live?'live':''}">${[...b].map((c,k)=>c==='1'?`<button class="stile ${S.sel.includes(k+1)?'sel':''}" data-ga="tile" data-i="${k+1}" ${live?'':'disabled'}>${k+1}</button>`:`<div class="stile shut ${prev[k]==='1'?'flip':''}"><span>${k+1}</span></div>`).join('')}</div>`;
     const dv=d.dice?[...d.dice].map(Number):[5,2];const canR=ctx.my&&!d.roll&&d.win==null;
     s+=`<div class="stray">${dv.map(x=>tapDie(x,canR,col(d,t),anim?'roll':'')).join('')}${d.roll?`<b class="rollsum">= ${d.roll}</b>`:''}</div>`;
     if(ctx.my){if(!d.roll){if(small)s+=`<div class="acts"><button class="btn navy" data-ga="roll1">ارمِ زهرة وحدة بس</button></div>`;}
@@ -290,7 +290,7 @@ GAMES.camel={name:'سباق الهجن',cat:'cards',lbc:'#B8860B',
         return wm&&v==='0'?`<button class="${cls} can" style="--c:${CML[c][0]}" data-ga="whip" data-i="${c}" aria-label="${CML[c][1]}">🐪</button>`:`<span class="${cls}" style="--c:${CML[c][0]}">${v==='0'?'?':v}</span>`;}).join('')}
       <button class="btn red" data-ga="roll" ${my&&!wm?'':'disabled'}>🎲 هز الهرم <small>+1 🪙</small></button></div>`;
     if(wOk)s+=`<div class="acts cwhip"><button class="btn ${wm?'red':'navy'}" data-ga="wm">${wm?'اختر الهجين اللي تبي تسوقه… (إلغاء)':'🪃 عصا الهجّان: سوق هجين تختاره (مرة بالسباق)'}</button></div>`;
-    s+=`<p class="lbl clbl">راهن على مين يتصدر الشوط</p><div class="cbets">${[0,1,2,3,4].map(c=>{const t=d.tk[c];const v=CTILES[t];const pos=rk.indexOf(c)+1;
+    s+=`<div class="cbets">${[0,1,2,3,4].map(c=>{const t=d.tk[c];const v=CTILES[t];const pos=rk.indexOf(c)+1;
       return `<button class="cbet" style="--c:${CML[c][0]}" data-ga="bet" data-i="${c}" ${my&&v?'':'disabled'}>${chip(c,1)}<b>${v?v:'—'}</b><small>${pos===1?'الأول':pos===2?'الثاني':'المركز '+pos}</small><span class="cbt">${d.bt.filter(b=>b[1]===c).map(([x,,v])=>`<i style="--c:${col(d,x)}" title="${nm(d,x).replace(/<[^>]+>/g,'')}">${v}</i>`).join('')}</span></button>`;}).join('')}</div>`;
     // the bets of this leg sit on the cards (one chip per bet, in the colour of whoever made it), so the screen never grows
     return s;},
@@ -333,12 +333,12 @@ GAMES.luck={name:'صناديق الحظ',cat:'cards',lbc:'#A5373F',
   status:(d,ctx)=>(d.last?`<small>${d.last}</small><br>`:'')+turnTxt(d,ctx),
   winExtra:d=>'النقاط: '+d.pts.map((x,s)=>`${nm(d,s)} ${x}`).join('، '),
   render(d,ctx){const k=d.box.length,c=k<=20?5:6;const {safe,bomb}=luckLeft(d);const my=ctx.my&&d.win==null;
-    let s=`<div class="lbag ${d.bag?'on':''}"><div class="lb-bag"><small>الكيس</small><b data-k="b${d.bag}">${d.bag} 💰</b></div><div><small>باقي</small><b>${safe+bomb} 🎁</b></div><div class="lb-bm"><small>القنابل</small><b>${bomb} 💣</b></div></div>`;
+    let s=`<div class="lbag ${d.bag?'on':''}"><div class="lb-bag"><small>الكيس</small><b data-k="b${d.bag}">${d.bag} 💰</b></div><div class="lb-bm"><small>القنابل</small><b>${bomb} 💣</b></div></div>`;
     // closed boxes are wrapped gifts; an opened one shows its coins in the opener's colour, ×2, or the bomb
     s+=`<div class="lgrid ${my?'live':''}" style="grid-template-columns:repeat(${c},minmax(0,1fr))">${[...d.box].map((v,i)=>{const o=d.op[i];
       if(o==='.')return `<button class="gbox ${d.win!=null&&v==='b'?'bomb':''}" data-ga="m" data-i="${i}" ${my?'':'disabled'} aria-label="صندوق">${d.win!=null&&v==='b'?'<span>💣</span>':''}</button>`;
       return `<div class="gbox op ${v==='b'?'boom':v==='x'?'dbl':''}" style="--c:${col(d,+o)};--l:${lit(d,+o)}">${v==='b'?'<span>💥</span>':`<b class="ltr">${v==='x'?'×2':'+'+v}</b>`}</div>`;}).join('')}</div>`;
-    if(my)s+=`<div class="acts"><button class="btn green" data-ga="bank" ${d.bag?'':'disabled'}>💰 خذ الغنيمة ${d.bag?`(+${d.bag})`:''}</button></div><p class="note lb-tip">افتح صندوق كمان أو خذ اللي في الكيس. القنبلة تضيّع الكيس كله</p>`;
+    if(my)s+=`<div class="acts"><button class="btn green" data-ga="bank" ${d.bag?'':'disabled'}>💰 خذ الغنيمة</button></div>`;
     return s;},
   click(a,i,d,ctx){if(!ctx.my||d.win!=null)return;const t=d.turn;
     if(a==='bank'){if(d.bag)act(luckBank(d));return;}

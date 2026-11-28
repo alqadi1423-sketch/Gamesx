@@ -226,9 +226,7 @@ button.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 va
 .fk-tot b{font-size:28px;line-height:1.1;font-weight:900;color:var(--ink)}
 .fk-tot em{position:absolute;top:-8px;inset-inline-start:-6px;direction:ltr;padding:0 7px;border-radius:999px;background:var(--gold);color:#4a3500;font-style:normal;font-size:13px;font-weight:900;box-shadow:0 2px 0 rgba(0,0,0,.15);animation:qz-pop var(--t2) var(--spring) both}
 .fk-goal{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:6px}
-.fk-gl{display:flex;justify-content:space-between;gap:6px;font-size:13px;font-weight:700;color:var(--mut)}
-.fk-gl span:first-child{color:var(--c);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fk-gl b{color:var(--ink);font-size:15px}
+.fk-gl{display:flex;justify-content:flex-end;gap:6px;font-size:13px;font-weight:700;color:var(--mut)}
 .fk-bar{display:flex;height:10px;border-radius:5px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden;direction:rtl}
 .fk-bar i{background:var(--c)}
 .fk-bar u{background:repeating-linear-gradient(45deg,var(--gold) 0 6px,#F7CF6A 6px 12px)}

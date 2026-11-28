@@ -285,9 +285,9 @@ GAMES.d_balut={name:'بالوت النرد',cat:'dice',lbc:'#6E2C6B',net:{host:[
     const bon=k=>{const b=blBox(card,k);if(k<3||k===5){const sm=blSum(b);return sm>=BLT[k]?'<em class="ok">+2</em>':`<em>${sm}/${BLT[k]}</em>`;}
       if(k===6)return pp.P[6]?`<em class="ok">+${pp.P[6]}</em>`:'<em>+2 لكل</em>';
       const z=b.some(v=>v===0);return pp.P[k]?`<em class="ok">+${pp.P[k]}</em>`:z?'<em class="no">✗</em>':`<em>+${k===3?4:3}</em>`;};
-    s+=`<div class="d2-bl" style="--c:${col(d,t)}"><div class="d2-blh"><span>${nm(d,t)} • الدور ${Math.min(28,filled+1)} من 28</span></div>${[0,1,2,3,4,5,6].map(k=>{const b=blBox(card,k),op=opts[k];const can=my&&d.rl&&op!=null;
+    s+=`<div class="d2-bl" style="--c:${col(d,t)}"><div class="d2-blh"><span>الدور ${Math.min(28,filled+1)} من 28</span></div>${[0,1,2,3,4,5,6].map(k=>{const b=blBox(card,k),op=opts[k];const can=my&&d.rl&&op!=null;
       return `<button class="d2-blr ${op!=null&&d.rl?(op?(op===best?'d2pv top':'d2pv'):'zero'):''}" data-ga="sc" data-i="${k}" ${can?'':'disabled'}><span class="d2-bln"><i>${BLI[k]}</i>${BLC[k]}</span><span class="d2-blb">${b.map(v=>`<u class="${v>=0?'f':''} ${v===0?'z':''}">${v>=0?v:''}</u>`).join('')}</span><b class="d2-blp">${op!=null&&d.rl?op:''}</b>${bon(k)}</button>`;}).join('')}
-      <div class="d2-blt"><span>المجموع <b>${pp.score}</b></span><span>نقاط المجموع <b dir="ltr">${pp.sp>0?'+':''}${pp.sp}</b></span><span>النقاط <b class="d2-big" dir="ltr">${pp.pts}</b></span></div></div>`;
+      <div class="d2-blt"><span>نقاط المجموع <b dir="ltr">${pp.sp>0?'+':''}${pp.sp}</b></span><span>النقاط <b class="d2-big" dir="ltr">${pp.pts}</b></span></div></div>`;
     return s;},
   click(a,i,d,ctx){if(!ctx.my||d.win!=null)return;
     if(a==='hold'){if(d.rl>=3)return;const x=hold(d,i);if(x)act(x);return;}
@@ -577,7 +577,7 @@ const T21={R:T21_R,fresh:()=>({tt:0,dv:[],rl:0}),rate(x){const vs=x.res.map((v,s
   const gain=x.res.map((_,s)=>w.length===1&&s===w[0]?1:0);return {gain,msg:w.length===1?`الجولة ${d2Li(nm(x,w[0]))} بـ${mx}${tie?' بعد زهرة الفصل'+tie:''}`:'تعادل بالجولة'};}};
 function t21End(d,t,msg){return rgNext({...d,res:d.res.map((r,s)=>s===t?(d.tt>21?-1:d.tt):r),lt:{s:t,v:d.tt},last:msg},t,T21);}
 function t21Roll(d){const t=d.turn,dv=rollN(d.tt>=14?1:2),tt=d.tt+dsum(dv),x={...d,dv,tt,rl:d.rl+1,rc:d.rc+1};
-  if(tt>21)return t21End(x,t,`${nm(d,t)} طلع ${tt} واحترق 🔥`);if(tt===21)return t21End(x,t,`${nm(d,t)} جاب 21 بالضبط! 🎯`);return {...x,last:`${nm(d,t)}: ${tt}`};}
+  if(tt>21)return t21End(x,t,`${nm(d,t)} طلع ${tt} واحترق 🔥`);if(tt===21)return t21End(x,t,`${nm(d,t)} جاب 21 بالضبط! 🎯`);return {...x,last:''};}
 GAMES.d_21={name:'واحد وعشرين بالنرد',cat:'dice',lbc:'#24476B',net:{host:['roll','stop']},redeal:d=>d,
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#2B5A87"/><circle cx="50" cy="50" r="38" fill="#1E4469"/><text x="50" y="62" font-size="38" font-weight="900" fill="#F2C14E" text-anchor="middle">21</text><rect x="62" y="62" width="24" height="24" rx="5" fill="#fff" transform="rotate(14 74 74)"/><circle cx="69" cy="69" r="2.5" fill="#2D4763"/><circle cx="79" cy="79" r="2.5" fill="#2D4763"/><rect x="14" y="14" width="22" height="22" rx="5" fill="#fff" transform="rotate(-12 25 25)"/><circle cx="25" cy="25" r="2.6" fill="#D23B3B"/></svg>`,
   init:n=>({...rgInit(n),tt:0,dv:[],rl:0,ld:0}),start:d=>({...d,ld:d.turn}),
@@ -648,7 +648,6 @@ GAMES.d_foot={teams:'native',teamsOk:z=>z.length===2&&Math.abs(z[0]-z[1])<=1,nam
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#3BA04A"/>${[0,1,2,3,4].map(k=>`<rect x="${k*20}" y="0" width="10" height="100" fill="#35923F"/>`).join('')}<rect x="6" y="14" width="88" height="72" fill="none" stroke="#fff" stroke-width="3"/><path d="M50 14V86" stroke="#fff" stroke-width="3"/><circle cx="50" cy="50" r="12" fill="none" stroke="#fff" stroke-width="3"/><rect x="6" y="36" width="10" height="28" fill="none" stroke="#fff" stroke-width="3"/><rect x="84" y="36" width="10" height="28" fill="none" stroke="#fff" stroke-width="3"/><circle cx="70" cy="56" r="9" fill="#fff"/><path d="M70 50l4 3-1.5 5h-5L66 53z" fill="#2D4763"/><rect x="22" y="40" width="18" height="18" rx="4" fill="#fff" transform="rotate(-10 31 49)"/><circle cx="27" cy="45" r="2" fill="#2D4763"/><circle cx="35" cy="53" r="2" fill="#2D4763"/><circle cx="31" cy="49" r="2" fill="#2D4763"/></svg>`,
   init:()=>({z:4,sd:0,k0:0,sc:[0,0],tk:0,tr:[0,0],ph:'play',pk:['',''],lr:null,gl:null,rc:0,last:''}),
   start:d=>{const sd=d.turn%2;return {...d,sd,k0:sd,turn:tmNow({...d,sd},sd)};},
-  points:d=>d.pl.map((r,s)=>d.sc[s%2]),
   status:(d,ctx)=>(d.last?`<small>${d.last}</small><br>`:'')+turnTxt(d,ctx)+(d.pl.length>2&&d.ph==='play'?` <small>(فريق ${nm(d,d.sd)})</small>`:''),
   winExtra:d=>`${tmName(d,0)} ${d.sc[0]} - ${d.sc[1]} ${tmName(d,1)}`+(d.pk[0]||d.pk[1]?` • الترجيح ${[...d.pk[0]].filter(c=>c==='o').length}-${[...d.pk[1]].filter(c=>c==='o').length}`:''),
   onTimeout:d=>d.ph==='pen'?fbKick(d):fbAct(d,'short'),onSkip:(nd,d)=>tmSkip(nd,d),

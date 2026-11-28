@@ -148,7 +148,7 @@ GAMES.tele={name:'ارسم وخمّن',cat:'quiz',lbc:'#D35400',noTimer:true,
     if(d.tap&&(iDraw||isBot(d,dr))){const hs=pGuessers(d).filter(s=>!isBot(d,s));
       low=`<p class="lbl" style="text-align:center;margin:8px 0 4px">مين عرفها؟ اضغط على اسمه</p><div class="ptap">${hs.map(s=>{const g=d.got.find(x=>x[0]===s);return `<button class="${g?'on':''}" style="--c:${col(d,s)}" data-ga="tap" data-i="${s}" ${g?'disabled':''}>${g?'✓ ':''}${nm(d,s)}${g?` +${g[1]}`:''}</button>`;}).join('')}</div>`;}
     else if(!iDraw&&v>=0&&!gotMe&&!d.tap)low=`<div class="pguess"><input class="field" data-draft="pg" data-enter="send" maxlength="24" value="${escH(S.draft.pg||'')}" placeholder="اكتب تخمينك" autocomplete="off" enterkeyhint="send"><button class="btn red send" data-ga="send">خمّن</button></div>`;
-    const feed=d.feed.length?`<div class="pfeed">${d.feed.slice().reverse().map(([s,t,k])=>`<p class="${k===1?'ok':k===2?'cl':''}"><b style="color:${col(d,s)}">${nm(d,s)}</b> ${k===1?'عرفها! 🎉':k===2?'قرّب 🔥':escH(t)}</p>`).join('')}</div>`:'';
+    const fd=d.tap?d.feed.filter(f=>f[2]!==1):d.feed;const feed=fd.length?`<div class="pfeed">${fd.slice().reverse().map(([s,t,k])=>`<p class="${k===1?'ok':k===2?'cl':''}"><b style="color:${col(d,s)}">${nm(d,s)}</b> ${k===1?'عرفها! 🎉':k===2?'قرّب 🔥':escH(t)}</p>`).join('')}</div>`:'';
     return top+pad+tools+low+feed;},
   click(a,i,d,ctx){const dr=pDrawer(d),v=ctx.v,iDraw=v===dr&&!isBot(d,dr);
     if(a==='pw'){if(d.ph==='pick'&&iDraw&&d.ch[i]!=null)act(pStart(d,d.ch[i]));return;}
