@@ -966,7 +966,8 @@ body.rxon #app.gframe{padding-bottom:calc(6px + var(--rxh))}
 /* 4 players or more: the others show their kid and score; the one whose turn it is also shows the name */
 #app.gframe .players.four .pt:not(.on):not(.won) span,#app.gframe .players.many .pt:not(.on):not(.won) span{display:none}
 #app.gframe .players.four .pt,#app.gframe .players.many .pt{gap:3px;padding:0 3px}
-#app.gframe .players.four .pt:not(.on):not(.won) em small,#app.gframe .players.many .pt:not(.on):not(.won) em small{display:none}
+/* the unit next to a number («7 ورق») shows on the active player only: the others keep room for their name */
+#app.gframe .players .pt:not(.on):not(.won) em small{display:none}
 #app.gframe .players .pt em small{font-size:.85em}
 #app.gframe .players .pt.on,#app.gframe .players .pt.won{flex:2.2 1 0;background:var(--c);color:#fff}
 #app.gframe .players.four .pt.on,#app.gframe .players.many .pt.on,#app.gframe .players.four .pt.won,#app.gframe .players.many .pt.won{flex:0 0 auto;padding:0 10px}
@@ -1009,7 +1010,6 @@ body:has(#app.gframe) .toast{top:calc(58px + env(safe-area-inset-top));bottom:au
 #app.gframe>.board{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 #app.gframe .gcode{flex:none;height:32px;padding:0 9px;border-radius:10px;border:0;background:var(--surface);box-shadow:var(--e1);color:var(--ink);font:800 14px/32px monospace;letter-spacing:1.5px;font-family:inherit}
 #app.gfit>.board{display:flex;flex-direction:column;align-items:stretch;overflow:hidden}
-body.rxon .hd-dock{bottom:var(--rxh)}
 body.rxon .toast{bottom:calc(14px + var(--rxh))}
 body.rxon .chatpop{top:auto;bottom:calc(8px + var(--rxh));left:max(14px,calc(50% - 256px));transform:none;animation:popup .22s var(--ease)}
 @keyframes popup{from{opacity:0;transform:translateY(12px)}}
