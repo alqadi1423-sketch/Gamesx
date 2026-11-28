@@ -429,3 +429,47 @@ button.cd.can:active{transform:translateY(1px) scale(.95)}
 .twpads .tapbtn{width:min(42vw,160px);height:min(42vw,160px);margin:0;font-size:40px;display:grid;place-items:center;line-height:1.05}
 .twpads .tapbtn small{display:block;font-size:16px;font-weight:900}
 .twpads .tapbtn.last{opacity:.55;transform:translateY(4px)}
+
+/* ---------- zones (fixed screen): the dice are the game, they get the room; the score sheet, bets and buttons stay at
+   the bottom ---------- */
+/* yatzy: the dice tray takes the room the sheet leaves; when it is tall enough the five dice sit three over two and
+   grow with it (held dice keep their bar under them) */
+#app.gframe>.board>.ytray:not(.d2-tray):has(+.acts+.ysheet){flex:1 1 0;min-height:86px;max-height:300px;container:zyt / size;padding:0;flex-wrap:wrap;align-content:center;gap:16px 9px}
+#app.gframe>.board>.ytray:not(.d2-tray)+.acts{margin:10px 0 0}
+/* three in a row: each die's side margin leaves room for three, never four */
+@container zyt (min-height:140px){
+  #app.gframe>.board>.ytray:not(.d2-tray)>.dice{--ds:clamp(56px,min(calc((100cqh - 46px)/2),calc((100cqw - 60px)/3)),96px);width:var(--ds);height:var(--ds);padding:calc(var(--ds)*.14);margin:0 calc((100cqw - 3*var(--ds) - 18px)/6 - 1px)}
+}
+/* shut the box: the flaps stand taller, the dice tray takes the room left and its two dice grow in it; the button at the bottom */
+#app.gframe>.board>.sbox>.stile{height:clamp(50px,14vh,112px);font-size:22px}
+#app.gframe>.board>.sbox+.stray{flex:1 1 0;min-height:94px;max-height:280px;margin:12px 0;container-type:size}
+#app.gframe>.board>.sbox+.stray>.tapd{--ds:clamp(70px,min(calc((100cqw - 110px)/2),calc(100cqh - 36px)),124px);width:var(--ds);height:var(--ds);padding:calc(var(--ds)*.12)}
+#app.gframe>.board>.sbox~.acts{margin:auto 0 6px}
+/* camel race: the track takes the room, its squares grow tall and the camels in them grow with them */
+#app.gframe>.board>.ctrack:has(>.crow){flex:1 1 0;min-height:0;display:flex;flex-direction:column;container-type:size;max-height:340px}
+#app.gframe>.board>.ctrack:has(>.crow)+.cpyr{margin-top:auto;padding-top:10px}
+#app.gframe>.board>.ctrack>.crow{flex:1 1 0;min-height:0;grid-template-rows:minmax(0,1fr)}
+#app.gframe>.board>.ctrack>.crow>.ct{min-height:0;--ch:clamp(15px,calc((100cqh - 48px)/2/5.2),30px)}
+#app.gframe>.board>.ctrack>.crow>.ct .cm{width:calc(var(--ch)*2);height:var(--ch);border-radius:calc(var(--ch)*.45);font-size:12px}
+#app.gframe>.board>.ctrack>.cfin{flex:none}
+#app.gframe>.board>.ctrack:has(>.crow)~.cbets{margin-bottom:6px}
+/* lucky boxes: up to 24 boxes go five in a row when the room allows, so each box is bigger; the grid in the middle,
+   the bank button at the bottom */
+@media (min-height:600px){
+  #app.gframe>.board>.lbag+.lgrid:not(:has(>.gbox:nth-child(25))){grid-template-columns:repeat(5,minmax(0,1fr))!important}
+}
+#app.gframe>.board>.lbag+.lgrid{margin:auto auto}
+#app.gframe>.board>.lbag+.lgrid+.acts{margin:0 0 6px}
+/* monopoly: the board keeps its full width and stands taller in the free height (side squares get taller, the middle
+   bigger for the deal and the dice); with the deal panel open under it, it gives way as before */
+#app.gframe>.board>.mboard{aspect-ratio:auto;flex:1 1 auto;height:min(calc(100vw - 28px),512px);max-height:min(calc((100vw - 28px)*1.6),760px)}
+/* liar's dice: the cups and dice on the table at the top, your bid (count, face) and the calls at the bottom; the three
+   calls share one row */
+#app.gframe>.board>.ltable+.stepper{margin-top:auto}
+#app.gframe>.board>.ltable~.acts{margin-top:10px}
+#app.gframe>.board>.ltable~.acts>.btn{min-width:0}
+#app.gframe>.board>.lrv~.note{display:none}
+#app.gframe>.board>.lrv .lrv-rows{gap:2px 4px}
+#app.gframe>.board>.lrv .lrv-r{padding-block:1px}
+#app.gframe>.board>.lrv .lrv-r .dice{width:19px;height:19px;padding:2px}
+#app.gframe>.board>.lrv .lrv-r>span{gap:1px}

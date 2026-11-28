@@ -287,3 +287,83 @@ button.k2rmdc:active{transform:translateY(-3px)}
 /* golf with many players: the others' grids get small enough for four in a row */
 .k2gfo.many{gap:5px}.k2gfo.many .k2gfp{padding:3px 4px}.k2gfo.many .k2gfp small{max-width:62px}
 .k2gfo.many .k2gf.mini{gap:1px;--cw:17px}.k2gfo.many .k2gf.mini .card.card.card{--w:17px;width:17px;height:24px;border-radius:2px}
+
+/* ---------- zones (fixed screen): the felt is the table in the middle and takes the room left, its tiles and cards
+   are sized from it (cqw/cqh); your rack, hand and buttons sit under it at the bottom. In a round's summary the felt
+   goes back to its own height so the summary panel keeps its room ---------- */
+#app.gframe>.board>.k2-root:is(.k2ok,.k2fv,.k2tr,.k2du,.k2sn,.k2er,.k2kl,.k2pi,.k2rm){flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+#app.gframe .k2-root>:is(.k2okt,.k2dtab,.k2tfelt,.k2dut,.k2snt,.k2ert,.k2klt,.k2pit,.k2rmt){flex:1 1 0;min-height:0;container-type:size}
+#app.gframe .k2-root:has(>.k2sum)>:is(.k2okt,.k2dtab,.k2tfelt,.k2dut,.k2pit,.k2rmt){flex:none;container-type:normal}
+#app.gframe .k2-root>:is(.k2okt,.k2dut,.k2ert,.k2pit,.k2rmt){display:flex;flex-direction:column;justify-content:center}
+#app.gframe .k2-root>.k2felt~:is(.k2acts,.row,.k2sorts,.k2pads,.bhand,.hand,.k2dgrid,.lbl){flex:none}
+#app.gframe .k2-root>:last-child{margin-bottom:6px}
+/* أوكي: the stock, indicator and okey tiles, then each player's discard; the rack stays as it is */
+#app.gframe .k2okt .k2stk .k2t{--tw:clamp(34px,min(14cqw,calc((100cqh - 60px)/2.6)),56px)}
+#app.gframe .k2okt .k2stk{font-size:13px}
+#app.gframe .k2okt .k2okd{gap:8px 14px;margin-top:4cqh}
+#app.gframe .k2okt .k2okd .k2t{--tw:clamp(26px,min(11cqw,calc((100cqh - 60px)/3.2)),44px)}
+#app.gframe .k2okt .k2okd .k2emp{width:clamp(26px,min(11cqw,calc((100cqh - 60px)/3.2)),44px);height:auto;aspect-ratio:1/1.4}
+/* the fives: the line grows on the felt, its tiles a little bigger */
+#app.gframe .k2fv>.k2dtab{min-height:150px;margin-bottom:8px}
+#app.gframe .k2fv>.k2dtab .chain .dom:not(.dbl) svg{width:clamp(40px,17cqw,58px);height:auto}
+#app.gframe .k2fv>.k2dtab .chain .dom.dbl svg{height:clamp(40px,17cqw,58px);width:auto}
+/* the train: the station and the trains share the felt, one row each; the tiles follow the row's height */
+#app.gframe .k2tr>.k2opt{margin:auto 0}
+#app.gframe .k2tr>.k2tfelt{display:flex;flex-direction:column;justify-content:center;gap:5px;min-height:0}
+#app.gframe .k2tfelt>.k2hub{flex:none;margin-bottom:0}
+#app.gframe .k2tfelt>.k2trow{flex:1 1 0;min-height:30px;max-height:68px;margin:0;padding:2px 6px}
+#app.gframe .k2tfelt .k2tline{align-self:stretch;min-height:0;container-type:size}
+#app.gframe .k2tfelt .k2tline .dom:not(.dbl) svg{width:clamp(24px,calc(200cqh - 14px),54px);height:auto}
+#app.gframe .k2tfelt .k2tline .dom.dbl svg{height:clamp(24px,calc(100cqh - 6px),54px);width:auto}
+#app.gframe .k2tfelt .k2trow .btn.k2here{min-height:30px}
+/* the fool: the trump and the table cards grow; the hand a bit bigger at the bottom */
+#app.gframe .k2dut .k2trump{--cw:clamp(44px,min(16cqw,20cqh),62px);--cwb:clamp(48px,min(19cqw,24cqh),74px)}
+#app.gframe .k2dut .k2trump .k2stock{--cwb:inherit}
+#app.gframe .k2dut .k2tbl{--cw:clamp(46px,min(23cqw,calc((100cqh - 150px)/2.9)),72px);flex:1 1 0;min-height:0;align-content:center}
+#app.gframe .k2du>.k2hand{--cw:min(58px,calc((100vw - 40px)/6.6))}
+/* pishti: the stock and the pile grow; the hand of four bigger at the bottom */
+#app.gframe .k2pit .k2mid{--cwb:clamp(56px,min(27cqw,calc((100cqh - 100px)/1.4)),112px)}
+#app.gframe .k2pit .k2mid .k2stock{--cwb:inherit}
+#app.gframe .k2pit .k2pipot{min-width:calc(var(--cwb)*2);min-height:calc(var(--cwb)*1.4 + 20px)}
+#app.gframe .k2pi>.k2hand{--cw:min(66px,calc((100vw - 40px)/5.2))}
+/* rummy 500: the stock grows; the laid melds fill the felt under it as the round goes */
+#app.gframe .k2rmt{--cwm:clamp(28px,min(10cqw,9cqh),42px)}
+#app.gframe .k2rmt .k2rmtop{--cwb:clamp(52px,min(20cqw,26cqh),76px)}
+#app.gframe .k2rmt .k2rmtop .k2stock{--cwb:inherit}
+#app.gframe .k2rmt .k2rmd{padding-inline-start:calc(var(--cwm)*.3)}
+#app.gframe .k2rmt .k2rmdc{margin-inline-start:calc(var(--cwm)*-.3)}
+#app.gframe .k2rmt{justify-content:flex-start}
+#app.gframe .k2rmt .k2rmm{flex:1 1 0;min-height:0;align-content:center}
+/* race solitaire: the felt holds the tableau, which runs down as it grows; the button at the bottom */
+#app.gframe .k2klt{display:flex;flex-direction:column}
+#app.gframe .k2klt>.k2klb{flex:1 1 0;min-height:0}
+/* snap: every player's stack and face-up pile in a two-column grid that fills the felt; the cards follow the cell
+   (--r rows). The slap pads (one per player on one phone) go four in a row from five players */
+#app.gframe .k2sn>.k2snt{--r:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);align-content:stretch;gap:8px;
+  --cw:max(24px,min(84px,calc(25cqw - 9px),calc(((100cqh - (var(--r) - 1)*8px)/var(--r) - 32px)/1.4)))}
+#app.gframe .k2sn>.k2snt:has(>.k2snp:nth-child(3)){--r:2}
+#app.gframe .k2sn>.k2snt:has(>.k2snp:nth-child(5)){--r:3}
+#app.gframe .k2sn>.k2snt:has(>.k2snp:nth-child(7)){--r:4}
+#app.gframe .k2snt>.k2snp{justify-content:center;min-height:0}
+#app.gframe .k2snt>.k2snp:nth-child(odd):last-child{grid-column:1/-1;justify-self:center;width:calc(50% - 4px)}
+#app.gframe .k2snt .k2snc .k2emp{width:var(--cw);height:calc(var(--cw)*1.4)}
+#app.gframe :is(.k2sn,.k2er)>.k2pads{grid-template-columns:repeat(auto-fit,minmax(96px,1fr));margin:0 0 8px}
+#app.gframe :is(.k2sn,.k2er)>.k2pads:has(>.k2pad:nth-child(5)){grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#app.gframe :is(.k2sn,.k2er)>.k2pads:has(>.k2pad:nth-child(5))>.k2pad{min-height:56px;padding:0 4px}
+#app.gframe :is(.k2sn,.k2er)>.k2pads:has(>.k2pad:nth-child(5))>.k2pad b{font-size:15px;white-space:nowrap}
+#app.gframe :is(.k2sn,.k2er)>.k2pads>.k2pad small{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#app.gframe .k2sn>.row,#app.gframe .k2er>.row{margin:0 0 8px}
+#app.gframe :is(.k2sn,.k2er)>.k2res{margin:0 0 6px}
+/* the war: the fanned pile is the game, it takes the felt */
+#app.gframe .k2ert>.k2erpot{flex:1 1 0;min-height:0;--cwb:clamp(66px,min(36cqw,calc((100cqh - 80px)/1.5)),150px)}
+#app.gframe .k2ert .k2erc{margin:0 calc(var(--cwb)*-.24)}
+/* speed with five hands or more: the hands go two in a row, their cards follow the room (--r rows) */
+#app.gframe .k2sp>.k2sphs:has(>.k2sph:nth-child(5)){--r:3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);align-content:stretch;gap:6px}
+#app.gframe .k2sp>.k2sphs:has(>.k2sph:nth-child(7)){--r:4}
+#app.gframe .k2sphs:has(>.k2sph:nth-child(5))>.k2sph{display:flex;flex-direction:column;justify-content:center;min-height:0;padding:3px 5px 5px}
+#app.gframe .k2sphs:has(>.k2sph:nth-child(5)) .k2sphc{gap:2px;padding-top:6px;--cw:max(20px,min(calc((50cqw - 27px)/5),calc(((100cqh - (var(--r) - 1)*6px)/var(--r) - 38px)/1.4)))}
+#app.gframe .k2sphs:has(>.k2sph:nth-child(5)) .k2sphn{gap:4px;font-size:12px;min-height:22px;flex-wrap:nowrap;min-width:0}
+#app.gframe .k2sphs:has(>.k2sph:nth-child(5)) .k2sphn b{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#app.gframe .k2sphs:has(>.k2sph:nth-child(5)) .k2sphn small{white-space:nowrap;font-size:11px}
+#app.gframe .k2sphs:has(>.k2sph:nth-child(5)) .k2sphn em.no{display:none}
+#app.gframe .k2sphs:has(>.k2sph:nth-child(5)) .k2sphn .k2spto .btn{padding:0 6px;font-size:11.5px}
