@@ -839,6 +839,10 @@ function modalHTML(){
     return `<div class="sheet-bg" data-a="closemodal"><div class="sheet ff" role="dialog" aria-modal="true"><div class="sh-head"><h2>🏳️ تنسحب؟</h2><button class="x" data-a="closemodal" aria-label="إغلاق">✕</button></div>
       <p>${n>2?'بتطلع من هالجولة، واللعب يكمل للباقين. وتلعب معهم الجولة الجاية.':'بتطلع من هالجولة، والفوز يروح للي قدامك.'}</p>
       <div class="acts"><button class="btn red" data-a="ff">إيه، انسحب</button><button class="btn soft" data-a="closemodal">لا، بكمل</button></div></div></div>`;}
+  else if(m==='switch'){const g=S.switchTo,d=S.st.d,cur=GAMES[S.st.g];if(!g||!GAMES[g]||!cur||!d||d.win!=null){S.modal=null;S.switchTo=null;return '';}
+    return `<div class="sheet-bg" data-a="closemodal"><div class="sheet ff" role="dialog" aria-modal="true"><div class="sh-head"><h2>تغيّر اللعبة؟</h2><button class="x" data-a="closemodal" aria-label="إغلاق">✕</button></div>
+      <p>«${cur.name}» شغالة الحين. إذا غيّرتها تنتهي${S.mode==='online'?' عند الكل':''}، وتبدأ «${GAMES[g].name}».</p>
+      <div class="acts"><button class="btn red" data-a="switchgo">إيه، غيّرها</button><button class="btn soft" data-a="closemodal">لا، نكمل</button></div></div></div>`;}
   else if(m==='react'){title='رد سريع';inner=`<div class="rxs">${RX.map(i=>`<button class="rxe" data-a="rx" data-i="${i}" aria-label="${EMJ[i].n}">${EMJ[i].svg}</button>`).join('')}</div>`;}
   else if(m==='settings'){
     const opt=(key,val,label)=>`<button class="seg ${c[key]===val?'on':''}" data-a="cfg" data-k="${key}" data-v="${val}" ${h?'':'disabled'}>${label}</button>`;
@@ -983,7 +987,13 @@ function shellAct(t){const i=t.dataset.i!=null?+t.dataset.i:null;
       if(S.st.g===g&&S.st.d&&S.st.d.win==null){S.browse=false;render();return;}
       if(S.mode==='local'&&keepHuman()){render();return;}
       if(!modeOk(g)){toast(NOBOT.has(g)&&modeKey().includes('B')?'هذي اللعبة حلوة مع ناس، مو ضد البوت':'هذي اللعبة أحلى أونلاين، كل واحد بجواله');return;}
+      // a game in play is protected: another game never replaces it by one tap. Only the room's owner (or the phone, at
+      // home) can end it for everyone, and only after saying yes; a player who opens the list just looks around
+      if(S.st.g&&S.st.g!==g&&S.st.d&&S.st.d.win==null){
+        if(S.mode==='online'&&!amHost()){toast('اللعبة شغالة: تقدرون تغيّرونها لما تخلص الجولة');return;}
+        S.switchTo=g;S.modal='switch';render();return;}
       setGame(g);break;}
+    case 'switchgo':{const g=S.switchTo;S.modal=null;S.switchTo=null;if(g&&GAMES[g])setGame(g);else render();break;}
     case 'again':if(matchOver()&&!isHost())return;newRound();break;
     case 'reveal':S.seen=i;S.tgt=null;render();break;
     case 'closeres':S.showResult=false;render();break;

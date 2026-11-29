@@ -416,7 +416,10 @@ function handleIntent(fp,r,m){
     case 'me':return {};
     case 'new':{if(!S.st.g)return {x:'over'};if(d&&d.win==null)return {x:'busy'};if(matchOver())return {x:'host'};newRound();return {};}
     case 'game':{const g=m.g;if(cfg().pick!=='all'||typeof g!=='string'||!Object.prototype.hasOwnProperty.call(GAMES,g))return {x:'game'};
-      if(S.st.g===g&&d&&d.win==null)return {};setGame(g);return {};}
+      if(S.st.g===g&&d&&d.win==null)return {};
+      // nobody replaces a game in play for the others: wait for the round to end (the owner can still change it, after a yes)
+      if(S.st.g&&d&&d.win==null)return {x:'busy'};
+      setGame(g);return {};}
   }
   return {x:'err'};}
 
