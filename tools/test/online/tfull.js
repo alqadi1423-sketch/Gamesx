@@ -241,6 +241,11 @@ const frameCheck = async (P, A, g) => { let n = 0;
     if (winNow) { await P[1].evaluate(() => { const b = app.querySelector('[data-a="again"]'); if (b) b.click(); else newRound(); }); await L.sleep(1500);
       const s1 = await A.evaluate(() => S.st.d && S.st.d.gid); if (s1 === s0) fail('non-host new round not applied'); else console.log('nonhost new round OK'); }
     await A.evaluate(() => setCfg({ pick: 'all' })); await L.sleep(800);
+    // a game in play is protected (docs/design.md, «قواعد الغرفة»): a non-host's pick waits for the round to end
+    const running = await A.evaluate(() => !!(S.st.d && S.st.d.win == null));
+    if (running) { await P[1].evaluate(() => setGame('c4')); await L.sleep(1500);
+      if (await A.evaluate(() => S.st.g) !== g0) fail('non-host pick replaced a game in play'); else console.log('nonhost pick refused while playing OK');
+      await A.evaluate(() => act({ ...S.st.d, win: 0 })); await L.sleep(800); }
     await P[1].evaluate(() => setGame('c4')); await L.sleep(1500);
     if (await A.evaluate(() => S.st.g) !== 'c4') fail('non-host pick game not applied'); else console.log('nonhost pick OK');
   } catch (e) { fail('ERR', String(e).slice(0, 400)); } finally { await b.close(); srv.kill(); }
