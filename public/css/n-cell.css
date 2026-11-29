@@ -6,6 +6,12 @@
 .qc-tm{display:flex;align-items:center;gap:4px;height:38px;padding:0 8px;border-radius:12px;background:var(--card);box-shadow:var(--e1);border-bottom:4px solid var(--c);min-width:0}
 .qc-tm.qc-on{box-shadow:0 0 0 2.5px var(--sel),var(--e1)}
 .qc-hx{width:15px;height:17px;flex:none;color:var(--c)}
+/* the side's kids, overlapping a little: the colour says the team, the faces say who is in it */
+.qc-fcs{display:flex;flex:none;min-width:0}
+.qc-fc{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--surface-2);box-shadow:0 0 0 2px var(--c);overflow:hidden;font-style:normal}
+.qc-fc+.qc-fc{margin-inline-start:-7px}
+.qc-fc svg,.qc-fc img{width:100%;height:100%;display:block}
+.qc-more{font-size:10.5px;font-weight:800;color:var(--ink)}
 .qc-tm b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .qc-dir{display:inline-flex;align-items:center;color:var(--c);flex:none}
 .qc-ar{height:13px;width:auto}
@@ -14,7 +20,7 @@
 .qc-rw u{display:block;width:9px;height:9px;border-radius:50%;border:2px solid var(--c);text-decoration:none}
 .qc-rw u.on{background:var(--c)}
 .qc-mid{display:flex;flex-direction:column;align-items:center;line-height:1.15;max-width:110px;min-width:0}
-@media (max-width:380px){.qc-dir{display:none}.qc-mid{max-width:92px}.qc-tm{padding:0 6px}.qc-tm b{font-size:13.5px}}
+@media (max-width:380px){.qc-mid{max-width:84px}.qc-tm{padding:0 6px;gap:3px}.qc-fc{width:22px;height:22px}}
 .qc-mid b{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .qc-mid small{font-size:11.5px;font-weight:700;color:var(--mut)}
 /* the board: as big as the space left allows, keeping its shape; the edges of side 0 (top, bottom) and side 1 around it */
@@ -24,13 +30,13 @@
 .qc-stk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;height:100%}
 .qc-stk .qc-dock{width:100%;min-height:96px}
 .qc-e{position:absolute;border-radius:6px}
-.qc-et,.qc-eb{inset-inline:20px;height:7px;background:var(--ca)}
+.qc-et,.qc-eb{inset-inline:20px;height:7px;background:var(--cb)}
 .qc-et{top:0}.qc-eb{bottom:0}
-.qc-el,.qc-er{top:18px;bottom:18px;width:7px;background:var(--cb)}
+.qc-el,.qc-er{top:18px;bottom:18px;width:7px;background:var(--ca)}
 .qc-el{inset-inline-start:0}.qc-er{inset-inline-end:0}
 .qc-gr{position:relative;width:100%;container-type:inline-size}
-.qc-c{position:absolute;padding:0;border:0;margin:0;background:var(--line);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);font-family:inherit;cursor:default}
-.qc-c span{position:absolute;inset:3%;display:grid;place-items:center;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--card);color:var(--ink);font-weight:800;font-size:16px;font-size:calc(100cqw / (var(--n) + .5) * .44)}
+.qc-c{position:absolute;padding:0;border:0;margin:0;background:var(--line);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);font-family:inherit;cursor:default}
+.qc-c span{position:absolute;inset:3%;display:grid;place-items:center;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:var(--card);color:var(--ink);font-weight:800;font-size:16px;font-size:calc(100cqw * var(--cw) * .42)}
 .qc-o0 span{background:var(--ca);color:#fff}
 .qc-o1 span{background:var(--cb);color:#fff}
 .qc-tap{cursor:pointer}
@@ -70,7 +76,7 @@
 .qc-pr{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .qc-pr .btn{width:100%;min-height:48px;font-size:15.5px;padding:0 8px}
 .qc-pr2{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.qc-last{margin:0;padding:6px 10px;border-radius:12px;background:var(--card);box-shadow:var(--e1);border-inline-start:5px solid var(--c);font-weight:700;font-size:14px;text-align:center}
+.qc-last{margin:0;padding:6px 10px;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--c),var(--e1);font-weight:700;font-size:14px;text-align:center}
 .qc-hint{margin:0;text-align:center;font-weight:800;font-size:17px;color:var(--c)}
 .qc-rend{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:16px;background:var(--card);box-shadow:var(--e2);border-inline-start:5px solid var(--c)}
 .qc-rend b{font-size:17px}
