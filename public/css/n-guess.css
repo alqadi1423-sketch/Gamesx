@@ -176,3 +176,8 @@ html.lite .gsx *,html.lite .gsx{animation:none!important;transition:none!importa
 .gsx-x svg{width:18px;height:18px}
 .gsx-askb .gsx-tabs{flex:none}
 .gsx-askb .gsx-qs{min-height:0;overflow-y:auto;padding-bottom:3px}
+/* ---------- zones (fixed screen): the guess family on a wide, short room (approved 2026-11-28): when the room is more than
+   half as wide again as it is tall (a tablet on its side, a desktop), the 24 cards go 8 a row in 3 rows, which makes each
+   card bigger than 6 x 4 there ---------- */
+@container gpan (min-aspect-ratio:3/2){
+  #app.gframe>.board>.gsx>.gsx-pan>.gsx-pin>.gsx-grid{--cw:min((100cqw - 49px)/8,(100cqh - 24px - var(--xh) - var(--xp) - var(--xg))*.25);grid-template-columns:repeat(8,var(--cw))!important}}

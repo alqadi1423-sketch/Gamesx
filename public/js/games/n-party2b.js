@@ -347,7 +347,8 @@ GAMES.p_qa={name:'سؤال وجواب',cat:'party',lbc:'#117864',teams:'none',mi
   render(d,ctx){const v=ctx.v;let h='<div class="p2-root p2-qa">';const iA=(ctx.local||v===d.a)&&!isBot(d,d.a);
     h+=`<div class="p2-asker" style="--c:${col(d,d.a)}"><i>${shapeW(d.pl[d.a])}</i><b>${nm(d,d.a)}</b><small>يسأل</small></div>`;
     if(d.ph==='ask'){if(!iA)return h+'<p class="note">يختار سؤال…</p></div>';
-      h+=`<div class="p2-stm">${d.qo.map(i=>`<button class="p2-st" data-ga="qq" data-i="${i}"><span>${P2QAQ[i].q}</span></button>`).join('')}</div>`;
+      // the questions to pick from are big cards that turn over one after the other (data-k keeps them from turning again)
+      h+=`<div class="p2-stm p2-qqs">${d.qo.map((i,k)=>`<button class="p2-st p2-qq" style="--j:${k}" data-k="qq${d.k}_${i}" data-ga="qq" data-i="${i}"><svg class="p2-qqi" viewBox="0 0 48 44" aria-hidden="true"><path d="M8 4h32a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6H22l-10 8v-8H8a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6z" fill="#F4D03F"/><path d="M19 15a5 5 0 1 1 7 4.6c-1.4.6-2 1.5-2 3V24" stroke="#22374F" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="24" cy="29" r="2" fill="#22374F"/></svg><span>${P2QAQ[i].q}</span></button>`).join('')}</div>`;
       return h+`<p class="p2-lead small">أو اكتب سؤالك:</p><div class="p2-guess"><input class="field" data-draft="p2qc" data-enter="qc" maxlength="50" value="${escH(S.draft.p2qc||'')}" placeholder="سؤال للكل…" autocomplete="off"><button class="btn red" data-ga="qc">اسأل</button></div></div>`;}
     h+=`<div class="p2-qcard" data-k="qa${d.k}"><b>${escH(p2QaQ(d))}</b></div>`;
     if(d.ph==='write'){if(!ctx.my||v==null||v<0)return h+'<p class="note">ننتظر الأجوبة…</p>'+p2Wait(d)+'</div>';

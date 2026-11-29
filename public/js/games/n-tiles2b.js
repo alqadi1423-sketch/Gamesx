@@ -282,12 +282,15 @@ GAMES.k_soli={name:'سوليتير السباق',cat:'cards',lbc:'#1E7A52',teams
     const top=`<div class="k2kltop"><${my?'button data-ga="stk"':'div'} class="k2kls">${p.sk?cardHTML('??'):'<i class="k2kre">↻</i>'}<small>${p.sk.length/2}</small></${my?'button':'div'}>
       <div class="k2klw">${p.w?`<${my?`button data-ga="${src===700?'auto':'c'}" data-i="700"`:'div'} class="k2kc ${src===700?'sel':''}" data-k="w${p.w.length}">${cardHTML(p.w.slice(-2))}</${my?'button':'div'}>`:'<i class="k2kslot"></i>'}</div><span class="k2klg"></span>
       ${[0,1,2,3].map(j=>{const c=k2kTopF(p,j);return `<${my&&(can(8)&&cs[0][1]===K2KS[j]||c)?`button data-ga="${can(8)&&cs[0][1]===K2KS[j]?'to':'c'}" data-i="${can(8)&&cs[0][1]===K2KS[j]?8:800+j}"`:'div'} class="k2klf ${can(8)&&cs[0][1]===K2KS[j]?'tgt':''} ${src===800+j?'sel':''}">${c?cardHTML(c):`<i class="k2kslot">${K2SN[K2KS[j]]}</i>`}</${my&&(can(8)&&cs[0][1]===K2KS[j]||c)?'button':'div'}>`;}).join('')}</div>`;
-    const cols=p.t.map((T,c)=>{const C=cardsOf(T);const tg=can(c);let y=0;
-      const cards=C.map((x,k)=>{const down=k<p.dn[c],top=y;y+=down?9:20;const s0=c*100+k,isSel=src!=null&&src<700&&Math.floor(src/100)===c&&k>=src%100;
+    // a face-up card shows --fu of itself (20px, more when the felt has room): the step is the largest that lets the
+    // longest column still fit the felt, worked out by the browser from each column's counts
+    const fuT=p.t.map((T,c)=>{const n=cardsOf(T).length,u=n-p.dn[c]-1;return u>=1?`(100cqh - var(--cw) * 1.4 - ${p.dn[c]*9+4}px) / ${u}`:'';}).filter(Boolean);
+    const cols=p.t.map((T,c)=>{const C=cardsOf(T);const tg=can(c);let dn=0,up=0;
+      const cards=C.map((x,k)=>{const down=k<p.dn[c],top=`calc(${dn*9}px + ${up} * var(--fu,20px))`;if(down)dn++;else up++;const s0=c*100+k,isSel=src!=null&&src<700&&Math.floor(src/100)===c&&k>=src%100;
         const ga=tg?'to':down?null:isSel&&k===src%100?'auto':'c',i=tg?c:s0;
-        return `<${my&&ga?`button data-ga="${ga}" data-i="${i}"`:'div'} class="k2kc ${isSel?'sel':''} ${tg&&k===C.length-1?'tgt':''}" style="top:${top}px" data-k="c${c}-${k}-${down?'d':x}">${cardHTML(down?'??':x)}</${my&&ga?'button':'div'}>`;}).join('');
-      return `<div class="k2klc" style="height:${Math.max(70,y+54)}px">${!C.length?`<${tg&&my?`button data-ga="to" data-i="${c}"`:'div'} class="k2kslot ${tg?'tgt':''}">K</${tg&&my?'button':'div'}>`:''}${cards}</div>`;}).join('');
-    let h=`<div class="k2-root k2kl"><div class="k2felt k2klt">${top}<div class="k2klb">${cols}</div></div>`;
+        return `<${my&&ga?`button data-ga="${ga}" data-i="${i}"`:'div'} class="k2kc ${isSel?'sel':''} ${tg&&k===C.length-1?'tgt':''}" style="top:${top}" data-k="c${c}-${k}-${down?'d':x}">${cardHTML(down?'??':x)}</${my&&ga?'button':'div'}>`;}).join('');
+      return `<div class="k2klc" style="height:max(70px,calc(${dn*9}px + ${Math.max(0,up-1)} * var(--fu,20px) + var(--cw) * 1.4))">${!C.length?`<${tg&&my?`button data-ga="to" data-i="${c}"`:'div'} class="k2kslot ${tg?'tgt':''}">K</${tg&&my?'button':'div'}>`:''}${cards}</div>`;}).join('');
+    let h=`<div class="k2-root k2kl"><div class="k2felt k2klt">${top}<div class="k2klb" style="--fu:clamp(20px,${fuT.length?`min(${fuT.join(',')})`:'20px'},32px)">${cols}</div></div>`;
     if(my)h+=k2Btns([[0,'خلاص، ما عندي حركات','soft']],'done');return h+'</div>';},
   click(a,i,d,ctx){if(d.win!=null)return;const v=ctx.v;if(v<0||hasPicked(d,v))return;const r=d.pl[v],p=S.priv[r];if(!p||p.gid!==d.gid||!p.t)return;
     if(a==='c'){const cs=k2kSrc(p,i);if(!cs)return;S.sel=[d.gid+':kl',i];render();return;}

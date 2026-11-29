@@ -376,3 +376,25 @@ button.p2-st:active{transform:translateY(2px)}
 #app.gframe>.board>.p2-fake>.p2-easel{margin-bottom:auto}
 #app.gframe>.board>.p2-fake>.p2-card .p2-em{font-size:clamp(42px,15cqh,96px)}
 #app.gframe>.board>.p2-maj>.p2-votes{flex:0 1 auto;min-height:0;overflow-y:auto}
+/* ---------- zones (fixed screen): سؤال وجواب, picking the question on big cards (approved 2026-11-28). The three
+   questions fill the middle as three navy cards (up to 128px each) that turn over one after another; the text keeps its
+   size, the card and its drawn bubble grow ---------- */
+#app.gframe>.board>.p2-qa>.p2-qqs{flex:1 1 0;min-height:0;max-height:420px;display:grid;grid-template-rows:repeat(3,minmax(54px,128px));align-content:center;gap:10px;perspective:900px}
+#app.gframe>.board>.p2-qa .p2-qq{height:100%;min-height:0;padding:8px 16px;gap:6px;flex-direction:column;justify-content:center;text-align:center;background:linear-gradient(180deg,#2D4763,#22374F);color:#fff;font-size:17px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.08),0 4px 0 rgba(0,0,0,.2);
+  animation:p2qq-in .5s var(--ease) both;animation-delay:calc(var(--j) * 120ms);transform-origin:50% 50%;backface-visibility:hidden}
+#app.gframe>.board>.p2-qa .p2-qq>.p2-qqi{flex:0 1 auto;min-height:0;width:auto;height:clamp(24px,7cqh,48px)}
+#app.gframe>.board>.p2-qa .p2-qq>span{flex:none}
+#app.gframe>.board>.p2-qa .p2-qq:active{transform:translateY(2px)}
+@keyframes p2qq-in{from{transform:rotateX(-90deg);opacity:.2}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#app.gframe>.board>.p2-qa .p2-qq{animation:none}}
+/* ---------- zones (fixed screen): البطاطا الحارة, a bigger potato with the category inside the ring (approved 2026-11-28).
+   The ring is an oval table that takes the height the pass button leaves (it is the size container); the players sit on
+   it (--rx, --ry from its size) and the middle (category over the potato) takes what is inside them ---------- */
+#app.gframe>.board>.p2-pot>.p2-potring{flex:1 1 0;min-height:280px;max-height:min(560px,calc(100cqw * 1.55));width:min(100%,440px);aspect-ratio:auto;margin:0 auto 8px;container-type:size;
+  --rx:calc(50cqw - 40px);--ry:calc(50cqh - 36px);background:radial-gradient(closest-side,#FDEBD0 0,#F8C471 97%,transparent 99%)}
+#app.gframe>.board>.p2-pot>.p2-potring>.p2-ps{transform:translate(calc(var(--sx) * var(--rx)),calc(var(--sy) * var(--ry)))}
+#app.gframe>.board>.p2-pot>.p2-potring>.p2-potmid{inset:0;margin:auto;width:calc(100cqw - 168px);height:calc(100cqh - 150px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#app.gframe>.board>.p2-pot .p2-potmid>.p2-potcat{flex:none;max-width:100%}
+#app.gframe>.board>.p2-pot .p2-potmid>.p2-potcat b{display:block;line-height:1.25}
+#app.gframe>.board>.p2-pot .p2-potmid>.p2-potato{flex:none;width:min(100%,calc((100cqh - 150px - 56px) * 1.2))}

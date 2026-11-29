@@ -517,3 +517,14 @@ button.cd.can:active{transform:translateY(1px) scale(.95)}
 #app.gframe>.board>.lrv .lrv-r{padding-block:1px}
 #app.gframe>.board>.lrv .lrv-r .dice{width:19px;height:19px;padding:2px}
 #app.gframe>.board>.lrv .lrv-r>span{gap:1px}
+/* ---------- zones (fixed screen): liar's dice before the first bid (approved 2026-11-28). With no bid on the table yet the
+   felt takes the free room (it is the size container) and the cups and your dice grow into it: --k is the room over the
+   felt's own height; the cups grow to 76px wide, your dice to 72px as far as the row allows (the felt stops at 252px, the
+   size of all that, and sits in the middle). After the first bid the felt
+   goes back to its own height ---------- */
+#app.gframe>.board:has(>.lbid.none)>.ltable{flex:1 1 0;min-height:158px;max-height:252px;margin:auto auto 6px;container-type:size;display:flex;flex-direction:column;justify-content:center;--k:max(0px,100cqh - 136px)}
+#app.gframe>.board:has(>.lbid.none)>.ltable .lcup svg{max-width:clamp(48px,calc(48px + var(--k) * .45),76px)}
+#app.gframe>.board:has(>.lbid.none)>.ltable .lcup{max-width:calc(clamp(48px,calc(48px + var(--k) * .45),76px) + 12px)}
+#app.gframe>.board:has(>.lbid.none)>.ltable .ldice{--dz:clamp(50px,min(calc(50px + var(--k) * .4),(100cqw - 24px) / 4),72px)}
+#app.gframe>.board:has(>.lbid.none)>.ltable .ldice:has(>:nth-child(5)){--dz:clamp(50px,min(calc(50px + var(--k) * .4),(100cqw - 32px) / 5),72px)}
+#app.gframe>.board:has(>.lbid.none)>.ltable .ldice .dice{width:var(--dz);height:var(--dz);padding:calc(var(--dz) * .14)}

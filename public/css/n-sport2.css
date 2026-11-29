@@ -214,10 +214,9 @@
    the controls stay at the bottom ---------- */
 #app.gframe>.board>.r2-root:is(.r2pen,.r2hp,.r2pl,.r2hr,.r2fs,.r2dh){flex:1 1 0;min-height:0;container-type:size;padding-bottom:8px}
 #app.gframe>.board>.r2-root:is(.r2pen,.r2hp,.r2pl,.r2hr,.r2fs,.r2dh)>*{flex:none}
-#app.gframe>.board>.r2pen>.pn-svg,#app.gframe>.board>.r2hp>.hp-svg,#app.gframe>.board>.r2pl>.pl-svg,
+#app.gframe>.board>.r2pen>.pn-svg,#app.gframe>.board>.r2pl>.pl-svg,
 #app.gframe>.board>.r2fs>.fs-svg,#app.gframe>.board>.r2dh>.dh-svg{flex:0 1 calc(min(100cqw,var(--mx)) / var(--ar));min-height:100px;width:auto;height:auto;max-width:100%;aspect-ratio:var(--ar);align-self:center;margin:auto 0}
 #app.gframe>.board>.r2pen{--ar:1.684;--mx:460px}
-#app.gframe>.board>.r2hp{--ar:1.163;--mx:460px}
 #app.gframe>.board>.r2pl{--ar:1.806;--mx:460px}
 #app.gframe>.board>.r2fs{--ar:1.765;--mx:460px}
 #app.gframe>.board>.r2dh{--ar:.769;--mx:210px}
@@ -230,3 +229,29 @@
 #app.gframe .r2dh .dh-rose{width:var(--rs);height:var(--rs)}
 #app.gframe .r2dh .dh-h{transform:rotate(var(--a)) translateY(calc(var(--rs) * -.398)) rotate(calc(-1 * var(--a)))}
 #app.gframe .r2dh .dh-mid{inset:calc(var(--rs) * .278)}
+
+/* ---------- zones (fixed screen): hoops, the taller court (approved 2026-11-28). The whole court is drawn (200 x 376) and
+   the box shows it from the hoop down as far as the room goes: always past the half line (206 units), never past the far
+   baseline; the width stays the screen's, so the spots and their numbers keep their size ---------- */
+#app.gframe>.board>.r2hp>.hp-box{flex:1 1 0;min-height:0;container-type:size;display:flex;justify-content:center;align-items:center}
+#app.gframe>.board>.r2hp>.hp-box>.hp-svg{--hw:min(100cqw,calc(100cqh * 200 / 206),460px);flex:none;width:var(--hw);height:min(100cqh,calc(var(--hw) * 376 / 200));aspect-ratio:auto;max-width:none}
+
+/* ---------- zones (fixed screen): pool upright on a portrait screen (approved 2026-11-28). The rack sits over the table,
+   the table stands between the two columns of aim keys (turn left on the left, right on the right), the rack is a thin
+   column at the far left, and the table takes the height the shot keys leave; it keeps its shape (124 x 224) ---------- */
+#app.gframe>.board>.r2pl.up>.pl-mid{flex:1 1 0;min-height:0;direction:ltr;display:flex;gap:6px;align-items:stretch}
+#app.gframe>.board>.r2pl.up>.pl-mid>.pl-box{flex:1 1 0;min-width:0;container-type:size;display:flex;align-items:center;justify-content:center}
+#app.gframe>.board>.r2pl.up .pl-box>.pl-svg{flex:none;width:min(100cqw,calc(100cqh * 124 / 224));height:auto;aspect-ratio:124/224;margin:0}
+#app.gframe>.board>.r2pl.up .r2side .btn{min-width:48px;padding:0 4px;font-size:14px}
+#app.gframe>.board>.r2pl.up .pl-mid>.pl-rack{flex:none;flex-direction:column;justify-content:center;gap:4px}
+#app.gframe>.board>.r2pl.up .pl-mid>.pl-rack i{width:24px;height:24px;font-size:12px}
+#app.gframe>.board>.r2pl.up .r2side .btn{min-width:44px}
+/* a tall phone: the rack goes back over the table and the aim keys under it in one row, so the table takes the full width */
+@container (max-aspect-ratio: 11/20){
+  #app.gframe>.board>.r2pl.up>.pl-mid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"rk rk" "tb tb" "al ar";gap:8px}
+  #app.gframe>.board>.r2pl.up .pl-mid>.pl-rack{grid-area:rk;flex-direction:row;direction:rtl}
+  #app.gframe>.board>.r2pl.up .pl-mid>.pl-rack i{width:26px;height:26px}
+  #app.gframe>.board>.r2pl.up .pl-mid>.pl-box{grid-area:tb;min-height:0}
+  #app.gframe>.board>.r2pl.up .pl-mid>.r2side{grid-area:al;flex-direction:row;justify-content:flex-end}
+  #app.gframe>.board>.r2pl.up .pl-mid>.pl-box~.r2side{grid-area:ar;justify-content:flex-start}
+}

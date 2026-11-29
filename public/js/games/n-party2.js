@@ -333,10 +333,11 @@ GAMES.p_potato={name:'البطاطا الحارة',cat:'party',lbc:'#D35400',noT
   status(d,ctx){if(d.ph==='pre')return 'البطاطا تسخن…';if(d.ph==='boom')return `<b class="p2-red">${d.last}</b>`;
     const me=!ctx.local&&ctx.v===d.turn;const C=P2POTC()[d.c];return `${me?'<b class="yt">البطاطا عندك!</b>':`البطاطا عند ${nameTag(d,d.turn)}`}<br><small>قل كلمة من «${C?C[0]:''}» ومرّرها بسرعة</small>`;},
   render(d,ctx){const C=P2POTC()[d.c]||['',[]];let h=`<div class="p2-root p2-pot">`;
-    h+=`<div class="p2-potcat"><small>الفئة</small><b>${C[0]||'…'}</b></div>`;
+    // the category sits inside the ring, over the potato; the players sit on an oval (--sx, --sy: where on it)
+    const cat=`<div class="p2-potcat"><small>الفئة</small><b>${C[0]||'…'}</b></div>`;
     const hold=d.ph==='play'?d.turn:d.ex;
-    h+=`<div class="p2-potring n${d.pl.length}">${d.pl.map((r,s)=>{const o=d.out[s]==='1';return `<div class="p2-ps ${o?'out':''} ${s===hold&&d.ph==='play'?'hot':''} ${s===d.ex&&d.ph==='boom'?'burn':''}" style="--c:${COLS[r]};--a:${(360/d.pl.length*s).toFixed(1)}deg"><i>${shapeW(r)}</i><span>${nm(d,s)}</span><em>${o?'💀':'❤️'.repeat(d.lv[s])}</em></div>`;}).join('')}
-      <div class="p2-potmid">${d.ph==='boom'?`<div class="p2-boom" data-k="b${d.rb}">💥</div>`:`<div class="p2-potato ${d.ph==='play'?'live':''}" data-k="p${d.pc}">${P2POTSVG}</div>`}</div></div>`;
+    h+=`<div class="p2-potring n${d.pl.length}">${d.pl.map((r,s)=>{const o=d.out[s]==='1';return `<div class="p2-ps ${o?'out':''} ${s===hold&&d.ph==='play'?'hot':''} ${s===d.ex&&d.ph==='boom'?'burn':''}" style="--c:${COLS[r]};--a:${(360/d.pl.length*s).toFixed(1)}deg;--sx:${Math.sin(2*Math.PI*s/d.pl.length).toFixed(3)};--sy:${(-Math.cos(2*Math.PI*s/d.pl.length)).toFixed(3)}"><i>${shapeW(r)}</i><span>${nm(d,s)}</span><em>${o?'💀':'❤️'.repeat(d.lv[s])}</em></div>`;}).join('')}
+      <div class="p2-potmid">${cat}${d.ph==='boom'?`<div class="p2-boom" data-k="b${d.rb}">💥</div>`:`<div class="p2-potato ${d.ph==='play'?'live':''}" data-k="p${d.pc}">${P2POTSVG}</div>`}</div></div>`;
     if(d.ph==='play'){const me=ctx.local||ctx.v===d.turn,holder=d.turn;
       if(me&&!isBot(d,holder)){if(S.mode==='online')h+=`<div class="p2-guess"><input class="field" data-draft="p2pw" data-enter="say" maxlength="18" value="${escH(S.draft.p2pw||'')}" placeholder="${C[0]}…" autocomplete="off" enterkeyhint="send"><button class="btn red" data-ga="say">مرّر 🥔</button></div>`;
         else h+=`<button class="big p2-passb" data-ga="pass" style="--c:${col(d,holder)}">${nm(d,holder)} قال كلمة ✓ مرّر 🥔</button>`;}

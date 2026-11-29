@@ -367,3 +367,6 @@ button.k2rmdc:active{transform:translateY(-3px)}
 #app.gframe .k2sphs:has(>.k2sph:nth-child(5)) .k2sphn small{white-space:nowrap;font-size:11px}
 #app.gframe .k2sphs:has(>.k2sph:nth-child(5)) .k2sphn em.no{display:none}
 #app.gframe .k2sphs:has(>.k2sph:nth-child(5)) .k2sphn .k2spto .btn{padding:0 6px;font-size:11.5px}
+/* ---------- zones (fixed screen): race solitaire, a wider step between face-up cards (approved 2026-11-28). The tableau is
+   the size container; the step --fu (set inline from each column's counts) is 20px at least and 32px at most ---------- */
+#app.gframe .k2klt>.k2klb{container-type:size}

@@ -225,7 +225,7 @@ GAMES.cups={...spdBase({name:'وين شخصيتك؟',lbc:'#6C3483',icon:`<svg vi
   view(d,ctx,st){const P=GAMES.cups.plan(d);const m=P.m;
     const pos=st.phase==='go'?P.end:cupsAt(P,st.i||0);
     const dbl=P.swaps.some(w=>w.length>2);
-    return `<div class="cupsw"><div class="cups ${st.phase==='show'&&st.lift?'lift':''}" id="cups" style="--sp:${P.speed}ms">${Array(m).fill(0).map((_,k)=>{const ch=k<d.pl.length?d.pl[k]:-1;
+    return `<div class="cupsw"><div class="cups ${st.phase==='show'&&st.lift?'lift':''}" id="cups" style="--sp:${P.speed}ms;--m:${m}">${Array(m).fill(0).map((_,k)=>{const ch=k<d.pl.length?d.pl[k]:-1;
       return `<button class="cupb" data-ga="pick" data-i="${k}" style="width:${100/m}%;transform:translateX(${pos[k]*100}%)" ${st.phase==='go'?'':'disabled'}><span class="cupc">${ch>=0?`<i style="background:${COLS[ch]}">${shapeW(ch).replace('<svg ','<svg style="width:18px;height:18px" ')}</i>`:''}</span><span class="cup"></span></button>`;}).join('')}</div></div>
       <p class="note">${st.phase==='go'?'اختار الكوب اللي تحته شخصيتك':'ركّز على شخصيتك'} <b style="color:${col(d,ctx.v)}">●</b>${st.phase!=='go'&&dbl?'<br><small>⚠️ هالجولة فيها تبديلتين مع بعض</small>':''}</p>
       ${st.phase==='go'?`<button class="cupx ${st.x?'on':''}" data-ga="sure">🎯 ${st.x?'متأكد! صح ×2، غلط −1':'متأكد؟ اضغط قبل تختار'}</button>`:''}`;},

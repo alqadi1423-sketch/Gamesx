@@ -645,3 +645,12 @@ button.pv-tile.can:active{transform:scale(.94)}
 /* رتّب الحروف: the letter tiles are the puzzle; up to 46px wide, all on one line */
 #app.gframe>.board>.pq-scr .qz-q .wordbox{flex-wrap:nowrap;width:100%;gap:5px}
 #app.gframe>.board>.pq-scr .qz-q .wordbox .wl{flex:0 1 46px;width:auto;min-width:0;height:auto;aspect-ratio:46/56;font-size:28px}
+/* ---------- zones (fixed screen): وين شخصيتك؟, taller cups (approved 2026-11-28). A cup's height (--ch) comes from the
+   screen's height less the top bar, the rail, the note and the «sure?» key (260px), and never passes 1.8 times its own
+   width (--m cups share the table), nor drops under the old 96px. The lift and the token under it follow the same height ---------- */
+#app.gframe>.board>.cupsw>.cups{--ch:clamp(96px,min((100dvh - 260px) / 1.75,(min(100vw - 28px,440px) - 28px) / var(--m,4) * .88 * 1.8),240px);height:calc(var(--ch) * 1.75)}
+#app.gframe>.board>.cupsw .cupb{height:calc(var(--ch) * 1.75)}
+#app.gframe>.board>.cupsw .cup{height:var(--ch)}
+#app.gframe>.board>.cupsw .cups.lift .cup{transform:translateY(calc(var(--ch) * -.667))}
+#app.gframe>.board>.cupsw .cupc i{max-width:clamp(36px,calc(var(--ch) * .3),48px)}
+#app.gframe>.board>.cupsw .cupc i svg{width:clamp(18px,calc(var(--ch) * .15),24px)!important;height:auto!important;aspect-ratio:1}

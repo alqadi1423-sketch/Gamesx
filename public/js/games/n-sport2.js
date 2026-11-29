@@ -436,9 +436,16 @@ HELP.r_golf='غولف صغير على حفر جديدة كل مرة، فيها �
    The same spot may not be set twice in a row. A shot: stop the meter in the green; the rim (yellow) is a coin toss on the host.
    ================================================================= */
 const HP_W=['ع','ص','ف','و','ر'];
-// spots: name, x, y on the court (hoop at 100,22), width of the green, meter pace
-const HP_S=[['تحت السلة',100,44,250,1350],['الرمية الحرة',100,84,190,1250],['الكوع اليمين',134,84,165,1150],['الكوع اليسار',66,84,165,1150],
-  ['الزاوية اليمين',190,30,120,1050],['الزاوية اليسار',10,30,120,1050],['رأس القوس',100,116,105,1000],['نص الملعب',100,162,45,850]];
+// spots: name, x, y on the court (a real court at 4 units a foot: hoop at 100,21, free-throw line y 76, the arc reaches
+// y 116, the half line is y 188), width of the green, meter pace. The x, y only draw the spot and the ball's flight.
+const HP_S=[['تحت السلة',100,44,250,1350],['الرمية الحرة',100,76,190,1250],['الكوع اليمين',132,76,165,1150],['الكوع اليسار',68,76,165,1150],
+  ['الزاوية اليمين',189,30,120,1050],['الزاوية اليسار',11,30,120,1050],['رأس القوس',100,128,105,1000],['نص الملعب',100,188,45,850]];
+// the whole court (200 x 376) is drawn; the board shows it from the hoop down as far as the room allows (always past the
+// half line), so a tall phone sees more of the floor and nothing moves
+const hpCourt=()=>{const half=(f)=>{const y=v=>f?376-v:v,a=f?1:0;return `<rect x="68" y="${f?376-76:0}" width="64" height="76" fill="#C9463D" opacity=".85"/><g fill="none" stroke="#fff" stroke-width="1.6"><rect x="68" y="${f?376-76:0}" width="64" height="76"/><circle cx="100" cy="${y(76)}" r="24"/><path d="M12 ${y(0)}V${y(56)}A95 95 0 0 ${a} 188 ${y(56)}V${y(0)}"/><path d="M84 ${y(21)}a16 16 0 0 ${a} 32 0"/></g>
+    <rect x="76" y="${f?y(15):12}" width="48" height="3" fill="#fff"/><circle cx="100" cy="${y(21)}" r="5.5" fill="none" stroke="#E8742B" stroke-width="2"/>`;};
+  return `<rect width="200" height="376" fill="url(#hpw)"/>${[...Array(10)].map((_,k)=>`<path d="M${k*20+10} 0V376" stroke="#C08447" stroke-width=".6" opacity=".55"/>`).join('')}
+    ${half(0)}${half(1)}<g fill="none" stroke="#fff" stroke-width="1.6"><rect x="1" y="1" width="198" height="374"/><path d="M1 188H199"/><circle cx="100" cy="188" r="24"/></g><rect y="189" width="200" height="187" fill="#5A2A0E" opacity=".08"/>`;};
 const hpC=(d)=>250+Math.floor(mulberry(seedOf(d.gid+':hc'+(d.sid||0)))()*500);
 // how a stop at v ends for a spot whose green is centred at c: 2 in, 1 on the rim, 0 off
 const hpHit=(sp,c,v)=>{const w=HP_S[sp][3]/2,e=Math.abs(v-c);return e<=w?2:e<=w*1.6?1:0;};
@@ -477,12 +484,10 @@ GAMES.r_hoops={name:'السلة',cat:'sport',lbc:'#D9662B',
   winExtra:d=>d.pl.map((r,s)=>`${nm(d,s)}: ${HP_W.slice(0,d.lt[s]).join('')||'نظيف'}`).join('، '),
   render(d,ctx){const t=d.turn,my=ctx.my&&d.win==null,key=d.gid+':'+(d.sid||0),sv=r2Stopped(key),L=d.lx;
     const sel=d.ph==='match'?d.ch:r2Dr('hs',0,HP_S.length-1,-1),sp=hpOk(d,sel)?sel:-1;
-    let s=`<div class="r2-root r2hp"><svg class="hp-svg" viewBox="0 0 200 172" data-k="hps" data-key="${L?d.gid+L.id:''}"><defs><linearGradient id="hpw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9B97E"/><stop offset="1" stop-color="#D49A5A"/></linearGradient></defs>
-      <rect width="200" height="172" fill="url(#hpw)"/>${[...Array(10)].map((_,k)=>`<path d="M${k*20+10} 0V172" stroke="#C08447" stroke-width=".6" opacity=".55"/>`).join('')}
-      <rect x="67" y="0" width="66" height="84" fill="#C9463D" opacity=".85"/><g fill="none" stroke="#fff" stroke-width="1.6"><rect x="1" y="1" width="198" height="170"/><rect x="67" y="0" width="66" height="84"/><circle cx="100" cy="84" r="20"/><path d="M20 0V22A80 80 0 0 0 180 22V0"/><path d="M84 170a16 16 0 0 1 32 0"/></g>
-      <rect x="84" y="9" width="32" height="3" fill="#fff"/><circle cx="100" cy="20" r="5.5" fill="none" stroke="#E8742B" stroke-width="2"/>
+    let s=`<div class="r2-root r2hp"><div class="hp-box"><svg class="hp-svg" viewBox="0 0 200 376" preserveAspectRatio="xMidYMin slice" data-k="hps" data-key="${L?d.gid+L.id:''}"><defs><linearGradient id="hpw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9B97E"/><stop offset=".5" stop-color="#D49A5A"/><stop offset="1" stop-color="#E9B97E"/></linearGradient></defs>
+      ${hpCourt()}
       ${HP_S.map(([n0,x,y],k)=>{const ok=my&&d.ph==='set'&&hpOk(d,k),on=k===sp||(d.ph==='match'&&k===d.ch);return `<g class="hp-sp ${on?'on':''} ${ok?'can':''} ${d.ph==='set'&&k===d.ls?'ban':''}" ${ok?`data-ga="hs" data-i="${k}"`:''}><circle cx="${x}" cy="${y}" r="${ok?9:6.5}" fill="${on?'#FFD84D':'rgba(255,255,255,.75)'}" stroke="#2D4763" stroke-width="1.2"/><text x="${x}" y="${y+3.4}" text-anchor="middle">${k+1}</text></g>`;}).join('')}
-      ${L?`<g class="hp-ball" style="transform:translate(${L.made?100:L.rim?109:118}px,${L.made?24:L.rim?17:30}px)"><circle r="5" fill="#E8742B"/><path d="M-5 0h10M0-5v10" stroke="#5A2A0E" stroke-width=".8"/></g>`:''}</svg>`;
+      ${L?`<g class="hp-ball" style="transform:translate(${L.made?100:L.rim?109:118}px,${L.made?25:L.rim?18:31}px)"><circle r="5" fill="#E8742B"/><path d="M-5 0h10M0-5v10" stroke="#5A2A0E" stroke-width=".8"/></g>`:''}</svg></div>`;
     if(my){const ok=sp>=0;
       s+=d.ph==='match'?`<p class="r2lbl">🏀 لازم تدخّلها من <b>${HP_S[d.ch][0]}</b> وإلا تاخذ حرف</p>`:`${ok?`<p class="r2lbl">🏀 الرمية من <b>${HP_S[sp][0]}</b></p>`:''}${d.ls>=0?`<small class="r2tip">ما تقدر تعيد ${HP_S[d.ls][0]} مرتين ورا بعض</small>`:''}`;
       if(ok){const c=hpC(d),w=HP_S[sp][3]/2,m=r2mPar(key,HP_S[sp][4]);
@@ -622,6 +627,10 @@ function plBot(d,s,lv){const bl=d.bl,c=bl[0],low=plLow(bl),L=bl[low];const cap={
     tryS(deg(L[0],L[1]),500);if(lv===3)for(let k=0;k<10&&cap.c<=max;k++)tryS((deg(L[0],L[1])+r2N()*6+360)%360,300+rnd(500));
     if(!best)best=[0,deg(L[0],L[1]),550];}
   const er=[0,2.6,1,.35][lv];return [Math.round(((best[1]+r2N()*er+360)%360)*10)%3600,r2BotStop(best[2],lv)];}
+// a portrait screen stands the table up (about twice the size on a phone); a turn of the screen draws it again
+const PL_MQ=typeof matchMedia==='function'?matchMedia('(max-aspect-ratio: 4/5)'):null;
+const plUp=()=>!!(PL_MQ&&PL_MQ.matches);
+function plWatch(){if(!PL_MQ||PL_MQ._w)return;PL_MQ._w=1;PL_MQ.addEventListener('change',()=>{if(S.st&&S.st.g==='r_pool')render();});}
 GAMES.r_pool={name:'البلياردو الصغير',cat:'sport',lbc:'#1F7A4A',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#6E4522"/><rect x="8" y="16" width="84" height="68" rx="6" fill="#2E9A62"/>${[[8,16],[50,14],[92,16],[8,84],[50,86],[92,84]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="#111"/>`).join('')}${[[60,44,'#F2C230'],[66,40,'#2F6FD6'],[66,48,'#E5483F'],[72,36,'#7A4FC9'],[72,44,'#1E2328'],[72,52,'#F28C28']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="4" fill="${c}"/>`).join('')}<circle cx="30" cy="50" r="4" fill="#fff"/><path d="M26 52L4 62" stroke="#E8C48C" stroke-width="3" stroke-linecap="round"/></svg>`,
   init:n=>({bl:[],pts:Array(n).fill(0),sid:0,shots:0,lx:null,last:''}),
@@ -630,9 +639,13 @@ GAMES.r_pool={name:'البلياردو الصغير',cat:'sport',lbc:'#1F7A4A',
   points:d=>d.pts,
   status:(d,ctx)=>r2Stat(d,ctx),
   winExtra:d=>d.pl.map((r,s)=>`${nm(d,s)} ${d.pts[s]}`).join('، '),
-  render(d,ctx){const t=d.turn,my=ctx.my&&d.win==null,key=d.gid+':'+(d.sid||0),sv=r2Stopped(key),a=plAim(d)/10,L=d.lx,low=plLow(d.bl);
-    const ball=(k,x,y,cls)=>`<g class="pl-b ${cls||''}" data-b="${k}" style="transform:translate(${x}px,${y}px)"><circle r="${PL_R}" fill="${PL_C[k]}" stroke="rgba(0,0,0,.35)" stroke-width=".3"/>${k===9?`<path d="M-4-1.7h8v3.4h-8z" fill="#fff" opacity=".9"/>`:''}${k?`<circle r="2.1" fill="#fff"/><text y="1" text-anchor="middle">${k}</text>`:'<circle cx="-1" cy="-1" r=".8" fill="#fff" opacity=".8"/>'}</g>`;
-    let s=`<div class="r2-root r2pl"><svg class="pl-svg ${my?'can':''}" viewBox="-12 -12 224 124" data-k="pls" data-key="${L?d.gid+L.id:''}"><defs><linearGradient id="plf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33A86B"/><stop offset="1" stop-color="#23854F"/></linearGradient></defs>
+  render(d,ctx){const t=d.turn,my=ctx.my&&d.win==null,key=d.gid+':'+(d.sid||0),sv=r2Stopped(key),a=plAim(d)/10,L=d.lx,low=plLow(d.bl),up=plUp();
+    // upright (a portrait screen): the table is drawn turned a quarter (the cue end at the bottom), with the rack as a column at
+    // its side and the aim keys left and right of it; the play and the aim stay in
+    // the table's own frame, only the drawing turns, so the ball numbers turn back to read upright
+    const ball=(k,x,y,cls)=>`<g class="pl-b ${cls||''}" data-b="${k}" style="transform:translate(${x}px,${y}px)"><g${up?' transform="rotate(90)"':''}><circle r="${PL_R}" fill="${PL_C[k]}" stroke="rgba(0,0,0,.35)" stroke-width=".3"/>${k===9?`<path d="M-4-1.7h8v3.4h-8z" fill="#fff" opacity=".9"/>`:''}${k?`<circle r="2.1" fill="#fff"/><text y="1" text-anchor="middle">${k}</text>`:'<circle cx="-1" cy="-1" r=".8" fill="#fff" opacity=".8"/>'}</g></g>`;
+    const fine=ks=>ks.map(([k,tx])=>`<button class="btn soft" data-ga="pa" data-i="${(plAim(d)+k+3600)%3600}">${tx}</button>`).join(''),rack=`<div class="pl-rack">${[1,2,3,4,5,6,7,8,9].map(k=>`<i class="${d.bl[k]?'':'off'} ${k===low&&d.win==null?'low':''}" style="--c:${PL_C[k]}">${k}</i>`).join('')}</div>`;
+    let s=`<div class="r2-root r2pl${up?' up':''}">${up?`<div class="pl-mid">${rack}${my?`<div class="r2side">${fine([[-50,'⟲5'],[-10,'⟲1'],[-2,'⟲.2']])}</div>`:''}<div class="pl-box">`:''}<svg class="pl-svg ${my?'can':''}" viewBox="${up?'-12 -12 124 224':'-12 -12 224 124'}" data-k="pls" data-key="${L?d.gid+L.id:''}"><defs><linearGradient id="plf" x1="0" y1="0" x2="${up?1:0}" y2="${up?0:1}"><stop offset="0" stop-color="#33A86B"/><stop offset="1" stop-color="#23854F"/></linearGradient></defs><g class="pl-t"${up?' transform="translate(0 200) rotate(-90)"':''}>
       <rect x="-12" y="-12" width="224" height="124" rx="7" fill="#7A4A22"/><rect x="-10" y="-10" width="220" height="120" rx="6" fill="#94602F"/><rect x="-4" y="-4" width="208" height="108" rx="2" fill="#1C6B43"/><rect width="200" height="100" fill="url(#plf)"/>
       ${[25,50,75,125,150,175].map(x=>`<circle cx="${x}" cy="-7" r=".9" fill="#F3E6C8"/><circle cx="${x}" cy="107" r=".9" fill="#F3E6C8"/>`).join('')}${[25,50,75].map(y=>`<circle cx="-7" cy="${y}" r=".9" fill="#F3E6C8"/><circle cx="207" cy="${y}" r=".9" fill="#F3E6C8"/>`).join('')}
       <path d="M50 0V100" stroke="#fff" stroke-width=".3" opacity=".25"/><circle cx="150" cy="50" r=".7" fill="#fff" opacity=".5"/>
@@ -643,9 +656,9 @@ GAMES.r_pool={name:'البلياردو الصغير',cat:'sport',lbc:'#1F7A4A',
       s+=`<path d="M${(c[0]-ux*4).toFixed(1)} ${(c[1]-uy*4).toFixed(1)}L${(c[0]-ux*70).toFixed(1)} ${(c[1]-uy*70).toFixed(1)}" stroke="#E8C48C" stroke-width="1.6" stroke-linecap="round"/><path d="M${(c[0]-ux*4).toFixed(1)} ${(c[1]-uy*4).toFixed(1)}l${(-ux*2).toFixed(1)} ${(-uy*2).toFixed(1)}" stroke="#4AB1E8" stroke-width="1.7"/>`;}
     d.bl.forEach((b,k)=>{if(b)s+=ball(k,b[0],b[1],k===low&&d.win==null?'low':'');});
     if(L&&L.pot)for(const k of L.pot)if(!d.bl[k]){const tr=L.tr&&L.tr[k],e=tr&&tr.filter(Boolean).pop();if(e&&!d.bl[k])s+=ball(k,e[0],e[1],'gone');}
-    s+=`</svg><div class="pl-rack">${[1,2,3,4,5,6,7,8,9].map(k=>`<i class="${d.bl[k]?'':'off'} ${k===low&&d.win==null?'low':''}" style="--c:${PL_C[k]}">${k}</i>`).join('')}</div>`;
+    s+=up?`</g></svg></div>${my?`<div class="r2side">${fine([[2,'.2⟳'],[10,'1⟳'],[50,'5⟳']])}</div>`:''}</div>`:`</g></svg>${rack}`;
     if(my){const m=r2mPar(key,1400);
-      s+=`<p class="r2lbl">اضغط على الطاولة أو عدّل بالأسهم</p><div class="r2row pl-fine">${[[-50,'⟲5'],[-10,'⟲1'],[-2,'⟲.2'],[2,'.2⟳'],[10,'1⟳'],[50,'5⟳']].map(([k,tx])=>`<button class="btn soft" data-ga="pa" data-i="${(plAim(d)+k+3600)%3600}">${tx}</button>`).join('')}</div>
+      s+=`<p class="r2lbl">اضغط على الطاولة أو عدّل بالأسهم</p>${up?'':`<div class="r2row pl-fine">${fine([[-50,'⟲5'],[-10,'⟲1'],[-2,'⟲.2'],[2,'.2⟳'],[10,'1⟳'],[50,'5⟳']])}</div>`}
         ${r2Meter(key,m,[[0,1000,'zl'],[0,300,'z2'],[300,650,'z1'],[650,1000,'z0']],sv==null,sv,'قوة الضربة: وقّف المؤشر على القوة اللي تبيها')}${r2Stop(key,'cue','🎱 اضرب',sv==null)}`;}
     return s+'</div>';},
   click(a,i,d,ctx){if(!ctx.my||d.win!=null)return;
@@ -653,8 +666,9 @@ GAMES.r_pool={name:'البلياردو الصغير',cat:'sport',lbc:'#1F7A4A',
     if(a!=='cue')return;const v=r2Read(i);r2Hold(d.gid+':'+(d.sid||0),v,ctx);act(plPlay(d,d.turn,plAim(d)/10,v));},
   bot(d,s,lv){const [a,v]=plBot(d,s,lv);return plPlay(d,s,a/10,v);},
   onTimeout:d=>({...d,turn:nextSeat(d,d.turn),shots:(d.shots||0)+1,last:`${nm(d,d.turn)} ما ضرب`}),
-  after(d){r2Spin();const el=app.querySelector('.pl-svg');if(!el)return;
-    if(!el._b){el._b=1;el.addEventListener('pointerdown',e=>{const d=S.st.d,c=mkCtx();if(!d||d.win!=null||!c.my||!el.classList.contains('can')||!d.bl||!d.bl[0])return;const m=el.getScreenCTM();if(!m)return;const p=el.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(m.inverse()),b=d.bl[0];
+  after(d){r2Spin();plWatch();const el=app.querySelector('.pl-svg');if(!el)return;
+    // the table's group carries the turn, so its matrix maps the finger straight into the table's frame
+    if(!el._b){el._b=1;el.addEventListener('pointerdown',e=>{const d=S.st.d,c=mkCtx();if(!d||d.win!=null||!c.my||!el.classList.contains('can')||!d.bl||!d.bl[0])return;const m=(el.querySelector('.pl-t')||el).getScreenCTM();if(!m)return;const p=el.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(m.inverse()),b=d.bl[0];
       S.draft.pa=String(((Math.round(Math.atan2(q.y-b[1],q.x-b[0])*1800/Math.PI)%3600)+3600)%3600);render();});}
     const L=d.lx;if(!L||!L.tr||!el.dataset.key||!once('pl'+el.dataset.key))return;const n=Math.max(...Object.values(L.tr).map(t=>t.length),2);
     r2Play(Math.min(1200,250+n*40),ms=>{for(const k in L.tr){const g=el.querySelector(`.pl-b[data-b="${k}"]`);if(!g)continue;const T=L.tr[k];let last=T.find(Boolean);
