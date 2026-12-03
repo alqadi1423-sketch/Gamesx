@@ -38,6 +38,9 @@
   "ar": "الثمانيات صارت بنقاط جزاء، وأيقونات أوضح"
  },
  "_note": "Input for tools/gen-game-logs.js. Per commit (short hash): ar = one Arabic line for the game logs, games = games this commit touches that the diff scan cannot see, per = a line for one game instead of ar, skip = never list it.",
+ "f3a0c5f": {
+  "skip": true
+ },
  "810e5c0": {
   "ar": "حركة الفوز تلوّن اللوحة كلها بلون الفايز، حتى خلايا الفريق الثاني (صاحب المشروع: «نعم تتلون بنفس لون الفايز»)"
  },
