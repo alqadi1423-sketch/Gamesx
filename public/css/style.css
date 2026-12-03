@@ -1100,8 +1100,12 @@ body.rxon .chatpop{top:auto;bottom:calc(8px + var(--rxh));left:max(14px,calc(50%
 /* every tappable thing answers at once: a pressed state, a visible focus ring for keyboards, clear disabled states */
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 :focus:not(:focus-visible){outline:none}
+/* no text in the app gets selected by a tap or a long press: on Android Chrome a tap on a word opens «Touch to Search»
+   (a Google sheet over the game, the owner: «عند الضغط يتفاعل المتصفح مع تفاصيل الموقع»), and a long press opens copy menus.
+   What a player types stays a normal field: they can type, select and paste there */
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button,a,[data-a],[data-ga]{touch-action:manipulation;-webkit-user-select:none;user-select:none}
-input,textarea{-webkit-user-select:text;user-select:text}
+input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .x,.rbb{position:relative}.x::after,.rbb::after{content:'';position:absolute;inset:-3px}
 .x.on{background:var(--navy);color:#fff;box-shadow:none}
 .seg,.lvl button,.lbt,.cchip{min-height:40px}
