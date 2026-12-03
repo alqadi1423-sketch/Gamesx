@@ -15,6 +15,7 @@
    The answer (q.A, q.v, q.k) is the host's secret online: mask() takes it out of every other phone's view.
    ===================================================================================================== */
 const QC=(()=>{
+  const FR=typeof FAIR!=='undefined'?FAIR:require('../fair.js');
   const LETTERS=['ا','ب','ت','ث','ج','ح','خ','د','ذ','ر','ز','س','ش','ص','ض','ط','ظ','ع','غ','ف','ق','ك','ل','م','ن','ه','و','ي'];
   const disp=L=>L==='ا'?'أ':L;
   const NAME={'ا':'الألف','ب':'الباء','ت':'التاء','ث':'الثاء','ج':'الجيم','ح':'الحاء','خ':'الخاء','د':'الدال','ذ':'الذال','ر':'الراء','ز':'الزاي','س':'السين','ش':'الشين','ص':'الصاد','ض':'الضاد','ط':'الطاء','ظ':'الظاء','ع':'العين','غ':'الغين','ف':'الفاء','ق':'القاف','ك':'الكاف','ل':'اللام','م':'الميم','ن':'النون','ه':'الهاء','و':'الواو','ي':'الياء'};
@@ -108,7 +109,7 @@ const QC=(()=>{
   // a question for the letter: one this match has not had (then any)
   function ask(d,c,rnd,now){const L=d.L[c],ks=byLetter(L);let pool=ks.filter(k=>!d.uk.includes(k));if(!pool.length)pool=ks;
     const k=pool[Math.floor(rnd()*pool.length)],Q=bank()[k];const ord=shuffle([0,1,2,3],rnd);const opts=ord.map(j=>j===0?Q.a:Q.w[j-1]);
-    return {c,L,t:Q.t,o:opts,A:ord.indexOf(0),v:Q.v,k,a:Q.a,at:-1,by:-1,x:[],tr:[],dl:0,sd0:d.sd,t0:now};}
+    return {c,L,t:Q.t,o:opts,A:ord.indexOf(0),v:Q.v,k,a:Q.a,at:-1,by:-1,x:[],tr:[],dl:0,sd0:d.sd,t0:now,bz:[],bw:0};}
   // the picking side takes a cell: the question opens
   function choose(d,seat,c,rnd,now){if(d.ph!=='pick'||d.win!=null)return d;if(seat!=null&&seat>=0&&d.sx[seat]!==d.sd&&d.gm!=='host')return d;
     if(!Number.isInteger(c)||c<0||c>=d.o.length||d.o[c]!=='.')return d;
@@ -117,11 +118,23 @@ const QC=(()=>{
     else if(d.gm==='turn')nd=withTurn({...nd,ph:'ans',q:{...q,at:d.sd,tr:[d.sd],dl:now+T.turn}},d.sd);
     else nd={...nd,ph:'ans',q:{...q,at:-1}};
     return nd;}
-  // the first to press «أعرفها!» answers
-  function buzz(d,seat,now){if(d.ph!=='q'||!d.q||!alive(d,seat)||seat<0||seat>=d.pl.length)return d;const side=d.sx[seat];
-    return {...d,ph:'ans',turn:seat,q:{...d.q,at:side,by:seat,tr:[side],dl:now+(d.am==='type'?T.type:T.opt)}};}
+  /* «أعرفها!»: the fastest to press answers, timed on each player's own phone (fair.js, FAIR). The first press to reach the
+     host opens a short window (FAIR.W); the presses that come in before it closes are all in (q.bz: seat, counted time,
+     arrival), and when it closes the smallest counted time answers (equal: the earlier arrival). rep is the time the
+     player's phone measured from the question showing to the press, obs what the host saw (default: since q.t0); a seat
+     presses once; a press after the window closed changes nothing */
+  const fairKey=d=>d&&d.ph==='q'&&d.q&&d.win==null?`qc${d.gid}:${d.q.c}:${d.q.t0}`:null;
+  function buzz(d,seat,now,rep,obs){if(d.ph!=='q'||!d.q||!Number.isInteger(seat)||seat<0||seat>=d.pl.length||!alive(d,seat))return d;
+    if(d.q.bw&&now>=d.q.bw)return award(d,now);
+    const bz=FR.add(d.q.bz,seat,rep,obs===undefined?now-d.q.t0:obs,now);if(bz===d.q.bz)return d;
+    return {...d,q:{...d.q,bz,bw:FR.closeAt(bz)}};}
+  // the window closed: the turn to answer goes to the fastest press (a seat that left meanwhile is passed over)
+  function award(d,now){const q=d.q,w=FR.pick(q.bz,s=>alive(d,s));
+    if(!w)return {...d,q:{...q,bz:[],bw:0}};
+    const seat=w.s,side=d.sx[seat];
+    return {...d,ph:'ans',turn:seat,q:{...q,bw:0,at:side,by:seat,tr:[side],dl:now+(d.am==='type'?T.type:T.opt)}};}
   const canAnswer=(d,seat)=>!!(d.q&&d.ph==='ans'&&d.gm!=='host'&&seat>=0&&seat<d.pl.length&&alive(d,seat)&&d.sx[seat]===d.q.at&&(d.q.by<0||d.q.by===seat));
-  const canBuzz=(d,seat)=>!!(d.q&&d.ph==='q'&&seat>=0&&seat<d.pl.length&&alive(d,seat));
+  const canBuzz=(d,seat)=>!!(d.q&&d.ph==='q'&&seat>=0&&seat<d.pl.length&&alive(d,seat)&&!(d.q.bz||[]).some(x=>x.s===seat));
   const canPick=(d,seat)=>d.ph==='pick'&&d.win==null&&(d.gm==='host'||seat>=0&&d.sx[seat]===d.sd&&alive(d,seat));
 
   // the side that picks after this question: the cell's winner (buzz, host), else the other side
@@ -152,6 +165,7 @@ const QC=(()=>{
   // the clocks: nobody pressed, or the one answering ran out of time; and the pause after a round
   function tick(d,rnd,now){if(d.win!=null)return d;
     if(d.ph==='rend'&&d.rdl&&now>=d.rdl)return next(d,rnd);
+    if(d.ph==='q'&&d.q&&d.q.bw&&(now>=d.q.bw||d.q.dl&&now>=d.q.dl))return award(d,now);
     if(!d.q||!d.q.dl||now<d.q.dl)return d;
     if(d.ph==='q')return settle(d,-1,'time',-1,rnd,now);
     if(d.ph==='ans')return miss(d,'time',d.q.by,rnd,now,null);
@@ -180,7 +194,7 @@ const QC=(()=>{
   function botAnswer(d,lv,rnd){const q=d.q;const ok=rnd()<ACC[Math.max(1,Math.min(3,lv))];if(ok&&q.A>=0)return q.A;
     const wr=[0,1,2,3].filter(j=>j!==q.A&&!q.x.includes(j));return wr.length?wr[Math.floor(rnd()*wr.length)]:q.A;}
 
-  return {LETTERS,NAME,T,ROUNDS,disp,bank,add,byLetter,norm,key,first,typedOk,nb,path,need,letters,setup,setOpt,begin,choose,buzz,answer,judge,another,tick,next,
+  return {LETTERS,NAME,T,ROUNDS,disp,bank,add,byLetter,norm,key,first,typedOk,nb,path,need,letters,setup,setOpt,begin,choose,fairKey,buzz,award,answer,judge,another,tick,next,
     onLeave,mask,canAnswer,canBuzz,canPick,sideSeats,sideAlive,seatOf,botCell,botAnswer,alive};
 })();
 if(typeof module!=='undefined')module.exports=QC;

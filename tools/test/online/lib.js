@@ -20,9 +20,19 @@ const INIT = `
   window.addEventListener('error',e=>window.__errs.push(String(e.message)));
 `;
 
-async function newPlayer(browser, port, name, label) {
+// LAG: a page whose network is slower than the others. window.__lag (ms) delays everything it sends and everything it
+// receives on its sockets, in order (the test sets it; 0 is a normal page). Only in the harness, never in the app
+const LAG = `
+  window.__lag=0;
+  const _s2=WebSocket.prototype.send;WebSocket.prototype.send=function(x){const L=window.__lag||0;if(!L)return _s2.call(this,x);setTimeout(()=>{try{_s2.call(this,x);}catch(e){}},L);};
+  const _om=Object.getOwnPropertyDescriptor(WebSocket.prototype,'onmessage');
+  Object.defineProperty(WebSocket.prototype,'onmessage',{configurable:true,get(){return _om.get.call(this);},
+    set(f){_om.set.call(this,typeof f==='function'?function(e){const L=window.__lag||0;if(!L)return f.call(this,e);const data=e.data;setTimeout(()=>f.call(this,{data}),L);}:f);}});
+`;
+async function newPlayer(browser, port, name, label, opts = {}) {
   const ctx = await browser.newContext({ viewport: { width: 420, height: 900 } });
   await ctx.addInitScript(INIT);
+  if (opts.lag) await ctx.addInitScript(LAG);
   const page = await ctx.newPage();
   page.label = label || name;
   page.pageErrors = [];

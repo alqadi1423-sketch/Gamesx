@@ -109,16 +109,19 @@ async function reseal(){const k=S.hostK;
 // a tap in a secret game: tried here first on this phone's view; what needs the hidden state is played by the host
 function netClick(G,a,i){
   if(S.pend)return;const d=S.st.d,ctx=mkCtx(),net=G.net||{};
+  // a tap in a first-tap-wins window carries this player's reaction time, timed on this phone (fair.js)
+  let rt;try{const k=G.fair&&G.fair(d);if(k!=null&&typeof FAIR!=='undefined'){const x=FAIR.since(k);if(x!=null)rt=x;}}catch(e){}
+  const ck=ui=>({t:'ck',base:S.st.s,gid:d.gid,a:String(a).slice(0,20),i:Number.isFinite(i)?i:null,ui,...(rt!=null?{rt}:{})});
   // a local tap (selection, typing) stays here, unless it turns out to make a move: that one goes to the host like any tap
   if((net.local||[]).includes(a)){const u0=uiSnap(G),c0=NET_CAP;NET_CAP={v:undefined,pv:null};let mv=false;
     let pv=null;try{G.click(a,i,d,ctx);}finally{mv=NET_CAP.v!==undefined;pv=NET_CAP.pv;NET_CAP=c0;}
-    if(mv){uiLoad(G,u0);if(queueIntent({t:'ck',base:S.st.s,gid:d.gid,a:String(a).slice(0,20),i:Number.isFinite(i)?i:null,ui:u0}))render();return;}
+    if(mv){uiLoad(G,u0);if(queueIntent(ck(u0)))render();return;}
     if(pv)setPriv(pv.role,pv.p);return;}
   const ui0=uiSnap(G),buf=[],tt=window.toast,cap0=NET_CAP;window.toast=t=>buf.push(t);NET_CAP={v:undefined,pv:null};let threw=false;
   try{G.click(a,i,d,ctx);}catch(e){threw=true;}finally{window.toast=tt;}
   const cap=NET_CAP;NET_CAP=cap0;const same=jsEq(ui0,uiSnap(G));
   const send=cap.v!==undefined||(net.host||[]).includes(a)||(ctx.my&&(threw||(!cap.pv&&same)));
-  if(send){uiLoad(G,ui0);if(queueIntent({t:'ck',base:S.st.s,gid:d.gid,a:String(a).slice(0,20),i:Number.isFinite(i)?i:null,ui:ui0}))render();return;}
+  if(send){uiLoad(G,ui0);if(queueIntent(ck(ui0)))render();return;}
   buf.slice(0,3).forEach(t=>toast(t));
   if(cap.pv&&cap.pv.role===S.me){S.priv[S.me]=cap.pv.p;queueIntent({t:'pv',p:cap.pv.p});}
   render();}
@@ -404,7 +407,8 @@ function handleIntent(fp,r,m){
       // tapped is still there for him, the same: it is played on the board now, by the game's own rules like any tap
       if(!baseOk(m.base)){const old=histAt(m.base);if(!old)return {x:'stale'};if(old.gid!==d.gid)return {x:'over'};
         const was=seatBtn(G,old,seat,a,i,ui);if(was==null||was!==seatBtn(G,d,seat,a,i,ui)){let my=false;try{my=ctxFor(viewOf(G,d,seat),seat,seatPriv(G,d,seat)).my;}catch(e){}return {x:my?'stale':'turn'};}}
-      const R=sandboxClick(G,d,seat,a,i,ui);
+      // the player's own reaction time goes with the tap (fair.js): the game reads it as this tap's time
+      const R=FAIR.as(Number.isFinite(m.rt)?m.rt:null,()=>sandboxClick(G,d,seat,a,i,ui));
       if(R.err)console.warn('sandbox click',R.err);
       if(R.pv&&R.pv.role===r)setPriv(r,R.pv.p);
       if(R.v!==undefined&&R.v&&R.v!==d){try{cleanD(R.v);act(R.v);}catch(e){return {x:'bad',t:R.toasts};}}
@@ -456,8 +460,10 @@ function abTick(){if(!amHost()||S.offline)return;const d=S.st.d,G=GAMES[S.st.g];
   for(const k in S.abQ)if(!live.has(k))delete S.abQ[k];
   // what a game needs from every seat whatever the turn (sea battle: «جاهز» once the ships are placed): G.abOff names those taps
   if(G.abOff&&!sim)for(const s of aliveSeats(d)){const r=d.pl[s];if(!on(s)||now-(S.ab[r].off||0)<2500)continue;S.ab[r].off=now;
-    S.inIntent=true;try{const v=isSecretG(G)?viewOf(G,d,s):d;if(abTap(G,d,s,v,seatPriv(G,d,s),undefined,G.abOff))return;}catch(e){console.error('autobot',e);}finally{S.inIntent=false;}}}
-function abMove(G,d,s){const r=d.pl[s],sec=isSecretG(G),sim=isSimul(G,d);let did=false;
+    S.inIntent=true;try{const v=isSecretG(G)?viewOf(G,d,s):d;if(FAIR.as(null,()=>abTap(G,d,s,v,seatPriv(G,d,s),undefined,G.abOff)))return;}catch(e){console.error('autobot',e);}finally{S.inIntent=false;}}}
+function abMove(G,d,s){FAIR.as(null,()=>abMove1(G,d,s));}
+// (a bot reports no reaction time of its own: in a first-tap-wins window the host counts what it saw, its wait)
+function abMove1(G,d,s){const r=d.pl[s],sec=isSecretG(G),sim=isSimul(G,d);let did=false;
   S.inIntent=true;
   try{const v=sec?viewOf(G,d,s):d,pv=seatPriv(G,d,s);
     if(sim&&G.botPick){const p=abSee(G,v,s,pv,{},()=>G.botPick(v,s,AB_LV));simulPick(d,s,p==null?NOPICK:p);did=true;}

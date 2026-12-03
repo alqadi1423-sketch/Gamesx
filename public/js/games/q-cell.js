@@ -2,8 +2,9 @@
 /* =====================================================================================================
    «تحدي الخلية» (q_cell): the board, the question and the taps. The rules live in q-cell-core.js (QC, no DOM) and the
    questions in q-cell-data.js (QC_BANK).
-     Online and nearby (gm buzz): the answer is the host's secret (mask), every tap goes to the host (net.host), who takes
-       them in the order they come: the first «أعرفها!» answers.
+     Online and nearby (gm buzz): the answer is the host's secret (mask), every tap goes to the host (net.host). «أعرفها!»
+       is fair (fair.js): each phone times its player from the question showing to the press, the host gathers the presses
+       for a short window after the first one reaches it, and the smallest time answers (the host's own press too).
      One phone (gm turn or host) and against bots (turn): nothing to hide, no pass-the-phone cover (no viewer).
    The session is «خلية <name>»: the room's host online, the first player on one phone. Classes are qc-* (css/n-cell.css).
    ===================================================================================================== */
@@ -91,8 +92,10 @@ function qcDock(d,me,ctx){const fin=d.win!=null,local=S.mode==='local',seat=QCU.
     return `${qcLast(d)}<p class="qc-hint" style="--c:${QCU.col(d,d.sd)}">${t}</p>`;}
   const q=d.q;if(!q)return '';
   if(d.gm==='host')return qcQ(d,`<p class="qc-ans">الجواب: <b>${escH(q.a)}</b></p><div class="qc-pr"><button class="btn" style="background:${QCU.col(d,0)}" data-ga="pr" data-i="0" aria-label="${escH(QCU.tn(d,0))} جاوبوا صح">${escH(QCU.tn(d,0))} جاوبوا</button><button class="btn" style="background:${QCU.col(d,1)}" data-ga="pr" data-i="1" aria-label="${escH(QCU.tn(d,1))} جاوبوا صح">${escH(QCU.tn(d,1))} جاوبوا</button><div class="qc-pr2"><button class="btn soft" data-ga="pr" data-i="2">ما أحد عرفها</button><button class="btn soft" data-ga="nq">سؤال ثاني</button></div></div>`);
-  if(d.ph==='q'){const can=QC.canBuzz(d,me)&&!local;
-    return qcQ(d)+(can?`<button class="qc-bz" style="--c:${QCU.col(d,QCU.side(d,me))}" data-ga="bz">${QCI.bell}أعرفها!</button><p class="qc-note">أول واحد يضغط يجاوب، وإذا غلط تروح الفرصة للفريق الثاني</p>`:`<p class="qc-note">أول واحد يضغط «أعرفها!» يجاوب</p>`);}
+  if(d.ph==='q'){const can=QC.canBuzz(d,me)&&!local,did=!local&&(q.bz||[]).some(x=>x.s===me);
+    // pressed: the host waits a moment for presses still on their way, then the fastest answers (fair.js)
+    if(did)return qcQ(d)+`<button class="qc-bz qc-bzd" style="--c:${QCU.col(d,QCU.side(d,me))}" disabled>${QCI.bell}ضغطت</button><p class="qc-note">لحظة، نشوف مين الأسرع</p>`;
+    return qcQ(d)+(can?`<button class="qc-bz" style="--c:${QCU.col(d,QCU.side(d,me))}" data-ga="bz">${QCI.bell}أعرفها!</button><p class="qc-note">أسرع واحد يضغط يجاوب، وإذا غلط تروح الفرصة للفريق الثاني</p>`:`<p class="qc-note">أسرع واحد يضغط «أعرفها!» يجاوب</p>`);}
   // ph 'ans'
   const can=!QCU.bot(d,seat)&&QC.canAnswer(d,seat);const at=q.at;
   const mi=q.miss?`<p class="qc-miss">${q.miss.how==='time'?'خلص الوقت':'غلط'}${q.miss.by>=0?` (${escH(nm(d,q.miss.by))})`:''}، الفرصة الحين لـ ${escH(QCU.tn(d,at))}</p>`:'';
@@ -108,6 +111,8 @@ GAMES.q_cell={name:'تحدي الخلية',cat:'quiz',lbc:'#B7791F',minP:2,maxP:
     return QC.setup(d,{md:S.mode==='online'?'buzz':'turn',bots,host,rnd:Math.random});},
   // the answer of the question still open stays on the host's phone
   mask:d=>QC.mask(d),
+  // the question is a first-press-wins window: each phone times its own player from when it shows (fair.js)
+  fair:d=>QC.fairKey(d),
   net:{host:['c','bz','a','ty','so','go','pr','nq','nx'],local:[],ui:[]},
   status(d,ctx){const me=QCU.me(d,ctx);
     if(d.ph==='set')return 'اختاروا الإعدادات واضغطوا «ابدأ»';
@@ -126,13 +131,15 @@ GAMES.q_cell={name:'تحدي الخلية',cat:'quiz',lbc:'#B7791F',minP:2,maxP:
     if(a==='so'){const m={4:['n',4],5:['n',5],10:['gm','turn'],11:['gm','host'],20:['am','opt'],21:['am','type']}[i];if(m)nd=QC.setOpt(d,m[0],m[1]);}
     else if(a==='go')nd=QC.begin(d,rnd);
     else if(a==='c')nd=QC.choose(d,d.gm==='host'?-1:seat,i,rnd,now);
-    else if(a==='bz'){if(S.mode==='local')return;nd=QC.buzz(d,seat,now);}
+    // the press goes with this player's reaction time, timed on his own phone (on the host for a player's tap: the time his
+    // phone sent); the host answers the fastest once the window closes (FAIR.wake)
+    else if(a==='bz'){if(S.mode==='local')return;const k=QC.fairKey(d);nd=QC.buzz(d,seat,now,FAIR.rep(k),FAIR.obs(k,d.q&&d.q.t0,now));}
     else if(a==='a')nd=QC.answer(d,seat,i,rnd,now);
     else if(a==='ty'){const v=((S.draft&&S.draft.qct)||'').trim();if(!v){toast('اكتب الجواب');return;}nd=QC.answer(d,seat,v,rnd,now);if(nd!==d)S.draft={...S.draft,qct:''};}
     else if(a==='pr')nd=QC.judge(d,i===2?-1:i,rnd,now);
     else if(a==='nq')nd=QC.another(d,rnd,now);
     else if(a==='nx')nd=QC.next(d,rnd);
-    if(nd!==d)act(nd);},
+    if(nd!==d){act(nd);if(nd.ph==='q'&&nd.q&&nd.q.bw)FAIR.wake(nd.q.bw);}},
   // the clocks: run by the phone (one phone) or the room's host
   host:d=>{QCB.load();const nd=QC.tick(d,Math.random,Date.now());return nd===d?null:nd;},
   onSkip:nd=>QC.onLeave(nd),
