@@ -34,18 +34,22 @@ const QCI={
 function qcBoard(d,me,ctx,under){const n=d.n,w=100/(n+.5),h=w*2/Math.sqrt(3),H=(n-1)*.75*h+h,fin=d.win!=null;
   const canPick=!fin&&d.ph==='pick'&&!QCU.bot(d,d.turn)&&(S.mode==='local'?true:QC.canPick(d,me));
   const hl=new Set(d.hl||[]),cur=d.q?d.q.c:-1,last=d.lg?d.lg.c:-1;
+  // the round is won: the path lights up cell after cell from one edge to the other, then the winner's colour runs over the
+  // free cells like a wave, nearest to the path first (the other side's cells keep their colour, to show what they took)
+  const hk=new Map((d.hl||[]).map((c,k)=>[c,k])),won=d.ph==='rend'&&d.hl&&d.hl.length?+d.o[d.hl[0]]:-1,fd=new Map();
+  if(won>=0){const q=[...d.hl];d.hl.forEach(c=>fd.set(c,0));while(q.length){const c=q.shift();for(const j of QC.nb(n,c))if(!fd.has(j)){fd.set(j,fd.get(c)+1);q.push(j);}}}
   let cells='';
   for(let i=0;i<n*n;i++){const x=i%n,y=(i-x)/n,o=d.o[i];const left=x*w+(y%2?w/2:0),top=y*.75*h/H*100;
-    const cls=['qc-c',o==='.'?'qc-f':'qc-o'+o];const tap=canPick&&o==='.';if(tap)cls.push('qc-tap');if(i===cur)cls.push('qc-cur');if(hl.has(i))cls.push('qc-hl');if(i===last&&o!=='.')cls.push('qc-new');
+    const cls=['qc-c',o==='.'?'qc-f':'qc-o'+o];const tap=canPick&&o==='.';if(tap)cls.push('qc-tap');if(i===cur)cls.push('qc-cur');if(hl.has(i))cls.push('qc-hl');const fl=won>=0&&o==='.';if(fl)cls.push('qc-fl');if(i===last&&o!=='.')cls.push('qc-new');
     const L=QC.disp(d.L[i]||'');
-    cells+=`<button class="${cls.join(' ')}" style="left:${left.toFixed(3)}%;top:${top.toFixed(3)}%;width:${w.toFixed(3)}%;height:${(h/H*100).toFixed(3)}%" data-ga="c" data-i="${i}" ${tap?'':'disabled'} aria-label="${escH('حرف '+(QC.NAME[d.L[i]]||L)+(o==='.'?'':'، '+QCU.tn(d,+o)))}"><span>${escH(L)}</span></button>`;}
+    cells+=`<button class="${cls.join(' ')}" style="left:${left.toFixed(3)}%;top:${top.toFixed(3)}%;width:${w.toFixed(3)}%;height:${(h/H*100).toFixed(3)}%${hk.has(i)?`;--k:${hk.get(i)}`:''}${fl?`;--fd:${fd.get(i)||1};--fw:${(d.hl.length*120+250)}ms`:''}" data-ga="c" data-i="${i}" ${tap?'':'disabled'} aria-label="${escH('حرف '+(QC.NAME[d.L[i]]||L)+(o==='.'?'':'، '+QCU.tn(d,+o)))}"><span>${escH(L)}</span></button>`;}
   // the board takes the room the screen leaves (.qc-bw is a size container): as wide as fits, and as high as fits
-  const bd=`<div class="qc-bd" style="--ca:${QCU.col(d,0)};--cb:${QCU.col(d,1)};--r:${(100/H).toFixed(4)};--n:${n}"><div class="qc-gr" style="aspect-ratio:100/${H.toFixed(2)}">${qcEdges(n,w,h,H)}${cells}</div></div>`;
+  const bd=`<div class="qc-bd" style="--ca:${QCU.col(d,0)};--cb:${QCU.col(d,1)};${won>=0?`--cw:${QCU.col(d,won)};`:''}--r:${(100/H).toFixed(4)};--n:${n}"><div class="qc-gr" style="aspect-ratio:100/${H.toFixed(2)}">${qcEdges(n,w,h,H)}${cells}</div></div>`;
   // between questions the line under the board sits right under it, the two centred together in the space left
   return under!=null?`<div class="qc-bw qc-wd"><div class="qc-stk">${bd}<div class="qc-dock">${under}</div></div></div>`:`<div class="qc-bw">${bd}</div>`;}
 // the sides' edges follow the outer cells: a line parallel to the hexagons' own sides, a little outside them (side 0 on top
 // and bottom, side 1 on the right and left), in the board's coordinates (the box is 100 wide and H high)
-function qcEdges(n,w,h,H){const g=w*.16,P=(x,y)=>`${x.toFixed(2)},${y.toFixed(2)}`,lf=r=>r%2?w/2:0,tp=r=>r*.75*h;
+function qcEdges(n,w,h,H){const g=0,P=(x,y)=>`${x.toFixed(2)},${y.toFixed(2)}`,lf=r=>r%2?w/2:0,tp=r=>r*.75*h;
   const top=[],bot=[],le=[],ri=[];
   for(let c=0;c<n;c++){top.push(P(c*w,h/4-g),P(c*w+w/2,-g));bot.push(P(c*w+lf(n-1),tp(n-1)+h*.75+g),P(c*w+lf(n-1)+w/2,tp(n-1)+h+g));}
   top.push(P(n*w,h/4-g));bot.push(P(n*w+lf(n-1),tp(n-1)+h*.75+g));

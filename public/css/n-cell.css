@@ -47,8 +47,18 @@
 .qc-cur{background:#C99A00}
 .qc-cur span{background:var(--sel);color:#2D4763}
 .qc-hl{background:var(--gold)}
-.qc-hl span{animation:qc-pulse 1s var(--ease) infinite alternate}
-.qc-new span{animation:qc-pop .5s var(--spring)}
+/* the winning path lights up cell after cell (--k: its place on the path), then keeps a soft pulse */
+.qc-hl{animation:qc-lit .45s var(--ease) both;animation-delay:calc(var(--k,0) * 120ms)}
+.qc-hl span{animation:qc-pulse 1s var(--ease) infinite alternate;animation-delay:calc(var(--k,0) * 120ms + .45s)}
+@keyframes qc-lit{from{background:var(--line);transform:scale(1)}50%{transform:scale(1.12)}to{background:var(--gold);transform:scale(1)}}
+/* then the winner's colour runs over the free cells, nearest to the path first (--fd: steps away, --fw: when the path is lit) */
+.qc-fl span{animation:qc-flood .4s var(--ease) both;animation-delay:calc(var(--fw,800ms) + var(--fd,1) * 130ms)}
+@keyframes qc-flood{from{background:var(--card);color:var(--ink);transform:scale(.85)}to{background:var(--cw);color:#fff;transform:scale(1)}}
+/* a cell just taken turns over to its side's colour, and its edge flashes */
+.qc-new{animation:qc-edge .9s var(--ease)}
+.qc-new span{animation:qc-flip .5s var(--ease)}
+@keyframes qc-flip{from{transform:perspective(300px) rotateY(90deg)}to{transform:perspective(300px) rotateY(0)}}
+@keyframes qc-edge{from{background:var(--gold)}to{background:var(--line)}}
 @keyframes qc-pulse{to{filter:brightness(1.18)}}
 @keyframes qc-pop{from{transform:scale(.6)}to{transform:scale(1)}}
 /* while a question is on, the board steps back (it is also smaller: the question takes the room) */
