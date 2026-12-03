@@ -38,6 +38,9 @@
   "ar": "الثمانيات صارت بنقاط جزاء، وأيقونات أوضح"
  },
  "_note": "Input for tools/gen-game-logs.js. Per commit (short hash): ar = one Arabic line for the game logs, games = games this commit touches that the diff scan cannot see, per = a line for one game instead of ar, skip = never list it.",
+ "308cbf9": {
+  "skip": true
+ },
  "d0cb885": {
   "ar": "حركات (صاحب المشروع: «اذا فاز لون تتغير الخليه كلها بنفس اللون وكذا حركات»): الخط صار ملاصق للخلايا، والخلية تنقلب بلون فريقها لما تنأخذ، ودرب الفوز يلمع خلية خلية، ولون الفايز ينتشر كموجة على اللوحة"
  },
