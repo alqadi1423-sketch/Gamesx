@@ -35,12 +35,12 @@ function qcBoard(d,me,ctx,under){const n=d.n,w=100/(n+.5),h=w*2/Math.sqrt(3),H=(
   const canPick=!fin&&d.ph==='pick'&&!QCU.bot(d,d.turn)&&(S.mode==='local'?true:QC.canPick(d,me));
   const hl=new Set(d.hl||[]),cur=d.q?d.q.c:-1,last=d.lg?d.lg.c:-1;
   // the round is won: the path lights up cell after cell from one edge to the other, then the winner's colour runs over the
-  // free cells like a wave, nearest to the path first (the other side's cells keep their colour, to show what they took)
+  // whole board like a wave, nearest to the path first: the other side's cells too (the owner: «تتلون بنفس لون الفايز»)
   const hk=new Map((d.hl||[]).map((c,k)=>[c,k])),won=d.ph==='rend'&&d.hl&&d.hl.length?+d.o[d.hl[0]]:-1,fd=new Map();
   if(won>=0){const q=[...d.hl];d.hl.forEach(c=>fd.set(c,0));while(q.length){const c=q.shift();for(const j of QC.nb(n,c))if(!fd.has(j)){fd.set(j,fd.get(c)+1);q.push(j);}}}
   let cells='';
   for(let i=0;i<n*n;i++){const x=i%n,y=(i-x)/n,o=d.o[i];const left=x*w+(y%2?w/2:0),top=y*.75*h/H*100;
-    const cls=['qc-c',o==='.'?'qc-f':'qc-o'+o];const tap=canPick&&o==='.';if(tap)cls.push('qc-tap');if(i===cur)cls.push('qc-cur');if(hl.has(i))cls.push('qc-hl');const fl=won>=0&&o==='.';if(fl)cls.push('qc-fl');if(i===last&&o!=='.')cls.push('qc-new');
+    const cls=['qc-c',o==='.'?'qc-f':'qc-o'+o];const tap=canPick&&o==='.';if(tap)cls.push('qc-tap');if(i===cur)cls.push('qc-cur');if(hl.has(i))cls.push('qc-hl');const fl=won>=0&&!hk.has(i);if(fl)cls.push('qc-fl');if(i===last&&o!=='.')cls.push('qc-new');
     const L=QC.disp(d.L[i]||'');
     cells+=`<button class="${cls.join(' ')}" style="left:${left.toFixed(3)}%;top:${top.toFixed(3)}%;width:${w.toFixed(3)}%;height:${(h/H*100).toFixed(3)}%${hk.has(i)?`;--k:${hk.get(i)}`:''}${fl?`;--fd:${fd.get(i)||1};--fw:${(d.hl.length*120+250)}ms`:''}" data-ga="c" data-i="${i}" ${tap?'':'disabled'} aria-label="${escH('حرف '+(QC.NAME[d.L[i]]||L)+(o==='.'?'':'، '+QCU.tn(d,+o)))}"><span>${escH(L)}</span></button>`;}
   // the board takes the room the screen leaves (.qc-bw is a size container): as wide as fits, and as high as fits

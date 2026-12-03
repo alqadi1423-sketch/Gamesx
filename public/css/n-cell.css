@@ -51,9 +51,9 @@
 .qc-hl{animation:qc-lit .45s var(--ease) both;animation-delay:calc(var(--k,0) * 120ms)}
 .qc-hl span{animation:qc-pulse 1s var(--ease) infinite alternate;animation-delay:calc(var(--k,0) * 120ms + .45s)}
 @keyframes qc-lit{from{background:var(--line);transform:scale(1)}50%{transform:scale(1.12)}to{background:var(--gold);transform:scale(1)}}
-/* then the winner's colour runs over the free cells, nearest to the path first (--fd: steps away, --fw: when the path is lit) */
+/* then the winner's colour runs over every other cell (the other side's too), nearest to the path first (--fd: steps away, --fw: when the path is lit) */
 .qc-fl span{animation:qc-flood .4s var(--ease) both;animation-delay:calc(var(--fw,800ms) + var(--fd,1) * 130ms)}
-@keyframes qc-flood{from{background:var(--card);color:var(--ink);transform:scale(.85)}to{background:var(--cw);color:#fff;transform:scale(1)}}
+@keyframes qc-flood{from{transform:scale(.85)}to{background:var(--cw);color:#fff;transform:scale(1)}}
 /* a cell just taken turns over to its side's colour, and its edge flashes */
 .qc-new{animation:qc-edge .9s var(--ease)}
 .qc-new span{animation:qc-flip .5s var(--ease)}
