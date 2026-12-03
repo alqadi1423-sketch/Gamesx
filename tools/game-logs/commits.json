@@ -38,6 +38,9 @@
   "ar": "الثمانيات صارت بنقاط جزاء، وأيقونات أوضح"
  },
  "_note": "Input for tools/gen-game-logs.js. Per commit (short hash): ar = one Arabic line for the game logs, games = games this commit touches that the diff scan cannot see, per = a line for one game instead of ar, skip = never list it.",
+ "5239a22": {
+  "ar": "شكل جديد (صاحب المشروع: «خط متوازي على حد الخليه»): اللوحة رجعت بالعرض، وحدود كل فريق خط بلونه يمشي موازي لحدود خلايا الطرف، وبطاقة الفريق فيها وجوه عياله وسهم جهته، و«جابها فلان» و«اختاروا حرف» في لوحة تحت"
+ },
  "68ce4d3": {
   "skip": true
  },
