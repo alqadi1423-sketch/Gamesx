@@ -3,7 +3,7 @@
 /* a flag: its true shape on a thin edge so white parts show on a white card */
 .zq-fl{display:block;--h:44px;width:min(100%,calc(var(--h) * var(--ar,1.5)));height:auto;aspect-ratio:var(--ar,1.5);border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.18),0 2px 6px rgba(29,52,84,.16);background:#fff}
 .zq-flq{display:flex;justify-content:center;margin:0 0 6px}
-.zq-fl.big{--h:min(112px,13vh);border-radius:6px;box-shadow:0 0 0 1px rgba(0,0,0,.18),0 6px 16px rgba(29,52,84,.2);animation:zq-in var(--t3) var(--spring) both}
+.zq-fl.big{--h:min(112px,calc(13 * var(--uvh)));border-radius:6px;box-shadow:0 0 0 1px rgba(0,0,0,.18),0 6px 16px rgba(29,52,84,.2);animation:zq-in var(--t3) var(--spring) both}
 .zq-ask{display:block;font-size:19px}
 .zq-cn{display:inline-block;padding:0 8px;border-radius:10px;background:var(--qc,#2F6DB5);color:#fff}
 /* flag options: the flag fills the button; its name only shows in the answer chip and the result line */

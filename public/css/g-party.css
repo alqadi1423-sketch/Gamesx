@@ -232,7 +232,7 @@ button.pv-tile.can:active{transform:scale(.94)}
 .wasla{display:flex;flex-direction:column;align-items:center;width:100%;--wg:#3FAE5C;--wy:#E3A92B;--wx:#7D8A9A}
 .wasla .wgrid{gap:6px;margin:2px 0 8px;perspective:600px}
 .wasla .wrow{gap:6px}
-.wasla .wrow i{width:min(52px,15vw,max(38px,calc((100vh - 500px) / 6)));height:min(52px,15vw,max(38px,calc((100vh - 500px) / 6)));border-radius:var(--r-s);background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);font-size:26px;transition:box-shadow var(--t2)}
+.wasla .wrow i{width:min(52px,calc(15 * var(--uvw)),max(38px,calc((calc(100 * var(--uvh)) - 500px) / 6)));height:min(52px,calc(15 * var(--uvw)),max(38px,calc((calc(100 * var(--uvh)) - 500px) / 6)));border-radius:var(--r-s);background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);font-size:26px;transition:box-shadow var(--t2)}
 .wasla .wrow.cur i{box-shadow:inset 0 0 0 2px #B9CBE0}
 .wasla .wrow i.typed{box-shadow:inset 0 0 0 2.5px var(--ink);animation:pa-type var(--t2) var(--spring)}
 .wasla .wrow i.w0,.wasla .wrow i.w1,.wasla .wrow i.w2{color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.18);box-shadow:inset 0 -3px 0 rgba(0,0,0,.16)}
@@ -298,13 +298,13 @@ button.pv-tile.can:active{transform:scale(.94)}
 .pdraw .pslots b:not(:empty){animation:pa-in var(--t2) var(--spring) both}
 .pdraw .pslots .sp{width:10px}
 /* the easel: wood frame, paper inside; the drawer's pad has a gold edge */
-.pdraw .easel{width:clamp(220px,calc(100vh - 480px),100%);max-width:440px;padding:9px;border-radius:20px;background:linear-gradient(135deg,var(--wood-2),var(--wood-3));box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),inset 0 -3px 0 rgba(0,0,0,.18),var(--e2)}
+.pdraw .easel{width:clamp(220px,calc(calc(100 * var(--uvh)) - 480px),100%);max-width:440px;padding:9px;border-radius:20px;background:linear-gradient(135deg,var(--wood-2),var(--wood-3));box-shadow:inset 0 0 0 1px rgba(255,255,255,.25),inset 0 -3px 0 rgba(0,0,0,.18),var(--e2)}
 .pdraw .easel .drw{width:100%;max-width:none;margin:0;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06),0 1px 0 rgba(0,0,0,.25)}
 .pdraw .easel.live .drw{box-shadow:0 0 0 2px rgba(255,216,77,.9)}
 .pdraw .drw polyline,.pdraw .drw circle{animation:none}
 /* a bot draws: the picture shows tile by tile */
-.pdraw .preveal{position:relative;width:clamp(220px,calc(100vh - 480px),100%);max-width:440px;aspect-ratio:1;display:grid;place-items:center;border-radius:20px;overflow:hidden;background:#FFFDF4;box-shadow:0 0 0 9px var(--wood-2),var(--e2);margin:9px auto}
-.pdraw .preveal>span{font-size:min(50vw,200px);line-height:1}
+.pdraw .preveal{position:relative;width:clamp(220px,calc(calc(100 * var(--uvh)) - 480px),100%);max-width:440px;aspect-ratio:1;display:grid;place-items:center;border-radius:20px;overflow:hidden;background:#FFFDF4;box-shadow:0 0 0 9px var(--wood-2),var(--e2);margin:9px auto}
+.pdraw .preveal>span{font-size:min(calc(50 * var(--uvw)),200px);line-height:1}
 .pdraw .ptiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,1fr)}
 .pdraw .ptiles i{background:linear-gradient(135deg,#F2A541,#E07A1F);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);transition:opacity .45s var(--ease),transform .45s var(--ease)}
 .pdraw .ptiles i.off{opacity:0;transform:scale(.6)}
@@ -578,17 +578,17 @@ button.pv-tile.can:active{transform:scale(.94)}
    grow with the room, «فهمت» / «سأل وجاوب» at the bottom. المافيا keeps its night/day sky as the whole play area: the event
    on top, the players to choose in the middle (their faces grow), skip and the log at the bottom. */
 #app.gframe>.board>.bscard{margin-block:auto;flex:none}
-#app.gframe>.board>.bscard .bspy{font-size:clamp(46px,11.5svh,84px)}
+#app.gframe>.board>.bscard .bspy{font-size:clamp(46px,calc(11.5 * var(--usvh)),84px)}
 #app.gframe>.board>.bscard~.big,#app.gframe>.board>.bdots~.big{margin:10px 0 0}
-#app.gframe>.board>.bqa2{margin:auto auto 4px;padding-block:clamp(16px,5svh,40px)}
-#app.gframe>.board>.bqa2 .bqp i{width:clamp(60px,12.5svh,96px);height:clamp(60px,12.5svh,96px)}
+#app.gframe>.board>.bqa2{margin:auto auto 4px;padding-block:clamp(16px,calc(5 * var(--usvh)),40px)}
+#app.gframe>.board>.bqa2 .bqp i{width:clamp(60px,calc(12.5 * var(--usvh)),96px);height:clamp(60px,calc(12.5 * var(--usvh)),96px)}
 #app.gframe>.board>.bqa2 .bqp i svg{width:50%;height:50%}
 #app.gframe>.board>.bdots{margin-bottom:auto}
 #app.gframe>.board>.bhead:has(+.bmore),#app.gframe>.board>.bhead:has(+.pvg){margin-top:auto}
-#app.gframe>.board>.bmore .bmb{min-height:clamp(104px,21.5svh,170px)}
-#app.gframe>.board>.bmore .bmb span{font-size:clamp(32px,6.5svh,52px)}
-#app.gframe>.board>.bhead+.pvg .pv-tile{padding-block:clamp(9px,2.5svh,18px)}
-#app.gframe>.board>.bhead+.pvg .pv-tile i{width:clamp(42px,8.5svh,62px);height:clamp(42px,8.5svh,62px)}
+#app.gframe>.board>.bmore .bmb{min-height:clamp(104px,calc(21.5 * var(--usvh)),170px)}
+#app.gframe>.board>.bmore .bmb span{font-size:clamp(32px,calc(6.5 * var(--usvh)),52px)}
+#app.gframe>.board>.bhead+.pvg .pv-tile{padding-block:clamp(9px,calc(2.5 * var(--usvh)),18px)}
+#app.gframe>.board>.bhead+.pvg .pv-tile i{width:clamp(42px,calc(8.5 * var(--usvh)),62px);height:clamp(42px,calc(8.5 * var(--usvh)),62px)}
 #app.gframe>.board>.bmine,#app.gframe>.board>.bhints{flex:none}
 
 #app.gframe>.board>.mfb{flex:1 1 0;min-height:0;margin-top:0;overflow-y:auto;container-type:size}

@@ -115,7 +115,7 @@ button.b2pt{cursor:pointer}
 .b2-stone.xq{width:94%;height:94%;display:grid;place-items:center;background:radial-gradient(circle at 40% 32%,#FFF8EA,#F3E3C2 60%,#DCC394);box-shadow:var(--rg),inset 0 0 0 1.5px currentColor,inset 0 0 0 3px #F6EAD0,inset 0 0 0 4px currentColor,0 2px 0 #A88A5A,0 3px 4px rgba(60,30,0,.25)}
 .b2-stone.xq::after{display:none}
 .b2-stone.xq.s0{color:#B0342B}.b2-stone.xq.s1{color:#22303F}
-.b2-stone.xq b{font-size:clamp(13px,4.6vw,21px);line-height:1;font-weight:700;font-family:'Noto Serif SC','Songti SC','SimSun',serif}
+.b2-stone.xq b{font-size:clamp(13px,calc(4.6 * var(--uvw)),21px);line-height:1;font-weight:700;font-family:'Noto Serif SC','Songti SC','SimSun',serif}
 .b2xq .b2pt.kc .b2-stone{--rg:0 0 0 3px #E5534B}
 .b2xq .b2pt.cap .b2-stone{--rg:0 0 0 3px #E5534B}
 .b2xql{font-size:12.5px;line-height:1.6;margin:6px 4px 0}

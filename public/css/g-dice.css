@@ -371,7 +371,7 @@ button.dice:disabled{cursor:default}
 /* small phones: five dice still fit in one row */
 @media (max-width:370px){.ytray{gap:6px;padding:12px 6px 14px}.ytray .dice{width:51px;height:51px;padding:7px}.lfaces{gap:5px}.lfaces .dice{width:43px;height:43px}}
 /* wide screens with a short window: the ludo board leaves room for its die */
-.lboard{max-width:min(500px,max(300px,calc(100vh - 380px)))}
+.lboard{max-width:min(500px,max(300px,calc(calc(100 * var(--uvh)) - 380px)))}
 .lupanel{margin-top:12px}
 
 /* ================= motion added in the dice pass (transform and opacity only, each under 0.45 s) ================= */
@@ -426,7 +426,7 @@ button.cd.can:active{transform:translateY(1px) scale(.95)}
 .spd.tw .twgoal{font-weight:800;color:var(--mut);margin:0 0 6px}
 .spd.tw .twgoal b{font-size:26px;color:var(--ink);margin-inline-start:4px}
 .twpads{display:flex;justify-content:center;gap:14px;margin-top:14px}
-.twpads .tapbtn{width:min(42vw,160px);height:min(42vw,160px);margin:0;font-size:40px;display:grid;place-items:center;line-height:1.05}
+.twpads .tapbtn{width:min(calc(42 * var(--uvw)),160px);height:min(calc(42 * var(--uvw)),160px);margin:0;font-size:40px;display:grid;place-items:center;line-height:1.05}
 .twpads .tapbtn small{display:block;font-size:16px;font-weight:900}
 .twpads .tapbtn.last{opacity:.55;transform:translateY(4px)}
 
@@ -448,7 +448,7 @@ button.cd.can:active{transform:translateY(1px) scale(.95)}
 #app.gframe>.board>.arena~.hint{margin:10px 0 0}
 #app.gframe>.board>.arena~.note{margin:10px 0 8px}
 /* tanks: the field grows upward (more sky, the ground stays at the bottom of the picture), the aim, weapon and fire at the bottom */
-#app.gframe>.board>svg.tanks{flex:1 0 auto;max-height:min(440px,100vw);background:#3E8ED0}
+#app.gframe>.board>svg.tanks{flex:1 0 auto;max-height:min(440px,calc(100 * var(--uvw)));background:#3E8ED0}
 #app.gframe>.board>svg.tanks~.aimc{margin-top:12px}
 #app.gframe>.board>svg.tanks~:last-child{margin-bottom:8px}
 /* dice wars: the map centred, the last fight and the end-turn button at the bottom */
@@ -468,7 +468,7 @@ button.cd.can:active{transform:translateY(1px) scale(.95)}
 #app.gframe>.board>.spd.tw>.tapbtn{width:clamp(160px,calc(100cqh - 210px),260px);height:clamp(160px,calc(100cqh - 210px),260px);margin:18px auto 0}
 #app.gframe>.board>.spd.tw .twpads .tapbtn{width:min(44cqw,calc(100cqh - 210px),200px);height:min(44cqw,calc(100cqh - 210px),200px)}
 /* the first round has no times under the card yet: the preview is as big as the real button */
-#app.gframe>.board>.spd-ready:not(:has(>.spr))>.spd-card>.tapbtn.prev{width:clamp(120px,calc(100dvh - 440px),200px);height:clamp(120px,calc(100dvh - 440px),200px);font-size:72px}
+#app.gframe>.board>.spd-ready:not(:has(>.spr))>.spd-card>.tapbtn.prev{width:clamp(120px,calc(calc(100 * var(--udvh)) - 440px),200px);height:clamp(120px,calc(calc(100 * var(--udvh)) - 440px),200px);font-size:72px}
 /* in light mode every property gets a 0.01ms transition; a node reused from the pass-the-phone cover would otherwise start
    from the cover's height for a frame, so the growing areas take their size at once */
 #app.gframe>.board>.arena,#app.gframe>.board>.spd.tw,#app.gframe>.board>.spd.tw>:not(.tapbtn),#app.gframe>.board>button.duel{transition-property:none}
@@ -485,7 +485,7 @@ button.cd.can:active{transform:translateY(1px) scale(.95)}
   #app.gframe>.board>.ytray:not(.d2-tray)>.dice{--ds:clamp(56px,min(calc((100cqh - 46px)/2),calc((100cqw - 60px)/3)),96px);width:var(--ds);height:var(--ds);padding:calc(var(--ds)*.14);margin:0 calc((100cqw - 3*var(--ds) - 18px)/6 - 1px)}
 }
 /* shut the box: the flaps stand taller, the dice tray takes the room left and its two dice grow in it; the button at the bottom */
-#app.gframe>.board>.sbox>.stile{height:clamp(50px,14vh,112px);font-size:22px}
+#app.gframe>.board>.sbox>.stile{height:clamp(50px,calc(14 * var(--uvh)),112px);font-size:22px}
 #app.gframe>.board>.sbox+.stray{flex:1 1 0;min-height:94px;max-height:280px;margin:12px 0;container-type:size}
 #app.gframe>.board>.sbox+.stray>.tapd{--ds:clamp(70px,min(calc((100cqw - 110px)/2),calc(100cqh - 36px)),124px);width:var(--ds);height:var(--ds);padding:calc(var(--ds)*.12)}
 #app.gframe>.board>.sbox~.acts{margin:auto 0 6px}
@@ -506,7 +506,7 @@ button.cd.can:active{transform:translateY(1px) scale(.95)}
 #app.gframe>.board>.lbag+.lgrid+.acts{margin:0 0 6px}
 /* monopoly: the board keeps its full width and stands taller in the free height (side squares get taller, the middle
    bigger for the deal and the dice); with the deal panel open under it, it gives way as before */
-#app.gframe>.board>.mboard{aspect-ratio:auto;flex:1 1 auto;height:min(calc(100vw - 28px),512px);max-height:min(calc((100vw - 28px)*1.6),760px)}
+#app.gframe>.board>.mboard{aspect-ratio:auto;flex:1 1 auto;height:min(calc(calc(100 * var(--uvw)) - 28px),512px);max-height:min(calc((calc(100 * var(--uvw)) - 28px)*1.6),760px)}
 /* liar's dice: the cups and dice on the table at the top, your bid (count, face) and the calls at the bottom; the three
    calls share one row */
 #app.gframe>.board>.ltable+.stepper{margin-top:auto}

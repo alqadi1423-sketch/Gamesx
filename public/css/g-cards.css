@@ -334,8 +334,8 @@ button.ustack:active{transform:translate(2px,2px)}
    ===================================================================== */
 .memg{gap:6px;padding:8px;border-radius:var(--r-xl);width:min(100%,420px);
   background:radial-gradient(130% 100% at 50% 40%,var(--felt-1) 0%,var(--felt-2) 72%,#11432A 100%);box-shadow:inset 0 0 30px rgba(0,0,0,.32),var(--e2)}
-.memg .cg.mm{aspect-ratio:4/5;border-radius:9px;font-size:clamp(20px,7vw,30px);padding:0;perspective:300px;color:var(--ink)}
-.memg.c6 .cg.mm{font-size:clamp(18px,6vw,26px)}
+.memg .cg.mm{aspect-ratio:4/5;border-radius:9px;font-size:clamp(20px,calc(7 * var(--uvw)),30px);padding:0;perspective:300px;color:var(--ink)}
+.memg.c6 .cg.mm{font-size:clamp(18px,calc(6 * var(--uvw)),26px)}
 .memg .cg.dn{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 62' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cpattern id='p' width='5' height='5' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'%3E%3Cpath d='M0 0H5M0 0V5' stroke='%2363B9EA' stroke-opacity='.3' stroke-width='.9' fill='none'/%3E%3C/pattern%3E%3C/defs%3E%3Crect x='2.4' y='2.4' width='45.2' height='57.2' rx='3.4' fill='%232A4766'/%3E%3Crect x='2.4' y='2.4' width='45.2' height='57.2' rx='3.4' fill='url(%23p)'/%3E%3Ccircle cx='25' cy='31' r='8' fill='%232D4763' stroke='%23fff' stroke-opacity='.85' stroke-width='1'/%3E%3Crect x='18.6' y='27.6' width='6' height='6' rx='1.6' fill='%23EC6158'/%3E%3Crect x='25.4' y='27.6' width='6' height='6' rx='1.6' fill='%234AB1E8'/%3E%3C/svg%3E") center/100% 100% no-repeat;
   box-shadow:0 2px 0 rgba(0,0,0,.25),0 3px 6px rgba(0,0,0,.2);transition:transform var(--t1) var(--ease)}
 .memg .cg.dn:not(:disabled):active{transform:scale(.92)}
@@ -500,7 +500,7 @@ button.ustack:active{transform:translate(2px,2px)}
 
 /* memory, polish B: pairs or threes, the set just taken pops in its taker's colour, a miss shakes the card that differs */
 .segs.memv{width:min(100%,420px);margin:0 auto 8px}
-.memg.g3 .cg.mm{aspect-ratio:1/1.1;font-size:clamp(18px,6vw,26px)}
+.memg.g3 .cg.mm{aspect-ratio:1/1.1;font-size:clamp(18px,calc(6 * var(--uvw)),26px)}
 .memg .cg.own.lm{animation:mm-take .42s var(--spring)}
 .memg .cg.up.mx.miss{animation:mm-flip var(--t3) var(--ease),mm-no .36s .2s var(--ease)}
 @keyframes mm-take{0%{transform:scale(1.25) rotate(-6deg)}60%{transform:scale(.94)}100%{transform:none}}
