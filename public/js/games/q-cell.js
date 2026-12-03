@@ -34,22 +34,35 @@ const QCI={
 function qcBoard(d,me,ctx,under){const n=d.n,w=100/(n+.5),h=w*2/Math.sqrt(3),H=(n-1)*.75*h+h,fin=d.win!=null;
   const canPick=!fin&&d.ph==='pick'&&!QCU.bot(d,d.turn)&&(S.mode==='local'?true:QC.canPick(d,me));
   const hl=new Set(d.hl||[]),cur=d.q?d.q.c:-1,last=d.lg?d.lg.c:-1;
+  // the round is won: the path lights up cell after cell from one edge to the other, then the winner's colour runs over the
+  // whole board like a wave, nearest to the path first: the other side's cells too (the owner: «تتلون بنفس لون الفايز»)
+  const hk=new Map((d.hl||[]).map((c,k)=>[c,k])),won=d.ph==='rend'&&d.hl&&d.hl.length?+d.o[d.hl[0]]:-1,fd=new Map();
+  if(won>=0){const q=[...d.hl];d.hl.forEach(c=>fd.set(c,0));while(q.length){const c=q.shift();for(const j of QC.nb(n,c))if(!fd.has(j)){fd.set(j,fd.get(c)+1);q.push(j);}}}
   let cells='';
-  for(let i=0;i<n*n;i++){const x=i%n,y=(i-x)/n,o=d.o[i];const top=x*w+(y%2?w/2:0),left=y*.75*h/H*100;
-    const cls=['qc-c',o==='.'?'qc-f':'qc-o'+o];const tap=canPick&&o==='.';if(tap)cls.push('qc-tap');if(i===cur)cls.push('qc-cur');if(hl.has(i))cls.push('qc-hl');if(i===last&&o!=='.')cls.push('qc-new');
+  for(let i=0;i<n*n;i++){const x=i%n,y=(i-x)/n,o=d.o[i];const left=x*w+(y%2?w/2:0),top=y*.75*h/H*100;
+    const cls=['qc-c',o==='.'?'qc-f':'qc-o'+o];const tap=canPick&&o==='.';if(tap)cls.push('qc-tap');if(i===cur)cls.push('qc-cur');if(hl.has(i))cls.push('qc-hl');const fl=won>=0&&!hk.has(i);if(fl)cls.push('qc-fl');if(i===last&&o!=='.')cls.push('qc-new');
     const L=QC.disp(d.L[i]||'');
-    cells+=`<button class="${cls.join(' ')}" style="left:${left.toFixed(3)}%;top:${top.toFixed(3)}%;width:${(h/H*100).toFixed(3)}%;height:${w.toFixed(3)}%" data-ga="c" data-i="${i}" ${tap?'':'disabled'} aria-label="${escH('حرف '+(QC.NAME[d.L[i]]||L)+(o==='.'?'':'، '+QCU.tn(d,+o)))}"><span>${escH(L)}</span></button>`;}
+    cells+=`<button class="${cls.join(' ')}" style="left:${left.toFixed(3)}%;top:${top.toFixed(3)}%;width:${w.toFixed(3)}%;height:${(h/H*100).toFixed(3)}%${hk.has(i)?`;--k:${hk.get(i)}`:''}${fl?`;--fd:${fd.get(i)||1};--fw:${(d.hl.length*120+250)}ms`:''}" data-ga="c" data-i="${i}" ${tap?'':'disabled'} aria-label="${escH('حرف '+(QC.NAME[d.L[i]]||L)+(o==='.'?'':'، '+QCU.tn(d,+o)))}"><span>${escH(L)}</span></button>`;}
   // the board takes the room the screen leaves (.qc-bw is a size container): as wide as fits, and as high as fits
-  const bd=`<div class="qc-bd" style="--ca:${QCU.col(d,0)};--cb:${QCU.col(d,1)};--r:${(H/100).toFixed(4)};--cw:${(h/H).toFixed(4)};--n:${n}"><i class="qc-e qc-et"></i><i class="qc-e qc-eb"></i><i class="qc-e qc-el"></i><i class="qc-e qc-er"></i><div class="qc-gr" style="aspect-ratio:${H.toFixed(2)}/100">${cells}</div></div>`;
+  const bd=`<div class="qc-bd" style="--ca:${QCU.col(d,0)};--cb:${QCU.col(d,1)};${won>=0?`--cw:${QCU.col(d,won)};`:''}--r:${(100/H).toFixed(4)};--n:${n}"><div class="qc-gr" style="aspect-ratio:100/${H.toFixed(2)}">${qcEdges(n,w,h,H)}${cells}</div></div>`;
   // between questions the line under the board sits right under it, the two centred together in the space left
   return under!=null?`<div class="qc-bw qc-wd"><div class="qc-stk">${bd}<div class="qc-dock">${under}</div></div></div>`:`<div class="qc-bw">${bd}</div>`;}
+// the sides' edges follow the outer cells: a line parallel to the hexagons' own sides, a little outside them (side 0 on top
+// and bottom, side 1 on the right and left), in the board's coordinates (the box is 100 wide and H high)
+function qcEdges(n,w,h,H){const g=0,P=(x,y)=>`${x.toFixed(2)},${y.toFixed(2)}`,lf=r=>r%2?w/2:0,tp=r=>r*.75*h;
+  const top=[],bot=[],le=[],ri=[];
+  for(let c=0;c<n;c++){top.push(P(c*w,h/4-g),P(c*w+w/2,-g));bot.push(P(c*w+lf(n-1),tp(n-1)+h*.75+g),P(c*w+lf(n-1)+w/2,tp(n-1)+h+g));}
+  top.push(P(n*w,h/4-g));bot.push(P(n*w+lf(n-1),tp(n-1)+h*.75+g));
+  for(let r=0;r<n;r++){le.push(P(lf(r)-g,tp(r)+h/4),P(lf(r)-g,tp(r)+h*.75));ri.push(P(lf(r)+n*w+g,tp(r)+h/4),P(lf(r)+n*w+g,tp(r)+h*.75));}
+  const pl=(pts,k)=>`<polyline class="qc-ln ${k}" points="${pts.join(' ')}"/>`;
+  return `<svg class="qc-eg" viewBox="0 0 100 ${H.toFixed(2)}" preserveAspectRatio="none" aria-hidden="true">${pl(top,'qc-la')}${pl(bot,'qc-la')}${pl(le,'qc-lb')}${pl(ri,'qc-lb')}</svg>`;}
 // one row on top: side 0, the session's name and round, side 1 (each side: its sign, name, edges and rounds won; the
 // players' faces show when it is that side's turn would be noise here, the room shows them in its settings)
 function qcTeams(d,hn){const card=side=>{const on=d.win==null&&(d.ph==='pick'?d.sd===side:d.ph==='ans'&&d.q&&d.q.at===side);
     const who=QC.sideSeats(d,side).map(s=>nm(d,s)).join('، ');
     const dots=[...Array(QC.ROUNDS).keys()].map(j=>`<u class="${j<d.rw[side]?'on':''}"></u>`).join('');
-    const ss=QC.sideSeats(d,side),fc=ss.slice(0,4).map(s=>{const r=d.pl[s];return `<i class="qc-fc">${(typeof avOf==='function'&&avOf(r))||kface(r)}</i>`;}).join('')+(ss.length>4?`<i class="qc-fc qc-more">+${ss.length-4}</i>`:'');
-    return `<div class="qc-tm${on?' qc-on':''}" style="--c:${QCU.col(d,side)}" title="${escH(who)}" aria-label="${escH(QCU.tn(d,side)+': '+who)}"><span class="qc-fcs">${fc}</span><i class="qc-dir" role="img" aria-label="${side===0?'يوصّل يمين بيسار':'يوصّل فوق بتحت'}">${side===0?QCI.lr:QCI.ud}</i><span class="qc-rw" aria-label="كسب ${d.rw[side]} من ${QC.ROUNDS}">${dots}</span></div>`;};
+    const ss=QC.sideSeats(d,side),fc=ss.slice(0,3).map(s=>`<i class="qc-fc">${kface(d.pl[s])}</i>`).join('')+(ss.length>3?`<b class="qc-more">+${ss.length-3}</b>`:'');
+    return `<div class="qc-tm${on?' qc-on':''}" style="--c:${QCU.col(d,side)}" title="${escH(who)}" aria-label="${escH(QCU.tn(d,side)+': '+who)}"><span class="qc-fcs">${fc}</span><i class="qc-dir" role="img" aria-label="${side===0?'يوصّل فوق بتحت':'يوصّل يمين بيسار'}">${side===0?QCI.ud:QCI.lr}</i><span class="qc-rw" aria-label="كسب ${d.rw[side]} من ${QC.ROUNDS}">${dots}</span></div>`;};
   return `<div class="qc-teams">${card(0)}<div class="qc-mid"><b>خلية ${escH(hn)}</b><small>الجولة ${d.rn}</small></div>${card(1)}</div>`;}
 // the question card: letter, question, clock
 function qcQ(d,extra){const q=d.q,left=q.dl?q.dl-Date.now():0;
@@ -132,4 +145,4 @@ GAMES.q_cell={name:'تحدي الخلية',cat:'quiz',lbc:'#B7791F',minP:2,maxP:
   winText(d){if(typeof d.win!=='number')return '';const side=d.sx[d.win];return `فاز ${escH(QCU.tn(d,side))}${d.en==='lf'?'، الفريق الثاني طلع':''}`;},
   winExtra:d=>`الجولات ${d.rw[0]}–${d.rw[1]}`,
 };
-HELP.q_cell='تحدي الخلية: فريقين ولوحة خلايا سداسية في كل خلية حرف. الفريق الأول يبي يوصّل يمين بيسار، والثاني يوصّل فوق بتحت، بخلايا متصلة من لونه. الفريق اللي عليه الدور يختار حرف، ويطلع سؤال جوابه يبدأ بهالحرف («ال» ما تنحسب، يعني «الرياض» من حرف الراء). اللي يجاوب صح ياخذ الخلية بلون فريقه. أول فريق يوصّل طرفيه يكسب الجولة، وأول فريق يكسب جولتين يفوز، وما فيه تعادل أبد لأن اللوحة دايم توصّل فريق. أونلاين وقريب بدون نت: الكل يشوف السؤال، وأسرع واحد يضغط «أعرفها!» يجاوب (من ٤ خيارات أو يكتب الجواب، تختارونها قبل البداية). إذا غلط أو خلص وقته تروح الفرصة للفريق الثاني، واللي ياخذ الخلية يختار الحرف اللي بعدها. على جوال واحد تختارون: «بالدور» (الفريق اللي اختار الحرف يجاوب من ٤ خيارات، وإذا غلط ينتقل السؤال للفريق الثاني، والاختيار بالدور) أو «فيه مقدّم» (واحد يمسك الجوال ويقرأ السؤال والكل يجاوب بصوته، والمقدّم يشوف الجواب ويضغط مين جاوب صح، ويقدر يطلب سؤال ثاني). ضد البوت: تلعبون بالدور ضد فريق البوت، وكل ما صعب المستوى جاوب صح أكثر واختار حروفه بذكاء يقطع دربكم. اللوحة ٥×٥ أو ٤×٤ للعبة أسرع.';
+HELP.q_cell='تحدي الخلية: فريقين ولوحة خلايا سداسية في كل خلية حرف. الفريق الأول يبي يوصّل فوق بتحت، والثاني يوصّل يمين بيسار، بخلايا متصلة من لونه. الفريق اللي عليه الدور يختار حرف، ويطلع سؤال جوابه يبدأ بهالحرف («ال» ما تنحسب، يعني «الرياض» من حرف الراء). اللي يجاوب صح ياخذ الخلية بلون فريقه. أول فريق يوصّل طرفيه يكسب الجولة، وأول فريق يكسب جولتين يفوز، وما فيه تعادل أبد لأن اللوحة دايم توصّل فريق. أونلاين وقريب بدون نت: الكل يشوف السؤال، وأسرع واحد يضغط «أعرفها!» يجاوب (من ٤ خيارات أو يكتب الجواب، تختارونها قبل البداية). إذا غلط أو خلص وقته تروح الفرصة للفريق الثاني، واللي ياخذ الخلية يختار الحرف اللي بعدها. على جوال واحد تختارون: «بالدور» (الفريق اللي اختار الحرف يجاوب من ٤ خيارات، وإذا غلط ينتقل السؤال للفريق الثاني، والاختيار بالدور) أو «فيه مقدّم» (واحد يمسك الجوال ويقرأ السؤال والكل يجاوب بصوته، والمقدّم يشوف الجواب ويضغط مين جاوب صح، ويقدر يطلب سؤال ثاني). ضد البوت: تلعبون بالدور ضد فريق البوت، وكل ما صعب المستوى جاوب صح أكثر واختار حروفه بذكاء يقطع دربكم. اللوحة ٥×٥ أو ٤×٤ للعبة أسرع.';
