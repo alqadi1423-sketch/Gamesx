@@ -32,7 +32,7 @@
 .u2grid>i.er{box-shadow:inset -2px 0 0 var(--ink2)}.u2grid>i.eb{box-shadow:inset 0 -2px 0 var(--ink2)}.u2grid>i.er.eb{box-shadow:inset -2px 0 0 var(--ink2),inset 0 -2px 0 var(--ink2)}
 
 /* nonogram: number clues above and to the left, ink squares and crosses */
-.u2nn{--cs:min(34px,calc((min(100vw,460px) - 46px - var(--mx) * 12px) / var(--w)));display:grid;grid-template-columns:auto auto;direction:ltr;gap:3px;justify-content:center;margin:0 auto}
+.u2nn{--cs:min(34px,calc((min(calc(100 * var(--uvw)),460px) - 46px - var(--mx) * 12px) / var(--w)));display:grid;grid-template-columns:auto auto;direction:ltr;gap:3px;justify-content:center;margin:0 auto}
 .u2nn-k{grid-area:1/1}
 .u2nn-cc{grid-area:1/2;display:grid;grid-template-columns:repeat(var(--w),var(--cs));gap:1px;padding:0 2px;align-items:end}
 .u2nn-cc span{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;line-height:1.05;font-size:13px;font-weight:800;padding:2px 0;border-radius:6px 6px 0 0;background:var(--surface-2);color:var(--ink)}
@@ -48,7 +48,7 @@
 /* binary grid: amber and navy counters, the given ones sit on a darker square */
 .u2-bn .u2grid{width:min(100%,370px)}
 .u2-bn .u2grid>i.fx{background:var(--paper-2)}
-.u2-bn .u2grid>i>s{text-decoration:none;display:grid;place-items:center;width:76%;height:76%;border-radius:50%;color:#fff;font-size:clamp(13px,4.6vw,22px);font-weight:900;box-shadow:inset 0 -3px 0 rgba(0,0,0,.22);animation:u2pop var(--t2) var(--spring) both}
+.u2-bn .u2grid>i>s{text-decoration:none;display:grid;place-items:center;width:76%;height:76%;border-radius:50%;color:#fff;font-size:clamp(13px,calc(4.6 * var(--uvw)),22px);font-weight:900;box-shadow:inset 0 -3px 0 rgba(0,0,0,.22);animation:u2pop var(--t2) var(--spring) both}
 .u2-bn .u2grid>i.v0>s{background:#F2A33A}.u2-bn .u2grid>i.v1>s{background:#2D4763}
 .u2-bn .u2grid>i.fx>s{animation:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3),0 0 0 2px rgba(255,255,255,.7)}
 .u2-bn .u2grid>i.bad{background:#FAD4D0}.u2-bn .u2grid>i.bad>s{box-shadow:0 0 0 3px var(--badc)}
@@ -64,7 +64,7 @@
 /* sliding tiles: wooden tray, tiles slide with transform */
 .u2sl{position:relative;width:min(100%,340px);aspect-ratio:1;background:#6E4422;border:6px solid #6E4422;border-radius:16px;touch-action:none;user-select:none;-webkit-user-select:none;direction:ltr;box-shadow:var(--e2),inset 0 0 0 2px #5A3618}
 .u2sl b{position:absolute;left:0;top:0;width:calc(100% / var(--w));height:calc(100% / var(--w));display:grid;place-items:center;border:3px solid #6E4422;border-radius:12px;
-  background:linear-gradient(180deg,#F8E3B8,#E9C98F);color:#6E4422;font-size:clamp(20px,8vw,34px);font-weight:900;box-shadow:inset 0 -4px 0 rgba(110,68,34,.25);transition:transform var(--t2) var(--ease)}
+  background:linear-gradient(180deg,#F8E3B8,#E9C98F);color:#6E4422;font-size:clamp(20px,calc(8 * var(--uvw)),34px);font-weight:900;box-shadow:inset 0 -4px 0 rgba(110,68,34,.25);transition:transform var(--t2) var(--ease)}
 .u2sl b.ok{background:linear-gradient(180deg,#E4F2C9,#C7E19A);color:#2E6B2F}
 
 /* maze: paper, green hedges, an amber trail and a red ball */
@@ -88,7 +88,7 @@
 
 /* futoshiki: cells with signs between them */
 .u2fu{display:grid;align-items:center;width:min(100%,360px);direction:ltr;padding:8px;border-radius:var(--r-l);background:var(--paper);box-shadow:var(--e2),inset 0 0 0 2px var(--grid)}
-.u2fc{aspect-ratio:1;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 2px var(--grid);font-size:clamp(18px,6.5vw,28px);font-weight:900;color:#2F80C2;padding:0;display:grid;place-items:center;min-width:0}
+.u2fc{aspect-ratio:1;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 2px var(--grid);font-size:clamp(18px,calc(6.5 * var(--uvw)),28px);font-weight:900;color:#2F80C2;padding:0;display:grid;place-items:center;min-width:0}
 .u2fc.fx{color:var(--ink2);background:var(--paper-2)}
 .u2fc:disabled{opacity:1}
 .u2fc.cur{box-shadow:inset 0 0 0 3px #E8833A;background:#FFF1D6}
@@ -100,19 +100,19 @@
 .u2-cc .u2grid,.u2-hi .u2grid,.u2-sb .u2grid{width:min(100%,370px)}
 .u2-cc .u2grid>i{position:relative;background:#fff}
 .u2grid>i.br{box-shadow:inset -3px 0 0 var(--ink2)}.u2grid>i.bb{box-shadow:inset 0 -3px 0 var(--ink2)}.u2grid>i.br.bb{box-shadow:inset -3px 0 0 var(--ink2),inset 0 -3px 0 var(--ink2)}
-.u2-cc .u2grid>i>u{position:absolute;top:2px;left:4px;text-decoration:none;font-size:clamp(9px,2.8vw,12px);font-weight:900;color:#145E54;line-height:1}
-.u2-cc .u2grid>i>b{font-size:clamp(18px,6vw,28px);color:#2F80C2}
+.u2-cc .u2grid>i>u{position:absolute;top:2px;left:4px;text-decoration:none;font-size:clamp(9px,calc(2.8 * var(--uvw)),12px);font-weight:900;color:#145E54;line-height:1}
+.u2-cc .u2grid>i>b{font-size:clamp(18px,calc(6 * var(--uvw)),28px);color:#2F80C2}
 .u2-cc .u2grid>i.cur{background:#FFF1D6}
 .u2-cc .u2grid>i.bad>b{color:var(--badc)}.u2-cc .u2grid>i.bad{background:#FDE3E0}
 
 /* hitori: shaded cells go dark, kept ones get a ring */
-.u2-hi .u2grid>i{font-size:clamp(16px,5.4vw,26px);font-weight:900}
+.u2-hi .u2grid>i{font-size:clamp(16px,calc(5.4 * var(--uvw)),26px);font-weight:900}
 .u2-hi .u2grid>i.s1{background:#3B2A28;color:#7d635d}
 .u2-hi .u2grid>i.s2{background:radial-gradient(circle,transparent 52%,#2F80C2 54% 62%,transparent 64%),var(--paper)}
 .u2-hi .u2grid>i.bad{color:var(--badc);background-color:#FDE3E0}.u2-hi .u2grid>i.s1.bad{background:#8E2C25;color:#fff}
 
 /* star battle: pastel regions with thick borders, gold stars */
-.u2-sb .u2grid>i{background:var(--rc);font-size:clamp(20px,7vw,32px);color:#C77C0E;line-height:1}
+.u2-sb .u2grid>i{background:var(--rc);font-size:clamp(20px,calc(7 * var(--uvw)),32px);color:#C77C0E;line-height:1}
 .u2-sb .u2grid>i.s2{color:#7a6a55;font-size:16px}
 .u2-sb .u2grid>i.s1{animation:u2pop var(--t2) var(--spring) both}
 .u2-sb .u2grid>i.bad{color:var(--badc)}
@@ -122,9 +122,9 @@
 .u2-kk .u2grid>i{background:#fff;position:relative}
 .u2-kk .u2grid>i.bk{background:#1F3550}
 .u2-kk .u2grid>i.cl{background:linear-gradient(to top right,#1F3550 calc(50% - 1px),#7FA6CF 50%,#1F3550 calc(50% + 1px))}
-.u2-kk .u2grid>i>sup,.u2-kk .u2grid>i>sub{position:absolute;font-size:clamp(9px,2.9vw,13px);font-weight:900;color:#FFE08A;line-height:1}
+.u2-kk .u2grid>i>sup,.u2-kk .u2grid>i>sub{position:absolute;font-size:clamp(9px,calc(2.9 * var(--uvw)),13px);font-weight:900;color:#FFE08A;line-height:1}
 .u2-kk .u2grid>i>sup{top:3px;right:4px}.u2-kk .u2grid>i>sub{bottom:3px;left:4px}
-.u2-kk .u2grid>i>b{font-size:clamp(17px,5.6vw,26px);color:#2F80C2}
+.u2-kk .u2grid>i>b{font-size:clamp(17px,calc(5.6 * var(--uvw)),26px);color:#2F80C2}
 .u2-kk .u2grid>i.cur{background:#FFF1D6}
 .u2-kk .u2grid>i.bad{background:#FDE3E0}.u2-kk .u2grid>i.bad>b{color:var(--badc)}
 
@@ -149,7 +149,7 @@
 
 /* word search: letters on paper, found words under soft coloured bands */
 .u2-ws .u2grid{width:min(100%,380px);gap:0;background:var(--paper)}
-.u2-ws .u2grid>i{font-size:clamp(14px,4.6vw,22px);font-weight:800;color:#5B3416;background:transparent;position:relative;z-index:1}
+.u2-ws .u2grid>i{font-size:clamp(14px,calc(4.6 * var(--uvw)),22px);font-weight:800;color:#5B3416;background:transparent;position:relative;z-index:1}
 .u2wso{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 .u2wso line{stroke-width:7.4;stroke-linecap:round;opacity:.42}
 .u2wso line.cur{opacity:.28}

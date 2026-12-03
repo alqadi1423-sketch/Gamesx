@@ -38,6 +38,12 @@
   "ar": "الثمانيات صارت بنقاط جزاء، وأيقونات أوضح"
  },
  "_note": "Input for tools/gen-game-logs.js. Per commit (short hash): ar = one Arabic line for the game logs, games = games this commit touches that the diff scan cannot see, per = a line for one game instead of ar, skip = never list it.",
+ "2b56796": {
+  "skip": true
+ },
+ "6cee3bb": {
+  "ar": "عام لكل الشاشات (صاحب المشروع: «شكل اللعبه بوضع جهاز الحاسب»): الجوال بوضع «موقع سطح المكتب» يكبّر التطبيق لين يعبّي العرض، ومقاسات الشاشة في التنسيق صارت متغيرات. الشكل على الجوال العادي ما تغيّر"
+ },
  "f3a0c5f": {
   "skip": true
  },

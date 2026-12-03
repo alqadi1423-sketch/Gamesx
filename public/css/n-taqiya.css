@@ -67,7 +67,7 @@ html.lite .tq-w,html.lite .tq-fw,html.lite .tq-sh{transition:none}
 .tq-bar{height:12px;border-radius:6px;background:var(--surface-2);overflow:hidden;margin-top:6px}.tq-bar i{display:block;height:100%;background:#3FAE5C;transform-origin:right;transform:scaleX(0)}
 /* the chase: the pad, circles with the finger */
 .tq-runw{display:flex;gap:10px;align-items:center}
-.tq-pad{flex:none;width:min(190px,34vh);height:min(190px,34vh);touch-action:none;border-radius:50%;cursor:grab}
+.tq-pad{flex:none;width:min(190px,calc(34 * var(--uvh)));height:min(190px,calc(34 * var(--uvh)));touch-action:none;border-radius:50%;cursor:grab}
 .tq-pad svg{width:100%;height:100%;display:block}
 .tq-pr{fill:#1C2733;stroke:#FFD84D;stroke-width:3.5}.tq-pi{fill:none;stroke:#2E3E50;stroke-width:2;stroke-dasharray:3 6}
 .tq-ptr{fill:none;stroke:#FFD84D;stroke-width:6;stroke-linecap:round;opacity:.85}

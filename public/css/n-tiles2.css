@@ -41,7 +41,7 @@
 .k2tf text{font-family:'Baloo Bhaijaan 2',system-ui,sans-serif;direction:ltr;unicode-bidi:bidi-override}
 .k2t::after{content:'';position:absolute;left:1px;right:1px;bottom:-3px;height:5px;border-radius:0 0 5px 5px;background:#D2BE92;z-index:-1}
 .k2t.sm{--tw:24px}
-.k2rack .k2t{--tw:min(40px,calc((100vw - 60px)/10))}
+.k2rack .k2t{--tw:min(40px,calc((calc(100 * var(--uvw)) - 60px)/10))}
 .k2rack button.k2t{cursor:pointer}
 .k2rack .k2t.sel{transform:translateY(-10px)}
 .k2rack .k2t.sel .fc{stroke:var(--sel);stroke-width:2.6}
@@ -116,7 +116,7 @@ button.k2pile .k2t{box-shadow:0 0 0 3px var(--sel);border-radius:6px}
 .k2top.can .card{box-shadow:0 0 0 3px var(--sel),0 4px 10px rgba(0,0,0,.3)}
 .k2held>span{display:block;animation:k2in var(--t3) var(--ease)}
 .k2held .card{box-shadow:0 0 0 3px #F0B429,0 6px 12px rgba(0,0,0,.3)}
-.k2hand{--cw:min(50px,calc((100vw - 40px)/8))}
+.k2hand{--cw:min(50px,calc((calc(100 * var(--uvw)) - 40px)/8))}
 .k2hand.big{--cw:44px}
 .k2hand .bcard.k2new .card{outline:2px solid #F0B429;outline-offset:1px}
 .k2hand .bcard.k2inm .card::before{content:'';position:absolute;left:4px;right:4px;bottom:-5px;height:3px;border-radius:2px;background:var(--ok)}
@@ -146,7 +146,7 @@ button.k2pile .k2t{box-shadow:0 0 0 3px var(--sel);border-radius:6px}
 .k2sum p .card.mini{vertical-align:middle}
 
 /* ---------- غولف الورق ---------- */
-.k2gf{display:grid;grid-template-columns:repeat(3,auto);gap:8px;justify-content:center;direction:ltr;--cwb:min(62px,19vw,7.2vh)}
+.k2gf{display:grid;grid-template-columns:repeat(3,auto);gap:8px;justify-content:center;direction:ltr;--cwb:min(62px,calc(19 * var(--uvw)),calc(7.2 * var(--uvh)))}
 .k2gf.mini{gap:2px;--cw:22px}
 .k2gf.mini .card.card.card{width:22px;height:31px;border-radius:3px}
 .k2gc{display:block;background:none;padding:0;transition:transform var(--t2) var(--ease)}
@@ -203,7 +203,7 @@ button.k2pile .k2t{box-shadow:0 0 0 3px var(--sel);border-radius:6px}
 .k2sph.done{opacity:.7}
 .k2sphn{display:flex;gap:8px;align-items:center;font-size:13px}
 .k2sphn small{color:var(--mut)}.k2sphn em{font-style:normal;color:var(--ok);font-weight:800;margin-right:auto}
-.k2sphc{display:flex;justify-content:center;gap:4px;direction:ltr;--cw:min(56px,15vw);padding-top:8px}
+.k2sphc{display:flex;justify-content:center;gap:4px;direction:ltr;--cw:min(56px,calc(15 * var(--uvw)));padding-top:8px}
 .k2sphc .bcard{padding:0;background:none;position:relative;display:block}
 .k2sphc button.bcard .card{transform:translateY(-6px);box-shadow:0 0 0 2.5px var(--sel),0 6px 10px rgba(0,0,0,.2)}
 .k2sphc .bcard.sel .card{transform:translateY(-12px);box-shadow:var(--ring),0 8px 12px rgba(0,0,0,.25)}
@@ -220,13 +220,13 @@ button.k2pile .k2t{box-shadow:0 0 0 3px var(--sel);border-radius:6px}
 .k2sphs{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:6px;container-type:size}
 .k2sphs>.k2sph{margin:0;padding:4px 8px 6px}
 .k2sphs .k2sphn{min-height:24px}
-.k2sphs .k2sphc{--cw:max(22px,min(56px,15vw,calc(((100cqh + 6px) / var(--nh,1) - 6px - 46px) / 1.4)))}
+.k2sphs .k2sphc{--cw:max(22px,min(56px,calc(15 * var(--uvw)),calc(((100cqh + 6px) / var(--nh,1) - 6px - 46px) / 1.4)))}
 .k2sphn .k2spto{display:flex;gap:4px;margin:0;margin-inline-start:auto}
 .k2sphn .k2spto .btn{min-height:24px;padding:0 9px;font-size:12.5px;border-radius:9px}
 .k2sphn em+.k2spto{margin-inline-start:6px}
 
 /* ---------- سوليتير السباق ---------- */
-.k2klt{padding:8px 6px 10px;--cw:min(48px,calc((100vw - 64px)/7))}
+.k2klt{padding:8px 6px 10px;--cw:min(48px,calc((calc(100 * var(--uvw)) - 64px)/7))}
 .k2kltop{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;direction:ltr;justify-items:center;margin-bottom:10px}
 .k2kls,.k2klw,.k2klf{position:relative;background:none;padding:0;display:block}
 .k2kls small{position:absolute;left:0;right:0;bottom:-15px;text-align:center;font-size:11px;font-weight:800;color:#fff}
@@ -320,12 +320,12 @@ button.k2rmdc:active{transform:translateY(-3px)}
 #app.gframe .k2dut .k2trump{--cw:clamp(44px,min(16cqw,20cqh),62px);--cwb:clamp(48px,min(19cqw,24cqh),74px)}
 #app.gframe .k2dut .k2trump .k2stock{--cwb:inherit}
 #app.gframe .k2dut .k2tbl{--cw:clamp(46px,min(23cqw,calc((100cqh - 150px)/2.9)),72px);flex:1 1 0;min-height:0;align-content:center}
-#app.gframe .k2du>.k2hand{--cw:min(58px,calc((100vw - 40px)/6.6))}
+#app.gframe .k2du>.k2hand{--cw:min(58px,calc((calc(100 * var(--uvw)) - 40px)/6.6))}
 /* pishti: the stock and the pile grow; the hand of four bigger at the bottom */
 #app.gframe .k2pit .k2mid{--cwb:clamp(56px,min(27cqw,calc((100cqh - 100px)/1.4)),112px)}
 #app.gframe .k2pit .k2mid .k2stock{--cwb:inherit}
 #app.gframe .k2pit .k2pipot{min-width:calc(var(--cwb)*2);min-height:calc(var(--cwb)*1.4 + 20px)}
-#app.gframe .k2pi>.k2hand{--cw:min(66px,calc((100vw - 40px)/5.2))}
+#app.gframe .k2pi>.k2hand{--cw:min(66px,calc((calc(100 * var(--uvw)) - 40px)/5.2))}
 /* rummy 500: the stock grows; the laid melds fill the felt under it as the round goes */
 #app.gframe .k2rmt{--cwm:clamp(28px,min(10cqw,9cqh),42px)}
 #app.gframe .k2rmt .k2rmtop{--cwb:clamp(52px,min(20cqw,26cqh),76px)}
