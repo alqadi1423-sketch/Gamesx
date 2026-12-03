@@ -38,6 +38,9 @@
   "ar": "الثمانيات صارت بنقاط جزاء، وأيقونات أوضح"
  },
  "_note": "Input for tools/gen-game-logs.js. Per commit (short hash): ar = one Arabic line for the game logs, games = games this commit touches that the diff scan cannot see, per = a line for one game instead of ar, skip = never list it.",
+ "8e84f51": {
+  "ar": "الأسرع فعلاً هو اللي يجاوب (صاحب المشروع: «وصاحب الغرفه دائم ضغطته تسبق الباقين»): كل جوال يحسب وقت لاعبه من طلوع السؤال على شاشته، وصاحب الغرفة يجمع ضغطات «أعرفها!» 0.4 ثانية ويعطي الدور لأقل وقت، وضغطته هو بنفس الطريق"
+ },
  "f3a0c5f": {
   "skip": true
  },
