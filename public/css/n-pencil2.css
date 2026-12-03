@@ -58,7 +58,7 @@
 .pnkl{width:min(100%,430px);margin:4px auto 4px;padding:18px 8px 14px;border-radius:14px;direction:ltr;overflow:hidden;
  background:linear-gradient(90deg,rgba(0,0,0,.05) 1px,transparent 1px) 0 0/18px 100%,linear-gradient(180deg,#EBC98F,#DDB070);box-shadow:0 0 0 3px #A47336,0 7px 0 3px rgba(0,0,0,.14),0 12px 20px rgba(0,0,0,.14)}
 .pnkr{display:flex;align-items:flex-end;gap:1px}
-.pnkp{position:relative;flex:1 1 0;min-width:0;height:min(96px,22vw);padding:0;background:none;border-radius:8px}
+.pnkp{position:relative;flex:1 1 0;min-width:0;height:min(96px,calc(22 * var(--uvw)));padding:0;background:none;border-radius:8px}
 .pnkp i{position:absolute;left:12%;right:12%;top:4%;bottom:6%;display:block;transform-origin:50% 95%;transition:transform var(--t2) var(--ease);
  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 60' preserveAspectRatio='none'%3E%3Cpath d='M10 1.5C14 1.5 14.6 9 13.1 14C12.2 17 12.2 18.5 13.6 22C18 32 17.2 48 14.6 58.5H5.4C2.8 48 2 32 6.4 22C7.8 18.5 7.8 17 6.9 14C5.4 9 6 1.5 10 1.5Z' fill='%23FBF7EE' stroke='%239C8F78' stroke-width='.8'/%3E%3Cpath d='M7 15.4H13M7 18.6H13' stroke='%23D9433A' stroke-width='1.5'/%3E%3Cpath d='M8.2 4Q9 2.8 10.6 3' stroke='%23fff' stroke-width='1' fill='none'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 .pnkp::after{content:'';position:absolute;left:18%;right:18%;bottom:2%;height:7%;border-radius:50%;background:rgba(80,45,10,.25)}
@@ -72,7 +72,7 @@
 .pnkp.lm.up::after{background:rgba(240,180,41,.55)}
 
 /* ---------- light cycles: a night arena with glowing trails ---------- */
-.pncy{width:min(100%,400px,max(220px,calc(100vh - 420px)));margin:4px auto 6px;border-radius:14px;overflow:hidden;box-shadow:0 0 0 3px #22314F,0 7px 0 3px rgba(0,0,0,.18),0 12px 22px rgba(0,0,0,.2)}
+.pncy{width:min(100%,400px,max(220px,calc(calc(100 * var(--uvh)) - 420px)));margin:4px auto 6px;border-radius:14px;overflow:hidden;box-shadow:0 0 0 3px #22314F,0 7px 0 3px rgba(0,0,0,.18),0 12px 22px rgba(0,0,0,.2)}
 .pncy svg{display:block;width:100%;height:auto}
 .pncbg{fill:#0F1A2E}
 .pncgr{stroke:#1E2D49;stroke-width:.6;fill:none}
@@ -267,7 +267,7 @@ button.pnxc:active{background:#E1E6F7}
 #app.gframe .pnz>.pncc{margin-top:auto}
 /* kayles: the pins stand as tall as their width allows (a real pin is about 3.4 times as tall as it is wide) */
 #app.gframe .pnz>.pnkl{width:100%}
-#app.gframe .pnkl .pnkp{height:max(min(96px,22vw),min(calc((100cqw - 24px) / var(--n) * 3.4),44cqh))}
+#app.gframe .pnkl .pnkp{height:max(min(96px,calc(22 * var(--uvw))),min(calc((100cqw - 24px) / var(--n) * 3.4),44cqh))}
 /* towers: the blocks get bigger when there is height for eight of them */
 #app.gframe .pnz>.pntw{--bh:clamp(12px,calc((100cqh - 200px) / var(--mx,8) - 2px),36px);width:min(100%,460px)}
 #app.gframe .pntw .pntr{min-height:calc(var(--mx,8) * (var(--bh) + 2px) + 24px)}

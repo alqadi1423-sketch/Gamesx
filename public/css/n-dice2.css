@@ -138,7 +138,7 @@
 .d2-kcol.can{cursor:pointer;box-shadow:inset 0 0 0 2px var(--gold),inset 0 2px 6px rgba(0,0,0,.25)}
 .d2-kcol.can:active{transform:scale(.97)}
 .d2-kcol.hit{animation:d2-shake .4s ease}
-.d2-kc{width:100%;aspect-ratio:1;max-width:min(50px,6.2vh);display:grid;place-items:center;border-radius:10px;background:rgba(255,255,255,.08)}
+.d2-kc{width:100%;aspect-ratio:1;max-width:min(50px,calc(6.2 * var(--uvh)));display:grid;place-items:center;border-radius:10px;background:rgba(255,255,255,.08)}
 .d2-kc .dice{width:100%;height:100%;padding:6px}
 .d2-kc .dice.m2{box-shadow:var(--dc-edge),0 0 0 3px #F2C14E,0 3px 0 rgba(0,0,0,.25)}
 .d2-kc .dice.m3{box-shadow:var(--dc-edge),0 0 0 3px #E5534B,0 3px 0 rgba(0,0,0,.25)}

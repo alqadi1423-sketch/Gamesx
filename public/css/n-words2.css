@@ -245,7 +245,7 @@ html.lite .w2-root *{animation:none!important;transition:none!important}
 #app.gframe .w2po>.w2tbl{flex:0 1 auto;min-height:0;overflow:hidden;justify-content:flex-end;padding-top:10px}
 /* w_longest: the nine letters are big tiles (five and four) at the bottom, the word you build above them */
 #app.gframe .w2lg .w2lslots,#app.gframe .w2lg .w2ltiles{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:330px}
-#app.gframe .w2lg .w2lslots i,#app.gframe .w2lg .w2ltiles .w2lt{aspect-ratio:auto;height:clamp(50px,9vh,76px);font-size:26px}
+#app.gframe .w2lg .w2lslots i,#app.gframe .w2lg .w2ltiles .w2lt{aspect-ratio:auto;height:clamp(50px,calc(9 * var(--uvh)),76px);font-size:26px}
 #app.gframe .w2lg>.w2lslots{margin-block:auto}
 #app.gframe .w2lg>.w2typed{margin-block:auto}
 #app.gframe .w2lg>.w2ready{margin-bottom:auto}

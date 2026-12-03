@@ -352,8 +352,8 @@ button.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 va
 .cnt-q .cnt-e{font-size:32px;margin:0 2px}
 .oc-k{display:block;margin-top:2px;font-size:13px;font-weight:700;color:var(--mut)}
 .ocg.oc-sym .cg{background:var(--surface-2);color:var(--ink);display:grid;place-items:center;padding:0;line-height:1;aspect-ratio:1}
-.ocg .cg.oc-l{font-size:clamp(22px,7vw,32px);font-weight:800}
-.ocg .cg.oc-f{font-size:clamp(20px,6.4vw,28px)}
+.ocg .cg.oc-l{font-size:clamp(22px,calc(7 * var(--uvw)),32px);font-weight:800}
+.ocg .cg.oc-f{font-size:clamp(20px,calc(6.4 * var(--uvw)),28px)}
 .ocg .cg.oc-f i{display:block;font-style:normal}
 .ocg .cg.oc-f i.fl{transform:scaleX(-1)}
 .spd .opts.emo .opt{min-height:84px}
