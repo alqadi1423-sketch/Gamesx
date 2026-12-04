@@ -10,7 +10,9 @@
    them (stereo, nearer and louder), see the walker's shadow sweep over the floor, feel the heartbeat when he is right
    behind. A quick twist of the phone (or the «التفت» button, or a swipe down) turns round: 3 looks a round. The cap
    there: grab it and chase. The chase is run by drawing circles with a finger (the speed is capped and checked on the
-   host): the walker races for the empty place, the chaser tries to touch him first.
+   host): the walker races for the empty place, the chaser tries to touch him first. No phone has an edge in the chase
+   («لا افضليه لأحد», docs/design.md «قواعد الغرفة» 6): every phone times its runner from when the chase showed on ITS
+   screen, and the host races the two tracks on that clock (fair.js clamps), so the host's own runner is not ahead.
    Points: +1 the walker who takes a place, +1 the chaser who touches, −1 the one caught napping (never below 0).
    5 minutes; the most points wins.
 
@@ -44,7 +46,7 @@ function tqDrop(d,s){if(d.ph!=='walk'||d.dp)return d;const m=d.cr.length,half=Ma
 function tqLook(d,s,now){if(d.ph!=='walk'||s===d.lf||!d.cr.includes(s)||d.out[s]==='1'||d.lk[s]>=TQ.LOOKS)return d;
   const lk=d.lk.slice();lk[s]++;const hit=!!(d.dp&&d.dp.s===s);const lr={s,hit:hit?1:0,k:(d.lr?d.lr.k:0)+1,at:d.wp};
   const nd={...d,lk,lr};if(!hit)return nd;
-  return {...nd,ph:'chase',ch:{c:s,w:d.wp,c0:d.dp.p,cc:d.dp.p,w0:d.wp,goal:d.dp.p+1000,t0:now},ht:now,dl:now+TQ.CHASE};}
+  return {...nd,ph:'chase',ch:{c:s,w:d.wp,c0:d.dp.p,cc:d.dp.p,w0:d.wp,goal:d.dp.p+1000,t0:now,T:0,pw:[[0,0]],pc:[[0,0]]},ht:now,dl:now+TQ.CHASE};}
 // the end of a round. o: nap (the lap came round: «شرب»), esc (the walker reached the place), tag (the chaser touched him)
 function tqFinish(d,o,now){const L=d.lf,t=d.dp?d.dp.s:-1,dl=d.pl.map(()=>0);
   if(o==='nap'){dl[L]++;dl[t]--;}else if(o==='esc')dl[L]++;else if(o==='tag')dl[t]++;
@@ -65,14 +67,33 @@ function tqWalk(d,now,want,drop,auto){const dt=Math.max(1,Math.min(1000,now-d.ht
   if(!nd.dp&&(wp-d.w0>=TQ.DROP2||now-d.t0>TQ.WALKMAX))nd=tqDrop(nd,nd.cr[tqNearest(nd,wp)]);
   if(nd.dp&&nd.wp>=nd.dp.p+1000)return tqFinish({...nd,wp:nd.dp.p+1000},'nap',now);
   return nd;}
-// one host step of the chase: each runner's distance (clamped to a running pace)
-function tqRun(d,now,wantW,wantC){const ch=d.ch,dt=Math.max(1,Math.min(1000,now-d.ht)),cap=Math.ceil(TQ.VR*dt/1000*1.25)+10;
-  const w=Number.isFinite(wantW)&&wantW>ch.w?Math.min(Math.round(wantW),ch.w+cap):ch.w,cc=Number.isFinite(wantC)&&wantC>ch.cc?Math.min(Math.round(wantC),ch.cc+cap):ch.cc;
-  const nd={...d,ch:{...ch,w,cc},wp:w,ht:now};
-  if(cc>=w-TQ.TAG)return tqFinish(nd,'tag',now);
-  if(w>=ch.goal)return tqFinish(nd,'esc',now);
-  if(now>=d.dl){const left=(ch.goal-w)/1000,gap=(w-cc)/1000;return tqFinish(nd,left<=gap?'esc':'tag',now);}
-  return nd;}
+/* the chase, with no edge for anyone. Each runner's phone sends how far it has run (rn) with ITS OWN time (rt: ms since the
+   chase showed on that screen), so the network is in nobody's time. The host keeps each runner's track, points [t, rn] in
+   chase time (straight lines between them), and races the two tracks on that one clock: the touch, the empty place and the
+   9 s limit are found at the chase time they happened, not when the news reached the host. A time is checked like a fair
+   tap (FAIR.eff: never more than the host saw, never more than FAIR.NET less, never under FAIR.FLOOR; none: what the host
+   saw), and the distance is capped to a running pace. The race is settled up to the time both tracks are known (T): a
+   track is known up to its last point, or FAIR.NET before what the host has seen (a later point can never be earlier), so
+   a silent phone cannot hold the chase. */
+// a runner's distance at chase time t
+function tqAt(p,t){if(t<=p[0][0])return p[0][1];for(let i=1;i<p.length;i++)if(t<=p[i][0]){const [a,x]=p[i-1],[b,y]=p[i];return x+(y-x)*(t-a)/(b-a);}return p[p.length-1][1];}
+// a new point on a track: rn run by the phone's time rt (null: none), checked against obs (the chase time the host saw)
+function tqAdd(p,rn,rt,obs){if(!Number.isFinite(rn))return p;const l=p[p.length-1],t=FAIR.eff(rt,obs);if(!(t>l[0]))return p;
+  const cap=Math.min(l[1]+Math.ceil(TQ.VR*(t-l[0])/1000*1.25)+10,Math.ceil(TQ.VR*t/1000*1.1)+20);return [...p,[t,Math.max(l[1],Math.min(Math.round(rn),cap))]];}
+// one host step of the chase: settle the race on the new tracks pw (the walker) and pc (the chaser), up to what is known at obs
+function tqRun(d,now,obs,pw,pc){const ch=d.ch,T0=ch.T||0,TAG=TQ.TAG,W=t=>ch.w0+tqAt(pw,t),C=t=>ch.c0+tqAt(pc,t);
+  const kn=p=>Math.max(p[p.length-1][0],obs-FAIR.NET),T1=Math.min(TQ.CHASE,kn(pw),kn(pc));
+  const done=(o,t)=>{const w=Math.round(W(t)),cc=Math.round(C(t));return tqFinish({...d,ch:{...ch,w,cc,T:Math.round(t),pw,pc},wp:w,ht:now},o,now);};
+  if(W(T0)-C(T0)<=TAG)return done('tag',T0);
+  if(T1>T0){let a=T0;const ts=[...new Set([...pw,...pc].map(x=>x[0]).filter(t=>t>T0&&t<T1))].sort((x,y)=>x-y);ts.push(T1);
+    for(const b of ts){const ga=W(a)-C(a),gb=W(b)-C(b),wa=W(a),wb=W(b);
+      // the first moment on this stretch: the touch (the gap down to TAG), or the walker at the empty place; at once: the touch
+      const tt=gb<=TAG?a+(ga-TAG)/(ga-gb)*(b-a):Infinity,te=wb>=ch.goal?a+(ch.goal-wa)/(wb-wa)*(b-a):Infinity;
+      if(tt<Infinity&&tt<=te)return done('tag',tt);if(te<Infinity)return done('esc',te);a=b;}
+    // the 9 s are up: the one nearer their goal wins
+    if(T1>=TQ.CHASE){const w=W(T1),cc=C(T1);return done(ch.goal-w<=w-cc?'esc':'tag',T1);}}
+  const T=Math.max(T0,T1),cut=p=>[[T,Math.round(tqAt(p,T))],...p.filter(x=>x[0]>T)],nw=cut(pw),nc=cut(pc),w=ch.w0+nw[0][1];
+  return {...d,ch:{...ch,T,pw:nw,pc:nc,w,cc:ch.c0+nc[0][1]},wp:w,ht:now};}
 
 /* ---------- bots (and players who left the room): moved by the host, reading only what their seat sees ---------- */
 const tqLv=(d,s)=>isBot(d,s)?botLv(d,s):2;
@@ -104,10 +125,18 @@ function tqHost(d,now){
       // a walker who stands still: the host walks them on slowly, so the circle never stops
       if(!(want>d.wp)&&now-d.mv>3500){want=d.wp+TQ.VA*Math.min(1000,now-d.ht)/1000;auto=true;}}
     let nd=tqWalk(d,now,want,drop,auto);if(nd.ph==='walk')nd=tqBotLooks(d,nd,now);return nd;}
-  if(d.ph==='chase'){const ch=d.ch,dt=Math.min(1000,now-d.ht)/1000,run=(s,base,cur)=>{if(tqIsBot(d,s))return cur+tqBotRun(tqLv(d,s))*dt;const p=tqPriv(d,s);return p&&Number.isFinite(p.rn)?base+p.rn:cur;};
-    return tqRun(d,now,run(d.lf,ch.w0,ch.w),run(ch.c,ch.c0,ch.cc));}
+  if(d.ph==='chase'){const ch=d.ch,on=S.mode==='online',obs=on?FAIR.obs(tqFairKey(d),ch.t0,now):now-ch.t0;
+    // each runner's track gets its newest point: a bot runs on the host's clock; a phone's point is new when its time is
+    const tr=(p,x)=>Array.isArray(p)&&p.length?p:[[ch.T||0,Math.max(0,Math.round(x))]];
+    const feed=(s,p,raw)=>{if(tqIsBot(d,s)){const l=p[p.length-1];return obs>l[0]?[tqAdd(p,l[1]+tqBotRun(tqLv(d,s))*(obs-l[0])/1000,null,obs),raw]:[p,raw];}
+      const q=tqPriv(d,s);if(!q||!Number.isFinite(q.rn))return [p,raw];const rt=on&&Number.isFinite(q.rt)?q.rt:null,k=rt!=null?rt:'n'+q.rn+':'+(on?'':now);
+      return k===raw?[p,raw]:[tqAdd(p,q.rn,rt,obs),k];};
+    const [pw,rw]=feed(d.lf,tr(ch.pw,ch.w-ch.w0),ch.rw),[pc,rc]=feed(ch.c,tr(ch.pc,ch.cc-ch.c0),ch.rc);
+    return tqRun({...d,ch:{...ch,rw,rc}},now,obs,pw,pc);}
   if(d.ph==='res'&&now>=d.dl)return tqNext(d,now);
   return d;}
+// the chase on this phone's screen (fair.js marks when it first showed: the runner's time counts from there)
+const tqFairKey=d=>tqAK(d)+':ch';
 function tqPush(nd){const was=S.inIntent;S.inIntent=true;try{act(nd);}finally{S.inIntent=was;}}
 function tqHostTick(now){const d=S.st.d;if(!d||d.win!=null)return;const nd=tqHost(d,now);if(!nd||nd===d)return;
   // only what others can see is sent: the host's own clock (ht) alone is not worth a message
@@ -305,8 +334,11 @@ GAMES.taqiya={name:'طاق طاق طاقية',cat:'party',lbc:'#8E2F3A',minP:3,t
     if(p.wp!=null&&!(s===d.lf&&int(p.wp,0,1e7)))return false;
     if(p.dr!=null&&!(s===d.lf&&p.dr&&typeof p.dr==='object'&&int(p.dr.s,0,d.pl.length-1)))return false;
     if(p.rn!=null&&!(int(p.rn,0,1e6)&&(s===d.lf||(d.ch&&s===d.ch.c))))return false;
+    if(p.rt!=null&&!(int(p.rt,0,600000)&&(s===d.lf||(d.ch&&s===d.ch.c))))return false;
     return true;},
   net:{local:['drop','cheer','mot'],host:['look'],ui:[]},
+  // the chase is timed on each runner's own screen (core.js marks when it showed)
+  fair:d=>d&&d.ph==='chase'&&d.win==null&&d.ch?tqFairKey(d):null,
   viewer:()=>null,
   points:d=>d.pl.map((_,s)=>(s===d.lf&&d.win==null?'🧢 ':'')+d.pd[s]),
   winText:d=>{const w=d.wins||[d.win];return `${w.map(s=>nm(d,s)).join(' و')} ${w.length>1?'فازوا':'فاز'}! 🧢`;},
@@ -352,7 +384,9 @@ GAMES.taqiya={name:'طاق طاق طاقية',cat:'party',lbc:'#8E2F3A',minP:3,t
 function tqStream(d,me,now,force){const r=d.pl[me],k=tqAK(d),base=S.priv[r]&&S.priv[r].k===d.rk?S.priv[r]:{};
   const My=S.tqMy,Rn=S.tqRn;
   if(me===d.lf&&d.ph==='walk'&&My&&My.k===k&&(force||now-My.ts>=150)&&(Math.round(My.wp)>My.sent+1||(My.dr!=null&&!My.drs))){My.ts=now;My.sent=Math.round(My.wp);const p={...base,gid:d.gid,k:d.rk,wp:My.sent};if(My.dr!=null){p.dr={s:My.dr};My.drs=1;}setPriv(r,p);}
-  if(d.ph==='chase'&&(me===d.lf||me===d.ch.c)&&Rn&&Rn.k===k&&now-Rn.ts>=140&&Math.round(Rn.rn)>Rn.sent){Rn.ts=now;Rn.sent=Math.round(Rn.rn);setPriv(r,{...base,gid:d.gid,k:d.rk,rn:Rn.sent});}}
+  // a runner: how far, and when on this screen (ms since the chase showed here), also standing still, so the host knows
+  if(d.ph==='chase'&&(me===d.lf||me===d.ch.c)&&Rn&&Rn.k===k&&now-Rn.ts>=140){const rt=S.mode==='online'?FAIR.since(tqFairKey(d)):null;
+    Rn.ts=now;Rn.sent=Math.round(Rn.rn);const p={...base,gid:d.gid,k:d.rk,rn:Rn.sent};if(rt!=null)p.rt=rt;else delete p.rt;setPriv(r,p);}}
 function tqDom(d,now){const ctx=mkCtx(),me=ctx.v!=null&&ctx.v>=0&&ctx.v<d.pl.length?ctx.v:-1,v=GAMES.taqiya.mask(d,me),role=tqRole(v,me),pn=performance.now(),q=s=>document.querySelector(s);
   const ck=q('.tq-clk b');if(ck&&v.end>0){const x=tqFmt(v.end-now);if(ck.textContent!==x)ck.textContent=x;}
   if(S.tqLk&&S.tqLk.k===tqAK(v)&&pn>S.tqLk.until){S.tqLk=null;render();return;}
