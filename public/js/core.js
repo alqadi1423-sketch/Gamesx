@@ -957,6 +957,8 @@ app.addEventListener('click',e=>{
   shellAct(t);});
 function shellAct(t){const i=t.dataset.i!=null?+t.dataset.i:null;
   switch(t.dataset.a){
+    // the game's own keyboard (kbd.js): a key, a box tapped, letters or digits, put away
+    case 'gk':case 'gkf':case 'gkm':case 'gkx':gkAct(t);break;
     case 'home':if(S.mode==='near'&&window.NEARROOM)NEARROOM.stopAll();S.mode=null;render();break;
     case 'near':startNear();break;
     case 'nearoff':toast('متوفر في تطبيق ألعابنا');break;

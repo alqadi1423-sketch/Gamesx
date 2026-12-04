@@ -86,10 +86,13 @@ GAMES.cats={name:'إنسان حيوان جماد',cat:'quiz',lbc:'#8A5A2B',noTim
       return `<div class="cspin"><div class="creel"><div class="cstrip">${strip.map(l=>`<b>${l}</b>`).join('')}</div></div><p>الحرف الجاي</p>${d.gd!=null?`<p class="cgoldp">⭐ الخانة الذهبية: <b>${CATI[d.gd]} ${CATF[d.gd]}</b> نقاطها ×2</p>`:""}</div>`;}
     if(d.ph==='write'){const me=d.seq?d.wr:v;const can=me!=null&&me>=0&&!isBot(d,me);
       const sent=can&&(d.seq?d.done.includes(me):(()=>{const p=S.priv[d.pl[me]];return !!(p&&p.ca&&p.ca.k===cKey(d)&&p.ca.stop);})());
-      let s=`<div class="cletter"><span>الحرف</span><b>${d.L}</b><i class="ctime ${d.stop?'stop':''}">⏱ <b data-until="${d.stop?d.stop.at+10000:d.t0+d.T*1000}">${cLeft(d)}</b></i></div>`;
+      let s=`<div class="cletter ${can&&!sent?'small':''}"><span>الحرف</span><b>${d.L}</b><i class="ctime ${d.stop?'stop':''}">⏱ <b data-until="${d.stop?d.stop.at+10000:d.t0+d.T*1000}">${cLeft(d)}</b></i></div>`;
       if(can&&!sent){const a=CATF.map((_,k)=>String(S.draft[`c${d.r}_${me}_${k}`]??cAns(d,me)[k]??''));const full=a.every(w=>catOkL(w,d.L,0)||catOkL(w,d.L,1));
-        s+=`<div class="cform">${CATF.map((c,k)=>{const w=a[k];const bad=w.trim()&&!catOkL(w,d.L,k);return `<label class="${bad?'bad':w.trim()?'ok':''} ${k===d.gd?'gold':''}"><span>${CATI[k]} ${c}${k===d.gd?' <em class="cgold">⭐ ×2</em>':''}</span><input class="field" data-draft="c${d.r}_${me}_${k}" value="${escH(w)}" maxlength="18" autocomplete="off" placeholder="${c} بحرف ${d.L}"></label>`;}).join('')}</div>`;
-        s+=d.seq?`<button class="btn red wide" data-ga="done">خلصت ✓</button>`:`<button class="btn red wide cstopb" data-ga="stop" ${full&&!d.stop?'':'disabled'}>${d.stop?'خلصوا الباقي…':'ستوب ✋'}</button>${!full&&!d.stop?'<p class="note" style="text-align:center;margin:4px 0">عبّ الخمس خانات عشان تقدر تقول ستوب</p>':''}`;}
+        // five boxes, one game keyboard: it types into the box tapped last (the first at the start)
+        const ks=CATF.map((_,k)=>`c${d.r}_${me}_${k}`),on=gkCur(ks);
+        s+=`<div class="cform">${CATF.map((c,k)=>{const w=a[k];const bad=w.trim()&&!catOkL(w,d.L,k);return `<label class="${bad?'bad':w.trim()?'ok':''} ${k===d.gd?'gold':''}"><span>${CATI[k]} ${c}${k===d.gd?' <em class="cgold">⭐ ×2</em>':''}</span>${gkBox(ks[k],{ph:`${c} بحرف ${d.L}`,max:18,on:on===ks[k],cls:'field',v:w})}</label>`;}).join('')}</div>`;
+        s+=d.seq?`<button class="btn red wide" data-ga="done">خلصت ✓</button>`:`<button class="btn red wide cstopb" data-ga="stop" ${full&&!d.stop?'':'disabled'}>${d.stop?'خلصوا الباقي…':'ستوب ✋'}</button>${!full&&!d.stop?'<p class="note" style="text-align:center;margin:4px 0">عبّ الخمس خانات عشان تقدر تقول ستوب</p>':''}`;
+        s+=gkb({space:true});}
       else if(can)s+='<p class="note" style="text-align:center">✓ سلّمت ورقتك، ننتظر الباقين</p>';
       // who is still writing
       s+=`<div class="cwho">${d.pl.map((_,x)=>{if(x===me)return '';let f;if(d.bt&&d.bt[x])f=Date.now()>=d.bt[x].at?'✓':'✍️';else if(d.seq)f=d.done.includes(x)?'✓':x===d.wr?'✍️':'⏳';else{const a=cAns(d,x);f=a.filter(Boolean).length+'/5';}
@@ -117,7 +120,7 @@ GAMES.cats={name:'إنسان حيوان جماد',cat:'quiz',lbc:'#8A5A2B',noTim
     cSaveT=setTimeout(()=>{const d2=S.st.d;if(!d2||d2.gid!==d.gid||d2.ph!=='write'||cKey(d2)!==ca.k)return;const cur=cMine(d2,r);
       if(!(cur.ca&&cur.ca.k===ca.k&&cur.ca.stop))S.priv[r]={...cur,ca};cSend(d2,r);},400);
     const b=app.querySelector('.cstopb');if(b&&!d.stop){const full=a.every(w=>catOkL(w,d.L,0)||catOkL(w,d.L,1));b.disabled=!full;}
-    const lab=app.querySelector(`[data-draft="${k}"]`);if(lab){const w=val.trim();lab.parentNode.className=w&&!catOkL(w,d.L,+m[3])?'bad':w?'ok':'';}},
+},
   click(a,i,d,ctx){const v=ctx.v;
     if(a==='stop'||a==='done'){const me=d.seq?d.wr:v;if(me==null||me<0||d.ph!=='write')return;const r=d.pl[me];const p=cMine(d,r);
       const ans=CATF.map((_,k)=>String(S.draft[`c${d.r}_${me}_${k}`]??cAns(d,me)[k]??'').trim().slice(0,18));
@@ -190,7 +193,7 @@ GAMES.close={name:'أقرب تخمين',cat:'quiz',lbc:'#6A4C93',
   render(d,ctx){const last=closeLast(d);if(d.win!=null)return `<div class="pq">${last}</div>`;const Q=this.q(d,d.rd);
     const v=ctx.v,x=d.x2&&v>=0?d.x2[v]:0,key=d.gid+':'+d.rd+':'+v,on=ctx.my&&S.clx===key;
     const chip=ctx.my&&x>0?`<button class="clx ${on?'on':''}" data-ga="x2" aria-pressed="${on}"><b>×2</b> ${on?'مضاعف! أرسل رقمك':'ضاعف هالسؤال'}<small>${x} باقي</small></button>`:'';
-    return `<div class="pq pq-close">${last}`+pickedChips(d)+`<div class="pqq"><span>🎯</span><b>${Q[0]}</b></div>`+(ctx.my?`${chip}<input class="code" inputmode="numeric" style="max-width:260px;letter-spacing:2px" data-draft="n" value="${esc((S.draft||{}).n||'')}" placeholder="رقمك" autocomplete="off"><button class="btn red wide" data-ga="go">أرسل</button>`:'')+'</div>';},
+    return `<div class="pq pq-close">${last}`+pickedChips(d)+`<div class="pqq"><span>🎯</span><b>${Q[0]}</b></div>`+(ctx.my?`${chip}${gkBox('n',{ph:'رقمك',max:9,ltr:true,cls:'clnum'})}<button class="btn red wide" data-ga="go">أرسل</button>${gkb({num:'dec',ok:'go'})}`:'')+'</div>';},
   click(a,i,d,ctx){if(!ctx.my)return;
     if(a==='x2'){if(!(d.x2&&d.x2[ctx.v]>0))return;const key=d.gid+':'+d.rd+':'+ctx.v;S.clx=S.clx===key?null:key;render();return;}
     const t=String((S.draft||{}).n||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/٫/g,'.').replace(/[,٬\s]/g,'');const v=/^-?\d+(\.\d+)?$/.test(t)?parseFloat(t):NaN;if(!isFinite(v)){toast('اكتب رقم');return;}

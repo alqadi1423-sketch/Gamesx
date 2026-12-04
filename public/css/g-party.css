@@ -396,7 +396,7 @@ button.pv-tile.can:active{transform:scale(.94)}
 /* the sheet */
 .catsb .cform{display:flex;flex-direction:column;padding:4px 12px 6px;border-radius:var(--r-l);background:repeating-linear-gradient(180deg,transparent 0 51px,#EADFC6 51px 52px),#FFFDF4;box-shadow:inset 0 0 0 1px #EFE3C8,var(--e1);color:#2D4763}
 .catsb .cform label{display:flex;align-items:center;gap:8px;height:52px;padding:6px 0;border-radius:0;background:none;box-shadow:none}
-.catsb .cform label span{flex:none;width:76px;display:flex;align-items:center;gap:4px;color:#8A6A3B;font-weight:800;font-size:15px}
+.catsb .cform label>span{flex:none;width:76px;display:flex;align-items:center;gap:4px;color:#8A6A3B;font-weight:800;font-size:15px}
 .catsb .cform .field{flex:1;min-width:0;height:38px;margin:0;padding:6px 10px;border:0;border-radius:10px;background:#fff;color:#2D4763;font-size:18px;box-shadow:inset 0 0 0 1.5px #E6D9BD;transition:box-shadow var(--t2)}
 .catsb .cform .field:focus{outline:none;box-shadow:inset 0 0 0 2px var(--blue)}
 .catsb .cform .field::placeholder{color:#B3A68E}
@@ -428,7 +428,7 @@ button.pv-tile.can:active{transform:scale(.94)}
 .catsb .cround span b{color:var(--c)}
 @media (prefers-color-scheme:dark){
  .catsb .cform{background:repeating-linear-gradient(180deg,transparent 0 51px,#2C3A4A 51px 52px),var(--surface);box-shadow:var(--e1);color:var(--ink)}
- .catsb .cform label span{color:var(--mut)}
+ .catsb .cform label>span{color:var(--mut)}
  .catsb .cform .field{background:#26323f;color:var(--ink);box-shadow:inset 0 0 0 1.5px #33465A}
  .catsb .cform .field::placeholder{color:#6F8296}
  .catsb .ca.cs1 i{color:#F5D27A}
@@ -471,7 +471,7 @@ button.pv-tile.can:active{transform:scale(.94)}
 .pqq{display:flex;flex-direction:column;align-items:center;gap:6px;width:min(100%,440px);padding:16px 16px 18px;border-radius:var(--r-xl);background:var(--surface);box-shadow:var(--e2);text-align:center;animation:pa-in var(--t3) var(--ease) both}
 .pqq span{font-size:32px;line-height:1}
 .pqq b{font-size:21px;line-height:1.5}
-.pq-close input.code{display:block;margin:14px auto 0;box-shadow:0 3px 0 var(--line)}
+.pq-close .clnum{width:100%;max-width:260px;min-height:52px;margin:14px auto 0;padding:6px 8px;font-size:28px;letter-spacing:2px;border:2px solid var(--edge);border-radius:var(--r-l);background:var(--surface-2);box-shadow:0 3px 0 var(--line)}
 .pq-close .btn.wide{width:min(100%,440px)}
 .pq-major .wyr{width:min(100%,440px)}
 .pq-major .wyrc{position:relative;min-height:124px;border-radius:var(--r-xl);font-size:23px;line-height:1.35;overflow:hidden;transition:transform var(--t1) var(--ease),box-shadow var(--t1)}
@@ -544,21 +544,21 @@ button.pv-tile.can:active{transform:scale(.94)}
 
 /* إنسان حيوان جماد polish B: the golden column (×2) on the sheet, at the review and under the letter reel; round points pop in */
 .catsb .cgold{font-style:normal;display:inline-block;padding:0 6px;border-radius:99px;font-size:11px;font-weight:800;color:#5B4300;background:linear-gradient(#FFE27A,#F0B429);box-shadow:0 1px 0 #C88F12}
-.catsb .cform label.gold span{flex-wrap:wrap;color:#9A6B00}
+.catsb .cform label.gold>span{flex-wrap:wrap;color:#9A6B00}
 .catsb .cform label.gold .field{box-shadow:inset 0 0 0 2px #F0B429}
 .catsb .cform label.gold.ok .field{box-shadow:inset 0 0 0 2px var(--ok),0 0 0 2px #F0B429}
 .catsb .ccat.gold{box-shadow:inset 0 0 0 2px rgba(240,180,41,.75),var(--e1)}
 .catsb .cgoldp{color:#9A6B00!important;animation:pa-pop var(--t3) var(--spring) both;animation-delay:.3s}
 .catsb .cround span{animation:pa-pop var(--t3) var(--spring) both}
 .catsb .cround span:nth-child(2){animation-delay:.06s}.catsb .cround span:nth-child(3){animation-delay:.12s}.catsb .cround span:nth-child(n+4){animation-delay:.18s}
-@media (prefers-color-scheme:dark){.catsb .cgoldp{color:#FFD86B!important}.catsb .cform label.gold span{color:#FFD86B}}
+@media (prefers-color-scheme:dark){.catsb .cgoldp{color:#FFD86B!important}.catsb .cform label.gold>span{color:#FFD86B}}
 
 /* ---------- zones (fixed screen): إنسان حيوان جماد, لو خيروك, أقرب تخمين ---------- */
 /* cats: the letter reel centred; your sheet's lines grow with the room (the inputs with them), the button at the bottom */
 #app.gframe>.board>.catsb{flex:1 1 0;min-height:0}
 #app.gframe>.board>.catsb:has(>.cform){container-type:size}
 #app.gframe .catsb>.cspin{margin-block:auto}
-#app.gframe .catsb>.cform{--rh:clamp(52px,(100cqh - 214px) / 5,66px);--cl:#EADFC6;background:repeating-linear-gradient(180deg,transparent 0 calc(var(--rh) - 1px),var(--cl) calc(var(--rh) - 1px) var(--rh)),#FFFDF4}
+#app.gframe .catsb>.cform{--rh:clamp(40px,(100cqh - 196px - 4 * var(--gkh) - 26px) / 5,66px);--cl:#EADFC6;background:repeating-linear-gradient(180deg,transparent 0 calc(var(--rh) - 1px),var(--cl) calc(var(--rh) - 1px) var(--rh)),#FFFDF4}
 #app.gframe .catsb>.cform label{height:var(--rh)}
 #app.gframe .catsb>.cform .field{height:calc(var(--rh) - 14px)}
 #app.gframe .catsb>.cform~.btn.wide{margin-top:auto}
@@ -613,12 +613,14 @@ button.pv-tile.can:active{transform:scale(.94)}
    (--r* is the height each row present needs), the guesses list gets what is left; picking a word, waiting and the
    result sit in the middle ---------- */
 #app.gframe>.board>.pdraw{flex:1 1 0;min-height:0;container-type:size;justify-content:center;
-  --pw:clamp(150px,min(100cqw,calc(100cqh - 66px - var(--r1,0px) - var(--r2,0px) - var(--r3,0px) - var(--r4,0px))),440px)}
+  --pw:clamp(150px,min(100cqw,calc(100cqh - 66px - var(--r1,0px) - var(--r2,0px) - var(--r3,0px) - var(--r4,0px) - var(--r5,0px))),440px)}
 #app.gframe>.board>.pdraw:has(>.pcols){--r1:136px}
 #app.gframe>.board>.pdraw:has(>.ptap){--r2:82px}
 #app.gframe>.board>.pdraw:has(>.ptap>button:nth-child(4)){--r2:124px}
 #app.gframe>.board>.pdraw:has(>.ptap>button:nth-child(7)){--r2:166px}
 #app.gframe>.board>.pdraw:has(>.pguess){--r3:56px}
+/* a guesser's game keyboard (kbd.js): four rows of keys */
+#app.gframe>.board>.pdraw:has(>.gkb){--r5:calc(4 * var(--gkh) + 23px)}
 #app.gframe>.board>.pdraw:has(>.pfeed){--r4:44px;justify-content:flex-start}
 #app.gframe>.board>.pdraw>.easel{width:var(--pw);flex:none}
 #app.gframe>.board>.pdraw>.preveal{width:calc(var(--pw) - 18px);flex:none}

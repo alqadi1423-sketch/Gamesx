@@ -85,6 +85,9 @@ async function randomMove(page, opts = {}) {
       if (el.type === 'range') { const mn = +el.min || 0, mx = +el.max || 10; const v = mn + Math.floor(Math.random() * (mx - mn + 1)); el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); continue; }
       if (!el.value) { const W = opts.words || ['كتاب', 'باب', 'قلم', 'شمس', 'بحر', 'جمل']; el.value = W[Math.floor(Math.random() * W.length)]; el.dispatchEvent(new Event('input', { bubbles: true })); }
     }
+    // the boxes of the game's own keyboard (kbd.js): what its keys would type goes straight into the draft
+    for (const el of app.querySelectorAll('.board .gk-box')) { const k = el.dataset.gk; if (String(S.draft[k] || '').trim()) continue;
+      const W = opts.words || ['كتاب', 'باب', 'قلم', 'شمس', 'بحر', 'جمل']; S.draft[k] = el.getAttribute('dir') === 'ltr' ? String(Math.floor(Math.random() * 200)) : W[Math.floor(Math.random() * W.length)].slice(0, +el.dataset.max || 30); }
     const els = [...app.querySelectorAll('.board [data-ga], .gnow [data-ga], .gnote [data-ga], .gwin [data-ga]')].filter(e => !e.disabled && !e.hasAttribute('disabled'));
     if (!els.length) return null;
     let pool = els;

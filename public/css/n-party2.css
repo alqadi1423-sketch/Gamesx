@@ -312,6 +312,10 @@ button.p2-st:active{transform:translateY(2px)}
 /* البطاطا الحارة: the category on top, the ring of players in the middle, the pass button at the bottom */
 #app.gframe>.board>.p2-pot>.p2-potring{margin-block:auto;flex:none}
 #app.gframe>.board>.p2-pot>.p2-potring~*{flex:none}
+/* the holder types on the game's keyboard (online): the ring steps down to the potato, the keys take the bottom */
+#app.gframe>.board>.p2-pot:has(>.gkb)>.p2-potring{width:clamp(96px,100cqh - 4 * var(--gkh) - 200px,340px)}
+#app.gframe>.board>.p2-pot:has(>.gkb) .p2-ps{display:none}
+#app.gframe>.board>.p2-pot:has(>.gkb) .p2-potmid{inset:12%}
 /* عشرين سؤال / مين أنا: the holder (or everyone's cards) on top, the questions so far in the middle (they scroll),
    choosing a question or answering at the bottom; a long question list scrolls inside its own box */
 #app.gframe>.board>.p2-q20>*,#app.gframe>.board>.p2-who>*{flex:none}
@@ -330,6 +334,10 @@ button.p2-st:active{transform:translateY(2px)}
 #app.gframe>.board>.p2-link .p2-lnk{min-height:clamp(56px,13cqh,92px);justify-content:center}
 #app.gframe>.board>.p2-link>.p2-target{margin-bottom:auto;padding-block:clamp(12px,5cqh,34px)}
 #app.gframe>.board>.p2-link>.p2-target span{font-size:clamp(36px,11cqh,72px)}
+/* guessing on the game's keyboard: the chain and the card step down to leave it the bottom */
+#app.gframe>.board>.p2-link:has(>.gkb) .p2-lnk{min-height:clamp(48px,9cqh,80px)}
+#app.gframe>.board>.p2-link:has(>.gkb)>.p2-target{padding-block:clamp(8px,3cqh,28px)}
+#app.gframe>.board>.p2-link:has(>.gkb)>.p2-target span{font-size:clamp(28px,8cqh,64px)}
 #app.gframe>.board>.p2-gt>.p2-row{flex-wrap:nowrap}
 #app.gframe>.board>.p2-gt>.p2-row>*{flex:1 1 0;min-width:0;min-height:48px}
 /* حقيقتين وكذبة: the three lines in the middle, «سلّم» at the bottom; then the three statements to vote on in the middle */

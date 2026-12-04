@@ -1321,3 +1321,30 @@ html.lite .floatrx{will-change:auto}
 /* «انسحاب»: a quiet link under the board, and a sheet that asks first */
 .ffw{text-align:center;margin:14px 0 76px}.ffw .link{font-size:15px;color:var(--mut);display:inline-block}
 .sheet.ff p{margin:4px 0 0;font-size:16px;line-height:1.6;text-align:center}.sheet.ff .acts .btn{flex:1;min-width:130px}
+/* ---------- the game's own keyboard (kbd.js gkBox / gkb): a game never opens the phone's keyboard ---------- */
+.gk-box{display:flex;align-items:center;gap:1px;overflow:hidden;cursor:text;-webkit-user-select:none;user-select:none;font-weight:800;color:var(--ink)}
+.gk-box:not(.gk-own){min-height:46px;width:100%;padding:0 12px;border:2px solid var(--edge);border-radius:var(--r-m);background:var(--surface);font-size:19px}
+.gk-box.field{display:flex;margin-top:0}
+.gk-box.on{border-color:var(--blue)}
+.gk-box.ph .gk-t{color:var(--mut);font-weight:700;font-size:.9em;opacity:.85;direction:rtl;text-overflow:ellipsis}
+.gk-t{min-width:0;overflow:hidden;white-space:nowrap;direction:ltr}
+.gk-box[dir="ltr"]{justify-content:center}
+.gk-box.multi{align-items:flex-start;padding-block:8px}
+.gk-box.multi .gk-t{white-space:normal;direction:rtl;overflow-wrap:anywhere;line-height:1.35}
+.gk-car{flex:none;display:inline-block;width:2px;height:1.2em;background:var(--blue);animation:gk-blink 1s steps(1) infinite}
+.gk-box:not(.on) .gk-car{display:none}
+@keyframes gk-blink{50%{opacity:0}}
+:root{--gkh:clamp(34px,6.2vh,46px)}
+.gkb{display:flex;flex-direction:column;gap:5px;width:100%;flex:none;direction:rtl;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+/* on a fixed game screen the keys sit at the bottom: the game's own surface takes the middle */
+#app.gframe .gkb{margin-top:auto}
+.gkb>div{display:flex;gap:4px;justify-content:center}
+.gk{flex:1 1 0;min-width:0;max-width:40px;height:var(--gkh);padding:0;border:0;border-radius:9px;background:var(--surface);color:var(--ink);font:inherit;font-size:19px;font-weight:800;box-shadow:0 3px 0 var(--line),0 1px 3px rgba(29,52,84,.08);touch-action:manipulation;transition:transform var(--t1) var(--ease),box-shadow var(--t1) var(--ease)}
+.gk:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
+.gk-w{max-width:66px;flex:1.6 1 0;font-size:15px;background:var(--navy);color:#fff;box-shadow:0 3px 0 #1B2E44}
+.gk-low .gk{max-width:96px}
+.gk-low .gk-spc{max-width:none;flex:4 1 0;font-size:15px;font-weight:700}
+.gkb-num{direction:ltr}
+.gkb-num .gk{max-width:none;font-size:22px}
+.gkb-num .gk-low .gk{max-width:none}
+@media (prefers-color-scheme:dark){.gk-w{background:#E7EEF6;color:#111923;box-shadow:0 3px 0 #8A9AB0}}

@@ -38,6 +38,30 @@
   "ar": "الثمانيات صارت بنقاط جزاء، وأيقونات أوضح"
  },
  "_note": "Input for tools/gen-game-logs.js. Per commit (short hash): ar = one Arabic line for the game logs, games = games this commit touches that the diff scan cannot see, per = a line for one game instead of ar, skip = never list it.",
+ "0f013be": {
+  "ar": "لوحة مفاتيح اللعبة بكل الألعاب (صاحب المشروع: «سوي لوحة مفاتيح خاصه باللعبه ما تفتح لوحة مفاتيح أجهزه اللاعبين»): كل خانة كتابة صارت مربع وأزرار حروف أو أرقام تحت الشاشة، فلوحة الجوال ما تنفتح واللعبة ما تتقلص",
+  "games": [
+   "word",
+   "p_mime",
+   "p_forbid",
+   "p_potato",
+   "p_20q",
+   "p_link",
+   "p_2t1l",
+   "p_story",
+   "p_qa",
+   "cats",
+   "close",
+   "nmem",
+   "typing",
+   "tele",
+   "w_thread",
+   "q_cell"
+  ],
+  "per": {
+   "q_cell": "لوحة «يكتبه» صارت لوحة التطبيق المشتركة، ونفس الحروف ومعها «مسافة»"
+  }
+ },
  "7801f75": {
   "ar": "المطاردة بدون أفضلية لصاحب الغرفة: كل جوال يرسل ركض لاعبه بوقته هو، وصاحب الغرفة يحسم باللحظة اللي صارت فيها اللمسة أو الوصول، مو بوقت وصول الخبر"
  },

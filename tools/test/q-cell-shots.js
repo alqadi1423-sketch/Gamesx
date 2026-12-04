@@ -43,6 +43,6 @@ let over = 0;
   // typed
   await A.evaluate(() => { let d = S.st.d; d = QC.tick({ ...d, q: { ...d.q, dl: 1 } }, Math.random, Date.now()); act({ ...d, am: 'type' }); }); await L.sleep(500);
   await A.evaluate(() => { const d = S.st.d; const s = d.sx.indexOf(d.sd); const c = [...d.o].indexOf('.'); act(QC.choose(d, s, c, Math.random, Date.now())); }); await L.sleep(700);
-  await G.click('[data-ga="bz"]'); await L.sleep(800); await G.fill('.qc-in', 'الرياض'); await shot(G, 'online-typed');
+  await G.click('[data-ga="bz"]'); await L.sleep(800); await G.evaluate(() => { S.draft.qct = 'الرياض'; render(); }); await shot(G, 'online-typed');
   await b.close(); srv.kill(); console.log(over ? 'SHOTS SCROLL ' + over : 'shots done, no scrolling');
 })().catch(e => { console.error(e); process.exit(1); });

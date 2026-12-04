@@ -65,7 +65,7 @@ GAMES.nmem=spdBase({cls:'spx-nm',name:'تذكّر الرقم',lbc:'#2C6E8F',icon
   start(d,st){st.phase='show';setTimeout(()=>{if(S.sp===st){st.phase='go';st.t0=performance.now();render();}},nmShow(d));},
   view(d,ctx,st){if(st.phase==='show')return `<div class="spd"><div class="spdt">احفظ الرقم</div><div class="nmnum">${[...GAMES.nmem.num(d)].map((c,k)=>`<i style="--k:${k}">${c}</i>`).join('')}</div>${drainBar(nmShow(d))}</div>`;
     const n=GAMES.nmem.num(d).length;
-    return `<div class="spd"><div class="spdt">وش كان الرقم؟</div><p class="note">${n} أرقام</p><input class="code" inputmode="numeric" data-draft="nm" value="${escH(S.draft.nm||'')}" autocomplete="off" style="letter-spacing:4px" placeholder="${'•'.repeat(n)}"><button class="btn red wide" data-ga="go">أرسل</button></div>`;},
+    return `<div class="spd"><div class="spdt">وش كان الرقم؟</div><p class="note">${n} أرقام</p>${gkBox('nm',{ph:'•'.repeat(n),max:12,ltr:true,cls:'nmin'})}<button class="btn red wide" data-ga="go">أرسل</button>${gkb({num:'int',ok:'go'})}</div>`;},
   click(a,i,d,ctx,st){if(a!=='go'||st.phase!=='go')return;const v=String(S.draft.nm||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[,٬\s]/g,'');delete S.draft.nm;spdSubmit(d,ctx,v===GAMES.nmem.num(d));}});
 
 /* ---------- count the shapes ---------- */
@@ -185,11 +185,8 @@ GAMES.typing=spdBase({cls:'spx-ty',name:'أسرع كتابة',lbc:'#8E44AD',icon
   // a bot types two to four letters a second, faster on harder levels
   bot:(d,s,lv)=>{const n=[...GAMES.typing.s(d)].length;return {ok:Math.random()<[0,.8,.9,.97][lv],ms:Math.round(n/[0,1.9,2.7,3.8][lv]*1000)+700+rnd(1500)};},
   start(d,st){st.phase='go';st.t0=performance.now();},
-  view(d,ctx,st){const s=GAMES.typing.s(d),v=S.draft.ty||'';return `<div class="qbox tybox"><div class="ty-s">${tyHTML(s,v)}</div><div class="ty-pr"><i style="width:${tyPct(s,v)}%"></i></div></div><input class="field" data-draft="ty" value="${escH(v)}" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="اكتب هنا…"><button class="btn red wide" data-ga="go">أرسل</button>`;},
+  view(d,ctx,st){const s=GAMES.typing.s(d),v=S.draft.ty||'';return `<div class="qbox tybox"><div class="ty-s">${tyHTML(s,v)}</div><div class="ty-pr"><i style="width:${tyPct(s,v)}%"></i></div></div>${gkBox('ty',{ph:'اكتب هنا…',max:[...s].length+10,cls:'field tyin',multi:true})}<button class="btn red wide" data-ga="go">أرسل</button>${gkb({ok:'go',space:true})}`;},
   click(a,i,d,ctx,st){if(a!=='go'||st.phase!=='go')return;const v=normAr(S.draft.ty||'');delete S.draft.ty;spdSubmit(d,ctx,v===normAr(GAMES.typing.s(d)));}});
-// live colouring while typing (typing does not redraw the screen)
-document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset||t.dataset.draft!=='ty'||S.st.g!=='typing'||!S.st.d)return;const b=document.querySelector('.tybox');if(!b)return;
-  const s=GAMES.typing.s(S.st.d);const x=b.querySelector('.ty-s'),p=b.querySelector('.ty-pr i');if(x)x.innerHTML=tyHTML(s,t.value);if(p)p.style.width=tyPct(s,t.value)+'%';});
 /* ---------- more quiz packs (their questions are in quiz.js) ---------- */
 GAMES.islam=bankQuiz({name:'معلومات إسلامية',lbc:'#1F7A55',icon:iconE('#2E9C6E','🕌')},['islam']);
 GAMES.sci=bankQuiz({name:'علوم وطبيعة',lbc:'#2C7DA0',icon:iconE('#3D97C0','🔬')},['sci']);
