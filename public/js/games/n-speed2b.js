@@ -156,7 +156,7 @@ GAMES.s_chain={...s2Base({name:'ردة الفعل الجماعية',cls:'s2ch',l
   init:n=>({rd:0,hp:Array(n).fill(s2chHp(n)),tot:Array(n).fill(0),res:''}),
   points:d=>d.hp,
   status:(d,ctx)=>simulStatus(d,ctx,`<small>جولة ${d.rd+1} • باقي ${aliveSeats(d).length} لاعبين</small><br>`,true),
-  resolve(d,picks){const al=aliveSeats(d),sc=picks.map((p,s)=>d.out[s]!=='1'&&p&&typeof p==='object'&&Number.isFinite(p.ms)?Math.max(0,Math.min(99999,Math.round(p.ms))):null),val=s=>sc[s]==null?1e9:sc[s];
+  resolve(d,picks){const al=aliveSeats(d),sc=picks.map((p,s)=>d.out[s]!=='1'&&p&&typeof p==='object'&&Number.isFinite(p.ms)?FAIR.own(Math.max(0,Math.min(99999,p.ms))):null),val=s=>sc[s]==null?1e9:sc[s];
     const L=al.length>=5?2:1,srt=[...al].sort((x,y)=>val(y)-val(x)),cut=val(srt[Math.min(L,srt.length)-1]);let lose=al.filter(s=>val(s)>=cut);if(lose.length>=al.length)lose=[];
     const hp=[...d.hp];let out=d.out;lose.forEach(s=>{hp[s]=Math.max(0,hp[s]-1);if(!hp[s])out=setAt(out,s,'1');});
     const tot=d.tot.map((t,s)=>t+(al.includes(s)?Math.min(val(s),3000):0)),rd=d.rd+1,left=al.filter(s=>out[s]!=='1');

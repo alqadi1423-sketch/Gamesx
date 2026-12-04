@@ -556,3 +556,7 @@ GAMES.b_amazons={...B2TEAM,name:'الملكات والسهام',cat:'board',lbc:
     const m=b2azThink(d,lv);return m?b2azDo(d,m):GAMES.b_amazons.onTimeout(d);},
   botDelay:()=>500+rnd(400)};
 HELP.b_amazons='الملكات والسهام: كل واحد عنده 4 ملكات على لوحة 10×10 (أو 8×8 تختارونها قبل أول حركة). في دورك تسوي شيئين: تحرّك ملكة من ملكاتك مثل الوزير في الشطرنج (أي عدد مربعات بخط مستقيم أو مائل بدون ما تقفز)، وبعدين ترمي من مكانها الجديد سهم بنفس الطريقة لأي مربع فاضي (حتى المربع اللي جت منه). السهم يقفل مربعه للأبد، وما أحد يعدّي من فوقه. ما فيه أكل. اللي ما يقدر يحرّك ولا ملكة في دوره يخسر. إذا انفصلت ملكات الطرفين ولا صار فيه مكان مشترك، اللعبة تنحسب: اللي مساحته الفاضية أكبر يفوز، وإذا تساوت يخسر اللي عليه الدور. الأبيض يبدأ. إذا أكثر من لاعبين: فريقين يتناوبون.';
+
+// no advantage for a seat (design.md «قواعد الغرفة»): seat 0 opens by these games' rules, so the players move round the seats
+// every round (core.js newD) and the first move goes round them too
+['b_mancala','b_morris9','b_morris3','b_seega'].forEach(id=>{GAMES[id].seatRot=true;});

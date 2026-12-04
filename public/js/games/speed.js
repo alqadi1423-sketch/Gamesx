@@ -7,7 +7,8 @@ function spdKey(d,v){return d.gid+':'+d.rd+':'+v;}
 function spdState(d,v){const k=spdKey(d,v);if(!S.sp||S.sp.key!==k)S.sp={key:k,phase:'ready'};return S.sp;}
 // rank: the fastest right answer earns 2 and every other right answer 1 (without it only the fastest scores)
 function spdResolve(d,picks,rank){
-  picks=picks.map(p=>p&&typeof p==='object'&&typeof p.ms==='number'&&isFinite(p.ms)?{ok:!!p.ok,ms:Math.max(0,Math.round(p.ms))}:null);
+  // (a time under the human floor counts as the floor, fair.js: a phone cannot claim a faster finger than a human has)
+  picks=picks.map(p=>p&&typeof p==='object'&&typeof p.ms==='number'&&isFinite(p.ms)?{ok:!!p.ok,ms:FAIR.own(Math.max(0,p.ms))}:null);
   const pts=[...d.pts];const ok=picks.map((p,s)=>p&&p.ok?{s,ms:p.ms}:null).filter(Boolean).sort((a,b)=>a.ms-b.ms);const sg=Array(d.pl.length).fill(0);
   let w=-1;if(ok.length&&(ok.length===1||ok[0].ms<ok[1].ms)){w=ok[0].s;sg[w]=rank?2:1;}
   if(rank)ok.forEach(x=>{if(x.s!==w)sg[x.s]=1;});sg.forEach((g,s)=>pts[s]+=g);

@@ -341,3 +341,7 @@ GAMES.baloot.bot=(d,s,lv)=>{if(d.ph==='sum')return bNext(d);const h=bActHand(d);
   const L=bLegal(x,h);return bPlay(x,Math.random()<BB_LV[lv]?L[rnd(L.length)]:bBotCard(x,h,L,lv));};
 // the summary after a deal stays on screen long enough to read
 GAMES.baloot.botDelay=(d,s,lv)=>d.ph==='sum'?8000:d.ph==='play'?700+rnd(700):1000+rnd(800);
+
+// no advantage for a seat (design.md «قواعد الغرفة»): seat 0 opens by these games' rules, so the players move round the seats
+// every round (core.js newD) and the first move goes round them too
+['baloot'].forEach(id=>{GAMES[id].seatRot=true;});

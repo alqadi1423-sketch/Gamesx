@@ -63,7 +63,8 @@ const hdPause=d=>hdLocal()&&d.end>0?{...d,gl:Math.max(0,d.end-Date.now()),end:0}
 function hdSeek(d){const x={...d,ph:'sk',turn:d.sk,ch:-1};if(!hdLocal()&&!(x.end>0))x.end=Date.now()+HD_T.game;return hdArm(x,hdStepT(x));}
 function hdPlace(d,picks){const n=d.pl.length,at=d.at.slice(),tk=Array(n).fill(-1),hp=d.hp.map(x=>x.slice());let again=false;const used=new Set(at.filter(p=>p>=0));
   const need=d.pl.map((_,s)=>hdNeed(d,s));
-  for(let s=0;s<n;s++){if(!need[s])continue;const p=picks[s];if(!(Number.isInteger(p)&&p>=0&&p<16))continue;if(used.has(p)){tk[s]=p;again=true;}else{at[s]=p;used.add(p);}}
+  // two hiders who picked the same place: a random one gets it, never the lower seat (no advantage for a seat, fair.js)
+  for(const s of FAIR.sortFair(d.pl.map((_,s)=>s),()=>0)){if(!need[s])continue;const p=picks[s];if(!(Number.isInteger(p)&&p>=0&&p<16))continue;if(used.has(p)){tk[s]=p;again=true;}else{at[s]=p;used.add(p);}}
   for(let s=0;s<n;s++)if(need[s]&&at[s]<0&&tk[s]<0){const free=[...Array(16).keys()].filter(p=>!used.has(p));const p=free[rnd(free.length)];at[s]=p;used.add(p);}
   for(let s=0;s<n;s++)if(need[s]&&at[s]>=0)hp[s]=[HD_HOME,at[s]];
   const nd={...d,at,tk,hp,rd:d.rd+1};

@@ -247,7 +247,8 @@ GAMES.r_dhow={name:'سباق السفن الشراعية',cat:'sport',lbc:'#1D6F
       b[0]=+x.toFixed(2);b[1]=+y.toFixed(2);b[2]=h;b[3]=m.side;});
     const wn=r2Clamp((d.wn||0)+r2N()*3,-6,6),wd=Math.round(r2Clamp(d.wd+wn+r2N()*4,-45,45)),rd=d.rd+1;
     let x={...d,bt,pv,wn:+wn.toFixed(2),wd,rd,last:`الريح صارت من ${dhWind(wd)}`};
-    if(fin.length){fin.sort((a,b)=>a[0]-b[0]);return {...x,win:fin[0][1],last:`${nm(d,fin[0][1])} قطع خط النهاية أول! ⛵`};}
+    // two boats over the line at the very same point of the move share the win (never the lower seat)
+    if(fin.length){fin.sort((a,b)=>a[0]-b[0]);const ws=fin.filter(f=>f[0]===fin[0][0]).map(f=>f[1]);return {...x,win:ws[0],...(ws.length>1?{wins:ws}:{}),last:`${ws.map(s=>nm(d,s)).join(' و')} ${ws.length>1?'قطعوا':'قطع'} خط النهاية أول! ⛵`};}
     if(rd>=40)return {...x,win:r2Best(x,bt.map((b,s)=>x.out[s]==='1'?null:b[4]*1000-Math.hypot(b[0]-dhTarget(b)[0],b[1]-dhTarget(b)[1])))};
     return x;},
   // a skipper: every heading tried at a fair trim, the one that ends nearest the next target (the easy one is careless)

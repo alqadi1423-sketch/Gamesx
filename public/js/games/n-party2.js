@@ -215,15 +215,22 @@ function p2GtDraw(d){const used=[...(d.used||[]),d.w].filter(x=>x>=0);return p2F
 function p2GtBots(d,now){const bt={};const botAct=isBot(d,d.ac);
   for(const s of p2GtGuessers(d))if(isBot(d,s)){const lv=p2Lv(d,s);const base=botAct?[0,24,16,10][lv]:[0,30,20,12][lv];
     bt[s]=[Math.random()<[0,.3,.15,.05][lv]?-1:now+(base+rnd(14))*1000,now+3000+rnd(6000)];}return bt;}
-function p2GtWord(d,now){const w=p2GtDraw(d);const x={...d,w,wn:(d.wn||0)+1,ws:now,gn:{}};const bt=p2GtBots(x,now);if(Object.keys(bt).length)x.bt=bt;else delete x.bt;return x;}
+function p2GtWord(d,now){const w=p2GtDraw(d);const x={...d,w,wn:(d.wn||0)+1,ws:now,gn:{}};delete x.fq;const bt=p2GtBots(x,now);if(Object.keys(bt).length)x.bt=bt;else delete x.bt;return x;}
 function p2GtGo(d){const now=Date.now();return p2GtWord({...d,ph:'act',t0:now,got:[],feed:[],wn:0,last:''},now);}
-// a word is done: r = guesser seat, -1 skipped, -2 forbidden word said
-function p2GtDone(d,r){const P=[...d.pts];if(r>=0){P[r]++;P[d.ac]++;}else if(r===-2)P[d.ac]=Math.max(0,P[d.ac]-1);
-  const x={...d,pts:P,got:[...d.got,[d.w,r]],used:[...d.used,d.w].slice(-90),feed:[]};
+// a word is done: r = guesser seat, -1 skipped, -2 forbidden word said; more: other guessers who got it in the very same
+// time as r (they score too, see p2GtSettle)
+function p2GtDone(d,r,more){const P=[...d.pts];const also=(more||[]).filter(s=>s>=0&&s!==r);if(r>=0){P[r]++;P[d.ac]++;also.forEach(s=>P[s]++);}else if(r===-2)P[d.ac]=Math.max(0,P[d.ac]-1);
+  const x={...d,pts:P,got:[...d.got,also.length?[d.w,r,...also]:[d.w,r]],used:[...d.used,d.w].slice(-90),feed:[]};delete x.fq;
   return Date.now()-d.t0>=P2GTT*1000?p2GtSum(x):p2GtWord(x,Date.now());}
 function p2GtSum(d){const x={...d,ph:'sum',ts:Date.now(),w:-1,turn:d.ac};delete x.bt;return x;}
 function p2GtNext(d){const k=d.k+1;if(k>=d.K)return {...d,k,ph:'end',win:mostPts(d.pts)};const ac=p2GtTurnSeat(d,k);const x={...d,k,ac,turn:ac,ph:'ready',w:-1,got:[],feed:[],last:''};delete x.bt;return x;}
 const p2GtKey=d=>d.gid+':'+d.k+':'+d.wn;
+/* the race to a word is timed on each guesser's own phone (fair.js): from when the word came up on his screen to his guess.
+   A right guess goes into the open window (fq: seat, counted time, arrival); when it closes the smallest counted time
+   gets the word (equal time and arrival: both score). No seat number decides */
+const p2GtFairKey=d=>d&&d.ph==='act'&&d.win==null&&d.wn>0?'gt'+p2GtKey(d):null;
+function p2GtSettle(d){const R=FAIR.rank(d.fq,s=>d.out[s]!=='1');if(!R.length){const x={...d};delete x.fq;return x;}
+  return p2GtDone(d,R[0].s,R.filter(e=>e.k===0).map(e=>e.s));}
 // what the bot actor shows so far: the category, the size, then its clues one by one (a mime or a description)
 function p2GtBotLines(d){const E=p2WbOf(d.w);if(!E)return [];const el=(Date.now()-d.ws)/1000;const n=Math.min(5,1+Math.floor(el/6));
   const words=E.w.split(' ').length;const L=[`${E.cat} • ${words>1?`${words} كلمات`:'كلمة وحدة'} • ${[...E.w.replace(/ /g,'')].length} حروف`,...E.cl.map(c=>(p2GtF(d)?'💬 ':'🎭 ')+c),`${E.em}`];return L.slice(0,n);}
@@ -234,7 +241,9 @@ function p2GtMake(kd,def){return {name:def.name,cat:'party',lbc:def.lbc,noTimer:
   /* online the card stays with the actor (and in الكلمات الممنوعة with the judges); the others get its category and size */
   mask(d,seat){if(d.win!=null||d.ph!=='act')return d;const v={...d};delete v.bt;if(p2GtSees(d,seat))return v;v.w=-1;if(d.w>=0)v.wp=p2WbPat(d.w);return v;},
   privShow:(d,seat,role,p,own)=>own||!p?p:{gid:p.gid},
-  privOk:(d,r,o,p)=>p.gq==null||typeof p.gq==='object'&&typeof p.gq.k==='string'&&p.gq.k.length<=40&&Number.isInteger(p.gq.n)&&Array.isArray(p.gq.l)&&p.gq.l.length<=3&&p.gq.l.every(x=>Array.isArray(x)&&Number.isInteger(x[0])&&typeof x[1]==='string'&&x[1].length<=24),
+  privOk:(d,r,o,p)=>p.gq==null||typeof p.gq==='object'&&typeof p.gq.k==='string'&&p.gq.k.length<=40&&Number.isInteger(p.gq.n)&&Array.isArray(p.gq.l)&&p.gq.l.length<=3&&p.gq.l.every(x=>Array.isArray(x)&&x.length<=3&&Number.isInteger(x[0])&&typeof x[1]==='string'&&x[1].length<=24&&(x[2]==null||typeof x[2]==='number')),
+  // a word on the card is a race: each phone times its guesser from when it came up there (fair.js)
+  fair:d=>p2GtFairKey(d),
   net:{local:[]},
   viewer:d=>d.win==null&&(d.ph==='ready'||d.ph==='act')&&!isBot(d,d.ac)?d.ac:null,
   coverMsg:d=>d.ph==='ready'?(p2GtF(d)?'دورك توصف! لا تخلي أحد يشوف البطاقة':'دورك تمثّل! لا تخلي أحد يشوف الكلمة'):'',
@@ -268,7 +277,7 @@ function p2GtMake(kd,def){return {name:def.name,cat:'party',lbc:def.lbc,noTimer:
       else h+=`<p class="note">${d.tm?`${teamName(d.tm[ac])} يخمّن الحين`:'تتفرج على الجولة'}</p>`;
       return h+score+feed;}
     // the turn's words, then the next actor
-    const rows=d.got.map(([w,r])=>`<li class="${r>=0?'ok':r===-2?'bz':r===-3?'to':''}"><span>${P2W[w]?P2W[w].em:''}</span><b>${P2W[w]?P2W[w].w:''}</b><em>${r>=0?'✓ '+nm(d,r):r===-2?'🚨 ممنوعة':r===-3?'⏱ انتهى الوقت':'⏭ تخطاها'}</em></li>`).join('');
+    const rows=d.got.map(([w,r,...rest])=>`<li class="${r>=0?'ok':r===-2?'bz':r===-3?'to':''}"><span>${P2W[w]?P2W[w].em:''}</span><b>${P2W[w]?P2W[w].w:''}</b><em>${r>=0?'✓ '+[r,...rest].map(s=>nm(d,s)).join('، '):r===-2?'🚨 ممنوعة':r===-3?'⏱ انتهى الوقت':'⏭ تخطاها'}</em></li>`).join('');
     const can=ctx.local||ctx.v===d.turn;
     return `<div class="p2-sum"><h3>${nm(d,ac)}: ${d.got.filter(g=>g[1]>=0).length} كلمات صح</h3><ul>${rows||'<li>ما لحق كلمة</li>'}</ul>${d.win==null?(can?`<button class="big" data-ga="next">${d.k+1>=d.K?'النتيجة 🏆':'الدور اللي بعده ←'}</button>`:'<p class="note">الدور الجاي يبدأ بعد شوي</p>'):''}</div>`;},
   click(a,i,d,ctx){const v=ctx.v,ac=d.ac;const iAc=(ctx.local||v===ac)&&!isBot(d,ac);
@@ -283,18 +292,28 @@ function p2GtMake(kd,def){return {name:def.name,cat:'party',lbc:def.lbc,noTimer:
       const txt=p2T(S.draft.p2g,24);if(!txt)return;S.draft.p2g='';
       if(S.mode!=='online'){const E=p2WbOf(d.w);const m=E?p2Match(E.alts,txt):0;if(m===2){act(p2GtDone({...d,feed:[]},s));return;}act({...d,feed:[...d.feed,[s,txt,m===1?2:0]].slice(-6)});return;}
       const r=d.pl[s],p0=S.priv[r],p=p0&&p0.gid===d.gid?p0:{},k=p2GtKey(d);const gq=p.gq&&p.gq.k===k?p.gq:{k,n:0,l:[]};const n2=gq.n+1;
-      setPriv(r,{...p,gid:d.gid,gq:{k,n:n2,l:[...gq.l,[n2,txt]].slice(-3)}});}},
+      // the time it took this guesser, timed on this phone from when the word came up on it, goes with the guess
+      const rt=FAIR.since(p2GtFairKey(d));
+      setPriv(r,{...p,gid:d.gid,gq:{k,n:n2,l:[...gq.l,rt!=null?[n2,txt,rt]:[n2,txt]].slice(-3)}});}},
   // one device runs the clock, reads typed guesses and plays the bots
   host(d){const now=Date.now();
     if(d.ph==='sum')return now-d.ts>9000?p2GtNext(d):null;
     if(d.ph==='ready'&&!isBot(d,d.ac)&&goneLong(d.pl[d.ac]))return p2GtNext(d);
     if(d.ph!=='act')return null;
-    if(now-d.t0>=P2GTT*1000)return p2GtSum({...d,got:d.w>=0?[...d.got,[d.w,-3]]:d.got,used:d.w>=0?[...d.used,d.w].slice(-90):d.used});
-    const E=p2WbOf(d.w);if(!E)return null;let x=d;const key=p2GtKey(d);
-    for(const s of p2GtGuessers(d)){if(isBot(d,s))continue;const p=S.priv[d.pl[s]];if(!p||!p.gq||p.gq.k!==key)continue;
-      for(const [n,t] of p.gq.l){if(n<=(x.gn[s]||0))continue;x={...x,gn:{...x.gn,[s]:n}};const m=p2Match(E.alts,t);if(m===2)return p2GtDone(x,s);x={...x,feed:[...x.feed,[s,p2T(t,24),m===1?2:0]].slice(-6)};}}
-    if(x.bt)for(const k in x.bt){const s=+k;const [gt,nw]=x.bt[k];if(gt>0&&now>=gt)return p2GtDone(x,s);
+    const fqOn=Array.isArray(d.fq)&&d.fq.length>0;
+    // a window that closed a while ago is settled before new guesses are read (the guesses read just as it closes still go in)
+    if(fqOn&&now>=FAIR.closeAt(d.fq)+100)return p2GtSettle(d);
+    // the minute is up, but a right guess is waiting for its window: it closes first
+    if(now-d.t0>=P2GTT*1000&&!fqOn)return p2GtSum({...d,got:d.w>=0?[...d.got,[d.w,-3]]:d.got,used:d.w>=0?[...d.used,d.w].slice(-90):d.used});
+    const E=p2WbOf(d.w);if(!E)return null;let x=d;const key=p2GtKey(d),fk=p2GtFairKey(d),obs=FAIR.obs(fk,d.ws,now);
+    const inFq=s=>(x.fq||[]).some(e=>e.s===s),fqIn=(s,rep,ob)=>{const fq=FAIR.add(x.fq,s,rep,ob,now);if(fq!==x.fq)x={...x,fq};};
+    for(const s of p2GtGuessers(d)){if(isBot(d,s)||inFq(s))continue;const p=S.priv[d.pl[s]];if(!p||!p.gq||p.gq.k!==key)continue;
+      for(const [n,t,rt] of p.gq.l){if(n<=(x.gn[s]||0))continue;x={...x,gn:{...x.gn,[s]:n}};const m=p2Match(E.alts,t);if(m===2){fqIn(s,rt,obs);break;}x={...x,feed:[...x.feed,[s,p2T(t,24),m===1?2:0]].slice(-6)};}}
+    // a bot's time is the moment it gets the word (on the host's clock): it races the typed guesses the same way
+    if(x.bt)for(const k in x.bt){const s=+k;const [gt,nw]=x.bt[k];if(gt>0&&now>=gt){if(!inFq(s))fqIn(s,gt-d.ws,now-d.ws);continue;}
       if(now>=nw){const wrong=P2W.filter(e=>e.cat===E.cat&&e!==E);x={...x,feed:[...x.feed,[s,p2Pick(wrong).w,0]].slice(-6),bt:{...x.bt,[k]:[gt,now+5000+rnd(8000)]}};}}
+    if(FAIR.due(x.fq,now))return p2GtSettle(x);
+    if(Array.isArray(x.fq)&&x.fq.length){FAIR.wake(FAIR.closeAt(x.fq));return x===d?null:x;}
     // a bot actor gives up on a word nobody gets
     if(isBot(d,d.ac)&&now-d.ws>34000)return p2GtDone(x,-1);
     return x===d?null:x;},
@@ -317,8 +336,17 @@ const P2POTSVG=`<svg viewBox="0 0 120 100" aria-hidden="true"><path d="M62 4c4 8
 <path d="M22 52c0-20 18-32 40-30 26 2 40 16 38 36-2 22-22 34-44 32C34 88 22 74 22 52z" fill="#C68642"/><path d="M30 48c2-14 14-22 28-21" stroke="#E2B07A" stroke-width="5" fill="none" stroke-linecap="round"/>
 <circle cx="44" cy="62" r="2.6" fill="#8B5A2B"/><circle cx="72" cy="46" r="2.2" fill="#8B5A2B"/><circle cx="80" cy="70" r="2.6" fill="#8B5A2B"/><circle cx="58" cy="76" r="2" fill="#8B5A2B"/>
 <path d="M18 30q-6-8 0-14M104 34q6-8 0-14M10 54q-6-6-2-12" stroke="#E74C3C" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
-function p2PotRound(d,now){const C=P2POTC();const c=p2Fresh('pot',C.length);return {...d,ph:'play',c,sd:[],fz:now+12000+rnd(23000),t0:now,rb:(d.rb||0)+1,last:''};}
-function p2PotPass(d,s,w){return {...d,sd:[...d.sd,[s,w]].slice(-12),turn:nextSeat(d,s),pc:(d.pc||0)+1};}
+function p2PotRound(d,now){const C=P2POTC();const c=p2Fresh('pot',C.length);return {...d,ph:'play',c,sd:[],fz:now+12000+rnd(23000),t0:now,tt:now,rb:(d.rb||0)+1,last:''};}
+function p2PotPass(d,s,w){return {...d,sd:[...d.sd,[s,w]].slice(-12),turn:nextSeat(d,s),pc:(d.pc||0)+1,tt:Date.now()};}
+/* no advantage for the host (design.md «قواعد الغرفة»): how long a player held the potato is timed on his own phone, from when
+   it reached his screen to his pass (fair.js, the time goes with the pass). The fuse burns in those times, not in the time
+   the pass spent on the network: it burns the holder when his time runs past it (tt: when the potato left for him, host
+   clock), and what is left of it goes on with the next holder. The host waits up to FAIR.NET past the fuse for the pass
+   of a player on another phone */
+const p2PotKey=d=>d&&d.ph==='play'&&d.win==null?`pot${d.gid}:${d.rb}:${d.pc||0}`:null;
+// the pass of the holder now: the fuse goes off in his hands (null), or the new fuse time for the next holder
+function p2PotFuse(d,now){if(!(d.fz>0)||!Number.isFinite(d.tt))return d.fz;const k=p2PotKey(d),held=FAIR.eff(FAIR.rep(k),FAIR.obs(k,d.tt,now));
+  return d.tt+held>=d.fz?null:Math.max(now,now+(d.fz-d.tt-held));}
 function p2PotBoom(d){const s=d.turn;const lv=[...d.lv];lv[s]=Math.max(0,lv[s]-1);let out=d.out;if(!lv[s])out=setAt(out,s,'1');const al=aliveSeats(d,out);
   const x={...d,lv,out,ph:'boom',ex:s,t0:Date.now(),fz:-1,turn:out[s]==='1'?nextSeat(d,s,out):s,last:lv[s]?`💥 انفجرت في يد ${nm(d,s)}`:`💥 ${nm(d,s)} طلع من اللعبة`};
   if(al.length<=1)return {...x,ph:'end',win:al.length?al[0]:'d'};return x;}
@@ -329,6 +357,7 @@ GAMES.p_potato={name:'البطاطا الحارة',cat:'party',lbc:'#D35400',noT
   // the hearts are on the ring around the potato, not repeated in the strip
   // the fuse is the host's alone: nobody sees when it goes off
   mask:(d,seat)=>d.win!=null?d:{...d,fz:-1},
+  fair:d=>p2PotKey(d),
   net:{local:[]},
   status(d,ctx){if(d.ph==='pre')return 'البطاطا تسخن…';if(d.ph==='boom')return `<b class="p2-red">${d.last}</b>`;
     const me=!ctx.local&&ctx.v===d.turn;const C=P2POTC()[d.c];return `${me?'<b class="yt">البطاطا عندك!</b>':`البطاطا عند ${nameTag(d,d.turn)}`}<br><small>قل كلمة من «${C?C[0]:''}» ومرّرها بسرعة</small>`;},
@@ -346,9 +375,12 @@ GAMES.p_potato={name:'البطاطا الحارة',cat:'party',lbc:'#D35400',noT
     return h+'</div>';},
   click(a,i,d,ctx){if(d.ph!=='play')return;const s=d.turn;if(!(ctx.local||ctx.v===s)||isBot(d,s))return;
     if(a==='pass'&&S.mode!=='online'){sfx('pop');act(p2PotPass(d,s,''));return;}
-    if(a==='say'){const w=p2T(S.draft.p2pw,18);if([...w.replace(/ /g,'')].length<2){toast('اكتب كلمة أول');return;}if(p2PotUsed(d,w)){toast('انقالت قبل! جب غيرها');return;}S.draft.p2pw='';act(p2PotPass(d,s,w));}},
+    if(a==='say'){const w=p2T(S.draft.p2pw,18);if([...w.replace(/ /g,'')].length<2){toast('اكتب كلمة أول');return;}if(p2PotUsed(d,w)){toast('انقالت قبل! جب غيرها');return;}S.draft.p2pw='';
+      // (online the fuse is only on the host: there a pass that came after it is checked by the holder's own time)
+      const fz=p2PotFuse(d,Date.now());act(fz==null?p2PotBoom(d):{...p2PotPass(d,s,w),fz});}},
   host(d){const now=Date.now();if(d.ph==='pre')return p2PotRound(d,now);if(d.ph==='boom')return now-d.t0>2800?{...d,ph:'pre'}:null;
-    if(d.ph==='play'&&d.fz>0&&now>=d.fz)return p2PotBoom(d);return null;},
+    // a holder on another phone: his pass may still be on its way (by his own time he passed in time)
+    if(d.ph==='play'&&d.fz>0&&now>=d.fz){const r=d.pl[d.turn],far=S.mode==='online'&&r!==S.me&&!isBot(d,d.turn);if(!far||now>=d.fz+FAIR.NET)return p2PotBoom(d);}return null;},
   // a bot says a word of the category nobody said yet; an easy bot sometimes needs a moment longer
   bot(d,s,lv){if(d.ph!=='play'||d.turn!==s)return d;if(lv===1&&Math.random()<.3)return d;const C=P2POTC()[d.c];const ok=(C?C[1]:[]).filter(w=>!p2PotUsed(d,w));
     return p2PotPass(d,s,ok.length?p2Pick(ok):'…');},

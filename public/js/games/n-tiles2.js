@@ -695,3 +695,7 @@ GAMES.k_golf.bot=(d,s,lv)=>{if(d.ph==='opt')return k2gfDeal({...d,nh:4,dl:d.turn
   const g=k2gfGain(d,s,d.dc,E);if(lv===1&&Math.random()<.3)return d.fd?k2gfPut(d,rnd(6)):Math.random()<.5?k2gfThrow(d):k2gfPut(d,rnd(6));
   if(d.fd)return k2gfPut(d,g.p);if(g.g>0&&!(lv===3&&ends(g.p)&&behind()))return k2gfPut(d,g.p);return k2gfThrow(d);};
 GAMES.k_golf.botDelay=(d,s,lv)=>d.ph==='sum'?6000:800+rnd(600);
+
+// no advantage for a seat (design.md «قواعد الغرفة»): seat 0 opens by these games' rules, so the players move round the seats
+// every round (core.js newD) and the first move goes round them too
+['k_okey'].forEach(id=>{GAMES[id].seatRot=true;});

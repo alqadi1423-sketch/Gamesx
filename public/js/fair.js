@@ -33,6 +33,22 @@ const FAIR=(()=>{
   // that cannot take it any more (left the room)
   function pick(list,ok){let b=null;for(const x of Array.isArray(list)?list:[]){if(ok&&!ok(x.s))continue;if(!b||x.r<b.r||x.r===b.r&&x.a<b.a)b=x;}return b;}
 
+  /* ---------- typed guesses (a word to guess: «ارسم وخمّن», «تمثيل صامت», «الكلمات الممنوعة») ----------
+     The same rule for a right guess: the phone sends its time with the guess, the first right guess to reach the host opens a
+     window of W, and every right guess in before it closes is ranked by its counted time (eff), then by arrival. No seat
+     number ever decides: guesses with the very same counted time and arrival share the rank (both score as first). */
+  // the right guesses of a window in rank order, each with its rank k (0 = first; equal time and arrival share a rank)
+  function rank(list,ok){const l=(Array.isArray(list)?list:[]).filter(x=>!ok||ok(x.s)).slice().sort((x,y)=>x.r-y.r||x.a-y.a);
+    let k=0;return l.map((x,i)=>{if(i&&(x.r!==l[i-1].r||x.a!==l[i-1].a))k=i;return {...x,k};});}
+  // is the window open at `now` (a right guess read at this moment still goes in)? due: it has closed and must be settled
+  const open=(list,now)=>Array.isArray(list)&&list.length>0&&now<closeAt(list);
+  const due=(list,now)=>Array.isArray(list)&&list.length>0&&now>=closeAt(list);
+  // a list in an order no seat number decides: what compares equal comes in a random order (cmp: the game's own order)
+  function sortFair(list,cmp,rnd){const a=(Array.isArray(list)?list:[]).slice(),R=typeof rnd==='function'?rnd:Math.random;
+    for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a.sort(cmp);}
+  // a time a phone measured itself where the host saw none (a slap, a race): never under the human floor
+  const own=ms=>num(ms)?Math.max(FLOOR,Math.round(ms)):null;
+
   /* ---------- the phone's side ---------- */
   const clock=()=>typeof performance!=='undefined'&&performance.now?performance.now():Date.now();
   const T={};let cur=null;
@@ -51,6 +67,6 @@ const FAIR=(()=>{
   let wt=null;
   function wake(at){if(!num(at)||typeof setTimeout!=='function')return;clearTimeout(wt);
     wt=setTimeout(()=>{wt=null;if(typeof tryHost==='function')tryHost();},Math.max(0,Math.min(5000,at-Date.now()))+5);}
-  return {W,FLOOR,NET,eff,add,closeAt,pick,seen,since,rep,obs,as,wake};
+  return {W,FLOOR,NET,eff,add,closeAt,pick,rank,open,due,sortFair,own,seen,since,rep,obs,as,wake};
 })();
 if(typeof module!=='undefined')module.exports=FAIR;

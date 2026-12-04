@@ -343,7 +343,8 @@ function c2scShow(d,b31){const al=aliveSeats(d),val=d.pl.map((_,s)=>d.out[s]==='
   const lives=d.lives.map((x,s)=>Math.max(0,x-loss[s]));let out=d.out;lives.forEach((x,s)=>{if(!x&&out[s]!=='1')out=setAt(out,s,'1');});
   const alive=d.pl.map((_,s)=>s).filter(s=>out[s]!=='1');
   const nd={...d,lives,ph:'sum',sum:{val,loss,b31},out:d.out,dead:out,turn:al.includes(d.turn)?d.turn:al[0],last:b31>=0?`${nameTag(d,b31)} جاب 31! 🎉`:'كشفنا الورق'};
-  if(alive.length<=1){const w=alive.length?alive[0]:al.sort((a,b)=>val[b]-val[a])[0];return {...nd,win:w};}
+  // everyone out at once: the best hand wins, and equal hands share it (never the lower seat)
+  if(alive.length<=1){if(alive.length)return {...nd,win:alive[0]};const mx=Math.max(...al.map(s=>val[s])),ws=al.filter(s=>val[s]===mx);return {...nd,win:ws[0],wins:ws};}
   return nd;}
 // the next deal: the seats with no lives left are taken out (d.out) only now, so the summary still shows everybody
 function c2scNext(d){const out=d.dead||d.out;const x={...d,out,dead:null};return {...c2scDeal({...x,dl:nextSeat(x,x.dl)}),last:''};}
@@ -617,3 +618,7 @@ GAMES.c_konkan.bot=(d,s,lv)=>{if(d.ph==='sum')return c2kkRound({...d,r:d.r+1,dl:
   const dc=pool.slice().sort((a,b)=>cost(a)-cost(b))[0]||hc[0];
   return c2kkDiscard(x,dc)||x;};
 GAMES.c_konkan.botDelay=(d,s,lv)=>d.ph==='sum'?8000:BOTMS[lv]+rnd(600);
+
+// no advantage for a seat (design.md «قواعد الغرفة»): seat 0 opens by these games' rules, so the players move round the seats
+// every round (core.js newD) and the first move goes round them too
+['c_basra','c_shakba','c_eights','c_cheat','c_scat'].forEach(id=>{GAMES[id].seatRot=true;});

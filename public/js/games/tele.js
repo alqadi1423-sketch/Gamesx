@@ -76,18 +76,27 @@ function pwPick(used,k){const ok=PW.map((_,i)=>i).filter(i=>!used.includes(i));c
   for(let g=0;out.length<k&&g<400;g++){const i=ok[rnd(ok.length)];if(out.includes(i)||(cats.has(PW[i].cat)&&g<200))continue;out.push(i);cats.add(PW[i].cat);}return out;}
 const pGuessers=d=>d.pl.map((_,s)=>s).filter(s=>s!==pDrawer(d));
 const pLeft=d=>Math.max(0,Math.ceil(d.T-(Date.now()-d.t0)/1000));
-function pStart(d,wi){const now=Date.now(),tier=pTier(wi);const x={...d,ph:'draw',w:wi,wm:PTM[tier],t0:now,ts:now,used:[...d.used,wi].slice(-80),got:[],feed:[],gn:{},hl:[],last:`${nm(d,pDrawer(d))} بدأ يرسم ✏️ كلمة ${PTN[tier]}`};
+function pStart(d,wi){const now=Date.now(),tier=pTier(wi);const x={...d,ph:'draw',w:wi,wm:PTM[tier],t0:now,ts:now,fz:[],used:[...d.used,wi].slice(-80),got:[],feed:[],gn:{},hl:[],last:`${nm(d,pDrawer(d))} بدأ يرسم ✏️ كلمة ${PTN[tier]}`};
   // bots guess on their own clock: quicker when they are harder, slower and more often lost on a hard word
   const bt={};for(const s of pGuessers(d))if(isBot(d,s)){const lv=botLv(d,s);const [a,b]=[0,[28,78],[18,52],[9,34]][lv],f=1+tier*.22;
     bt[s]=[Math.random()<[0,.22,.08,.02][lv]+tier*[0,.08,.05,.02][lv]?-1:now+Math.round((a+rnd(b-a))*f*1000),now+4000+rnd(7000)];}
   if(Object.keys(bt).length)x.bt=bt;else delete x.bt;return x;}
 const pMul=(d,p)=>Math.round(p*((d.wm||100)/100));
-function pGot(d,s,now){if(d.got.some(g=>g[0]===s))return d;const el=(now-d.t0)/1000;const pts=pMul(d,4+Math.ceil(6*Math.max(0,d.T-el)/d.T)+(d.got.length?0:2));
+// s got the word at `now` (host clock; a typed guess: the drawing's start plus the guesser's counted time). first: the +2 of
+// the first to get it (by default whoever is first in the list)
+function pGot(d,s,now,first){if(d.got.some(g=>g[0]===s))return d;const el=(now-d.t0)/1000;const pts=pMul(d,4+Math.ceil(6*Math.max(0,d.T-el)/d.T)+((first==null?!d.got.length:first)?2:0));
   const P=[...d.pts];P[s]+=pts;return {...d,pts:P,got:[...d.got,[s,pts]],feed:[...d.feed,[s,'',1]].slice(-7)};}
-function pShow(d,why){const c=d.got.length,all=pGuessers(d).length;const dp=c?pMul(d,Math.min(12,3*c+(c===all?2:0))):0;const P=[...d.pts];P[pDrawer(d)]+=dp;
+/* the race to the word is timed on each guesser's own phone (fair.js): from when the drawing started on his screen to his
+   guess. A right guess goes into the open window (fz: seat, counted time, arrival); when it closes every guess in it scores
+   by its counted time, and the +2 goes to the smallest one (equal time and arrival: both get it). No seat number decides */
+const pFairKey=d=>d&&d.ph==='draw'&&!d.tap&&d.win==null&&Number.isFinite(d.t0)?`te${d.gid}:${d.q}:${d.t0}`:null;
+function pFzIn(d,s,rep,obs,now){const fz=FAIR.add(d.fz,s,rep,obs,now);return fz===d.fz?d:{...d,fz};}
+function pFzSettle(d){if(!Array.isArray(d.fz)||!d.fz.length)return d;const first=!d.got.length;let x={...d};delete x.fz;
+  for(const e of FAIR.rank(d.fz,s=>d.out[s]!=='1'))x=pGot(x,e.s,d.t0+e.r,first&&e.k===0);return x;}
+function pShow(d,why){d=pFzSettle(d);const c=d.got.length,all=pGuessers(d).length;const dp=c?pMul(d,Math.min(12,3*c+(c===all?2:0))):0;const P=[...d.pts];P[pDrawer(d)]+=dp;
   return {...d,ph:'show',ts:Date.now(),dp,why,pts:P,last:''};}
 function pNext(d){const q=d.q+1,n=d.pl.length;if(q>=n*d.R)return {...d,ph:'end',win:mostPts(d.pts)};
-  const x={...d,q,ph:'pick',ch:pwPick(d.used,3),w:null,ts:Date.now(),got:[],feed:[],gn:{},hl:[],dp:0,turn:(d.st+q)%n,last:''};delete x.bt;return x;}
+  const x={...d,q,ph:'pick',ch:pwPick(d.used,3),w:null,ts:Date.now(),got:[],feed:[],gn:{},hl:[],dp:0,turn:(d.st+q)%n,last:''};delete x.bt;delete x.fz;return x;}
 function pHint(d){const w=PW[d.w].w;const free=[...w].map((c,i)=>c===' '||d.hl.includes(i)?-1:i).filter(i=>i>=0);return free.length?{...d,hl:[...d.hl,free[rnd(free.length)]]}:d;}
 function pSlots(d,show){const E=pWord(d);const w=E?E.w:String(d.wp&&d.wp.s||'');return `<div class="pslots">${[...w].map((c,i)=>c===' '?'<i class="sp"></i>':`<b>${E?(show||d.hl.includes(i)?c:''):(c==='_'?'':escH(c))}</b>`).join('')}</div>`;}
 const PBOT_TILES=36;
@@ -111,8 +120,10 @@ GAMES.tele={name:'ارسم وخمّن',cat:'quiz',lbc:'#D35400',noTimer:true,
   // a drawing for the word on now comes from its drawer only. A guesser who drew an earlier word still has that drawing in his
   // part: it is old (another key), never shown, and it does not turn his guess down
   privOk:(d,r,o,p)=>(p.dr==null||typeof p.dr==='object'&&typeof p.dr.s==='string'&&p.dr.s.length<=2*PMAX+400&&(r===d.pl[pDrawer(d)]||p.dr.k!==pKey(d)))&&
-    (p.gq==null||typeof p.gq==='object'&&Array.isArray(p.gq.l)&&p.gq.l.length<=3&&p.gq.l.every(x=>Array.isArray(x)&&Number.isInteger(x[0])&&typeof x[1]==='string'&&x[1].length<=24)),
+    (p.gq==null||typeof p.gq==='object'&&Array.isArray(p.gq.l)&&p.gq.l.length<=3&&p.gq.l.every(x=>Array.isArray(x)&&x.length<=3&&Number.isInteger(x[0])&&typeof x[1]==='string'&&x[1].length<=24&&(x[2]==null||typeof x[2]==='number'))),
   selfPub:true,
+  // the drawing is a race to the word: each phone times its guesser from when it started there (fair.js)
+  fair:d=>pFairKey(d),
   net:{local:['col','sz','undo','clr','peek','send']},
   viewer:d=>isBot(d,pDrawer(d))?null:pDrawer(d),
   coverMsg:()=>'دورك ترسم! اختار كلمة بدون ما يشوفون',
@@ -166,7 +177,9 @@ GAMES.tele={name:'ارسم وخمّن',cat:'quiz',lbc:'#D35400',noTimer:true,
       const E=pWord(d);if(E&&pwMatch(E,txt)===1)toast('قريب! 🔥');
       // (a drawing left from an earlier word this player drew is not sent along with the guess)
       const r=d.pl[v],p0=S.priv[r],p=p0&&p0.gid===d.gid?{...p0}:{},k=pKey(d);if(p.dr&&p.dr.k!==k)delete p.dr;const gq=p.gq&&p.gq.k===k?p.gq:{k,n:0,l:[]};const n2=gq.n+1;
-      setPriv(r,{...p,gid:d.gid,gq:{k,n:n2,l:[...gq.l,[n2,txt]].slice(-3)}});}},
+      // the time it took this guesser, timed on this phone from when the drawing started on it, goes with the guess
+      const rt=S.mode==='online'?FAIR.since(pFairKey(d)):null;
+      setPriv(r,{...p,gid:d.gid,gq:{k,n:n2,l:[...gq.l,rt!=null?[n2,txt,rt]:[n2,txt]].slice(-3)}});}},
   // one device runs the clock, reads the typed guesses and plays the bots
   host(d){const now=Date.now(),dr=pDrawer(d);
     // a drawer who left the room (not just a short drop) loses the turn
@@ -176,16 +189,22 @@ GAMES.tele={name:'ارسم وخمّن',cat:'quiz',lbc:'#D35400',noTimer:true,
         if(lv===3)i=by(2)??i;else if(lv===2)i=(Math.random()<.5?by(1):by(2))??i;}return pStart(d,i);}return null;}
     if(d.ph==='show')return now-d.ts>6000?pNext(d):null;
     if(d.ph!=='draw')return null;
-    let x=d;const key=pKey(d),W=PW[d.w];
-    if(!d.tap)for(const s of pGuessers(d)){if(isBot(d,s)||x.got.some(g=>g[0]===s))continue;const p=S.priv[d.pl[s]];if(!p||!p.gq||p.gq.k!==key)continue;
-      for(const [n,t] of p.gq.l){if(n<=(x.gn[s]||0))continue;x={...x,gn:{...x.gn,[s]:n}};const m=pwMatch(W,t);
-        if(m===2){x=pGot(x,s,now);break;}x={...x,feed:[...x.feed,[s,m===1?'':String(t).slice(0,24),m===1?2:0]].slice(-7)};}}
+    let x=d;const key=pKey(d),W=PW[d.w],fk=pFairKey(d),obs=FAIR.obs(fk,d.t0,now);
+    // a window that closed a while ago is settled before new guesses are read (the guesses read just as it closes still go in)
+    if(Array.isArray(x.fz)&&x.fz.length&&now>=FAIR.closeAt(x.fz)+100)x=pFzSettle(x);
+    const has=s=>x.got.some(g=>g[0]===s)||(x.fz||[]).some(e=>e.s===s);
+    if(!d.tap)for(const s of pGuessers(d)){if(isBot(d,s)||has(s))continue;const p=S.priv[d.pl[s]];if(!p||!p.gq||p.gq.k!==key)continue;
+      for(const [n,t,rt] of p.gq.l){if(n<=(x.gn[s]||0))continue;x={...x,gn:{...x.gn,[s]:n}};const m=pwMatch(W,t);
+        if(m===2){x=pFzIn(x,s,rt,obs,now);break;}x={...x,feed:[...x.feed,[s,m===1?'':String(t).slice(0,24),m===1?2:0]].slice(-7)};}}
     if(x.bt){const drawn=isBot(d,dr)||pStrokes(d,{v:-1}).length>0||(S.pdr&&S.pdr.k===key&&S.pdr.st.length>0);
-      for(const s in x.bt){const [gt,nw]=x.bt[s];const si=+s;if(x.got.some(g=>g[0]===si))continue;
-        if(gt>0&&now>=gt){if(drawn)x=pGot(x,si,now);else x={...x,bt:{...x.bt,[s]:[now+5000,nw]}};}
+      for(const s in x.bt){const [gt,nw]=x.bt[s];const si=+s;if(has(si))continue;
+        // a bot's time is the moment it gets the word (on the host's clock): it races the guesses the same way
+        if(gt>0&&now>=gt){if(drawn)x=pFzIn(x,si,gt-d.t0,now-d.t0,now);else x={...x,bt:{...x.bt,[s]:[now+5000,nw]}};}
         else if(now>=nw){const wrong=PW.filter(e=>e.cat===W.cat&&e!==W);x={...x,feed:[...x.feed,[si,pickR(wrong).w,0]].slice(-7),bt:{...x.bt,[s]:[gt,now+6000+rnd(9000)]}};}}}
     const frac=(now-d.t0)/1000/d.T,L=[...W.w].filter(c=>c!==' ').length;const want=Math.min(Math.floor(L/2),[.45,.65,.82].filter(f=>frac>=f).length);
     if(want>x.hl.length)x=pHint(x);
+    // the window closes W after the first right guess reached the host; the drawing waits for it, even on the last second
+    if(FAIR.due(x.fz,now))x=pFzSettle(x);else if(Array.isArray(x.fz)&&x.fz.length){FAIR.wake(FAIR.closeAt(x.fz));return x===d?null:x;}
     if(frac>=1)return pShow(x,'time');
     if(pGuessers(x).every(s=>x.got.some(g=>g[0]===s)))return pShow(x,'all');
     return x===d?null:x;},
@@ -240,7 +259,7 @@ GAMES.cups={...spdBase({name:'وين شخصيتك؟',lbc:'#6C3483',icon:`<svg vi
     return {m,start,end:pos,swaps,speed:Math.max(220,520-d.rd*70)};},
   // a right cup is 1, the quickest right cup 1 more; «متأكد» doubles a right cup and costs 1 for a wrong one
   resolve(d,picks){const pts=[...d.pts];const ok=[],sg=Array(d.pl.length).fill(0);
-    const P=picks.map(p=>p&&typeof p==='object'?{ok:!!p.ok,ms:typeof p.ms==='number'&&isFinite(p.ms)?Math.max(0,p.ms):9e9,x:p.x===1}:null);
+    const P=picks.map(p=>p&&typeof p==='object'?{ok:!!p.ok,ms:typeof p.ms==='number'&&isFinite(p.ms)?FAIR.own(Math.max(0,p.ms)):9e9,x:p.x===1}:null);
     const right=P.map((p,s)=>p&&p.ok?s:-1).filter(s=>s>=0).sort((a,b)=>P[a].ms-P[b].ms);const fast=right.length&&(right.length===1||P[right[0]].ms<P[right[1]].ms)?right[0]:-1;
     P.forEach((p,s)=>{if(!p)return;if(p.ok){sg[s]=(p.x?2:1)+(s===fast?1:0);ok.push(nm(d,s)+(p.x?' 🎯':''));}else if(p.x)sg[s]=-Math.min(1,pts[s]);pts[s]+=sg[s];});
     const lost=P.map((p,s)=>p&&!p.ok&&p.x&&sg[s]<0?nm(d,s):'').filter(Boolean);const rd=d.rd+1;
