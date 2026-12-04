@@ -117,6 +117,18 @@ const fq = () => { let x = QC.begin(QC.setup(eng(4), { md: 'buzz', rnd }), rnd);
     if (r.q.by !== best.s) bad++; }
   ok(bad === 0, 'random windows pick the fastest', bad); }
 
+// 4b. no advantage for anyone (fair.js): typed guesses ranked by counted time, equal ones share the rank, ties never by seat
+{ const R = FAIR.rank([{ s: 0, r: 500, a: 10 }, { s: 3, r: 300, a: 40 }, { s: 1, r: 300, a: 40 }, { s: 2, r: 300, a: 20 }]);
+  ok(R.map(x => x.s).join() === '2,3,1,0' && R.map(x => x.k).join() === '0,1,1,3', 'rank: time, then arrival; full ties share a rank', JSON.stringify(R));
+  ok(FAIR.rank([{ s: 0, r: 200, a: 5 }, { s: 1, r: 100, a: 9 }], s => s !== 1)[0].s === 0, 'rank: a seat that left is left out');
+  const l = FAIR.add([], 2, 300, 400, 1000); ok(FAIR.open(l, 1000 + FAIR.W - 1) && !FAIR.due(l, 1000 + FAIR.W - 1) && FAIR.due(l, 1000 + FAIR.W) && !FAIR.open([], 5), 'open / due');
+  ok(FAIR.own(40) === FAIR.FLOOR && FAIR.own(300.4) === 300 && FAIR.own(-1) === null && FAIR.own('x') === null, 'own: a phone time never under the floor');
+  // equal entries come out in a random order: over many runs each seat is first about as often (never the lower seat always)
+  const first = [0, 0, 0]; for (let t = 0; t < 3000; t++) first[FAIR.sortFair([{ s: 0, ms: 200 }, { s: 1, ms: 200 }, { s: 2, ms: 200 }, { s: 3, ms: 900 }], (a, b) => a.ms - b.ms)[0].s]++;
+  ok(first.every(x => x > 850), 'sortFair: a tie goes to a random seat', first.join());
+  ok(FAIR.sortFair([{ s: 1, ms: 300 }, { s: 0, ms: 200 }], (a, b) => a.ms - b.ms)[0].s === 0, 'sortFair: still in the game\'s order');
+  ok(FAIR.sortFair(null, () => 0).length === 0, 'sortFair: nothing'); }
+
 // 5. turn mode: picking goes side by side; host mode: the presenter judges
 let tu = QC.begin(QC.setup(eng(2), { md: 'turn', rnd }), rnd); const s0 = tu.sd;
 tu = QC.choose(tu, tu.turn, 0, rnd, T0); ok(tu.ph === 'ans' && tu.q.at === s0 && tu.turn === tu.sx.indexOf(s0), 'turn: the picking side answers');

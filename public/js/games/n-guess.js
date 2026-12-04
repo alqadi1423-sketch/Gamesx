@@ -51,7 +51,9 @@ function gsNext(d,s){const n=d.pl.length;for(let k=1;k<=n;k++){const t=(s+k)%n;i
 function gsFinish(d,fin){const n=d.pl.length,pt=[...d.pt];if(fin!=null)pt[fin]+=3;
   const al=aliveSeats(d);let best=al[0];
   if(d.tm){const tot={};al.forEach(s=>tot[d.tm[s]]=(tot[d.tm[s]]||0)+pt[s]);const tb=Math.max(...Object.values(tot));
-    const ts=al.filter(s=>tot[d.tm[s]]===tb);best=fin!=null&&ts.includes(fin)?fin:ts[0];return {...d,pt,ph:0,win:best,dsc:pt};}
+    // teams level on points: the finisher's team wins, else they share it (never the team of the lower seat)
+    const ts=al.filter(s=>tot[d.tm[s]]===tb);best=fin!=null&&ts.includes(fin)?fin:ts[0];const tie=new Set(ts.map(s=>d.tm[s])).size>1&&!(fin!=null&&ts.includes(fin));
+    return {...d,pt,ph:0,win:best,dsc:pt,...(tie?{wins:ts}:{})};}
   const top=Math.max(...al.map(s=>pt[s]));const ws=al.filter(s=>pt[s]===top);best=fin!=null&&ws.includes(fin)?fin:ws[0];
   const nd={...d,pt,ph:0,win:best,dsc:pt};if(ws.length>1&&!(fin!=null&&ws.includes(fin)))nd.wins=ws;return nd;}
 /* ---------- «كل واحد سره» ---------- */

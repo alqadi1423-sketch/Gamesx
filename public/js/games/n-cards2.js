@@ -689,3 +689,7 @@ GAMES.c_estim.bot=(d,s,lv)=>{if(d.ph==='len')return c2esLen(d,false);if(d.ph==='
   const L=c2Follow(d.hands[h],cardsOf(d.tk)),want=d.tw[h]<d.est[h];
   return c2esPlay(d,c2BotWin(d,h,L,lv,{T:d.tr,str:c=>(c[1]===d.tr?100:0)+c2r(c),win:tk=>c2Win(tk,d.tr),mate:(a,b)=>a===b,deck:c2Deck(),want,draw:false}));};
 GAMES.c_estim.botDelay=(d,s,lv)=>d.ph==='sum'?7000:d.ph==='play'?650+rnd(600):900+rnd(700);
+
+// no advantage for a seat (design.md «قواعد الغرفة»): seat 0 opens by these games' rules, so the players move round the seats
+// every round (core.js newD) and the first move goes round them too
+['c_tarneeb','c_spades','c_kout','c_hearts','c_estim'].forEach(id=>{GAMES[id].seatRot=true;});

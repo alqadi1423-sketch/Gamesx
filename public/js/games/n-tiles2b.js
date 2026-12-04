@@ -9,6 +9,12 @@ const K2T0={},K2BR={};
 const k2Seen=d=>{const k=d.gid+':'+d.rd;if(!(k in K2T0)){K2T0[k]=Date.now();const ks=Object.keys(K2T0);if(ks.length>60)delete K2T0[ks[0]];}return K2T0[k];};
 const k2Ms=d=>Math.max(0,Math.min(60000,Date.now()-k2Seen(d)));
 const k2BotMs=(d,s,lo,hi)=>{const k=d.gid+':'+d.rd+':'+s;if(!(k in K2BR)){K2BR[k]=lo+rnd(hi-lo);const ks=Object.keys(K2BR);if(ks.length>80)delete K2BR[ks[0]];}return K2BR[k];};
+/* no advantage for the host or a seat (design.md «قواعد الغرفة»): the taps of a round go in the order of the times the phones
+   measured (never under the human floor, FAIR.own); equal times come in a random order, never by seat. A slap round is open
+   K2SNW / K2ERW on each player's own screen (a later tap does not count, the host's own neither), and the host waits K2GR
+   more for the taps still on their way, so a slow line does not lose the end of the round */
+const K2GR=700;
+const k2Ord=(picks,d)=>FAIR.sortFair(picks.map((p,s)=>p&&typeof p==='object'&&d.out[s]!=='1'?{...p,s,ms:FAIR.own(p.ms)??K2KL}:null).filter(Boolean),(a,b)=>a.ms-b.ms);
 const k2PickOk=p=>p.pick==null||p.pick===NOPICK||(p.pick&&typeof p.pick==='object'&&typeof p.pick.ms==='number'&&isFinite(p.pick.ms));
 // who taps on this phone: online only this player; on one phone every human seat still in the round
 const k2Tappers=(d,ctx)=>S.mode==='local'?d.pl.map((_,s)=>s).filter(s=>d.out[s]!=='1'&&!isBot(d,s)):ctx.v>=0&&d.out[ctx.v]!=='1'?[ctx.v]:[];
@@ -39,8 +45,8 @@ GAMES.k_snap={name:'اللقطة',cat:'cards',lbc:'#D9582B',teams:'none',
   winText:d=>d.rd>=260?`طالت اللعبة: فاز ${(d.wins||[d.win]).map(s=>nm(d,s)).join(' و')} بأكثر ورق`:`فاز ${nm(d,d.win)} بالورق كله!`,
   onTimeout(d){return d.ph==='play'?k2snFlip(d):null;},
   // the host closes a round nobody tapped once its time is up
-  host(d){if(d.ph!=='slap')return null;if(Date.now()-d.t0<K2SNW)return null;return GAMES.k_snap.resolve(d,simulPicks(d).map(x=>x===undefined?null:x));},
-  resolve(d,picks){const m=k2snMatch(d),sl=picks.map((p,s)=>p&&typeof p==='object'&&d.out[s]!=='1'?{s,ms:p.ms}:null).filter(Boolean).sort((a,b)=>a.ms-b.ms);
+  host(d){if(d.ph!=='slap')return null;if(Date.now()-d.t0<K2SNW+K2GR)return null;return GAMES.k_snap.resolve(d,simulPicks(d).map(x=>x===undefined?null:x));},
+  resolve(d,picks){const m=k2snMatch(d),sl=k2Ord(picks,d);
     let st=[...d.sk],up=[...d.up],msg='',ws=-1;
     if(m&&sl.length){ws=sl[0].s;let got='';for(const s of m){got+=up[s];up[s]='';}st[ws]=st[ws]+got;msg=`لقطة! ${nameTag(d,ws)} أخذ ${got.length/2} ورقة`;}
     else if(sl.length){for(const x of sl){for(const o of aliveSeats(d)){if(o===x.s)continue;let src=st[x.s]?'st':'up';const pile=src==='st'?st[x.s]:up[x.s];if(!pile)break;const c=pile.slice(0,2);
@@ -62,7 +68,7 @@ GAMES.k_snap={name:'اللقطة',cat:'cards',lbc:'#D9582B',teams:'none',
     if(d.rt)h+=`<p class="note k2res">${d.rt}</p>`;return h+'</div>';},
   click(a,i,d,ctx){if(d.win!=null)return;
     if(a==='flip'){if(!ctx.my||d.ph!=='play')return;act(k2snFlip(d));return;}
-    if(a==='slap'){if(d.ph!=='slap')return;const s=k2TapSeat(d,ctx,i);if(s<0||d.out[s]==='1'||hasPicked(d,s))return;simulPick(d,s,{ms:k2Ms(d)});render();}}};
+    if(a==='slap'){if(d.ph!=='slap')return;const s=k2TapSeat(d,ctx,i);if(s<0||d.out[s]==='1'||hasPicked(d,s))return;const ms=k2Ms(d);if(ms>K2SNW){toast('خلص وقت اللقطة');return;}simulPick(d,s,{ms});render();}}};
 HELP.k_snap='الورق كله يتوزع مقلوب (ولو كنتوا 5 وفوق كوتشينتين). بالدور كل واحد يقلب ورقة من كومته على كومته المكشوفة. أول ما تصير ورقتين مكشوفات فوق بنفس الرقم عند أي اثنين، اضغط «لقطة!» بسرعة: الأسرع ياخذ الكومتين المكشوفات ويحطها تحت كومته. اللي يضغط غلط (ما فيه ورقتين متشابهات) يدفع ورقة لكل واحد. لو خلصت كومتك تنقلب كومتك المكشوفة وتكمّل منها، واللي يخلص ورقه كله يطلع. آخر واحد يبقى معه ورق يفوز (ولو طالت مرة، بعد 260 قلبة يفوز صاحب أكثر ورق).';
 
 /* =================================================================
@@ -106,8 +112,8 @@ GAMES.k_ers={name:'الحرب الكبرى',cat:'cards',lbc:'#7B2D26',teams:'non
   winText:d=>d.rd>=400?`طالت اللعبة: فاز ${(d.wins||[d.win]).map(s=>nm(d,s)).join(' و')} بأكثر ورق`:`فاز ${nm(d,d.win)} وجمع الورق كله!`,
   onTimeout(d){return d.ph==='play'?k2erPlay(d):null;},
   onSkip(nd,d){if(nd.win!=null)return nd;return nd.ph==='play'&&!k2erHas(nd,nd.turn)?{...nd,turn:k2erNextP(nd,nd.turn)}:nd;},
-  host(d){if(d.ph!=='slap')return null;if(Date.now()-d.t0<K2ERW)return null;return GAMES.k_ers.resolve(d,simulPicks(d).map(x=>x===undefined?null:x));},
-  resolve(d,picks){const rule=k2erRule(d.pot),sl=picks.map((p,s)=>p&&typeof p==='object'&&d.out[s]!=='1'?{s,ms:p.ms}:null).filter(Boolean).sort((a,b)=>a.ms-b.ms);
+  host(d){if(d.ph!=='slap')return null;if(Date.now()-d.t0<K2ERW+K2GR)return null;return GAMES.k_ers.resolve(d,simulPicks(d).map(x=>x===undefined?null:x));},
+  resolve(d,picks){const rule=k2erRule(d.pot),sl=k2Ord(picks,d);
     const res=sl.length?sl.map(x=>`${nm(d,x.s)} ${(x.ms/1000).toFixed(2)}ث`).join('، '):'';let nd={...d,ph:'play',rt:res,lw:-1};
     if(rule&&sl.length){const w=sl[0].s,n=d.pot.length/2;nd={...nd,sk:d.sk.map((x,k)=>k===w?x+d.pot:x),pot:'',ch:null,lw:w,last:`${rule}! ${nameTag(d,w)} ضرب أول وأخذ ${n} ورقة`};
       const e=k2erEnd(nd);if(e)return e;return {...nd,turn:w};}
@@ -133,7 +139,7 @@ GAMES.k_ers={name:'الحرب الكبرى',cat:'cards',lbc:'#7B2D26',teams:'non
     if(d.rt)h+=`<p class="note k2res">${d.rt}</p>`;return h+'</div>';},
   click(a,i,d,ctx){if(d.win!=null)return;
     if(a==='flip'){if(!ctx.my||d.ph!=='play'||!d.sk[d.turn])return;act(k2erPlay(d));return;}
-    if(a==='slap'){if(d.ph!=='slap')return;const s=k2TapSeat(d,ctx,i);if(s<0||d.out[s]==='1'||hasPicked(d,s))return;simulPick(d,s,{ms:k2Ms(d)});render();}}};
+    if(a==='slap'){if(d.ph!=='slap')return;const s=k2TapSeat(d,ctx,i);if(s<0||d.out[s]==='1'||hasPicked(d,s))return;const ms=k2Ms(d);if(ms>K2ERW){toast('خلص وقت الضربة');return;}simulPick(d,s,{ms});render();}}};
 HELP.k_ers='الورق كله يتوزع مقلوب. بالدور كل واحد ينزّل ورقة من كومته على الوسط. لو نزلت صورة أو إكة صارت «تحدي»: اللي بعده لازم ينزّل لين 4 أوراق للإكة، 3 للشايب، 2 للبنت، 1 للولد، ولو طلعت له صورة ينتقل التحدي للي بعده، ولو ما طلعت ياخذ صاحب التحدي الوسط كله. ومع كل ورقة تقدر «تضرب» الوسط بسرعة لو صار فيه: «دبل» ورقتين نفس الرقم ورا بعض، «سندويتش» نفس الرقم وبينهم ورقة، «عشرة» ورقتين ورا بعض مجموعهم 10 (الإكة 1)، أو «عرس» شايب وبنت جنب بعض. أسرع ضربة صح تاخذ الوسط كله وصاحبها يبدأ. الضربة الغلط تدفن ورقة من كومتك تحت الوسط. لو خلص ورقك تقدر تضرب وترجع، بس لو ضربت غلط وأنت بدون ورق تطلع. اللي يجمع الورق كله يفوز (ولو طالت، بعد 400 ورقة يفوز صاحب أكثر ورق).';
 
 /* =================================================================
@@ -165,7 +171,7 @@ GAMES.k_speed={name:'السرعة',cat:'cards',lbc:'#1F6FB2',teams:'none',
     const close=can.every(s=>pk[s]!==undefined)&&(can.length||Date.now()-d.t0>900)||Date.now()-d.t0>K2SPW;
     return close?GAMES.k_speed.resolve(d,pk.map(x=>x===undefined?null:x)):null;},
   resolve(d,picks){let hands=[...d.hands],dk=[...d.dk],mid=[...d.mid];const lp=[],late=[];
-    const ord=picks.map((p,s)=>p&&typeof p==='object'&&d.out[s]!=='1'?{s,...p}:null).filter(Boolean).sort((a,b)=>a.ms-b.ms);let win=null;
+    const ord=k2Ord(picks,d);let win=null;
     for(const x of ord){if(win!=null)break;const p=mid[x.p];if(!p||!cardsOf(hands[x.s]).includes(x.c)||!k2spAdj(x.c,p.slice(-2))){late.push(x.s);continue;}
       mid[x.p]=p+x.c;hands[x.s]=k2Rm(hands[x.s],x.c);while(hands[x.s].length<10&&dk[x.s]){hands[x.s]+=dk[x.s].slice(0,2);dk[x.s]=dk[x.s].slice(2);}
       lp.push({s:x.s,c:x.c,p:x.p,ms:x.ms});if(!hands[x.s]&&!dk[x.s])win=x.s;}
@@ -618,3 +624,7 @@ GAMES.k_pont.bot=(d,s,lv)=>{if(d.ph==='sum')return k2poNext(d);
   if(!x.tw&&t<=11&&cs.length<4&&lv>1){const amt=x.lb?Math.min(x.lb,x.b0):x.b0;if(k2poCanBuy(d,x,amt)&&(k2rv(cs[0])===1||k2rv(cs[0])>=9||t<=10))return k2poBuy(d,amt);}
   return k2poTwist(d);};
 GAMES.k_pont.botDelay=(d,s,lv)=>d.ph==='sum'?6000:800+rnd(600);
+
+// no advantage for a seat (design.md «قواعد الغرفة»): seat 0 opens by these games' rules, so the players move round the seats
+// every round (core.js newD) and the first move goes round them too
+['k_pishti','k_r500'].forEach(id=>{GAMES[id].seatRot=true;});

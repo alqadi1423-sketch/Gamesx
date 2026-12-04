@@ -110,14 +110,21 @@ const isHost=()=>S.mode==='local'||amHost();
 const canPick=()=>S.mode==='local'||isHost()||(cfg().pick==='all'&&S.me!=null);
 
 /* a game may set its own first mover with start(d,base): e.g. chess always opens with seat 0 (white).
-   With teams the seats are ordered A B A B and d.tm keeps every seat's team for the whole game */
+   With teams the seats are ordered A B A B and d.tm keeps every seat's team for the whole game.
+   No advantage for anyone (design.md «قواعد الغرفة»): the starter moves on by one every round, and the first game of a
+   choice starts with a random one (not always seat 0, who is mostly the room's host). A game whose rules give seat 0 the
+   first move (white in chess, the first lead of a deal) says seatRot: the players then move round the seats instead, by
+   the same starter, so the first move goes round them too (the order round the table stays, partners stay partners) */
 function newD(g,starter,pl){const n=pl.length;starter=starter%n;const G=GAMES[g],base=G.init(n);const tp=teamPlan(g,pl);if(tp)pl=tp.pl;
-  const d={...base,gid:rid(),st:starter,turn:starter,pl,out:'0'.repeat(n),win:null};if(tp)d.tm=tp.tm;return G.start?G.start(d,base):d;}
+  let tm=tp?tp.tm:null;if(G.seatRot&&starter&&(!tm||seatRotOk(tm))){pl=[...pl.slice(starter),...pl.slice(0,starter)];if(tm)tm=[...tm.slice(starter),...tm.slice(0,starter)];}
+  const d={...base,gid:rid(),st:starter,turn:starter,pl,out:'0'.repeat(n),win:null};if(tm)d.tm=tm;return G.start?G.start(d,base):d;}
+// teams seated A B A B… stay in turn when every seat moves round (every team the same size)
+const seatRotOk=tm=>{const c={};tm.forEach(t=>c[t]=(c[t]||0)+1);const v=Object.values(c);return v.every(x=>x===v[0]);};
 function setGame(g){if(netDown())return;
   if(S.mode==='online'&&!amHost()){if(g&&cfg().pick==='all'&&S.me!=null)queueIntent({t:'game',g});return;}
   if(g){const pl=players();if(pl.length<2){toast('تحتاجون لاعبين اثنين على الأقل');return;}
     if(GAMES[g].minP&&pl.length<GAMES[g].minP){toast(`${GAMES[g].name} تحتاج ${GAMES[g].minP} لاعبين أو أكثر`);return;}
-    S.st={...S.st,g,s:S.st.s+1,d:newD(g,0,pl),sc:matchSc()};noteRecent(g);}
+    S.st={...S.st,g,s:S.st.s+1,d:newD(g,rnd(pl.length),pl),sc:matchSc()};noteRecent(g);}
   else S.st={...S.st,g:null,s:S.st.s+1,d:null,sc:matchSc()};
   S.seen=null;S.browse=false;S.showResult=false;resetUI();afterChange();
 }
@@ -189,14 +196,18 @@ function localResume(l){l=l||loadLocal();if(!l)return;S.mode='local';S.me=null;c
   S.seen=null;S.browse=false;S.showResult=false;resetUI();afterChange();}
 
 /* ================= turn timer ================= */
-const TK={key:null,t0:0,fired:false};
+const TK={key:null,t0:0,fired:false},TGRACE=1000;
 function timerKey(){const d=S.st.d;return S.st.g&&d?`${S.st.g}:${d.gid}:${S.st.s}:${S.mode==='local'?S.seen+':'+!!S.browse:''}`:null;}
 function timeLeft(){const t=cfg().timer;if(!t||!S.st.d||S.st.d.win!=null)return null;const G=GAMES[S.st.g];if(!G||G.noTimer)return null;return Math.max(0,t-(Date.now()-TK.t0)/1000);}
 setInterval(()=>{
   const k=timerKey();if(k!==TK.key){TK.key=k;TK.t0=Date.now();TK.fired=false;}
   const left=timeLeft();const bar=document.querySelector('.tbar i');
   if(bar){if(left==null)bar.parentNode.style.display='none';else{bar.parentNode.style.display='';bar.style.width=(left/cfg().timer*100)+'%';bar.style.background=left<5?'#EC6158':'#4CB97F';}}
-  if(left===0&&!TK.fired&&isEnforcer()&&!app.querySelector('.cover')&&!(S.mode==='local'&&S.browse)){TK.fired=true;doTimeout();}
+  // online the room's time is up a moment after it is up on the screens (TGRACE): every phone counts the turn from when it
+  // showed there, and a move made at the last second on a phone with a slow line still reaches the host in time (no
+  // advantage for the host, whose own moves never travel)
+  const late=S.mode==='online'&&left===0?Date.now()-TK.t0-cfg().timer*1000:0;
+  if(left===0&&late>=(S.mode==='online'?TGRACE:0)&&!TK.fired&&isEnforcer()&&!app.querySelector('.cover')&&!(S.mode==='local'&&S.browse)){TK.fired=true;doTimeout();}
 },400);
 function doTimeout(){
   const {g,d}=S.st;const G=GAMES[g];if(!G||!d||d.win!=null)return;

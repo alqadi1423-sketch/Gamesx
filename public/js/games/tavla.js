@@ -237,3 +237,7 @@ GAMES.tavla.bot=(d,s,lv)=>{const side=d.sd;
     return nd;}
   return tvAuto(d);};
 GAMES.tavla.botDelay=(d,s,lv)=>d.ph==='move'?450+rnd(300):700+rnd(500);
+
+// no advantage for a seat (design.md «قواعد الغرفة»): seat 0 opens by these games' rules, so the players move round the seats
+// every round (core.js newD) and the first move goes round them too
+['tavla'].forEach(id=>{GAMES[id].seatRot=true;});

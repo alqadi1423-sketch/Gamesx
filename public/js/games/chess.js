@@ -309,3 +309,7 @@ GAMES.dama.bot=(d,s,lv)=>{const ms=dmMoves(d.b,d.sd);if(!ms.length)return GAMES.
   // easy misses things now and then: a random move, but it still takes what it must
   if(lv===1&&Math.random()<.3)return dmDo(d,ms[rnd(ms.length)]);return dmDo(d,dmThink(d,lv));};
 GAMES.dama.botDelay=(d,s,lv)=>450+rnd(450);
+
+// no advantage for a seat (design.md «قواعد الغرفة»): seat 0 opens by these games' rules, so the players move round the seats
+// every round (core.js newD) and the first move goes round them too
+['chess','dama'].forEach(id=>{GAMES[id].seatRot=true;});
