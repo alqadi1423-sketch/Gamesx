@@ -75,14 +75,16 @@ GAMES.word={name:'خمّن الكلمة',cat:'mind',lbc:'#3E7C59',
   // or gold when someone solved the whole word
   render(d,ctx){const end=d.win!=null,W=[...d.w],sol=d.sol!=null&&d.sol>=0;
     const hid=W.filter(ch=>!d.g.includes(ch)).length;
-    let s=`<div class="gm-root gm-word"><p class="wcat"><span>التصنيف</span><b>${d.cat}</b></p><div class="wordbox" style="--n:${W.length}">${W.map(ch=>{const o=d.g.includes(ch),sh=o||end;return `<div class="wl ${o?'on':sh?(sol?'sol':'miss'):''}" data-k="${sh?'o':''}">${sh?ch:''}</div>`;}).join('')}</div>
-    <div class="kb">${[...ALPHA].map((ch,i)=>{const u=d.g.includes(ch),pk=!end&&erMv(d,ctx.v)==='L:'+ch?ctx.v:-1;return `<button class="key ${u?(d.w.includes(ch)?'hit':'miss'):pk>=0?'pend':''}" data-ga="k" data-i="${i}" ${pk>=0?`style="--c:${col(d,pk)}"`:''} ${ctx.my&&!u?'':'disabled'}>${ch}</button>`;}).join('')}</div>`;
-    // solving: type the whole word. Right gives a point for every letter hidden at the round's start plus 3 and ends the game, wrong costs 2
-    if(ctx.my&&!end&&hid>1)s+=`<div class="wsolve"><input class="field" data-draft="wsol" data-enter="sol" maxlength="16" value="${escH((S.draft||{}).wsol||'')}" placeholder="تعرف الكلمة؟ اكتبها" autocomplete="off" enterkeyhint="done"><button class="btn red" data-ga="sol">حلّها (+${hid+3})</button></div>`;
+    let s=`<div class="gm-root gm-word"><p class="wcat"><span>التصنيف</span><b>${d.cat}</b></p><div class="wordbox" style="--n:${W.length}">${W.map(ch=>{const o=d.g.includes(ch),sh=o||end;return `<div class="wl ${o?'on':sh?(sol?'sol':'miss'):''}" data-k="${sh?'o':''}">${sh?ch:''}</div>`;}).join('')}</div>`;
+    const solve=ctx.my&&!end&&hid>1,typing=solve&&S.gkOn==='wsol';
+    // the letters, or (the solve box tapped) the game's keyboard that types the whole word
+    if(!typing)s+=`<div class="kb">${[...ALPHA].map((ch,i)=>{const u=d.g.includes(ch),pk=!end&&erMv(d,ctx.v)==='L:'+ch?ctx.v:-1;return `<button class="key ${u?(d.w.includes(ch)?'hit':'miss'):pk>=0?'pend':''}" data-ga="k" data-i="${i}" ${pk>=0?`style="--c:${col(d,pk)}"`:''} ${ctx.my&&!u?'':'disabled'}>${ch}</button>`;}).join('')}</div>`;
+    // solving: type the whole word (the game's keyboard opens when the box is tapped). Right gives a point for every letter hidden at the round's start plus 3 and ends the game, wrong costs 2
+    if(solve)s+=`<div class="wsolve">${gkBox('wsol',{ph:'تعرف الكلمة؟ اكتبها',max:16,on:typing,cls:'field'})}<button class="btn red" data-ga="sol">حلّها (+${hid+3})</button></div>`+(typing?gkb({ok:'sol',hide:true}):'');
     return s+'</div>';},
   click(a,i,d,ctx){
     if(!ctx.my||d.win!=null)return;const t=d.turn;
-    if(a==='sol'){const raw=String((S.draft||{}).wsol||'').trim().slice(0,16),x=wdNorm(raw);if(!x)return;if(S.draft)delete S.draft.wsol;
+    if(a==='sol'){const raw=String((S.draft||{}).wsol||'').trim().slice(0,16),x=wdNorm(raw);if(!x){S.gkOn='wsol';render();return;}if(S.draft)delete S.draft.wsol;S.gkOn=null;
       act(erMove(GAMES.word,d,t,'W:'+raw,{last:`${nm(d,t)} حاول يحل الكلمة، والنتيجة آخر الجولة`}));return;}
     const ch=ALPHA[i];if(!ch||d.g.includes(ch))return;
     act(erMove(GAMES.word,d,t,'L:'+ch,{last:`${nm(d,t)} اختار «${ch}»، والنتيجة آخر الجولة`}));

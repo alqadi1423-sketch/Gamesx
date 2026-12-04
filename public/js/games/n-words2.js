@@ -67,8 +67,9 @@ function w2Lex(){if(W2L)return W2L;const keys=new Set(),words=new Map();
 function w2Known(w){const L=w2Lex();if(L.keys.has(w2K(w)))return true;
   try{const n=normW(w);if(/^ال/.test(w2N(w)))return false;return ['حيوان','نبات','جماد'].some(c=>DICT[c]&&DICT[c].has(n));}catch(e){return false;}}
 
-/* ---------- the on-screen Arabic keyboard (wasla's layout) ---------- */
-const W2KR=['ضصثقفغعهخحج','شسيبلاتنمكط','ءئؤرذدزظوةى'];
+/* ---------- the on-screen Arabic keyboard of the word games: the app's own letter rows (kbd.js GK_AR), in the word games'
+   look and with their extras (letters greyed or marked per game). Any other game's text field uses kbd.js gkBox / gkb ---------- */
+const W2KR=GK_AR;
 const W2KA=W2KR.join('');
 // o: {ga:'kk' key action, ok:action of the enter key, okTxt, del:true, noBtn (no enter button under the keys), cls:c=>'', dis:c=>false, rows}
 function w2Kb(o){const rows=o.rows||W2KR;

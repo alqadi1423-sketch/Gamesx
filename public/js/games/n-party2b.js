@@ -39,8 +39,10 @@ GAMES.p_2t1l={name:'حقيقتين وكذبة',cat:'party',lbc:'#C2185B',
   render(d,ctx){const v=ctx.v;let h='<div class="p2-root p2-tt">';
     if(d.ph==='write'){if(!ctx.my||v==null||v<0)return h+'<p class="p2-lead small">ننتظر الكل يكتب…</p>'+p2Wait(d)+'</div>';
       const tl=S.draft['p2tl'+v];h+=`<p class="p2-lead">${nm(d,v)}: اكتب ثلاث أشياء عنك، وحدة منها كذبة، وحدد الكذبة</p>`;
-      h+=[0,1,2].map(k=>`<div class="p2-ttin ${String(tl)===String(k)?'lie':''}"><input class="field" data-draft="p2t${v}_${k}" maxlength="45" value="${escH(S.draft['p2t'+v+'_'+k]||'')}" placeholder="${['مثلًا: زرت أبها بالصيف','مثلًا: أخاف من القطط','مثلًا: أعرف أطبخ مندي'][k]}" autocomplete="off"><button class="p2-lie" data-ga="tl" data-i="${k}">${String(tl)===String(k)?'🤥 الكذبة':'كذبة؟'}</button></div>`).join('');
-      return h+`<button class="big red" data-ga="send">سلّم ✓</button></div>`;}
+      // three boxes, one keyboard: it types into the box tapped last
+      const ks=[0,1,2].map(k=>`p2t${v}_${k}`),on=gkCur(ks);
+      h+=[0,1,2].map(k=>`<div class="p2-ttin ${String(tl)===String(k)?'lie':''}">${gkBox(ks[k],{ph:['مثلًا: زرت أبها بالصيف','مثلًا: أخاف من القطط','مثلًا: أعرف أطبخ مندي'][k],max:45,on:on===ks[k],cls:'field',multi:true})}<button class="p2-lie" data-ga="tl" data-i="${k}">${String(tl)===String(k)?'🤥 الكذبة':'كذبة؟'}</button></div>`).join('');
+      return h+`<button class="big red" data-ga="send">سلّم ✓</button>${gkb({space:true,sym:true})}</div>`;}
     const q=d.q;const L=d.sm[q]||['','',''];
     h+=`<div class="p2-subj" style="--c:${col(d,q)}"><i>${shapeW(d.pl[q])}</i><b>${nm(d,q)}</b><small>${d.ph==='show'?'الكذبة انكشفت':'يقول عن نفسه:'}</small></div>`;
     if(d.ph==='vote'){const canV=ctx.my&&v!==q;
@@ -144,7 +146,7 @@ GAMES.p_story={name:'قصة متسلسلة',cat:'party',lbc:'#6E2C00',teams:'non
     const cnt={};(d.vt||[]).forEach(x=>{if(x>=0)cnt[x]=(cnt[x]||0)+1;});const mx=Math.max(0,...Object.values(cnt));
     h+=`<div class="p2-paper"><p class="op">${P2STOP[d.op]}</p>${d.ln.map(([s,t,tw,b],k)=>t?`<p data-k="sl${k}" class="${k>=d.rs&&cur?'new':''} ${d.ph==='show'&&k>=d.rs&&cnt[k]===mx&&mx>0?'best':''}" style="--c:${col(d,s)}">${escH(t)} <small>— ${nm(d,s)}${k>=d.rs?` • 🔑 ${P2STW[tw]||''}${b?' ✓':''}`:''}${cnt[k]?` • ${cnt[k]} 👍`:''}</small></p>`:'').join('')}${d.ph==='write'?'<p class="dots">…</p>':''}</div>`;
     if(d.ph==='write'){const me=(ctx.local||v===d.turn)&&!isBot(d,d.turn);
-      if(me&&d.tw>=0)h+=`<div class="p2-twist">🔑 كلمتك السرية: <b>${P2STW[d.tw]}</b><small>دخّلها بجملتك وتاخذ نقطة</small></div><div class="p2-guess col"><input class="field" data-draft="p2sl${d.turn}" data-enter="sl" maxlength="70" value="${escH(S.draft['p2sl'+d.turn]||'')}" placeholder="كمّل القصة بجملة وحدة…" autocomplete="off"><button class="btn red" data-ga="sl">أضف ✍️</button></div>`;
+      if(me&&d.tw>=0)h+=`<div class="p2-twist">🔑 كلمتك السرية: <b>${P2STW[d.tw]}</b><small>دخّلها بجملتك وتاخذ نقطة</small></div><div class="p2-guess col">${gkBox('p2sl'+d.turn,{ph:'كمّل القصة بجملة وحدة…',max:70,cls:'field',multi:true})}<button class="btn red" data-ga="sl">أضف ✍️</button></div>`+gkb({ok:'sl',space:true,sym:true});
       else h+=`<p class="note">${nm(d,d.turn)} يكتب…</p>`;}
     if(d.ph==='vote'){if(!ctx.my||v==null||v<0)return h+'<p class="note">ننتظر الأصوات…</p>'+p2Wait(d)+'</div>';
       h+=`<p class="p2-lead small">${nm(d,v)}، أي جملة أحلى؟</p><div class="p2-stm">${p2StRound(d).filter(([l])=>l[1]&&l[0]!==v).map(([l,k])=>`<button class="p2-st" data-ga="v" data-i="${k}" style="--c:${col(d,l[0])}"><small class="nm">${nm(d,l[0])}</small><span>${escH(l[1])}</span></button>`).join('')}</div>`;}
@@ -347,12 +349,14 @@ GAMES.p_qa={name:'سؤال وجواب',cat:'party',lbc:'#117864',teams:'none',mi
   render(d,ctx){const v=ctx.v;let h='<div class="p2-root p2-qa">';const iA=(ctx.local||v===d.a)&&!isBot(d,d.a);
     h+=`<div class="p2-asker" style="--c:${col(d,d.a)}"><i>${shapeW(d.pl[d.a])}</i><b>${nm(d,d.a)}</b><small>يسأل</small></div>`;
     if(d.ph==='ask'){if(!iA)return h+'<p class="note">يختار سؤال…</p></div>';
-      h+=`<div class="p2-stm">${d.qo.map(i=>`<button class="p2-st" data-ga="qq" data-i="${i}"><span>${P2QAQ[i].q}</span></button>`).join('')}</div>`;
-      return h+`<p class="p2-lead small">أو اكتب سؤالك:</p><div class="p2-guess"><input class="field" data-draft="p2qc" data-enter="qc" maxlength="50" value="${escH(S.draft.p2qc||'')}" placeholder="سؤال للكل…" autocomplete="off"><button class="btn red" data-ga="qc">اسأل</button></div></div>`;}
+      // typing a question of his own is a choice: the game's keyboard opens when the box is tapped (and the offered questions step aside)
+      const typ=S.gkOn==='p2qc';
+      if(!typ)h+=`<div class="p2-stm">${d.qo.map(i=>`<button class="p2-st" data-ga="qq" data-i="${i}"><span>${P2QAQ[i].q}</span></button>`).join('')}</div>`;
+      return h+`<p class="p2-lead small">${typ?'اكتب سؤالك:':'أو اكتب سؤالك:'}</p><div class="p2-guess">${gkBox('p2qc',{ph:'سؤال للكل…',max:50,on:typ,cls:'field',multi:true})}<button class="btn red" data-ga="qc">اسأل</button></div>${typ?gkb({ok:'qc',space:true,sym:true,hide:true}):''}</div>`;}
     h+=`<div class="p2-qcard" data-k="qa${d.k}"><b>${escH(p2QaQ(d))}</b></div>`;
     if(d.ph==='write'){if(!ctx.my||v==null||v<0)return h+'<p class="note">ننتظر الأجوبة…</p>'+p2Wait(d)+'</div>';
       if(v===d.a)return h+`<p class="p2-lead small">الكل يجاوب الحين، وأنت بعدها تعرف مين كتب وش 🕵️</p><button class="btn soft wide" data-ga="ready">جاهز</button></div>`;
-      return h+`<p class="p2-lead small">${nm(d,v)}، جوابك (محد بيعرف إنه لك):</p><div class="p2-guess"><input class="field" data-draft="p2qa${v}" data-enter="qa" maxlength="30" value="${escH(S.draft['p2qa'+v]||'')}" placeholder="جوابك…" autocomplete="off"><button class="btn red" data-ga="qa">أرسل</button></div></div>`;}
+      return h+`<p class="p2-lead small">${nm(d,v)}، جوابك (محد بيعرف إنه لك):</p><div class="p2-guess">${gkBox('p2qa'+v,{ph:'جوابك…',max:30,cls:'field'})}<button class="btn red" data-ga="qa">أرسل</button></div>${gkb({ok:'qa',space:true,sym:true})}</div>`;}
     const ws=p2QaWriters(d);const sel=S.p2qs!=null&&S.p2qs<d.an.length?S.p2qs:-1;const shown=d.ph==='show'||d.win!=null;
     h+=`<div class="p2-ansl">${d.an.map((t,k)=>{const m=d.mt[k],o=d.ow[k];const ok=shown&&m===o;
       return `<div class="p2-an ${sel===k&&iA&&!shown?'sel':''} ${shown?(ok?'ok':'no'):''}" data-k="an${d.k}_${k}"><${iA&&!shown?'button':'span'} class="p2-ant" ${iA&&!shown?`data-ga="qsel" data-i="${k}"`:''}>${escH(t)}</${iA&&!shown?'button':'span'}>
@@ -365,7 +369,7 @@ GAMES.p_qa={name:'سؤال وجواب',cat:'party',lbc:'#117864',teams:'none',mi
   click(a,i,d,ctx){const v=ctx.v;const iA=(ctx.local||v===d.a)&&!isBot(d,d.a);
     if(a==='qsel'){S.p2qs=i;render();return;}
     if(d.ph==='ask'&&iA){if(a==='qq'&&d.qo.includes(i)){act({...d,ph:'write',q:i,qc:'',rd:d.rd+1});return;}
-      if(a==='qc'){const t=p2T(S.draft.p2qc,50);if(t.length<4){toast('اكتب سؤالك أول');return;}S.draft.p2qc='';act({...d,ph:'write',q:-1,qc:t,rd:d.rd+1});return;}}
+      if(a==='qc'){const t=p2T(S.draft.p2qc,50);if(t.length<4){if(S.gkOn!=='p2qc'){S.gkOn='p2qc';render();}else toast('اكتب سؤالك أول');return;}S.draft.p2qc='';S.gkOn=null;act({...d,ph:'write',q:-1,qc:t,rd:d.rd+1});return;}}
     if(d.ph==='write'&&ctx.my){if(a==='ready'&&v===d.a){simulPick(d,v,1);return;}
       if(a==='qa'&&v!==d.a){const t=p2T(S.draft['p2qa'+v],30);if(!t){toast('اكتب جوابك');return;}delete S.draft['p2qa'+v];simulPick(d,v,t);return;}}
     if(d.ph==='match'&&iA){if(a==='mt'){const k=Math.floor(i/8),s=i%8;if(k>=d.an.length||!p2QaWriters(d).includes(s))return;const mt=d.mt.map((x,j)=>j===k?s:x===s?-1:x);S.p2qs=mt.indexOf(-1)>=0?mt.indexOf(-1):null;act({...d,mt});return;}

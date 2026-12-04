@@ -101,3 +101,9 @@ html.lite .wth-t{transition:none}
 #app.gframe .wth>.wth-grid{flex:0 1 auto;min-height:0;aspect-ratio:1;grid-template-rows:repeat(5,minmax(0,1fr))}
 #app.gframe .wth>.wth-grid>.wth-t{aspect-ratio:auto;min-height:0}
 #app.gframe .wth>.wth-dock{margin-top:auto}
+/* the clue on the game's keyboard (kbd.js): the numbers in one row, the colour key steps aside, so the board keeps its room */
+#app.gframe .wth:has(.gkb)>.wth-leg{display:none}
+#app.gframe .wth:has(.gkb) .wth-form{padding:8px 10px;gap:5px}
+#app.gframe .wth:has(.gkb) .wth-in{min-height:44px}
+#app.gframe .wth:has(.gkb) .wth-nums{grid-template-columns:repeat(11,minmax(0,1fr));gap:3px}
+#app.gframe .wth:has(.gkb) .wth-n{min-height:36px;font-size:16px}

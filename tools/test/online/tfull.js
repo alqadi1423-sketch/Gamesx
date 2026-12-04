@@ -17,17 +17,21 @@ const step = (p, opts) => p.evaluate((opts) => {
     if (opts.bot && amHost() && !free) { const d = S.st.d, G = GAMES[S.st.g], s = d.pl.indexOf(S.me);
       if (isSimul(G, d)) { if (!hasPicked(d, s)) { botClick(G, d, s, 2, true); return 'hbotpick'; } }
       else if (d.turn === s) { let nd = G.bot ? G.bot(d, s, 2) : undefined; if (nd === undefined) nd = botClick(G, d, s, 2, false); if (nd && nd !== d) { act(nd); return 'hbot'; } } }
-    if (S.st.g === 'cats' && S.st.d.ph === 'write') for (const el of app.querySelectorAll('.cform input[data-draft]')) if (!catOkL(el.value, S.st.d.L, +el.dataset.draft.split('_')[2]) && Math.random() < .6) { const k = +el.dataset.draft.split('_')[2]; const ws = catWords(k, S.st.d.L); el.value = ws.length ? ws[Math.floor(Math.random() * ws.length)] : 'x'; el.dispatchEvent(new Event('input', { bubbles: true })); }
+    // (the text boxes are the game's own keyboard's, kbd.js: what the keys would type goes into the draft, as a key tap does)
+    const gkSet = (k, v) => { S.draft[k] = v; const G2 = GAMES[S.st.g]; if (G2 && G2.onDraft) G2.onDraft(k, v); };
+    if (S.st.g === 'cats' && S.st.d.ph === 'write') for (const el of app.querySelectorAll('.cform [data-gk]')) { const dk = el.dataset.gk, k = +dk.split('_')[2]; if (!catOkL(String(S.draft[dk] ?? el.dataset.v ?? ''), S.st.d.L, k) && Math.random() < .6) { const ws = catWords(k, S.st.d.L); gkSet(dk, ws.length ? ws[Math.floor(Math.random() * ws.length)] : 'x'); } }
     // «طرف الخيط»: the clue-giver often gives a clue the check accepts (from what its own view shows), a picked tile is often confirmed
     // «تحدي الخلية»: buzz often, and a typed answer is sometimes one of the bank's answers for the letter
     if (S.st.g === 'q_cell') { const bz = app.querySelector('[data-ga="bz"]'); if (bz && Math.random() < .7) { bz.click(); return 'qc-buzz'; }
-      const qi = app.querySelector('.qc-in'); if (qi && S.st.d.q) { const ks = QC.byLetter(S.st.d.q.L); qi.value = QC.bank()[ks[Math.floor(Math.random() * ks.length)]].a; qi.dispatchEvent(new Event('input', { bubbles: true })); const sb = app.querySelector('[data-ga="ty"]'); if (sb) { sb.click(); return 'qc-type'; } } }
+      const qi = app.querySelector('.qc-in'); if (qi && S.st.d.q) { const ks = QC.byLetter(S.st.d.q.L); gkSet('qct', QC.bank()[ks[Math.floor(Math.random() * ks.length)]].a); const sb = app.querySelector('[data-ga="ty"]'); if (sb) { sb.click(); return 'qc-type'; } } }
     if (S.st.g === 'w_thread') { const wi = app.querySelector('.wth-in');
-      if (wi && Math.random() < .6) { wi.value = WT.clueBot(S.st.d, Math.random).w; wi.dispatchEvent(new Event('input', { bubbles: true })); const sb = app.querySelector('.wth-send'); if (sb && !sb.disabled) { sb.click(); return 'wth-clue'; } }
+      if (wi && Math.random() < .6) { gkSet('wthc', WT.clueBot(S.st.d, Math.random).w); render(); const sb = app.querySelector('.wth-send'); if (sb && !sb.disabled) { sb.click(); return 'wth-clue'; } }
       const pk = app.querySelector('.wth-pk.wth-can'); if (pk && Math.random() < .7) { pk.click(); return 'wth-confirm'; } }
     const inputs = [...app.querySelectorAll('.board input[data-draft], .board textarea[data-draft]')];
     for (const el of inputs) { if (el.type === 'range') { const mn = +el.min || 0, mx = +el.max || 10; el.value = mn + Math.floor(Math.random() * (mx - mn + 1)); el.dispatchEvent(new Event('input', { bubbles: true })); continue; }
       if (!el.value) { const W = ['كتاب', 'باب', 'قلم', 'شمس', 'بحر', 'جمل']; el.value = W[Math.floor(Math.random() * W.length)]; el.dispatchEvent(new Event('input', { bubbles: true })); } }
+    for (const el of app.querySelectorAll('.board .gk-box')) { const k = el.dataset.gk; if (String(S.draft[k] ?? el.dataset.v ?? '').trim()) continue; const W = ['كتاب', 'باب', 'قلم', 'شمس', 'بحر', 'جمل'];
+      gkSet(k, el.getAttribute('dir') === 'ltr' ? String(Math.floor(Math.random() * 200)) : W[Math.floor(Math.random() * W.length)].slice(0, +el.dataset.max || 30)); }
     let els = [...app.querySelectorAll('.board [data-ga], .gnow [data-ga], .gnote [data-ga], .gwin [data-ga]')].filter(e => !e.disabled && !e.hasAttribute('disabled'));
     const avoid = ['shuffle', 'gone', 'undo', 'clr'];
     const pe = els.filter(e => !avoid.includes(e.dataset.ga)); if (pe.length) els = pe;
@@ -35,7 +39,7 @@ const step = (p, opts) => p.evaluate((opts) => {
     // tele pad: draw a stroke first
     if (S.st.g === 'tele') { const pad = document.getElementById('pad'); if (pad) { const b = pBuf(S.st.d); if (!b.st.length) { b.st.push({ c: 1, w: 1, p: [[3, 3], [20, 30], [40, 10]] }); pPub(S.st.d); } }
       // a guesser sometimes types the right word (only the host knows it: try a likely one)
-      const inp = app.querySelector('.pguess input'); if (inp && Math.random() < .5) { inp.value = ['قطة', 'سيارة', 'بيت', 'شمس'][Math.floor(Math.random() * 4)]; inp.dispatchEvent(new Event('input', { bubbles: true })); const sb = app.querySelector('[data-ga="send"]'); if (sb) { sb.click(); return 'send'; } } }
+      const inp = app.querySelector('.pguess .gk-box'); if (inp && Math.random() < .5) { gkSet('pg', ['قطة', 'سيارة', 'بيت', 'شمس'][Math.floor(Math.random() * 4)]); const sb = app.querySelector('[data-ga="send"]'); if (sb) { sb.click(); return 'send'; } } }
     if (S.st.g === 'wasla' && Math.random() < .8) { S.draft.wl = WASLA[Math.floor(Math.random() * WASLA.length)]; const en = app.querySelector('[data-ga="ent"]'); if (en) { en.click(); return 'ent'; } }
     // prefer a button that makes a move (dry run on what this phone sees)
     const G = GAMES[S.st.g], d = S.st.d; let acting = [];

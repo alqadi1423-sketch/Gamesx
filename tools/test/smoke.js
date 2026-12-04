@@ -124,14 +124,17 @@ function pageStep(o) {
       const min = +el.min || 0, max = +el.max || 100; el.value = String(Math.round(min + o.r2 * (max - min)));
       el.dispatchEvent(new Event('input', { bubbles: true }));
       out.did += '=' + el.value;
-    } else if (tag === 'input' || tag === 'textarea') {
-      const numeric = el.inputMode === 'numeric' || el.classList.contains('code');
+    } else if (tag === 'input' || tag === 'textarea' || el.classList.contains('gk-box')) {
+      // a text box of the game's own keyboard (kbd.js) is filled like a field: what its keys would type
+      const gk = el.classList.contains('gk-box'), key = gk ? el.dataset.gk : el.dataset.draft;
+      const numeric = el.inputMode === 'numeric' || el.classList.contains('code') || (gk && el.getAttribute('dir') === 'ltr');
       const words = ['قطوة', 'بيت', 'سيارة', 'جمل', 'تفاحة', 'باب', 'كتاب', 'مدرسة', 'بحر', 'نخلة'];
       let v;
       if (numeric) v = String(Math.floor(o.r2 * 200));
-      else if (el.dataset.draft === 'ty' && GAMES.typing && o.r3 < 0.5) { try { v = GAMES.typing.s(d); } catch (e) { v = 'x'; } }
+      else if (key === 'ty' && GAMES.typing && o.r3 < 0.5) { try { v = GAMES.typing.s(d); } catch (e) { v = 'x'; } }
       else v = words[Math.floor(o.r2 * words.length)] + (o.r3 < 0.3 ? '' : ' ' + words[Math.floor(o.r3 * words.length)]);
-      el.focus(); el.value = v; el.dispatchEvent(new Event('input', { bubbles: true }));
+      if (gk) { v = v.slice(0, +el.dataset.max || 30); S.draft[key] = v; const G2 = GAMES[S.st.g]; if (G2 && G2.onDraft) G2.onDraft(key, v); render(); }
+      else { el.focus(); el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); }
       out.did += '=' + v;
     } else if (tag === 'svg') {
       const r = el.getBoundingClientRect(); const pts = [[o.r2, o.r3], [o.r3, o.r2], [(o.r2 + o.r3) / 2, 0.5]];

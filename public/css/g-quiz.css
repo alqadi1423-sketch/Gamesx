@@ -179,8 +179,8 @@ button.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 va
 /* remember the number */
 .nmnum{display:flex;justify-content:center;gap:6px;direction:ltr;flex-wrap:nowrap;width:100%;max-width:440px}
 .nmnum i{display:grid;place-items:center;flex:0 1 54px;min-width:0;height:72px;border-radius:var(--r-m);background:var(--surface);color:var(--ink);font-style:normal;font-size:40px;font-weight:900;box-shadow:0 4px 0 var(--line),var(--e1);animation:qz-pop var(--t2) var(--spring) both;animation-delay:calc(var(--k) * 40ms)}
-.spd input.code{max-width:320px;margin:0 auto}
-.spd input.code::placeholder{color:var(--line);letter-spacing:8px}
+.spd .nmin{width:100%;max-width:320px;min-height:56px;margin:10px auto 0;padding:8px;font-size:30px;letter-spacing:6px;border:2px solid var(--edge);border-radius:var(--r-l);background:var(--surface-2)}
+.spd .nmin.ph .gk-t{color:var(--line);letter-spacing:8px}
 /* count the shapes */
 .cgrid{max-width:400px;padding:14px;gap:8px;border-radius:var(--r-xl);background:var(--surface);box-shadow:var(--e2);font-size:30px}
 .cgrid span{display:grid;place-items:center;aspect-ratio:1;border-radius:12px;background:var(--surface-2);line-height:1;animation:qz-pop var(--t2) var(--spring) both;animation-delay:calc(var(--k,0) * 25ms)}
@@ -216,7 +216,7 @@ button.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 va
 .ty-rest{color:var(--ink)}
 .ty-pr{height:6px;margin-top:8px;border-radius:3px;background:var(--surface-2);overflow:hidden;direction:rtl}
 .ty-pr i{display:block;height:100%;background:var(--ok);border-radius:3px}
-.board .tybox+input.field{font-size:20px}
+.board .tybox+.tyin{font-size:20px}
 
 /* ===== ten thousand (farkle): the score area, the felt with the dice and the tray of dice set aside ===== */
 .fk{width:100%;max-width:440px;margin:0 auto;display:flex;flex-direction:column;align-items:stretch;gap:10px}
@@ -388,9 +388,9 @@ button.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 va
 #app.gframe .spx-nm .nmnum i{flex:0 1 clamp(54px,19cqw,84px);height:auto;aspect-ratio:3/4;font-size:clamp(40px,12cqw,58px)}
 #app.gframe .spx-nm .nmnum:has(>i:nth-child(7)) i{font-size:clamp(30px,9cqw,46px)}
 #app.gframe .spx-nm .nmnum+.spbar{margin-top:8px}
-#app.gframe>.board>.spx-nm>.spd:has(>input){flex:1 1 auto;margin:0;padding:0 0 8px}
-#app.gframe>.board>.spx-nm>.spd:has(>input)>.spdt{margin-top:auto}
-#app.gframe>.board>.spx-nm>.spd>input.code{margin:auto 0 0;max-width:none;min-height:64px}
+#app.gframe>.board>.spx-nm>.spd:has(>.nmin){flex:1 1 auto;margin:0;padding:0 0 8px}
+#app.gframe>.board>.spx-nm>.spd:has(>.nmin)>.spdt{margin-top:auto}
+#app.gframe>.board>.spx-nm>.spd>.nmin{margin:auto 0 0;max-width:none;min-height:56px}
 /* cnt: the pictures fill the middle (fewer columns, so each picture is bigger); then the question and the answers at the bottom */
 #app.gframe>.board>.spx-ct>.spd:has(>.cgrid){flex:1 1 auto;margin:0;padding:0 0 8px;justify-content:center;--c:4;--r:4}
 #app.gframe>.board>.spx-ct>.spd:has(>.cgrid>span:nth-child(17)){--r:5}
@@ -418,7 +418,7 @@ button.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 va
 #app.gframe>.board>.spx-su>.btn.wide{margin:10px 0 8px}
 /* typing: the sentence in the middle, the field and «أرسل» at the bottom (by the keyboard) */
 #app.gframe>.board>.spx-ty>.tybox{margin:auto 0}
-#app.gframe>.board>.spx-ty>input.field{min-height:56px}
+#app.gframe>.board>.spx-ty>.tyin{min-height:56px}
 #app.gframe>.board>.spx-ty>.btn.wide{margin:10px 0 8px}
 /* ---------- zones (fixed screen): farkle. The felt with the six dice takes the room, three over three, the dice grow
    with it; the buttons stay at the bottom ---------- */
