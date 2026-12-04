@@ -80,6 +80,7 @@
 .qc-send{min-height:48px;padding:0 16px;border-radius:14px;border:0;background:var(--ok);color:#fff;font-family:inherit;font-size:17px;font-weight:800}
 .qc-bz{display:flex;align-items:center;justify-content:center;width:100%;min-height:72px;border-radius:24px;border:0;background:var(--c);color:#fff;font-family:inherit;font-size:26px;font-weight:800;box-shadow:0 5px 0 rgba(0,0,0,.22);cursor:pointer}
 .qc-bz:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.22)}
+.qc-bz.qc-bzd{opacity:.62;transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.22);cursor:default}
 .qc-note{margin:0;text-align:center;color:var(--mut);font-weight:700;font-size:13px}
 .qc-who{margin:0;font-weight:800;font-size:16px;color:var(--c)}
 .qc-miss{margin:0;padding:4px 10px;border-radius:12px;background:var(--surface-2);font-weight:700;font-size:13.5px}
