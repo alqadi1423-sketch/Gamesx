@@ -71,7 +71,9 @@ function qcQ(d,extra){const q=d.q,left=q.dl?q.dl-Date.now():0;
 // the four choices, or the box to type the answer
 function qcAns(d,can){const q=d.q;
   if(d.am==='type'){if(!can)return '';const v=(S.draft&&S.draft.qct)||'';
-    return `<div class="qc-type"><input class="qc-in" data-draft="qct" data-enter="ty" value="${escH(v)}" maxlength="30" autocomplete="off" autocapitalize="off" spellcheck="false" dir="rtl" enterkeyhint="send" placeholder="اكتب الجواب" aria-label="الجواب"><button class="qc-send" data-ga="ty">جاوب</button></div>`;}
+    // the game's own keyboard (the word games' Arabic keys, plus a space): the phone's keyboard never opens, so the board and
+    // the question keep their room (the owner: «سوي لوحة مفاتيح خاصه باللعبه ما تفتح لوحة مفاتيح أجهزه اللاعبين»)
+    return `<div class="qc-type"><div class="qc-in" role="textbox" aria-label="الجواب" dir="rtl">${v?escH(v):'<span class="qc-ph">اكتب الجواب</span>'}<i class="qc-car"></i></div><button class="qc-send" data-ga="ty">جاوب</button></div>${w2Kb({ok:'ty',noBtn:true,noEnter:true})}<div class="qc-krow"><button class="qc-spc" data-ga="kspc">مسافة</button></div>`;}
   return `<div class="qc-opts">${q.o.map((o,j)=>{const x=q.x.includes(j);return `<button class="qc-op${x?' qc-x':''}" data-ga="a" data-i="${j}" ${can&&!x?'':'disabled'}>${escH(o)}</button>`;}).join('')}</div>`;}
 // what happened to the last question
 function qcLast(d){const g=d.lg;if(!g)return '';const who=g.by>=0?nm(d,g.by):'';
@@ -113,7 +115,7 @@ GAMES.q_cell={name:'تحدي الخلية',cat:'quiz',lbc:'#B7791F',minP:2,maxP:
   mask:d=>QC.mask(d),
   // the question is a first-press-wins window: each phone times its own player from when it shows (fair.js)
   fair:d=>QC.fairKey(d),
-  net:{host:['c','bz','a','ty','so','go','pr','nq','nx'],local:[],ui:[]},
+  net:{host:['c','bz','a','ty','so','go','pr','nq','nx'],local:['kk','kdel','kspc'],ui:[]},
   status(d,ctx){const me=QCU.me(d,ctx);
     if(d.ph==='set')return 'اختاروا الإعدادات واضغطوا «ابدأ»';
     if(d.ph==='rend')return `الجولة ${d.rn} خلصت`;
@@ -135,6 +137,8 @@ GAMES.q_cell={name:'تحدي الخلية',cat:'quiz',lbc:'#B7791F',minP:2,maxP:
     // phone sent); the host answers the fastest once the window closes (FAIR.wake)
     else if(a==='bz'){if(S.mode==='local')return;const k=QC.fairKey(d);nd=QC.buzz(d,seat,now,FAIR.rep(k),FAIR.obs(k,d.q&&d.q.t0,now));}
     else if(a==='a')nd=QC.answer(d,seat,i,rnd,now);
+    else if(a==='kk'||a==='kdel'){w2Type(a,i,'qct',30);return;}
+    else if(a==='kspc'){const w=String((S.draft&&S.draft.qct)||'');if(w&&!/ $/.test(w)&&[...w].length<30){S.draft={...S.draft,qct:w+' '};render();}return;}
     else if(a==='ty'){const v=((S.draft&&S.draft.qct)||'').trim();if(!v){toast('اكتب الجواب');return;}nd=QC.answer(d,seat,v,rnd,now);if(nd!==d)S.draft={...S.draft,qct:''};}
     else if(a==='pr')nd=QC.judge(d,i===2?-1:i,rnd,now);
     else if(a==='nq')nd=QC.another(d,rnd,now);
