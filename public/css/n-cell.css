@@ -76,7 +76,14 @@
 .qc-op:disabled{cursor:default}
 .qc-op.qc-x{opacity:.4;text-decoration:line-through}
 .qc-type{display:flex;gap:6px}
-.qc-in{flex:1;min-width:0;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--surface-2);color:var(--ink);font-family:inherit;font-size:18px;font-weight:700;padding:0 12px}
+.qc-in{flex:1;min-width:0;min-height:48px;display:flex;align-items:center;gap:1px;border-radius:14px;border:2px solid var(--sel);background:var(--surface-2);color:var(--ink);font-size:20px;font-weight:800;padding:0 12px;overflow:hidden;white-space:nowrap}
+.qc-ph{color:var(--mut);font-weight:700;font-size:17px}
+.qc-car{display:inline-block;width:2px;height:24px;background:var(--sel);animation:qc-blink 1s steps(1) infinite}
+@keyframes qc-blink{50%{opacity:0}}
+.qc-dock .w2kb{margin-top:6px}
+.qc-krow{display:flex;justify-content:center;margin-top:4px}
+.qc-spc{flex:0 1 60%;height:40px;border:0;border-radius:9px;background:var(--surface);color:var(--ink);font-family:inherit;font-size:15px;font-weight:800;box-shadow:0 3px 0 var(--line)}
+.qc-spc:active{transform:translateY(3px);box-shadow:none}
 .qc-send{min-height:48px;padding:0 16px;border-radius:14px;border:0;background:var(--ok);color:#fff;font-family:inherit;font-size:17px;font-weight:800}
 .qc-bz{display:flex;align-items:center;justify-content:center;width:100%;min-height:72px;border-radius:24px;border:0;background:var(--c);color:#fff;font-family:inherit;font-size:26px;font-weight:800;box-shadow:0 5px 0 rgba(0,0,0,.22);cursor:pointer}
 .qc-bz:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.22)}
