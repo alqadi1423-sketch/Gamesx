@@ -106,20 +106,20 @@ const n3 = i => String(i).padStart(3, '0');
 
 // 7. opening rooms is guessing too
 { await join('g7live', '?c=1', '203.0.113.70'); const IP = '192.0.2.70'; let made = 0;
-  for (let i = 0; i < 40; i++) if (inn(await join('g7' + n3(i), '?c=1', IP))) made++;
+  for (let i = 0; i < 80; i++) if (inn(await join('g7' + n3(i), '?c=1', IP))) made++;
   const onLive = await join('g7live', '?c=1', IP), onFree = await join('g7free', '?c=1', IP);
-  check('one source opens 20 rooms at most', made === 20, `opened ${made} of 40`);
+  check('one source opens 60 rooms at most', made === 60, `opened ${made} of 80`);
   check('past its limit ?c=1 answers the same for a code in use and a free one, and opens nothing', answer(onLive) === answer(onFree) && said(onFree).includes('taken') && !isOpen('g7free'), `${answer(onLive)} / ${answer(onFree)} opened=${isOpen('g7free')}`);
   // a source that used its guesses on joins gets nothing from ?c=1 either
   await join('g7liv2', '?c=1', '203.0.113.71'); const IP2 = '192.0.2.71'; for (let i = 0; i < 20; i++) await join('g7b' + n3(i), '?j=1', IP2);
   const cLive = await join('g7liv2', '?c=1', IP2), cFree = await join('g7fre2', '?c=1', IP2), jLive = await join('g7liv2', '?j=1', IP2), jFree = await join('g7non2', '?j=1', IP2);
   check('a source past its failed joins learns nothing from ?c=1 or from ?j=1', answer(cLive) === answer(cFree) && !isOpen('g7fre2') && answer(jLive) === answer(jFree) && !inn(jLive), `c: ${answer(cLive)} / ${answer(cFree)} j: ${answer(jLive)} / ${answer(jFree)}`);
-  const IP3 = '192.0.2.72'; let both = 0; for (let i = 0; i < 40; i++) if (inn(await join('g7c' + n3(i), '?c=1&j=1', IP3))) both++;
-  check('?c=1&j=1 is counted as opening a room', both === 20, `opened ${both} of 40`); }
+  const IP3 = '192.0.2.72'; let both = 0; for (let i = 0; i < 80; i++) if (inn(await join('g7c' + n3(i), '?c=1&j=1', IP3))) both++;
+  check('?c=1&j=1 is counted as opening a room', both === 60, `opened ${both} of 80`); }
 // 8. rooms an address opened never put its players out; an ordinary evening is untouched
-{ const IP = '192.0.2.80'; await join('g8mine', '?c=1', IP); for (let i = 0; i < 25; i++) await join('g8' + n3(i), '?c=1', IP);
+{ const IP = '192.0.2.80'; await join('g8mine', '?c=1', IP); for (let i = 0; i < 65; i++) await join('g8' + n3(i), '?c=1', IP);
   const back = await join('g8mine', '?j=1', IP);
-  check('an address that opened 20 rooms still joins a room that is open', inn(back), answer(back));
+  check('an address past its limit of opened rooms still joins a room that is open', inn(back), answer(back));
   const IP2 = '192.0.2.81'; let ok = true; for (let i = 0; i < 3; i++) { ok = ok && inn(await join('g8h' + i, '?c=1', IP2)); for (let k = 0; k < 3; k++) ok = ok && inn(await join('g8h' + i, '?j=1', IP2)); }
   check('opening 3 rooms and joining each 3 times from one address is untouched', ok, 'one of them was refused'); }
 // 9. a gate that cannot answer

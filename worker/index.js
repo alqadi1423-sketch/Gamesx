@@ -14,15 +14,15 @@ const ROOM_KEEP = 12 * 3600 * 1000;
 // Without this a phone that lost its signal or changed networks stays in the room (a ghost) until Cloudflare's TCP gives up,
 // and ghosts fill the room's 16 places. The app pings after 5 s of quiet (older ones every 20 s)
 const SILENT = 45000, SWEEP = 20000;
-// guessing room codes: a source (its address, or the /64 of an IPv6 one, see source()) has FAIL_MAX guesses in
-// FAIL_WINDOW. A guess is a join that found no room, or a room it asks to open: the answer to that tells whether a code
-// is in use just as a join does. Past the limit nothing more is opened for it, and every ?c=1 is answered 'taken'
-// whatever the code. Its joins are answered 'noroom' whatever the code once its failed joins alone reach the limit:
-// opening rooms is ordinary play, and it must not put the players of a shared address out of their rooms (an app that
-// comes back to its room and is told 'noroom' leaves it). A player who mistypes a code once or twice never comes near
-// the limit. The count lives in one shared object (GATE) for every code, in memory only for the window: the address
-// is never stored or logged.
-const FAIL_MAX = 20, FAIL_WINDOW = 10 * 60 * 1000, GATE = 'gate';
+// guessing room codes: a source (its address, or the /64 of an IPv6 one, see source()) may fail to join FAIL_MAX times
+// and may open MAKE_MAX rooms in FAIL_WINDOW. Opening a room is a guess too: its answer tells whether a code is in use
+// just as a join does. Past either limit nothing more is opened for it, and every ?c=1 is answered 'taken' whatever the
+// code. Its joins are answered 'noroom' whatever the code once its failed joins alone reach FAIL_MAX: opening rooms is
+// ordinary play, and it must not put the players of a shared address out of their rooms (an app that comes back to its
+// room and is told 'noroom' leaves it). MAKE_MAX is three times FAIL_MAX because a whole home (one address, one /64) opens
+// rooms from every phone in it, while a player who mistypes a code once or twice never comes near FAIL_MAX. The count
+// lives in one shared object (GATE) for every code, in memory only for the window: the address is never stored or logged.
+const FAIL_MAX = 20, MAKE_MAX = 60, FAIL_WINDOW = 10 * 60 * 1000, GATE = 'gate';
 // joins a room lets in within JOIN_MS. One more is told 'full', as when the room has no place: an app that was in the
 // room keeps trying by itself, a newcomer reads that the room is full. Every phone in a room answers each join with
 // its presence (transport-ws.js), and a phone is cut above RATE_MAX messages in 10 s: it may already send 100 by its
@@ -71,7 +71,7 @@ export class Room {
   gate(u) {
     const now = Date.now(), ip = u.searchParams.get('ip') || ''; const f = this.fails || (this.fails = new Map());
     for (const [k, v] of f) if (now - v.t0 >= FAIL_WINDOW) f.delete(k);
-    let e = f.get(ip); const make = u.pathname === '/gate/make', blocked = !!e && e.n + (make ? e.c : 0) >= FAIL_MAX;
+    let e = f.get(ip); const make = u.pathname === '/gate/make', blocked = !!e && (e.n >= FAIL_MAX || make && e.c >= MAKE_MAX);
     if (ip && (u.pathname === '/gate/fail' || make && !blocked)) { if (!e) f.set(ip, e = { t0: now, n: 0, c: 0 }); make ? e.c++ : e.n++; }
     return new Response(JSON.stringify({ blocked }), { headers: { 'content-type': 'application/json' } });
   }
