@@ -314,7 +314,8 @@ button.p2-st:active{transform:translateY(2px)}
 #app.gframe>.board>.p2-gt>.p2-sum>ul{min-height:0;overflow-y:auto;margin-bottom:auto;padding:2px}
 #app.gframe>.board>.p2-gt>.p2-sum>.big{margin-top:10px}
 /* البطاطا الحارة: the category on top, the ring of players in the middle, the pass button at the bottom */
-#app.gframe>.board>.p2-pot>.p2-potring{margin-block:auto;flex:none}
+/* the ring gives way to the words already said under the button */
+#app.gframe>.board>.p2-pot>.p2-potring{margin-block:auto;flex:0 1 340px;min-height:0;width:auto;max-width:100%;align-self:center}
 #app.gframe>.board>.p2-pot>.p2-potring~*{flex:none}
 /* the holder types on the game's keyboard (online): the ring steps down to the potato, the keys take the bottom */
 #app.gframe>.board>.p2-pot:has(>.gkb)>.p2-potring{width:clamp(96px,100cqh - 4 * var(--gkh) - 200px,340px)}

@@ -614,7 +614,8 @@ svg.tvb{width:min(100%,460px);display:block;border-radius:12px;box-shadow:0 6px 
 .bhand .bcard.dim{filter:brightness(.8) saturate(.4)}
 .bhand .card{width:48px;height:70px}
 .bsum{width:min(100%,460px);text-align:center}
-#app .board .sum-only>:not(.bsum){display:none}#app .board .sum-only>.bsum{margin-block:auto}
+#app#app .board>.sum-first>.bsum{flex:none;max-height:100%}#app#app .board>.sum-first>:is([class*=felt],[class*=table]){flex:1 1 0;min-height:0}
+#app#app .board>.sum-only>:not(.bsum){display:none}#app#app .board>.sum-only>.bsum{margin-block:auto}
 .bsr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:5px 0;border-bottom:1px solid var(--line);align-items:center}
 .bsr span{color:var(--mut);font-weight:700;text-align:right}.bsr em{font-style:normal;font-weight:800}.bsr.tot em{color:#3FAE5C;font-size:20px}
 /* hand */

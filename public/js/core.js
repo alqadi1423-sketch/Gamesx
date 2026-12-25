@@ -562,9 +562,10 @@ function render(){
   fitPts();clearTimeout(S.fitT);S.fitT=setTimeout(fitPts,320);
   const strip=app.querySelector('.players');if(strip&&strip.scrollWidth>strip.clientWidth+2){const on=strip.querySelector('.pt.on');const k=S.st.g+':'+(S.st.d&&S.st.d.turn);if(on&&S.stripKey!==k){S.stripKey=k;const c=strip.getBoundingClientRect(),e=on.getBoundingClientRect();strip.scrollBy({left:(e.left+e.width/2)-(c.left+c.width/2),behavior:'smooth'});}}
   const G=GAMES[S.st.g];if(G&&G.after&&S.st.d&&!S.browse&&(S.mode==='online'||S.mode==='local'))try{G.after(dView(),mkCtx());}catch(e){console.error(e);}
-  // the sheet between rounds (.bsum) is what matters then: when it would not fit beside the table (its last rows end up under
-  // its own button), the table gives it the room
-  const sum=app.querySelector('.gframe .bsum,.board .bsum');if(sum&&sum.scrollHeight>sum.clientHeight+1)sum.parentElement.classList.add('sum-only');
+  // the sheet between rounds (.bsum) comes first: when its last rows would end up under its own button, the table beside it
+  // shrinks to the room that is left, and goes when that is too little to read
+  const sum=app.querySelector('.board .bsum');if(sum&&sum.scrollHeight>sum.clientHeight+1){const p=sum.parentElement,c=p.classList;c.add('sum-first');
+    if([...p.children].some(e=>e!==sum&&e.offsetHeight&&e.offsetHeight<150&&/felt|table|tab\b|floor/.test(e.className))||sum.scrollHeight>sum.clientHeight+1||p.scrollHeight>p.clientHeight+1)c.add('sum-only');}
   // a first-tap-wins window on screen now: this phone times its player's tap from here (fair.js)
   if(G&&G.fair&&S.st.d&&!S.browse&&S.mode==='online'&&typeof FAIR!=='undefined')try{FAIR.seen(G.fair(dView()));}catch(e){console.error(e);}
   noteHere();

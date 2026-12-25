@@ -43,7 +43,7 @@ GAMES.p_2t1l={name:'حقيقتين وكذبة',cat:'party',lbc:'#C2185B',
       const ks=[0,1,2].map(k=>`p2t${v}_${k}`),on=gkCur(ks);
       h+=[0,1,2].map(k=>`<div class="p2-ttin ${String(tl)===String(k)?'lie':''}">${gkBox(ks[k],{ph:['مثلًا: زرت أبها بالصيف','مثلًا: أخاف من القطط','مثلًا: أعرف أطبخ مندي'][k],max:45,on:on===ks[k],cls:'field',multi:true})}<button class="p2-lie" data-ga="tl" data-i="${k}">${String(tl)===String(k)?'🤥 الكذبة':'كذبة؟'}</button></div>`).join('');
       return h+`<button class="big red" data-ga="send">سلّم ✓</button>${gkb({space:true,sym:true})}</div>`;}
-    const q=d.q;const L=d.sm[q]||['','',''];
+    const q=d.q;if(q<0)return h+'<p class="p2-lead small">ما كتب أحد</p></div>';const L=d.sm[q]||['','',''];
     h+=`<div class="p2-subj" style="--c:${col(d,q)}"><i>${shapeW(d.pl[q])}</i><b>${nm(d,q)}</b><small>${d.ph==='show'?'الكذبة انكشفت':'يقول عن نفسه:'}</small></div>`;
     if(d.ph==='vote'){const canV=ctx.my&&v!==q;
       h+=`<div class="p2-stm">${L.map((x,k)=>canV?`<button class="p2-st" data-ga="v" data-i="${k}"><small>${k+1}</small><span>${escH(x)}</span></button>`:`<div class="p2-st"><small>${k+1}</small><span>${escH(x)}</span></div>`).join('')}</div>`;

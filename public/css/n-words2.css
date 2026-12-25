@@ -248,5 +248,10 @@ html.lite .w2-root *{animation:none!important;transition:none!important}
 #app.gframe .w2lg .w2lslots,#app.gframe .w2lg .w2ltiles{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:330px}
 #app.gframe .w2lg .w2lslots i,#app.gframe .w2lg .w2ltiles .w2lt{aspect-ratio:auto;height:clamp(50px,calc(9 * var(--uvh)),76px);font-size:26px}
 #app.gframe .w2lg>.w2lslots{margin-block:auto}
+/* five players or more: last round's words in two columns, so the next letters and all the players fit one screen */
+#app.gframe .w2lg .w2rows:has(.w2row:nth-child(5)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#app.gframe .w2lg .w2rows:has(.w2row:nth-child(5)) .w2row{grid-template-columns:10px minmax(0,1fr) auto;gap:0 6px}
+#app.gframe .w2lg .w2rows:has(.w2row:nth-child(5)) .w2row>span{grid-column:2;grid-row:2;line-height:1.4}
+#app.gframe .w2lg .w2rows:has(.w2row:nth-child(5)) .w2row>:is(i,em){grid-row:1/3}
 #app.gframe .w2lg>.w2typed{margin-block:auto}
 #app.gframe .w2lg>.w2ready{margin-bottom:auto}
