@@ -155,7 +155,9 @@ const ICON=(()=>{
   // it goes on the page, and on toasts and banners. Words keep their emoji in the code, the player sees the drawing. A picture the set
   // does not have (the picture banks: memory, charades...) stays as it is. Suits stay text: they are part of the card face.
   const MONO={'✓':1,'✔':1,'✗':1,'✕':1,'★':1},ONE='(?:\\p{Extended_Pictographic}|[✓✗✕★])(?:\\uFE0F|\\u200D\\p{Extended_Pictographic}\\uFE0F?)*',RX=new RegExp(ONE,'gu'),HAS=new RegExp('\\p{Extended_Pictographic}|[✓✗✕★]','u'),SUITS=/^[♠♥♦♣]/;
-  const pic=(e,size)=>SUITS.test(e)?'':api.fromEmoji(e,size,MONO[e[0]]?{mono:1}:null);
+  // a ready picture first (pics.js), then our own drawing: marks, arrows, stones and buttons stay drawn, so they follow the colours
+  const file=e=>{const n=PICS.get(e.replace(/\uFE0F/g,''));return n?`img/pic/${n}.webp`:'';};
+  const pic=(e,size)=>SUITS.test(e)?'':file(e)?`<img class="ic" src="${file(e)}" alt="" draggable="false" style="width:1.25em;height:1.25em;vertical-align:-.25em">`:api.fromEmoji(e,size,MONO[e[0]]?{mono:1}:null);
   api.has=s=>HAS.test(s);
   const NS='http://www.w3.org/2000/svg';
   api.draw=root=>{const w=document.createTreeWalker(root,4),L=[];while(w.nextNode())if(HAS.test(w.currentNode.data))L.push(w.currentNode);
@@ -163,15 +165,11 @@ const ICON=(()=>{
       if(p.namespaceURI===NS){ // a label inside a drawing: only an emoji alone, with its place and size written on it
         const e=s.trim(),fs=parseFloat(p.getAttribute('font-size')),x=parseFloat(p.getAttribute('x')),y=parseFloat(p.getAttribute('y')),m=e.match(RX);
         if(p.nodeName!=='text'||!m||m[0]!==e||!(fs>0)||isNaN(x)||isNaN(y))continue;
-        const z=fs*1.1,k=p.getAttribute('dominant-baseline')?.5:.86,h=pic(e,z);if(!h)continue;const a=p.getAttribute('text-anchor')==='middle'?z/2:0,g=document.createElementNS(NS,'g');
+        const z=fs*1.1,k=p.getAttribute('dominant-baseline')?.5:.86,h=file(e)?`<image href="${file(e)}"/>`:pic(e,z);if(!h)continue;const a=p.getAttribute('text-anchor')==='middle'?z/2:0,g=document.createElementNS(NS,'g');
         for(const t of p.attributes)if(!/^(x|y|font-.*|text-anchor|dominant-baseline|fill|stroke.*)$/.test(t.name))g.setAttribute(t.name,t.value);
         g.innerHTML=h;const v=g.firstChild;v.setAttribute('x',x-a);v.setAttribute('y',y-z*k);v.setAttribute('width',z);v.setAttribute('height',z);v.removeAttribute('style');p.replaceWith(g);continue;}
       let hit=false;const h=s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(RX,e=>{const i=pic(e);if(i)hit=true;return i||e;});
       // <e-t> keeps the words and their icon one piece where the parent lays its children out in a row
       if(hit){const t=document.createElement('e-t');t.innerHTML=h;p.replaceChild(t,n);}}};
-  // the few icons that stylesheets put in ::before / ::after: background:var(--ic-boom) center/contain no-repeat
-  const RS=document.documentElement.style;
-  if(RS.setProperty)for(const k of ['target','boom','skull','trophy','crown','nope'])
-    RS.setProperty('--ic-'+k,`url("data:image/svg+xml,${encodeURIComponent(api[k](64).replace('<svg ',`<svg xmlns="${NS}" `))}")`);
   return Object.freeze(api);
 })();

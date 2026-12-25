@@ -38,6 +38,7 @@
   "ar": "الثمانيات صارت بنقاط جزاء، وأيقونات أوضح"
  },
  "_note": "Input for tools/gen-game-logs.js. Per commit (short hash): ar = one Arabic line for the game logs, games = games this commit touches that the diff scan cannot see, per = a line for one game instead of ar, skip = never list it.",
+  "4edb0da": {"ar": "صور احترافية مفتوحة المصدر بدل الإيموجي داخل اللعبة", "games": ["camel","mono","bara","memory","sea","r_falcon","baloot","hand","hilo"], "per": {"baloot": "صور حقيقية للشايب والبنت والولد، وطاولة بملمس قماش", "hand": "صور حقيقية للشايب والبنت والولد، وطاولة بملمس قماش", "hilo": "صور حقيقية للشايب والبنت والولد، وطاولة بملمس قماش"}},
   "10001c2": {"skip": true},
   "a24c706": {"ar": "أيقونات مرسومة بدل الإيموجي في الأزرار والحالة والتنبيهات", "games": ["sea","c31","p_fake"], "per": {}},
   "abe8ea1": {"skip": true},
