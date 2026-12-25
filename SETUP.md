@@ -34,6 +34,7 @@ available:()=>WSROOM.app()||/(\.workers\.dev|^games\.example\.com|^localhost|^12
 3. رابط التطبيق في `tools/bump.sh`: `https://github.com/<حسابك>/<المستودع>/releases/tag/app-latest`، وبعدين شغّله عشان يتحدّث `public/version.json`
 4. `applicationId` في `app/android/app/build.gradle` و`appId` في `app/capacitor.config.json`: اسم خاص فيك (مثلًا `com.yourname.games`)، عشان تطبيقك ما يتعارض مع التطبيق الأصلي على نفس الجوال
 5. مفتاح توقيع خاص فيك وأسراره: الخطوات في القسم اللي تحت
+6. `connect-src` في `public/_headers`: فيه عنوان الموقع الأصلي مكتوب مرة ثانية عشان المتصفحات القديمة تسمح باتصال الغرف. حط عنوان موقعك بداله، ونفس الشي في قائمتي `CSP_ALLOWED` و`CSP_EXPECTED` و`OUTSIDE_OK` في `tools/guards/check-repo.js`
 
 بعدها فعّل Actions في مستودعك، وأي رفع لـ `main` يغيّر `public/` أو `app/` يبني التطبيق وينشره في إصدار `app-latest` عندك (أو شغّله بنفسك على فرع `main`: Actions ← Android app ← Run workflow).
 
