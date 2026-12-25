@@ -96,20 +96,23 @@ GAMES.r_pen={name:'ركلات الترجيح',cat:'sport',lbc:'#2E8B57',outDone:
     const L=d.lr||[],fe=L.find(x=>x[0]===v)||L[0];
     let s=`<div class="r2-root r2pen">`;
     // the shoot-out sheet: one row per player, a dot per kick (shown under the picks, so they never need a scroll)
-    const cols=Math.max(d.R,...d.kr.map(x=>x.length));
-    const sheet=`<div class="pn-sheet">${d.pl.map((r,i)=>`<div class="pn-row ${d.out[i]==='1'?'off':''}"><b style="--c:${col(d,i)}">${nm(d,i)}</b><span>${Array(cols).fill(0).map((_,j)=>{const c=d.kr[i][j];return `<i class="${c==='o'?'ok':c==='x'?'no':''}"></i>`;}).join('')}</span><em>${d.g[i]}</em></div>`).join('')}</div>`;
-    s+=penScene(d,fe,pick?U.z:null,pick);
-    if(L.length)s+=`<div class="pn-res" data-k="pr${d.rd}">${L.map(([a,b,z,p,dv,r])=>`<span class="${r===0?'ok':'no'} ${a===v?'me':''}"><b style="color:${col(d,a)}">${nm(d,a)}</b> ${r===0?'⚽ هدف':r===1?`🧤 صدّها ${nm(d,b)}`:z<0?'⌛ ما سدد':'❌ برّا'}</span>`).join('')}</div>`;
+    // four players or more share it in two columns (the kicks of sudden death then go on a second line of dots)
+    const cols=Math.max(d.R,...d.kr.map(x=>x.length)),two=d.pl.length>3;
+    const sheet=`<div class="pn-sheet ${two?'two':''}" ${two?`style="--r:${Math.ceil(d.pl.length/2)}"`:''}>${d.pl.map((r,i)=>`<div class="pn-row ${d.out[i]==='1'?'off':''}"><b style="--c:${col(d,i)}">${nm(d,i)}</b><span>${Array(cols).fill(0).map((_,j)=>{const c=d.kr[i][j];return `<i class="${c==='o'?'ok':c==='x'?'no':''}"></i>`;}).join('')}</span><em>${d.g[i]}</em></div>`).join('')}</div>`;
+    const scene=penScene(d,fe,pick?U.z:null,pick);
+    // last round's kicks: with the sheet, under the picks, so the goal and the buttons keep their place from round to round
+    const res=!L.length?'':`<div class="pn-res" data-k="pr${d.rd}">${L.map(([a,b,z,p,dv,r])=>`<span class="${r===0?'ok':'no'} ${a===v?'me':''}"><b style="color:${col(d,a)}">${nm(d,a)}</b> ${r===0?'⚽ هدف':r===1?`🧤 صدّها ${nm(d,b)}`:z<0?'⌛ ما سدد':'❌ برّا'}</span>`).join('')}</div>`;
+    // the kick is one zone: whom you kick at, the goal to aim at and the power beside it (under it on a tall screen); then the dive
     if(pick&&pr){const t=(a,arr)=>arr.map((x,j)=>`${a[j]} ${x}`).join(' • '),hk=[0,1,2].map(j=>kp.reduce((q,k)=>q+d.kc[k][j],0));
-      s+=`<div class="pn-pick"><p class="r2lbl">⚽ ركلتك على ${nm(d,pr[1])}</p>
+      s+=`<p class="r2lbl">⚽ ركلتك على ${nm(d,pr[1])}</p>
         ${d.dv[pr[1]].some(x=>x>0)?`<small class="r2tip">${nm(d,pr[1])} يرمي نفسه: ${t(PEN_D,d.dv[pr[1]])}</small>`:''}
-        ${r2Seg('pp',PEN_P,U.p,true)}
+        <div class="pn-kick">${scene}${r2Seg('pp',PEN_P,U.p,true,'pn-pw')}</div>
         ${kp.length?`<p class="r2lbl">🧤 صدّك قدام ${kp.map(k=>nm(d,k)).join(' و')}</p>
         ${hk.some(x=>x>0)?`<small class="r2tip">${kp.length>1?'يسددون':kp.map(k=>nm(d,k))+' يسدد'}: ${t(PEN_D,hk)}</small>`:''}
         ${r2Seg('pd',PEN_D.map((x,j)=>(j===0?'⬅ ':j===2?'':'⬆ ')+x+(j===2?' ➡':'')),U.v,true)}`:'<small class="r2tip">ما أحد يسدد عليك هالجولة</small>'}
-        <button class="btn red wide" data-ga="go" ${U.z!=null&&(U.v!=null||!kp.length)?'':'disabled'}>ثبّت اختياري</button></div>`;}
-    else if(me&&d.win==null)s+=`<p class="note">${hasPicked(d,v)?'اخترت، ننتظر الباقين…':''}</p>`;
-    return s+sheet+'</div>';},
+        <button class="btn red wide" data-ga="go" ${U.z!=null&&(U.v!=null||!kp.length)?'':'disabled'}>ثبّت اختياري</button>`;}
+    else s+=`<div class="pn-kick">${scene}</div>`+(me&&d.win==null?`<p class="note">${hasPicked(d,v)?'اخترت، ننتظر الباقين…':''}</p>`:'');
+    return s+res+sheet+'</div>';},
   click(a,i,d,ctx){if(!ctx.my||d.win!=null)return;const U=S.r2pen;if(!U||U.k!==d.gid+':'+d.rd+':'+ctx.v)return;
     if(a==='pz'&&i>=0&&i<6){U.z=i;render();return;}if(a==='pp'&&i>=0&&i<3){U.p=i;render();return;}if(a==='pd'&&i>=0&&i<3){U.v=i;render();return;}
     if(a==='go'&&U.z!=null){const kp=penPairs(d).filter(x=>x[1]===ctx.v);if(U.v==null&&kp.length)return;simulPick(d,ctx.v,U.z*9+U.p*3+(U.v==null?1:U.v));}},
