@@ -669,7 +669,6 @@ GAMES.w_poem={name:'المساجلة',cat:'words',lbc:'#6B4226',
       // the hand as small cards (first letter, the first half, last letter): the strip already counts the verses
       h+=`<div class="w2hand mini">${hand.map((id,i)=>{const ok=mine&&w2PoOk(d,id);return card(id,ok?'can':mine?'no':'','',ok?`data-ga="p" data-i="${i}"`:'');}).join('')}</div>`;
       if(mine&&!can)h+=`<div class="w2acts">${!d.drew&&d.dk.length?'<button class="btn" data-ga="dr">اسحب بيت</button>':''}${d.drew||!d.dk.length?'<button class="btn soft" data-ga="ps">مرّر</button>':''}</div>`;}
-    else if(d.win==null)h+=`<p class="note">${nm(d,d.turn)} يدوّر بيت…</p>`;
     return h+'</div>';},
   click(a,i,d,ctx){if(!ctx.my||d.win!=null)return;const s=d.turn;if(!d.h[s]||d.h[s].some(x=>x<0))return;
     if(a==='p'){if(!w2PoOk(d,d.h[s][i]))return;act(w2PoPlay(d,s,i));return;}
@@ -724,7 +723,7 @@ GAMES.w_long={name:'أطول كلمة',cat:'words',lbc:'#A23B5A',
   render(d,ctx){const slots=`<div class="w2lslots">${[...Array(9)].map((_,k)=>`<i class="${d.L[k]?'on':''} ${d.L[k]&&'اوي'.includes(d.L[k])?'vw':''}" data-k="${d.L[k]?'l':''}">${d.L[k]||''}</i>`).join('')}</div>`;
     if(d.win!=null)return `<div class="w2-root w2lg">${w2LgSum(d)}</div>`;
     if(d.ph==='pick'){const can=w2LgCan(d.L);
-      return `<div class="w2-root w2lg">${slots}${ctx.my?`<div class="w2acts"><button class="btn w2vb" data-ga="v" ${can.v?'':'disabled'}>حرف مد<small>ا و ي</small></button><button class="btn w2cb" data-ga="c" ${can.c?'':'disabled'}>حرف ثاني<small>باقي الحروف</small></button></div><p class="note">الحرف نفسه يطلع بالقرعة. لازم 3 حروف مد على الأقل و4 من الباقي</p>`:`<p class="note">${nm(d,d.turn)} يختار الحروف…</p>`}${w2LgSum(d)}</div>`;}
+      return `<div class="w2-root w2lg">${slots}${ctx.my?`<div class="w2acts"><button class="btn w2vb" data-ga="v" ${can.v?'':'disabled'}>حرف مد<small>ا و ي</small></button><button class="btn w2cb" data-ga="c" ${can.c?'':'disabled'}>حرف ثاني<small>باقي الحروف</small></button></div><p class="note">الحرف نفسه يطلع بالقرعة. لازم 3 حروف مد على الأقل و4 من الباقي</p>`:''}${w2LgSum(d)}</div>`;}
     if(!ctx.my)return `<div class="w2-root w2lg">${slots}${ctx.v>=0&&hasPicked(d,ctx.v)?'<div class="w2sent"><b>✓</b>أرسلت، ننتظر الباقين</div>':''}${qzWho(d,ctx)}</div>`;
     const st=w2RSt(d,ctx.v);
     if(st.ph==='ready')return `<div class="w2-root w2lg">${slots}<div class="w2ready"><b>كوّن أطول كلمة من هالحروف (كل حرف مرة)</b><span class="w2rd">${W2LGT/1000} ثانية</span><button class="btn red wide" data-ga="start">جاهز، ابدأ</button></div></div>`;

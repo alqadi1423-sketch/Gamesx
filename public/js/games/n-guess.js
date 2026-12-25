@@ -128,7 +128,8 @@ function gsMake(id,D,o){
     viewer:d=>d.win!=null?null:d.turn,
     coverMsg:d=>d.last||'',
     points:d=>d.pt?d.pt.map(x=>x):null,
-    status(d,ctx){d=gsNorm(id,d);return (d.last?`<small>${d.last}</small><br>`:'')+turnTxt(d,ctx);},
+    // the last question is in its bubble on the board (gsScene): the line under the title does not say it again
+    status(d,ctx){d=gsNorm(id,d);const say=d.last&&!(d.lq&&d.last.includes(`«${gsSay(D,d.lq[1])}»`));return (say?`<small>${d.last}</small><br>`:'')+turnTxt(d,ctx);},
     winExtra(d,ctx){d=gsNorm(id,d);if(d.md===1)return d.last||'';const p=ctx.priv;return d.pl.map((r,s)=>{const k=p[r]&&p[r].gid===d.gid?p[r].sec:-1;return `${nm(d,s)}: ${k>=0&&k<GSN?gsItem(D,d,k).name:'؟'}`;}).join('، ');},
     onTimeout:d=>{d=gsNorm(id,d);const t=gsNext(d,d.turn);return {...d,ph:0,turn:t==null?d.turn:t};},
     onSkip:(nd,d)=>{nd=gsNorm(id,nd);if(nd.win!=null)return nd;

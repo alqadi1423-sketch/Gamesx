@@ -149,7 +149,7 @@ GAMES.p_story={name:'قصة متسلسلة',cat:'party',lbc:'#6E2C00',teams:'non
     h+=`<div class="p2-paper"><p class="op">${P2STOP[d.op]}</p>${d.ln.map(([s,t,tw,b],k)=>t?`<p data-k="sl${k}" class="${k>=d.rs&&cur?'new':''} ${d.ph==='show'&&k>=d.rs&&cnt[k]===mx&&mx>0?'best':''}" style="--c:${col(d,s)}">${escH(t)} <small>— ${nm(d,s)}${k>=d.rs?` • 🔑 ${P2STW[tw]||''}${b?' ✓':''}`:''}${cnt[k]?` • ${cnt[k]} 👍`:''}</small></p>`:'').join('')}${d.ph==='write'?'<p class="dots">…</p>':''}</div>`;
     if(d.ph==='write'){const me=(ctx.local||v===d.turn)&&!isBot(d,d.turn);
       if(me&&d.tw>=0)h+=`<div class="p2-twist">🔑 كلمتك السرية: <b>${P2STW[d.tw]}</b><small>دخّلها بجملتك وتاخذ نقطة</small></div><div class="p2-guess col">${gkBox('p2sl'+d.turn,{ph:'كمّل القصة بجملة وحدة…',max:70,cls:'field',multi:true})}<button class="btn red" data-ga="sl">أضف ✍️</button></div>`+gkb({ok:'sl',space:true,sym:true});
-      else h+=`<p class="note">${nm(d,d.turn)} يكتب…</p>`;}
+      }
     if(d.ph==='vote'){if(!ctx.my||v==null||v<0)return h+'<p class="note">ننتظر الأصوات…</p>'+p2Wait(d)+'</div>';
       h+=`<p class="p2-lead small">${nm(d,v)}، أي جملة أحلى؟</p><div class="p2-stm">${p2StRound(d).filter(([l])=>l[1]&&l[0]!==v).map(([l,k])=>`<button class="p2-st" data-ga="v" data-i="${k}" style="--c:${col(d,l[0])}"><small class="nm">${nm(d,l[0])}</small><span>${escH(l[1])}</span></button>`).join('')}</div>`;}
     if(d.ph==='show')h+=p2Next(d,ctx,d.r+1>=d.R,'الجولة الجاية ←');
@@ -217,7 +217,7 @@ GAMES.p_fake={name:'الرسام المزيف',cat:'party',lbc:'#5B2C6F',teams:'
   onTimeout:d=>d.ph==='draw'?GAMES.p_fake.add(d,d.turn,''):d.ph==='guess'?p2FkEnd(d,false,'ما لحق يخمّن'):d,
   status(d,ctx){const v=ctx.v;const kind=d.kc;if(d.ph==='see')return 'كل واحد يشوف بطاقته بالسر';
     if(d.ph==='draw')return `<small>الخط ${d.sk.length+1} من ${d.K} • النوع: ${kind||'…'}</small><br>`+(!ctx.local&&v===d.turn?'<b class="yt">دورك ترسم خط واحد</b>':`${nameTag(d,d.turn)} يرسم`);
-    if(d.ph==='vote')return 'مين الرسام المزيف؟ صوّتوا بالسر';return `انكشف ${nameTag(d,d.fk)}! يحاول يعرف الكلمة`;},
+    if(d.ph==='vote')return 'مين الرسام المزيف؟ صوّتوا بالسر';return 'يحاول يعرف الكلمة';},
   render(d,ctx){const v=ctx.v,E=P2FK[d.w];let h='<div class="p2-root p2-fake">';const kind=d.kc;
     const card=s=>s===d.fk?`<div class="p2-card fake"><span class="p2-em">🎭</span><b>أنت الرسام المزيف!</b><p>ما تعرف الكلمة. ارسم مثلهم ولا تنكشف</p></div>`:E?`<div class="p2-card"><small class="p2-cat">${E.cat}</small><span class="p2-em">${E.em}</span><b>${E.w}</b><p>واحد منكم ما يعرفها، اكشفوه</p></div>`:'';
     if(d.ph==='see'){if(!ctx.my||v==null||v<0)return h+'<p class="note">كل واحد يشوف بطاقته…</p>'+p2Wait(d)+'</div>';return h+card(v)+'<button class="big green" data-ga="ok">شفت ✓</button></div>';}
@@ -232,12 +232,12 @@ GAMES.p_fake={name:'الرسام المزيف',cat:'party',lbc:'#5B2C6F',teams:'
     const cur=drawMe&&S.draft.p2fs&&S.draft.p2fk===p2FkLine(d)&&p2FkOkStroke(S.draft.p2fs)?[[d.turn,S.draft.p2fs]]:[];
     h+=`<div class="p2-easel ${drawMe?'live':''}"><svg viewBox="0 0 63 63" class="p2-drw ${drawMe?'pad':''}" ${drawMe?'id="p2pad"':''}>${p2FkSvg(d,d.sk)}${p2FkSvg(d,cur)}</svg></div>`;
     if(d.ph==='draw'){if(drawMe)h+=cur.length?`<div class="p2-row"><button class="btn red" data-ga="fok">✓ اعتمد الخط</button><button class="btn soft" data-ga="fclr">↶ أعد</button></div>`:'<p class="note">ارسم خط واحد بإصبعك (بدون ما ترفعه)</p><button class="sm p2-fskip" data-ga="fskip">ما عندي فكرة، عدّني ⏭</button>';
-      else h+=`<p class="note">${nm(d,d.turn)} يرسم…</p>`;}
+      }
     if(d.ph==='vote'){if(!ctx.my||v==null||v<0)h+='<p class="note">ننتظر الأصوات…</p>'+p2Wait(d);
       else h+=`<p class="p2-lead small">${nm(d,v)}، مين المزيف؟</p>`+p2Tiles(d,{v,ga:'v',can:s=>s!==v&&d.out[s]!=='1'});}
     if(d.ph==='guess'){h+=`<p class="p2-lead">🎭 ${nm(d,d.fk)} هو المزيف! لو عرف الكلمة يفوز</p>`;
       if((ctx.local||v===d.fk)&&!isBot(d,d.fk))h+=`<div class="p2-things">${d.opts.map(i=>`<button class="p2-thing sm2" data-ga="g" data-i="${i}"><span>${P2FK[i].em}</span><b>${P2FK[i].w}</b></button>`).join('')}</div>`;
-      else h+='<p class="note">يفكر…</p>';}
+      }
     if(fin){const cnt=d.pl.map(()=>0);(d.vt||[]).forEach(x=>{if(x>=0)cnt[x]++;});h+=p2Tiles(d,{v:-1,badge:s=>cnt[s]?`<u class="p2-cnt">${cnt[s]}</u>`:'',cls:s=>s===d.fk?'crown':'',sub:s=>s===d.fk?'🎭 المزيف':''});
       if(d.gs>=0&&P2FK[d.gs])h+=`<p class="p2-lead small">خمّن المزيف: ${P2FK[d.gs].em} ${P2FK[d.gs].w} ${d.gs===d.w?'✓':'✗'}</p>`;}
     return h+'</div>';},
@@ -354,7 +354,7 @@ GAMES.p_qa={name:'سؤال وجواب',cat:'party',lbc:'#117864',teams:'none',mi
     if(d.ph==='write')return top+'الكل يجاوب بالسر';if(d.ph==='match')return top+(me?'<b class="yt">مين كتب كل جواب؟</b>':`${nameTag(d,d.a)} يوزّع الأجوبة`);return top+'النتيجة';},
   render(d,ctx){const v=ctx.v;let h='<div class="p2-root p2-qa">';const iA=(ctx.local||v===d.a)&&!isBot(d,d.a);
     h+=`<div class="p2-asker" style="--c:${col(d,d.a)}"><i>${shapeW(d.pl[d.a])}</i><b>${nm(d,d.a)}</b><small>يسأل</small></div>`;
-    if(d.ph==='ask'){if(!iA)return h+'<p class="note">يختار سؤال…</p></div>';
+    if(d.ph==='ask'){if(!iA)return h+'</div>';
       // typing a question of his own is a choice: the game's keyboard opens when the box is tapped (and the offered questions step aside)
       const typ=S.gkOn==='p2qc';
       if(!typ)h+=`<div class="p2-stm">${d.qo.map(i=>`<button class="p2-st" data-ga="qq" data-i="${i}"><span>${P2QAQ[i].q}</span></button>`).join('')}</div>`;
@@ -369,7 +369,7 @@ GAMES.p_qa={name:'سؤال وجواب',cat:'party',lbc:'#117864',teams:'none',mi
         <div class="p2-anw">${shown?`<i style="--c:${col(d,o)}">✍️ ${nm(d,o)}</i>${m>=0&&m!==o?`<i class="xo" style="--c:${col(d,m)}">قال ${nm(d,m)}</i>`:''}`:m>=0?`<i style="--c:${col(d,m)}">${nm(d,m)}</i>`:'<i class="q">؟</i>'}</div></div>`;}).join('')}</div>`;
     if(d.ph==='match'){if(iA){h+=sel>=0?`<p class="p2-lead small">مين كتب «${escH(d.an[sel])}»؟</p><div class="p2-row">${ws.map(s=>`<button class="p2-gsr" style="--c:${col(d,s)}" data-ga="mt" data-i="${sel*8+s}">${nm(d,s)}</button>`).join('')}</div>`:'<p class="note">اضغط على جواب وبعدها على اللي تتوقعه كتبه</p>';
         h+=`<button class="big red" data-ga="done" ${d.mt.every(x=>x>=0)?'':'disabled'}>اكشف ✓</button>`;}
-      else h+='<p class="note">يوزّع الأجوبة…</p>';}
+      }
     if(d.ph==='show')h+=p2Next(d,ctx,d.k+1>=d.K,'اللي بعده يسأل ←');
     return h+'</div>';},
   click(a,i,d,ctx){const v=ctx.v;const iA=(ctx.local||v===d.a)&&!isBot(d,d.a);
@@ -431,7 +431,7 @@ GAMES.p_auction={name:'المزاد',cat:'party',lbc:'#7E5109',
     if(d.ph==='bid'){const peek=v!=null&&v>=0&&v===d.pk&&d.bx[d.i]!=null&&d.bx[d.i]>-99;
       h+=`<div class="p2-bigbox ${peek?'peek '+p2AuBox(d.bx[d.i]):''}"><span>🎁</span>${peek?`<b>داخله: ${p2Sg(d.bx[d.i])}</b><small>أنت بس تشوفه 🤫</small>`:`<small>${nm(d,d.pk)} شاف داخله</small>`}</div>`;
       if(!ctx.my||v==null||v<0)return h+'<p class="note">ننتظر المزايدات…</p>'+p2Wait(d)+'</div>';
-      return h+`<p class="p2-lead small">${nm(d,v)}، معك <b>${d.co[v]}</b> 🪙. كم تزايد؟</p><div class="p2-bids au">${P2AUB.filter(b=>b<=d.co[v]).map(b=>`<button data-ga="bid" data-i="${b}"><b>${b||'ما أبي'}</b></button>`).join('')}${P2AUB.includes(d.co[v])||d.co[v]<=0?'':`<button data-ga="bid" data-i="${d.co[v]}"><b>${d.co[v]}</b><small>كل اللي معي</small></button>`}</div></div>`;}
+      return h+`<p class="p2-lead small">${nm(d,v)}، كم تزايد؟</p><div class="p2-bids au">${P2AUB.filter(b=>b<=d.co[v]).map(b=>`<button data-ga="bid" data-i="${b}"><b>${b||'ما أبي'}</b></button>`).join('')}${P2AUB.includes(d.co[v])||d.co[v]<=0?'':`<button data-ga="bid" data-i="${d.co[v]}"><b>${d.co[v]}</b><small>كل اللي معي</small></button>`}</div></div>`;}
     const x=d.bx[d.i];h+=`<div class="p2-bigbox open ${p2AuBox(x)}"><span>📦</span><b>${p2Sg(x)} 🪙</b><small>${d.wn>=0?`راح لـ ${nm(d,d.wn)} بـ ${d.bids[d.wn]}`:'محد زايد عليه'}</small></div>`;
     h+=`<ul class="p2-votes">${(d.bids||[]).map((b,s)=>b>=0?`<li><b style="color:${col(d,s)}">${nm(d,s)}</b> زايد ${b}${s===d.wn?' 🏆':''}</li>`:'').join('')}</ul>`;
     return h+p2Next(d,ctx,d.i+1>=d.B,'الصندوق الجاي ←')+'</div>';},

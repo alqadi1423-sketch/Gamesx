@@ -102,7 +102,7 @@ function qcDock(d,me,ctx){const fin=d.win!=null,local=S.mode==='local',seat=QCU.
     return qcQ(d)+(can?`<button class="qc-bz" style="--c:${QCU.col(d,QCU.side(d,me))}" data-ga="bz">${QCI.bell}أعرفها!</button><p class="qc-note">أسرع واحد يضغط يجاوب، وإذا غلط تروح الفرصة للفريق الثاني</p>`:`<p class="qc-note">أسرع واحد يضغط «أعرفها!» يجاوب</p>`);}
   // ph 'ans'
   const can=!QCU.bot(d,seat)&&QC.canAnswer(d,seat);const at=q.at;
-  const mi=q.miss?`<p class="qc-miss">${q.miss.how==='time'?'خلص الوقت':'غلط'}${qcWho(d,q.miss.by)?` (${qcWho(d,q.miss.by)})`:''}، الفرصة الحين للفريق ${escH(QCU.team(d,at).n)}</p>`:'';
+  const mi=q.miss?`<p class="qc-miss">${q.miss.how==='time'?'خلص الوقت':'غلط'}${qcWho(d,q.miss.by)?` (${qcWho(d,q.miss.by)})`:''}</p>`:'';
   const who=q.by>=0?`<p class="qc-who" style="--c:${QCU.col(d,at)}">${can?'<b class="yt">جاوب!</b>':`${nameTag(d,q.by)} يجاوب…`}</p>`:`<p class="qc-who" style="--c:${QCU.col(d,at)}">${can?`<b class="yt">${local?escH(QCU.tn(d,at))+': ':''}جاوبوا!</b>`:`${escH(QCU.tn(d,at))} يجاوبون…`}</p>`;
   return qcQ(d,mi+who+qcAns(d,can));}
 
