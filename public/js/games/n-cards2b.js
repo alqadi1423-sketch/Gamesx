@@ -8,6 +8,13 @@ const c2fsSide=(d,s)=>d.tm?d.tm[s]:d.pairs?s%2:s;
 const c2fsSides=d=>[...new Set(d.pl.map((_,s)=>c2fsSide(d,s)))];
 const c2fsSideName=(d,t)=>d.pl.map((_,s)=>s).filter(s=>c2fsSide(d,s)===t).map(s=>nameTag(d,s)).join(' و');
 function c2fsWinSide(d,t){const ws=d.pl.map((_,s)=>s).filter(s=>c2fsSide(d,s)===t&&d.out[s]!=='1');const all=ws.length?ws:d.pl.map((_,s)=>s).filter(s=>c2fsSide(d,s)===t);return {...d,win:all[0],wins:all};}
+// the sides that still have somebody at the table: only these can win
+const c2fsLive=d=>c2fsSides(d).filter(t=>d.pl.some((_,s)=>c2fsSide(d,s)===t&&d.out[s]!=='1'));
+// somebody left: his cards go to the floor (whoever's turn it is), and when every hand is out the next k are dealt or the
+// round is scored; with partners, a side with nobody left loses
+function c2fsSkip(nd,k,score){if(nd.win!=null)return nd;const L=c2fsLive(nd);if(L.length===1)return c2fsWinSide(nd,L[0]);if(nd.ph==='sum')return nd;
+  const hands=[...nd.hands];let fl=nd.fl;hands.forEach((h,s)=>{if(h&&nd.out[s]==='1'){fl+=h;hands[s]='';}});const x={...nd,hands,fl};
+  return hands.some(h=>h)?x:x.dk?c2fsDealRound(x,k):score(x);}
 // hands are hidden from other seats online, the stock from everybody
 function c2shMask(d,v){if(!d||d.win!=null||!Array.isArray(d.hands))return d;const o={...d,hands:d.hands.map((x,s)=>s===v?x:c2Hide(x))};
   if(typeof d.dk==='string')o.dk=c2Hide(d.dk);if(typeof d.pile==='string')o.pile=c2Hide(d.pile);return o;}
@@ -57,7 +64,7 @@ function c2bsScore(d){const sides=c2fsSides(d),caps=[...d.caps];if(d.fl&&d.lc>=0
   const cnt=caps.map(x=>cardsOf(x).length),mx=Math.max(...cnt),top=cnt.filter(x=>x===mx).length===1?cnt.indexOf(mx):-1;
   const add=sides.map((_,i)=>cardsOf(caps[i]).reduce((a,c)=>a+c2bsPts(c),0)+d.bas[i]*10+(i===top?30+(d.carry||0):0));
   const sc=d.sc.map((x,i)=>x+add[i]);const nd={...d,caps,fl:'',sc,carry:top<0?(d.carry||0)+30:0,ph:'sum',sum:{add,cnt,top},turn:nextSeat(d,d.dl),last:'انتهت الجولة'};
-  const hi=Math.max(...sc);if(hi>=101&&sc.filter(x=>x===hi).length===1)return c2fsWinSide(nd,sides[sc.indexOf(hi)]);
+  const L=c2fsLive(d),of=t=>sc[sides.indexOf(t)],hi=Math.max(...L.map(of)),ws=L.filter(t=>of(t)===hi);if(hi>=101&&ws.length===1)return c2fsWinSide(nd,ws[0]);
   return nd;}
 const c2bsNext=d=>({...c2bsNewDeal({...d,dl:nextSeat(d,d.dl)}),last:''});
 // the floor, the last move (the card played and what it took) and every side's pile
@@ -82,8 +89,7 @@ GAMES.c_basra={name:'باصرة',cat:'cards',lbc:'#1F7A4D',
   viewer:d=>d.win!=null?null:d.turn,coverMsg:d=>d.last||'',
   points:c2fsPoints,
   winText:d=>d.win!=null?`فاز ${c2fsSideName(d,c2fsSide(d,d.win))} بـ${d.sc[c2bsIdx(d,c2fsSide(d,d.win))]} نقطة`:null,
-  onSkip(nd,d){if(nd.win!=null)return nd;const s=d.turn;if(nd.out[s]==='1'&&nd.hands[s]){const hands=[...nd.hands];const fl=nd.fl+hands[s];hands[s]='';
-      const x={...nd,hands,fl};if(!hands.some((h,k)=>h.length&&x.out[k]!=='1'))return x.dk.length?{...c2fsDealRound(x,4),turn:nextSeat(x,s)}:c2bsScore(x);return {...x,turn:nextSeat(x,s)};}return nd;},
+  onSkip:nd=>c2fsSkip(nd,4,c2bsScore),
   onTimeout(d){if(d.ph==='sum')return c2bsNext(d);const H=cardsOf(d.hands[d.turn]);return c2bsPlay(d,H[rnd(H.length)]);},
   status(d,ctx){const me=!ctx.local&&d.turn===ctx.v;let s=d.last?`<small>${d.last}</small><br>`:'';if(d.ph==='sum')return s+'انتهت الجولة';
     return s+(me?'<b class="yt">دورك</b>':`دور ${nameTag(d,d.turn)}`)+` <small>• باقي في الكوتشينة ${d.dk.length/2}</small>`;},
@@ -139,7 +145,7 @@ function c2skScore(d){const sides=c2fsSides(d),caps=[...d.caps];if(d.fl&&d.lc>=0
   const hay=C.findIndex(x=>x.includes('7d'));
   const add=sides.map((_,i)=>(i===kar)+(i===din)+(i===bar)+(i===hay)+d.bas[i]);
   const sc=d.sc.map((x,i)=>x+add[i]);const nd={...d,caps,fl:'',sc,ph:'sum',sum:{add,kar,din,bar,hay,cnt:C.map(x=>x.length)},turn:nextSeat(d,d.dl),last:'انتهت الجولة'};
-  const hi=Math.max(...sc);if(hi>=21&&sc.filter(x=>x===hi).length===1)return c2fsWinSide(nd,sides[sc.indexOf(hi)]);
+  const L=c2fsLive(d),of=t=>sc[sides.indexOf(t)],hi=Math.max(...L.map(of)),ws=L.filter(t=>of(t)===hi);if(hi>=21&&ws.length===1)return c2fsWinSide(nd,ws[0]);
   return nd;}
 const c2skNext=d=>({...c2skNewDeal({...d,dl:nextSeat(d,d.dl)}),last:''});
 const c2skSelKey=d=>'sk:'+d.gid+':'+d.dk.length+':'+d.fl+':'+d.turn;
@@ -152,8 +158,7 @@ GAMES.c_shakba={name:'شكبة',cat:'cards',lbc:'#A0522D',
   viewer:d=>d.win!=null?null:d.turn,coverMsg:d=>d.last||'',
   points:c2fsPoints,
   winText:d=>d.win!=null?`فاز ${c2fsSideName(d,c2fsSide(d,d.win))} بـ${d.sc[c2bsIdx(d,c2fsSide(d,d.win))]} نقطة`:null,
-  onSkip(nd,d){if(nd.win!=null)return nd;const s=d.turn;if(nd.out[s]==='1'&&nd.hands[s]){const hands=[...nd.hands];const fl=nd.fl+hands[s];hands[s]='';
-      const x={...nd,hands,fl};if(!hands.some((h,k)=>h.length&&x.out[k]!=='1'))return x.dk.length?{...c2fsDealRound(x,3),turn:nextSeat(x,s)}:c2skScore(x);return {...x,turn:nextSeat(x,s)};}return nd;},
+  onSkip:nd=>c2fsSkip(nd,3,c2skScore),
   onTimeout(d){if(d.ph==='sum')return c2skNext(d);const H=cardsOf(d.hands[d.turn]),c=H[rnd(H.length)],o=c2skOpts(cardsOf(d.fl),c);return c2skPlay(d,c,o[0]||null);},
   status(d,ctx){const me=!ctx.local&&d.turn===ctx.v;let s=d.last?`<small>${d.last}</small><br>`:'';if(d.ph==='sum')return s+'انتهت الجولة';
     return s+(me?'<b class="yt">دورك</b>':`دور ${nameTag(d,d.turn)}`)+` <small>• باقي ${d.dk.length/2}</small>`;},
