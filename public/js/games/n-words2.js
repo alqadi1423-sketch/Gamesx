@@ -542,7 +542,7 @@ GAMES.w_chain={name:'سلسلة الكلمات',cat:'words',lbc:'#2E7D5B',noTime
   start:d=>({...d,dl:Date.now()+30000}),
   // every move is played on the host's clock (online the host runs the taps)
   net:{local:['kk','kdel']},
-  points:d=>d.hp.map((h,s)=>d.out[s]==='1'?'—':'❤️'.repeat(h)),
+  points:d=>d.hp.map((h,s)=>d.out[s]==='1'?'—':d.pl.length>2?h+'❤️':'❤️'.repeat(h)),
   status:(d,ctx)=>(d.last?`<small>${d.last}</small><br>`:'')+turnTxt(d,ctx),
   winExtra:d=>`طول السلسلة: ${d.w.length} ${d.w.length>10?'كلمة':'كلمات'}`,
   host(d){if(d.dl&&Date.now()>d.dl+400)return w2ChMiss(d,'time');return null;},
