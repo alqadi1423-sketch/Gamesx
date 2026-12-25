@@ -284,7 +284,10 @@ function getRoom(){
   })();
   return roomP;
 }
-function genCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<6;i++)c+=A[rnd(A.length)];return c;}
+// a room's code is its only key (online and nearby rooms alike): every letter comes from the system's random source, and
+// each of the 31 is as likely as any other (a byte past the last whole run of 31 is thrown away, so none comes up more often)
+function genCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',n=A.length,top=256-256%n,b=new Uint8Array(1);let c='';
+  while(c.length<6){crypto.getRandomValues(b);if(b[0]<top)c+=A[b[0]%n];}return c;}
 let lastPeers=[];
 async function enterRoom(code,host,restore,given){
   S.joining=true;S.roomErr=null;render();
