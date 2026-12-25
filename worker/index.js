@@ -160,6 +160,17 @@ function source(ip) {
   return all.slice(0, 4).map(x => x.replace(/^0+(?=.)/, '')).join(':') + '::/64';
 }
 
+// is this request from a web page of another site? Only that is refused: an Origin that is an http(s) address whose
+// host name is neither this server's own nor the device itself (localhost or 127.0.0.1, where the Android app keeps
+// its pages). Everything else passes, so the installed app is never cut off whatever its WebView sends: no Origin,
+// 'null', capacitor://…, any other scheme. Left open on purpose: a page inside a sandboxed frame (or opened from a
+// file) sends 'null' and passes, and a program that is not a browser sends what it likes. This only stops ordinary
+// pages elsewhere from using their visitors' browsers and addresses against the rooms.
+function foreign(origin, host) {
+  let u; try { u = new URL(origin || ''); } catch { return false; }
+  return (u.protocol === 'http:' || u.protocol === 'https:') && u.hostname !== host && u.hostname !== 'localhost' && u.hostname !== '127.0.0.1';
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -167,6 +178,7 @@ export default {
       const m = url.pathname.match(ROOM_PATH);
       if (!m) return new Response('no such room', { status: 404 });
       if (req.headers.get('Upgrade') !== 'websocket') return new Response('expected websocket', { status: 426 });
+      if (foreign(req.headers.get('Origin'), url.hostname)) return new Response('not from this site', { status: 403 });
       const room = env.ROOMS.get(env.ROOMS.idFromName(m[1])), made = url.searchParams.get('c') === '1';
       // every room request asks the gate first, opening a room (?c=1) as much as joining one. A source past its limit
       // gets one answer whatever the code ('taken' when it opens, 'noroom' when it joins), and no room is asked.

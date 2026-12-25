@@ -25,7 +25,11 @@ const cases = [
   // the gate itself fails
   ['gate failure lets the request through', s => s.replace("catch { return refuse('busy', 4013); }", 'catch { g = {}; }')],
   ['gate failure answered noroom', s => s.replace("catch { return refuse('busy', 4013); }", "catch { return refuse('noroom', 4004); }")],
-  ['IPv6 counted per address', s => s.replace("source(req.headers.get('CF-Connecting-IP') || '')", "(req.headers.get('CF-Connecting-IP') || '')")] ];
+  ['IPv6 counted per address', s => s.replace("source(req.headers.get('CF-Connecting-IP') || '')", "(req.headers.get('CF-Connecting-IP') || '')")],
+  // pages of other sites, and everything that must still get in
+  ['other sites let in', s => s.replace("if (foreign(req.headers.get('Origin'), url.hostname))", 'if (false)')],
+  ['the app refused: only the site itself let in', s => s.replace(" && u.hostname !== 'localhost' && u.hostname !== '127.0.0.1'", '')],
+  ['a page that is not http(s) refused', s => s.replace("(u.protocol === 'http:' || u.protocol === 'https:') && ", '')] ];
 let fail = 0;
 for (let r = 0; r < N; r++) for (const [name, brk] of cases) {
   const broken = brk(src); if (broken === src) { console.log(`✗ ${name}: the break did not apply`); fail++; continue; }

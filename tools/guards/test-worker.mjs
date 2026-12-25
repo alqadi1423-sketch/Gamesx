@@ -12,6 +12,7 @@
 //   8. rooms an address opened never put its players out: it still joins a room that is open
 //   9. a gate that cannot answer lets nobody through, and its answer is not one that makes an app leave its room
 //  10. an IPv6 source is its /64
+//  11. a web page of another site is refused; the site, the app and whatever is not an http(s) page elsewhere get in
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -42,8 +43,8 @@ const { Room, default: worker } = await import(pathToFileURL(copy).href);
 const say = (...a) => console._log(...a);
 
 const rooms = new Map(); const env = { ROOMS: { idFromName: n => n, get: n => { if (!rooms.has(n)) rooms.set(n, new Room(makeCtx(), {})); return rooms.get(n); } } };
-const req = (p, extra = {}) => ({ url: 'https://x' + p, headers: { get: h => (h === 'Upgrade' ? (extra.upgrade ?? 'websocket') : h === 'CF-Connecting-IP' ? (extra.ip ?? '198.51.100.1') : null) } });
-async function join(code, q = '', ip) { const r = await worker.fetch(req(`/ws/g-${code}${q}`, ip ? { ip } : {}), env); const client = r.webSocket, server = client && client.peerSide; return { r, client, server, room: rooms.get('g-' + code) }; }
+const req = (p, extra = {}) => ({ url: 'https://x' + p, headers: { get: h => (h === 'Upgrade' ? (extra.upgrade ?? 'websocket') : h === 'CF-Connecting-IP' ? (extra.ip ?? '198.51.100.1') : h === 'Origin' ? (extra.origin ?? null) : null) } });
+async function join(code, q = '', ip, origin) { const r = await worker.fetch(req(`/ws/g-${code}${q}`, { ...(ip ? { ip } : {}), ...(origin ? { origin } : {}) }), env); const client = r.webSocket, server = client && client.peerSide; return { r, client, server, room: rooms.get('g-' + code) }; }
 
 const fails = [];
 const check = (name, ok, why) => { if (!ok) fails.push(`${name}: ${why}`); say(`${ok ? '✓' : '✗'} ${name}`); };
@@ -91,11 +92,12 @@ const check = (name, ok, why) => { if (!ok) fails.push(`${name}: ${why}`); say(`
 { const j = await join('noflag'); const told = j.client && j.client.peerSide.out.concat(j.client.out).some(s => s.includes('noroom'));
   check('a request with neither ?c=1 nor ?j=1 is refused', told && !(j.room.ctx.socks.length), `told=${told}`); }
 
-// --- for the cases below: is this socket in the room, what was it told, is this code open ---
+// --- for the cases below: is this socket in the room, what was it told, is this code open, leaving ---
 const inn = j => !!(j.server && !j.server.closed && j.server.out.some(s => s.includes('"hello"')));
 const said = j => (j.client ? j.client.peerSide.out.join('') : ''), closeCode = j => (j.client && j.client.peerSide.closed ? j.client.peerSide.closed.code : null);
 const answer = j => JSON.stringify(j.client ? [j.client.peerSide.out, j.client.peerSide.closed] : [j.r.status]);
 const isOpen = code => !!rooms.get('g-' + code) && rooms.get('g-' + code).ctx.store.has('open');
+const leave = j => j.room.webSocketClose(j.server);
 const n3 = i => String(i).padStart(3, '0');
 
 // 7. opening rooms is guessing too
@@ -127,6 +129,17 @@ const n3 = i => String(i).padStart(3, '0');
 { await join('g10liv', '?c=1', '203.0.113.100'); for (let i = 0; i < 20; i++) await join('g10' + n3(i), '?j=1', '2001:db8:1:2::' + (i + 1).toString(16));
   const same = await join('g10liv', '?j=1', '2001:0DB8:0001:0002:aaaa:bbbb:cccc:dddd'), next = await join('g10liv', '?j=1', '2001:db8:1:3::1');
   check('failed joins from the addresses of one IPv6 /64 are one source, and the next /64 is another', !inn(same) && said(same).includes('noroom') && inn(next), `same /64: ${answer(same)} next /64 in=${inn(next)}`); }
+// 11. a web page of another site is refused before the gate or a room is asked
+{ await join('o11aaa', '?c=1', '203.0.113.110', 'https://x'); const IP = '192.0.2.110';
+  const ours = ['https://x', 'http://x', 'https://x:8443', 'https://localhost', 'http://localhost:8787', 'http://127.0.0.1:8787', 'capacitor://localhost', 'ionic://localhost', 'null', 'file://', 'chrome-extension://abcdef', 'not an address', undefined];
+  const theirs = ['https://evil.example', 'http://evil.example:8080', 'https://x.evil.example', 'https://localhost.evil.example', 'https://127.0.0.1.evil.example', 'https://xx'];
+  const gotIn = []; for (const o of ours) { const j = await join('o11aaa', '?j=1', IP, o); if (inn(j)) { gotIn.push(o); await leave(j); } }
+  const refused = []; for (const o of theirs) { const r = await worker.fetch(req('/ws/g-o11zzz?j=1', { ip: IP, origin: o }), env); if (r.status === 403 && !r.webSocket) refused.push(o); }
+  check('the site, the app and whatever is not an http(s) page elsewhere get in', gotIn.length === ours.length, `refused: ${ours.filter(o => !gotIn.includes(o)).join(', ')}`);
+  check('a web page of another site is refused', refused.length === theirs.length, `let in: ${theirs.filter(o => !refused.includes(o)).join(', ')}`);
+  for (let i = 0; i < 25; i++) await worker.fetch(req('/ws/g-o11zzz?j=1', { ip: IP, origin: 'https://evil.example' }), env);
+  const mine = await join('o11aaa', '?j=1', IP, 'https://x');
+  check('and what it tried is not counted against its visitor, nor asked of any room', !rooms.has('g-o11zzz') && inn(mine), `room asked=${rooms.has('g-o11zzz')} visitor in=${inn(mine)}`); }
 
 fs.rmSync(tmp, { recursive: true, force: true });
 if (fails.length) { say(`${fails.length} failed`); for (const f of fails) say('  ' + f); process.exit(1); }
