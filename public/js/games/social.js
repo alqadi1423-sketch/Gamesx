@@ -147,9 +147,11 @@ const mfRN=(d,s)=>d.roles[s]==='m'&&s===d.gf?'زعيم المافيا':MFR[d.rol
 // options: s sniper, k mafia boss, j jester, rv show the role of who goes out
 const MFO=[['s','🎯 قناص','رصاصة وحدة باللعبة',5],['k','🎩 زعيم المافيا','المحقق يشوفه بريء',7],['j','🤡 مهرج','يفوز لحاله لو طلّعتوه بالتصويت',5],['rv','🃏 كشف الدور','ينكشف دور اللي يطلع',4]];
 const mfOpt0=n=>({s:n>=6?1:0,k:0,j:0,rv:1});
-const mfOn=(d,k)=>{const o=MFO.find(x=>x[0]===k);return !!(d.op&&d.op[k]&&d.pl.length>=o[3]);};
+const mfOn=(d,k)=>{const o=MFO.find(x=>x[0]===k);return !!(d.op&&d.op[k]&&aliveSeats(d).length>=o[3]);};
 const mfNM=n=>n>=7?2:1;
-function mfRoles(d){const n=d.pl.length,m=mfNM(n);const r=['d','t',...Array(m).fill('m')];if(mfOn(d,'s'))r.push('s');if(mfOn(d,'j'))r.push('j');while(r.length<n)r.push('c');return shuffle(r).join('');}
+// a player who left before the deal gets no part in it (his seat is written as a citizen who is out)
+function mfRoles(d){const n=aliveSeats(d).length,m=mfNM(n);const r=[...Array(m).fill('m'),'d','t'];if(mfOn(d,'s'))r.push('s');if(mfOn(d,'j'))r.push('j');while(r.length<n)r.push('c');
+  const sh=shuffle(r.slice(0,n));return d.pl.map((_,s)=>d.out[s]==='1'?'c':sh.shift()).join('');}
 function mfDeal(d){const roles=mfRoles(d);const ms=[...roles].map((c,s)=>c==='m'?s:-1).filter(s=>s>=0);
   return {...d,roles,gf:mfOn(d,'k')&&ms.length>1?ms[rnd(ms.length)]:-1,ph:'role',rd:d.rd+1,night:1,sb:mfOn(d,'s')?1:0,res:'',last:''};}
 const mfAlive=(d,s)=>d.out[s]!=='1';
@@ -212,6 +214,11 @@ GAMES.mafia={teams:'none',name:'المافيا',cat:'quiz',lbc:'#2B2F45',minP:4,
   winExtra:d=>d.pl.map((_,s)=>`${nm(d,s)} ${mfRN(d,s)}`).join('، '),
   points:d=>d.pl.map((_,s)=>(d.out[s]==='1'&&d.op&&d.op.rv)||d.win!=null?mfRN(d,s):''),
   onTimeout:d=>d.ph==='set'?mfDeal(d):d,
+  // a player left: the sides are counted again (the last mafia gone: the town wins at once), and nobody votes on him
+  onSkip(nd){if(nd.ph==='set'||!aliveSeats(nd).length)return nd;return mfCheck({...nd,win:null,wins:undefined,cand:nd.cand&&nd.cand.filter(s=>nd.out[s]!=='1')});},
+  // a pick is a seat of this game (a bot's day pick carries its reason: seat+100*reason), and the doctor may not save the same one twice
+  privOk(d,r,o,p){if(p.pick==null||p.pick===NOPICK||p.rd!==d.rd)return true;if(!Number.isInteger(p.pick)||p.pick<-1)return false;const n=d.pl.length;
+    return d.ph==='day'?p.pick<100*MFWHY.length&&(p.pick<0||p.pick%100<n):p.pick<n&&!(d.ph==='night'&&p.pick>=0&&p.pick===d.ls&&d.roles[d.pl.indexOf(r)]==='d');},
   status(d,ctx){let s=d.res?`<small>${d.res}</small><br>`:'';
     if(d.ph==='set')return `${ctx.local||d.turn===ctx.v?'<b class="yt">أنت</b>':nameTag(d,d.turn)} يختار الأدوار`;
     if(d.ph==='role')return s+'كل واحد يشوف دوره بالسر';
@@ -220,7 +227,7 @@ GAMES.mafia={teams:'none',name:'المافيا',cat:'quiz',lbc:'#2B2F45',minP:4,
     if(d.ph==='day')return s+'تناقشوا، وكل واحد يتهم واحد يشك فيه';
     return 'صوّتوا: مين يطلع من المتهمين؟';},
   render(d,ctx){const v=ctx.v;const wrap=h=>`<div class="mfb ${d.ph==='vote'?'day':d.ph==='set'?'role':d.ph}">${mfSky(d)}${h}</div>`;
-    if(d.ph==='set'){const my=ctx.local||d.turn===v;const n=d.pl.length,m=mfNM(n);
+    if(d.ph==='set'){const my=ctx.local||d.turn===v;const n=aliveSeats(d).length,m=mfNM(n);
       const chips=[['m',`مافيا ×${m}`],['d','طبيب'],['t','محقق'],...MFO.slice(0,3).filter(o=>mfOn(d,o[0])).map(o=>[o[0]==='k'?'m':o[0],o[1].split(' ').slice(1).join(' ')])];
       const cit=n-2-m-(mfOn(d,'s')?1:0)-(mfOn(d,'j')?1:0);
       return wrap(`<div class="mfset"><div class="mfchips">${chips.map(([r,t])=>`<span class="r-${r}">${mfEmb(r)}<b>${t}</b></span>`).join('')}${cit>0?`<span class="r-c">${mfEmb('c')}<b>مواطن ×${cit}</b></span>`:''}</div>
@@ -250,7 +257,7 @@ GAMES.mafia={teams:'none',name:'المافيا',cat:'quiz',lbc:'#2B2F45',minP:4,
     return wrap(h+mfLog(d));},
   click(a,i,d,ctx){
     if(d.ph==='set'){if(!(ctx.local||d.turn===ctx.v))return;
-      if(a==='opt'){const o=MFO[i];if(!o||d.pl.length<o[3])return;act({...d,op:{...d.op,[o[0]]:d.op[o[0]]?0:1}});return;}
+      if(a==='opt'){const o=MFO[i];if(!o||aliveSeats(d).length<o[3])return;act({...d,op:{...d.op,[o[0]]:d.op[o[0]]?0:1}});return;}
       if(a==='go'){act(mfDeal(d));return;}return;}
     if(!ctx.my)return;if(a==='ok'&&d.ph==='role'){simulPick(d,ctx.v,1);return;}if(a==='p')simulPick(d,ctx.v,i);},
   bot:(d,s,lv)=>d.ph==='set'?mfDeal(d):undefined,
