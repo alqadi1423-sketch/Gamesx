@@ -387,6 +387,9 @@ function handleIntent(fp,r,m){
   switch(m.t){
     case 'nd':{if(!G||!d)return {x:'over'};if(m.dep&&(S.rejN[fp]||[]).some(e=>e[0]===m.dep))return {x:'dep'};
       if(isSecretG(G))return {x:'over'};if(!m.dp||typeof m.dp!=='object'||jsonLen(m.dp)>40000)return {x:'bad'};
+      // in a round everyone plays at once a phone hands in its own pick (pv) and the host makes the board: no app sends one
+      // there, so a board that comes is not a move (it could end the round, with a winner, before anyone answered)
+      if(isSimul(G,d))return {x:'bad'};
       const seat=d.pl.indexOf(r);if(seat<0)return {x:'seat'};
       if(!baseOk(m.base)){const old=histAt(m.base);if(!old)return {x:'stale'};if(old.gid!==d.gid)return {x:'over'};
         if(ndClash(old,d,m.dp))return {x:canPropose(d,d,seat)?'stale':'turn'};}
