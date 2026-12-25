@@ -161,7 +161,7 @@ GAMES.sudo=spdBase({cls:'spx-su',name:'سودوكو سريع',lbc:'#34495E',icon
     const edge=i=>{const r=Math.floor(i/n),c=i%n;return (c%L.bc===L.bc-1&&c<n-1?' er':'')+(r%L.br===L.br-1&&r<n-1?' eb':'');};
     const cls=i=>[st.cur===i?'cur':'',st.cur!=null&&suPeers(L,i,st.cur)?'peer':'',cv&&b[i]===cv&&i!==st.cur?'same':'',bad.has(i)?'bad':''].join(' ')+(n===6?edge(i):'');
     return `<div class="su-lv"><span>${n}×${n}</span><b>${L.lv}</b></div><div class="sudo ${n===6?'s6':''}" id="su${d.rd}">${P.sol.map((x,i)=>P.holes.includes(i)?`<button class="su ${cls(i)}" data-ga="c" data-i="${i}">${st.v[i]||''}</button>`:`<div class="su fixed ${cls(i)}">${x}</div>`).join('')}</div>
-    <p class="note su-n">${left?`باقي ${left} ${left>2&&left<11?'خانات':'خانة'}`:bad.size?'فيه رقم مكرر، صلّحه':'تمام! اضغط خلصت'}</p>
+    <p class="note su-n">${left?left===1?'باقي خانة':left===2?'باقي خانتين':`باقي ${left} ${left<11?'خانات':'خانة'}`:bad.size?'فيه رقم مكرر، صلّحه':'تمام! اضغط خلصت'}</p>
     <div class="acts supad ${n===6?'s6':''}">${[...Array(n).keys()].map(k=>`<button class="btn navy" data-ga="n" data-i="${k+1}">${k+1}</button>`).join('')}</div><button class="btn red wide" data-ga="go" ${P.holes.every(i=>st.v[i])?'':'disabled'}>خلصت</button>`;},
   click(a,i,d,ctx,st){if(st.phase!=='go')return;const P=sudoP(d);
     if(a==='c'){if(!P.holes.includes(i))return;st.cur=i;render();return;}if(a==='n'&&st.cur!=null&&i>=1&&i<=P.L.n){st.v[st.cur]=i;const nx=P.holes.find(h=>!st.v[h]);st.cur=nx??st.cur;render();return;}

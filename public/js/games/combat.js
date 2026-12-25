@@ -165,7 +165,7 @@ function dwLargest(own,s){const seen=new Set();let best=0;const ss=String(s);for
 function dwEnd(d){const t=d.turn,ts=String(t);let dice=[...d.dice].map(Number);const stk=d.pl.map((_,k)=>(d.stk||[])[k]||0);const got=dwLargest(d.own,t);let add=got+stk[t];const mine=[...d.own].map((o,i)=>o===ts?i:-1).filter(i=>i>=0);
   const rf={};let guard=0;while(add>0&&guard++<600){const c=mine.filter(i=>dice[i]<8);if(!c.length)break;const k=c[rnd(c.length)];dice[k]++;rf[k]=(rf[k]||0)+1;add--;}stk[t]=Math.min(64,add);
   const turns=(d.turns||0)+1;let win=null;if(turns>=30*d.pl.length){const c=d.pl.map((r,s)=>d.out[s]==='1'?-1:[...d.own].filter(o=>o===String(s)).length);win=mostPts(c);}
-  S.dwSel=null;return {...d,dice:dice.join(''),turns,win,stk,turn:nextSeat(d,t),sid:(d.sid||0)+1,last:{msg:`${nm(d,t)} خلّص دوره وأخذ ${got} زهرات تعزيز${stk[t]?`، وخزّن ${stk[t]}`:''}`,rf:Object.entries(rf).slice(0,30).map(([k,n])=>[+k,n])}};}
+  S.dwSel=null;return {...d,dice:dice.join(''),turns,win,stk,turn:nextSeat(d,t),sid:(d.sid||0)+1,last:{msg:`${nm(d,t)} خلّص دوره وأخذ ${got===1?'زهرة':got===2?'زهرتين':got<11?got+' زهرات':got+' زهرة'} تعزيز${stk[t]?`، وخزّن ${stk[t]}`:''}`,rf:Object.entries(rf).slice(0,30).map(([k,n])=>[+k,n])}};}
 GAMES.dwars={name:'حرب الزهر',cat:'fight',lbc:'#1A5276',
   // online the attack dice and the new dice at the end of a turn are thrown on the host's phone
   net:{host:['end']},redeal:d=>d,
