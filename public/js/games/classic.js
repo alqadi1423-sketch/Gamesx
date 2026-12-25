@@ -77,7 +77,8 @@ GAMES.dots={name:'نقاط ومربعات',cat:'board',lbc:'#8F86C9',
     let got=false;
     for(let r=0;r<B;r++)for(let c=0;c<B;c++){const k=r*B+c;if(bx[k]!=='.')continue;
       if(h[r*B+c]!=='.'&&h[(r+1)*B+c]!=='.'&&v[r*(B+1)+c]!=='.'&&v[r*(B+1)+c+1]!=='.'){bx=setAt(bx,k,t);got=true;}}
-    let win=null;if(!bx.includes('.')){const n=cntSeat(bx,d.pl.length).map((x,s)=>d.out[s]==='1'?-1:x);const mx=Math.max(...n);const top=n.map((x,s)=>x===mx?s:-1).filter(s=>s>=0);win=top.length===1?top[0]:'d';}
+    let win=null;if(!bx.includes('.')){// with teams the team's boxes count together (mostPts)
+      win=mostPts(cntSeat(bx,d.pl.length).map((x,s)=>d.out[s]==='1'?-1:x));}
     act({...d,h,v,bx,turn:got?d.turn:nextSeat(d,d.turn),win});
   }
 };
