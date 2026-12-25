@@ -38,7 +38,7 @@ function k2snFlip(d){const s=d.turn;let st=d.sk[s],up=d.up[s];if(!st){st=up;up='
   return nd;}
 GAMES.k_snap={name:'اللقطة',cat:'cards',lbc:'#D9582B',teams:'none',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#E8693A"/><g transform="rotate(-12 34 50)"><rect x="16" y="28" width="34" height="48" rx="5" fill="#fff"/><text x="33" y="62" font-size="24" font-weight="900" text-anchor="middle" fill="#2D4763">Q</text></g><g transform="rotate(10 66 50)"><rect x="50" y="26" width="34" height="48" rx="5" fill="#fff"/><text x="67" y="60" font-size="24" font-weight="900" text-anchor="middle" fill="#D43C33">Q</text></g><path d="M38 16l6 10M50 12v12M62 16l-6 10" stroke="#FFE07A" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="84" r="9" fill="#FFE07A"/><text x="50" y="89" font-size="12" text-anchor="middle">✋</text></svg>`,
-  init:n=>{const dk=shuffle(deck52(n>4?2:1)),st=Array(n).fill('');dk.forEach((c,i)=>st[i%n]+=c);return {sk:st,up:Array(n).fill(''),ph:'play',rd:0,t0:0,lc:null,rt:'',last:''};},
+  init:n=>{const dk=shuffle(deck52(n>4?2:1)),st=Array(n).fill('');dk.forEach((c,i)=>st[i%n]+=c);return {sk:st,up:Array(n).fill(''),ph:'play',rd:0,t0:0,lc:null,last:''};},
   hide:{all:['sk']},privOk:(d,r,o,p)=>k2PickOk(p),
   simulNow:d=>d.ph==='slap',
   points:d=>d.pl.map((_,s)=>d.out[s]==='1'?'—':k2Cnt(d,s)),
@@ -51,7 +51,7 @@ GAMES.k_snap={name:'اللقطة',cat:'cards',lbc:'#D9582B',teams:'none',
     if(m&&sl.length){ws=sl[0].s;let got='';for(const s of m){got+=up[s];up[s]='';}st[ws]=st[ws]+got;msg=`لقطة! ${nameTag(d,ws)} أخذ ${got.length/2} ورقة`;}
     else if(sl.length){for(const x of sl){for(const o of aliveSeats(d)){if(o===x.s)continue;let src=st[x.s]?'st':'up';const pile=src==='st'?st[x.s]:up[x.s];if(!pile)break;const c=pile.slice(0,2);
         if(src==='st')st[x.s]=st[x.s].slice(2);else up[x.s]=up[x.s].slice(2);st[o]+=c;}}msg=`${sl.map(x=>nameTag(d,x.s)).join(' و')} لقط غلط ودفع لكل واحد ورقة`;}
-    const nd={...d,sk:st,up,ph:'play',rt:sl.length?sl.map(x=>`${nm(d,x.s)} ${(x.ms/1000).toFixed(2)}ث`).join('، '):'',lw:ws,last:msg};
+    const nd={...d,sk:st,up,ph:'play',lw:ws,last:msg};
     const x=k2snOut(nd);if(x.win!=null)return x;let t=d.turn;t=nextSeat(x,t);return {...x,turn:t};},
   botDelay:(d,s,lv)=>d.ph!=='slap'?700+rnd(500):k2snMatch(d)?k2BotMs(d,s,...[[0,0],[700,1300],[500,950],[380,700]][lv]):250+rnd(300),
   botPick(d,s,lv){const m=k2snMatch(d);if(m)return Math.random()<[0,.75,.9,.97][lv]?{ms:k2BotMs(d,s,...[[0,0],[700,1300],[500,950],[380,700]][lv])}:null;
@@ -60,12 +60,12 @@ GAMES.k_snap={name:'اللقطة',cat:'cards',lbc:'#D9582B',teams:'none',
   status(d,ctx){const s=d.last?`<small>${d.last}</small><br>`:'';if(d.ph==='slap')return s+'<b class="yt">فيه لقطة؟ اضغط بسرعة!</b>';return s+k2Who(d,ctx)+': اقلب ورقة';},
   render(d,ctx){if(d.ph==='slap')k2Seen(d);const L=d.lc;
     let h=`<div class="k2-root k2sn"><div class="k2felt k2snt ${d.n>4?'many':''}">${d.pl.map((_,s)=>{const top=d.up[s].slice(-2),out=d.out[s]==='1';
-      return `<div class="k2snp ${d.turn===s&&d.ph==='play'?'on':''} ${out?'done':''} ${d.lw===s?'won':''}" style="--c:${col(d,s)}"><span class="k2snn">${nm(d,s)} <i>${k2Cnt(d,s)}</i></span>
+      return `<div class="k2snp ${d.turn===s&&d.ph==='play'?'on':''} ${out?'done':''} ${d.lw===s?'won':''}" style="--c:${col(d,s)}"><span class="k2snn">${nm(d,s)}</span>
         <div class="k2snc">${d.sk[s]?`<span class="k2snb">${cardHTML('??')}</span>`:'<i class="k2emp"></i>'}${top?`<span class="k2snu" data-k="u${s}-${d.up[s].length}">${cardHTML(top)}</span>`:'<i class="k2emp"></i>'}</div></div>`;}).join('')}</div>`;
     if(d.win!=null)return h+'</div>';
     if(d.ph==='slap'){const T=k2Tappers(d,ctx);h+=`<div class="k2pads">${T.map(s=>k2Pad(d,s,!hasPicked(d,s),hasPicked(d,s)?'✓':'لقطة! ✋')).join('')}</div>`;}
-    else{const me=ctx.local?!isBot(d,d.turn):ctx.v===d.turn;h+=me&&ctx.my?`<div class="row"><button class="btn red k2flip" data-ga="flip">اقلب ورقتك 🂠</button></div>`:`<p class="note">${nm(d,d.turn)} يقلب…</p>`;}
-    if(d.rt)h+=`<p class="note k2res">${d.rt}</p>`;return h+'</div>';},
+    else{const me=ctx.local?!isBot(d,d.turn):ctx.v===d.turn;h+=me&&ctx.my?`<div class="row"><button class="btn red k2flip" data-ga="flip">اقلب ورقتك 🂠</button></div>`:'';}
+    return h+'</div>';},
   click(a,i,d,ctx){if(d.win!=null)return;
     if(a==='flip'){if(!ctx.my||d.ph!=='play')return;act(k2snFlip(d));return;}
     if(a==='slap'){if(d.ph!=='slap')return;const s=k2TapSeat(d,ctx,i);if(s<0||d.out[s]==='1'||hasPicked(d,s))return;const ms=k2Ms(d);if(ms>K2SNW){toast('خلص وقت اللقطة');return;}simulPick(d,s,{ms});render();}}};
@@ -105,7 +105,7 @@ function k2erOn(d){const s=d.lc?d.lc.s:d.turn;
   return {...d,turn:t};}
 GAMES.k_ers={name:'الحرب الكبرى',cat:'cards',lbc:'#7B2D26',teams:'none',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#8E342C"/><circle cx="50" cy="52" r="38" fill="#A8453B"/>${[-18,-6,6].map((r,i)=>`<g transform="rotate(${r} 50 60)"><rect x="34" y="${30-i*2}" width="32" height="44" rx="5" fill="#fff" stroke="#DCE3EC"/></g>`).join('')}<text x="52" y="62" font-size="22" font-weight="900" text-anchor="middle" fill="#2D4763" transform="rotate(6 50 60)">K</text><path d="M58 8c8 0 12 6 12 12v14l-8 6-6-6V22c0-3-2-4-4-4" fill="#FFD6A5" stroke="#8E342C" stroke-width="2"/><path d="M74 34l6-6M80 40l7-3M76 46l7 1" stroke="#FFE07A" stroke-width="3.5" stroke-linecap="round"/></svg>`,
-  init:n=>{const dk=shuffle(deck52(n>4?2:1)),st=Array(n).fill('');dk.forEach((c,i)=>st[i%n]+=c);return {sk:st,pot:'',ch:null,ph:'play',rd:0,t0:0,lc:null,rt:'',lw:-1,last:''};},
+  init:n=>{const dk=shuffle(deck52(n>4?2:1)),st=Array(n).fill('');dk.forEach((c,i)=>st[i%n]+=c);return {sk:st,pot:'',ch:null,ph:'play',rd:0,t0:0,lc:null,lw:-1,last:''};},
   hide:{all:['sk']},privOk:(d,r,o,p)=>k2PickOk(p),
   simulNow:d=>d.ph==='slap',
   points:d=>d.pl.map((_,s)=>d.out[s]==='1'?'—':d.sk[s].length/2),
@@ -114,7 +114,7 @@ GAMES.k_ers={name:'الحرب الكبرى',cat:'cards',lbc:'#7B2D26',teams:'non
   onSkip(nd,d){if(nd.win!=null)return nd;return nd.ph==='play'&&!k2erHas(nd,nd.turn)?{...nd,turn:k2erNextP(nd,nd.turn)}:nd;},
   host(d){if(d.ph!=='slap')return null;if(Date.now()-d.t0<K2ERW+K2GR)return null;return GAMES.k_ers.resolve(d,simulPicks(d).map(x=>x===undefined?null:x));},
   resolve(d,picks){const rule=k2erRule(d.pot),sl=k2Ord(picks,d);
-    const res=sl.length?sl.map(x=>`${nm(d,x.s)} ${(x.ms/1000).toFixed(2)}ث`).join('، '):'';let nd={...d,ph:'play',rt:res,lw:-1};
+    let nd={...d,ph:'play',lw:-1};
     if(rule&&sl.length){const w=sl[0].s,n=d.pot.length/2;nd={...nd,sk:d.sk.map((x,k)=>k===w?x+d.pot:x),pot:'',ch:null,lw:w,last:`${rule}! ${nameTag(d,w)} ضرب أول وأخذ ${n} ورقة`};
       const e=k2erEnd(nd);if(e)return e;return {...nd,turn:w};}
     if(sl.length){let st=[...nd.sk],pot=nd.pot,out=nd.out;const bad=[];
@@ -127,7 +127,7 @@ GAMES.k_ers={name:'الحرب الكبرى',cat:'cards',lbc:'#7B2D26',teams:'non
     return d.sk[s]&&Math.random()<[0,.05,.015,0][lv]?{ms:500+rnd(400)}:null;},
   bot(d){return d.ph==='play'?k2erPlay(d):undefined;},
   status(d,ctx){const s=d.last?`<small>${d.last}</small><br>`:'';if(d.ph==='slap')return s+'<b class="yt">تضرب؟ بسرعة!</b>';
-    return s+k2Who(d,ctx)+(d.ch?`: تحدي ${nm(d,d.ch.by)}، باقي ${d.ch.left}`:': نزّل ورقة');},
+    return s+k2Who(d,ctx)+(d.ch?'':': نزّل ورقة');},
   render(d,ctx){if(d.ph==='slap')k2Seen(d);const P=cardsOf(d.pot),show=P.slice(-3);
     let h=`<div class="k2-root k2er">
       <div class="k2felt k2ert"><div class="k2erpot">${show.length?show.map((c,j)=>`<span class="k2erc" style="--j:${j-show.length+1}" data-k="e${P.length-show.length+j}">${cardHTML(c,true)}</span>`).join(''):'<p class="note">الوسط فاضي</p>'}</div>
@@ -135,8 +135,8 @@ GAMES.k_ers={name:'الحرب الكبرى',cat:'cards',lbc:'#7B2D26',teams:'non
       <div class="k2rules"><span>دبل</span><span>سندويتش</span><span>عشرة</span><span>عرس 👑👸</span></div></div>`;
     if(d.win!=null)return h+'</div>';
     if(d.ph==='slap'){const T=k2Tappers(d,ctx);h+=`<div class="k2pads">${T.map(s=>k2Pad(d,s,!hasPicked(d,s),hasPicked(d,s)?'✓':'اضرب! ✋')).join('')}</div>`;}
-    else{const me=ctx.local?!isBot(d,d.turn):ctx.v===d.turn;h+=me&&ctx.my?`<div class="row"><button class="btn red k2flip" data-ga="flip">نزّل ورقة</button></div>`:`<p class="note">${nm(d,d.turn)} ينزّل…</p>`;}
-    if(d.rt)h+=`<p class="note k2res">${d.rt}</p>`;return h+'</div>';},
+    else{const me=ctx.local?!isBot(d,d.turn):ctx.v===d.turn;h+=me&&ctx.my?`<div class="row"><button class="btn red k2flip" data-ga="flip">نزّل ورقة</button></div>`:'';}
+    return h+'</div>';},
   click(a,i,d,ctx){if(d.win!=null)return;
     if(a==='flip'){if(!ctx.my||d.ph!=='play'||!d.sk[d.turn])return;act(k2erPlay(d));return;}
     if(a==='slap'){if(d.ph!=='slap')return;const s=k2TapSeat(d,ctx,i);if(s<0||d.out[s]==='1'||hasPicked(d,s))return;const ms=k2Ms(d);if(ms>K2ERW){toast('خلص وقت الضربة');return;}simulPick(d,s,{ms});render();}}};
@@ -281,7 +281,7 @@ GAMES.k_soli={name:'سوليتير السباق',cat:'cards',lbc:'#1E7A52',teams
     const one=o=>`${nm(d,o.s)} ${o.h}${o.ok?'✓':''}`,top=os.reduce((a,o)=>!a||o.h>a.h?o:a,null),fin=os.filter(o=>o.ok).length;
     const others=os.length<=2?os.map(one).join('، '):`الأقرب ${one(top)}${fin?` • خلّص ${fin}`:''}`;
     return `<small>${others}</small><br>`+(p?(hasPicked(d,v)?'<b>خلّصت، ننتظر الباقين</b>':`<b class="yt">بيوتك ${p.h} من 52</b>`):'تتفرج')+(k2kMulti(d)?'':` • <span data-until="${Date.now()+left}">${Math.ceil(left/1000)}</span> ث`);},
-  render(d,ctx){const v=ctx.v;if(d.win!=null||v<0)return `<div class="k2-root k2kl"><p class="note">${d.rt?'بالبيوت: '+d.rt:'تتفرج على السباق'}</p></div>`;
+  render(d,ctx){const v=ctx.v;if(d.win!=null||v<0)return `<div class="k2-root k2kl"><p class="note">تتفرج على السباق</p></div>`;
     const p=k2kMine(d,v,ctx);if(!p)return '<div class="k2-root k2kl"><p class="note">نجهز التوزيعة…</p></div>';const my=ctx.my&&!hasPicked(d,v);
     const sel=Array.isArray(S.sel)&&S.sel[0]===d.gid+':kl'?S.sel[1]:null,cs=sel!=null?k2kSrc(p,sel):null;const src=cs?sel:null;
     const can=dst=>src!=null&&k2kCan(p,src,dst);
@@ -358,7 +358,7 @@ GAMES.k_pishti={name:'بشتي',cat:'cards',lbc:'#B03A48',
       <div class="k2felt k2pit"><div class="k2mid">${k2Stock(d.dk.length/2,false)}<div class="k2pipot">${show.length?show.map((c,j)=>{const at=P.length-show.length+j;return `<span class="k2pic" style="--j:${j-show.length+1}" data-k="p${at}${at<d.hid?"b":c}">${cardHTML(at<d.hid?"??":c,true)}</span>`;}).join(''):'<p class="note">فاضي</p>'}<small>بالوسط ${P.length}</small></div></div>
       ${d.lm&&d.lm.p?`<div class="k2piw" data-k="w${d.lm.c}${d.lm.n}"><b>بشتي! +${d.lm.p}</b></div>`:''}
       <div class="k2tot">${k2Sides(d).map((t,i)=>{const ss=d.pl.map((_,s)=>s).filter(s=>k2Side(d,s)===t);return `<span style="--c:${col(d,ss[0])}">${ss.map(s=>nm(d,s)).join(' و')}: ${d.caps[i].length/2} ورقة${d.pis[i]?` • بشتي ${d.pis[i]}`:''}</span>`;}).join('')}</div></div>`;
-    if(d.ph==='sum'){const r=d.sum;h+=`<div class="panel k2sum"><h3>نتيجة الجولة</h3>${k2Sides(d).map((t,i)=>{const ss=d.pl.map((_,s)=>s).filter(s=>k2Side(d,s)===t);return `<div class="bsr"><span>${ss.map(s=>nameTag(d,s)).join(' و')}</span><em>${r.cnt[i]} ورقة${r.top===i?' (الأكثر +3)':''} • +${r.add[i]}</em><b>${d.sc[i]}</b></div>`;}).join('')}${ctx.my?k2Next(d):''}</div>`;return h+'</div>';}
+    if(d.ph==='sum'){const r=d.sum;h+=`<div class="panel k2sum"><h3>نتيجة الجولة</h3>${k2Sides(d).map((t,i)=>{const ss=d.pl.map((_,s)=>s).filter(s=>k2Side(d,s)===t);return `<div class="bsr"><span>${ss.map(s=>nameTag(d,s)).join(' و')}</span><em>${r.cnt[i]} ورقة${r.top===i?' (الأكثر +3)':''}</em><b>+${r.add[i]}</b></div>`;}).join('')}${ctx.my?k2Next(d):''}</div>`;return h+'</div>';}
     if(v<0)return h+'</div>';const H=cardsOf(d.hands[v]);return h+k2Hand(d,v,H.map((_,i)=>i),my)+'</div>';},
   click(a,i,d,ctx){if(!ctx.my)return;if(a==='next'){if(d.ph==='sum')act(k2piNext(d));return;}if(d.ph!=='play'||a!=='card')return;const c=cardsOf(d.hands[d.turn])[i];if(c)act(k2piPlay(d,c));}};
 HELP.k_pishti='بشتي لعبة صيد تركية. كل واحد ياخذ 4 أوراق، وبالوسط 4 أوراق: 3 مقلوبة وفوقها وحدة مكشوفة. بالدور نزّل ورقة على الكومة: لو نفس رقم اللي فوق تاخذ الكومة كلها، والولد ياخذ الكومة مهما كان اللي فوق، وغير كذا ورقتك تقعد فوق. لو أخذت ورقة وحدة لحالها بنفس رقمها هذي «بشتي» بـ10 نقاط، وولد على ولد لحاله 20 (إلا آخر ورقة باللعب). كل ما تخلص الأيادي تتوزع 4 ثانية، وبالأخير اللي بقى بالوسط ياخذه آخر واحد أخذ. النقاط: كل ولد وإكة 1، الاثنين شريا 2، العشرة ديمن 3، والأكثر أوراق 3. الأربعة يلعبون فريقين: كل اثنين متقابلين (أو حسب الفرق). أول من يوصل 151 يفوز. لو كنتوا 5 وفوق نلعب بكوتشينتين.';
@@ -452,7 +452,7 @@ GAMES.k_r500={name:'رمي ٥٠٠',cat:'cards',lbc:'#5A3E8E',teams:'none',
     let h=`<div class="k2-root k2rm">`;
     h+=`<div class="k2felt k2rmt"><div class="k2rmtop">${k2Stock(d.dk.length/2,my&&d.ph==='draw','draw')}<div class="k2rmd">${D.map((c,j)=>`<${my&&d.ph==='draw'?`button data-ga="take" data-i="${j}"`:'span'} class="k2rmdc" data-k="d${j}${c}">${k2rmJ(c)?k2rmMini('★x','1'):miniCard(c)}</${my&&d.ph==='draw'?'button':'span'}>`).join('')}</div></div>
       <div class="k2rmm">${d.mel.map((m,k)=>`<span class="k2rmml ${k===d.lm?'lp':''}" style="--c:${col(d,m.o)}" data-k="m${k}">${m.f.map((f,i)=>k2rmMini(f,m.j[i])).join('')}</span>`).join('')}</div></div>`;
-    if(d.ph==='sum'){const r=d.sum;h+=`<div class="panel k2sum"><h3>${r.w>=0?nameTag(d,r.w)+' خلّص 🏆':'خلصت الكومة'}</h3>${d.pl.map((_,s)=>`<div class="bsr"><span>${nameTag(d,s)}</span><em>${r.add[s]>=0?'+':''}${r.add[s]}</em><b>${d.sc[s]}</b></div>`).join('')}${ctx.my?k2Next(d):''}</div>`;return h+'</div>';}
+    if(d.ph==='sum'){const r=d.sum;h+=`<div class="panel k2sum"><h3>${r.w>=0?nameTag(d,r.w)+' خلّص 🏆':'خلصت الكومة'}</h3>${d.pl.map((_,s)=>`<div class="bsr"><span>${nameTag(d,s)}</span><em></em><b>${r.add[s]>=0?'+':''}${r.add[s]}</b></div>`).join('')}${ctx.my?k2Next(d):''}</div>`;return h+'</div>';}
     if(v<0)return h+'</div>';const H=cardsOf(d.hands[v]),sel=my&&d.ph==='play'?k2Sel(d,'rm',d.hands[v]):[],cs=sel.map(i=>H[i]).filter(Boolean);
     if(my&&d.ph==='play'){const xs=[];const m=cs.length>=3?k2rmMeld(cs,d.pl.length>4):null;if(m)xs.push([0,'نزّل الملف','green']);
       if(cs.length===1){d.mel.forEach((M,k)=>{if(k2rmAdd(M,cs[0]))xs.push([10+k,`زِد على ملف ${nm(d,M.o)} (${M.f.map(f=>f[0]==='T'?'10':f[0]).join('')})`,'blue']);});
@@ -460,7 +460,7 @@ GAMES.k_r500={name:'رمي ٥٠٠',cat:'cards',lbc:'#5A3E8E',teams:'none',
       if(cs.length)xs.push([2,'إلغاء الاختيار','soft']);h+=k2Btns(xs,'do');if(d.must&&!k2rmFree(d,v))h+=`<p class="hint k2hint">لازم تنزّل ${k2Lab(d.must)} بملف أو تزيدها على ملف قبل ما ترمي</p>`;}
     else if(my&&d.ph==='draw'&&!d.dk)h+=k2Btns([[3,'خلصت الكومة، أنهِ الجولة','red']],'do');
     const ids=handIds(H,'kr'+v+'-');
-    h+=`<p class="lbl hlbl">بيدك ${k2rmHand(d.hands[v])} نقطة • نزّلت ${d.mp[v]}</p><div class="bhand k2hand ${H.length>12?'big':''}">${H.map((c,i)=>`<button class="bcard ${sel.includes(i)?'sel':''} ${c===d.must?'k2new':''}" id="${ids[i]}" ${my&&d.ph==='play'?`data-ga="card" data-i="${i}"`:'disabled'}>${k2rmCard(c)}</button>`).join('')}</div>`;
+    h+=`<p class="lbl hlbl">بيدك ${k2rmHand(d.hands[v])} نقطة</p><div class="bhand k2hand ${H.length>12?'big':''}">${H.map((c,i)=>`<button class="bcard ${sel.includes(i)?'sel':''} ${c===d.must?'k2new':''}" id="${ids[i]}" ${my&&d.ph==='play'?`data-ga="card" data-i="${i}"`:'disabled'}>${k2rmCard(c)}</button>`).join('')}</div>`;
     return h+'</div>';},
   click(a,i,d,ctx){if(!ctx.my)return;const s=d.turn;if(a==='next'){if(d.ph==='sum')act(k2rmNext(d));return;}if(d.ph==='sum')return;const hs=d.hands[s];
     if(a==='draw'){if(d.ph==='draw')act(k2rmDraw(d));return;}

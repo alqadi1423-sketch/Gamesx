@@ -182,8 +182,7 @@ GAMES.mono={name:'عقارات الحارة',cat:'board',lbc:'#C0392B',noTimer:f
       if(d.win==null&&my){
         if(d.ph==='roll'){if(d.jail[s])c+=`<div class="macts"><button class="btn navy" data-ga="bail" ${d.cash[s]<50?'disabled':''}>ادفع 50 واطلع</button>${d.free[s]?'<button class="btn blue" data-ga="free">🎫 البطاقة</button>':''}</div>`;}
         else if(d.ph==='buy'){const i=d.pos[s];c+=`<div class="mbuy"><b>${MP[i][1]}</b> متاح بـ ${MP[i][2]}</div><div class="macts"><button class="btn red" data-ga="buy" ${d.cash[s]<mPrice(i)?'disabled':''}>🏷️ اشترِ</button><button class="btn navy" data-ga="skip">لا</button></div>`;}
-        else c+=`<div class="macts"><button class="btn blue" data-ga="end">إنهاء الدور ⏭</button></div>`;}
-      else if(d.win==null&&!d.offer)c+=`<p class="mwait">ننتظر ${nm(d,s)}</p>`;}
+        else c+=`<div class="macts"><button class="btn blue" data-ga="end">إنهاء الدور ⏭</button></div>`;}}
       c+=`<button class="mtab" data-ga="props">🏠 عقاراتي</button>${d.win==null&&my&&!d.offer&&(d.ph==='roll'||d.ph==='end')?'<button class="mtab" data-ga="trade">🤝 صفقة</button>':''}`;}
     // a place that was just bought stamps its new owner's badge once
     const bc=d.buyfx&&d.bc!=null&&once('mb'+d.gid+'_'+d.buyfx)?d.bc:-1;

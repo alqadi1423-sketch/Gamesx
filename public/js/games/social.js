@@ -84,14 +84,16 @@ GAMES.bara={teams:'none',name:'برة السالفة',cat:'quiz',lbc:'#B5452B',m
       const al=aliveSeats(nd);return {...nd,ph:'end',win:al.length?al[0]:'d',wins:al,last:`${nm(nd,bo)} طلع وهو برة السالفة`};}
     if(nd.win!=null||!nd.pr.length)return nd;const x=baraFix(nd);if(x.ph!=='ask'||!x.pr.length)return x;
     return x.qi<x.pr.length?baraEnter(x):{...x,ph:'more',turn:x.pr[0][0],last:'خلصت الأسئلة'};},
-  status(d,ctx){const me=!ctx.local&&d.turn===ctx.v;const who=me?'<b class="yt">دورك</b>':`${nameTag(d,d.turn)}`;let s=d.last?`<small>${d.last}</small><br>`:'';
+  status(d,ctx){const me=!ctx.local&&d.turn===ctx.v;const who=me?'<b class="yt">دورك</b>':`دور ${nameTag(d,d.turn)}`;let s=d.last?`<small>${d.last}</small><br>`:'';
+    // (the one who picks reads the question on the board)
+    if((ctx.local||me)&&(d.ph==='cat'||d.ph==='more'))return s;
     if(d.ph==='cat')return s+`${who}: اختر نوع السالفة`;
     if(d.ph==='see')return s+'كل واحد يشوف بطاقته بدون ما يوريها أحد';
     // who asks whom is the card on the board, and the question count is its dots
     if(d.ph==='ask')return s+`اسألوا بالصوت أو بالمحادثة${d.q2?' (الجولة الثانية)':''}`;
     if(d.ph==='more')return s+`${who}: جولة أسئلة ثانية ولا نصوّت؟`;
     if(d.ph==='vote')return s+'مين برة السالفة؟ صوّتوا';
-    if(d.ph==='guess')return s+`انكشف ${nameTag(d,d.bo)}! باقي له فرصة: يخمّن السالفة`;return s;},
+    if(d.ph==='guess')return s+'باقي له فرصة: يخمّن السالفة';return s;},
   render(d,ctx){const v=ctx.v,local=ctx.local;let h='';const myT=local||d.turn===v;
     if(d.ph==='cat'){h+=`<p class="bhead">اختر نوع السالفة</p><div class="bcats">${BARA.map(([t],i)=>`<button class="bct" data-ga="cat" data-i="${i}" ${myT?'':'disabled'}><span>${BARA_E[i]||'❓'}</span><b>${t}</b></button>`).join('')}<button class="bct rnd" data-ga="cat" data-i="-1" ${myT?'':'disabled'}><span>🎲</span><b>عشوائي</b></button></div>`;return h;}
     const card=s=>`<div class="bscard ${s===d.bo?'out':''}"><div class="mfin"><div class="bsback"><b>؟</b><small>برة السالفة</small></div>${s===d.bo?`<div class="bsfront"><small class="bchip">${BARA[d.cat][0]}</small><span class="bspy">🕵️</span><b>أنت برة السالفة!</b><p>حاول تفهم السالفة من أسئلتهم، ولا تنكشف</p></div>`:`<div class="bsfront"><small class="bchip">${BARA_E[d.cat]||''} ${BARA[d.cat][0]}</small><b>${baraWord(d)}</b><p>واحد منكم ما يعرفها، اكشفوه</p></div>`}</div></div>`;
@@ -108,7 +110,7 @@ GAMES.bara={teams:'none',name:'برة السالفة',cat:'quiz',lbc:'#B5452B',m
     if(d.ph==='vote'){if(v==null||v<0||!ctx.my)return '<p class="note">ننتظر تصويت الباقين…</p>'+mine;
       return `<p class="bhead">مين تتوقع برة السالفة؟</p>`+baraTiles(d,v,s=>s!==v&&d.out[s]!=='1',null)+baraHints(d)+mine;}
     const cnt=baraCount(d);
-    if(d.ph==='guess'){h+=baraReveal(d,false)+baraTiles(d,-1,()=>false,cnt)+baraWhy(d);if(!(local||v===d.bo))return h+`<p class="note">${nm(d,d.bo)} يخمّن السالفة الحين…</p>`;
+    if(d.ph==='guess'){h+=baraReveal(d,false)+baraTiles(d,-1,()=>false,cnt)+baraWhy(d);if(!(local||v===d.bo))return h;
       return h+`<p class="bhead">وش السالفة؟ <small>(${BARA[d.cat][0]})</small></p><div class="opts g2 bguess">${d.opts.map(i=>`<button class="opt" data-ga="g" data-i="${i}">${BARA[d.cat][1][i]}</button>`).join('')}</div>`+baraHints(d);}
     if(d.win!=null&&d.cat>=0&&d.bo>=0)return baraReveal(d,true)+baraTiles(d,-1,()=>false,cnt)+baraWhy(d)+baraHints(d);
     return h;},
