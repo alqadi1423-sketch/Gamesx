@@ -212,6 +212,9 @@ const K2FV=150,k2fT=d=>d.pl.length>4?250:K2FV;
 const k2fSide=(d,s)=>d.tm?d.tm[s]:d.pairs?s%2:s;
 const k2fSides=d=>[...new Set(d.pl.map((_,s)=>k2fSide(d,s)))];
 const k2fSi=(d,s)=>k2fSides(d).indexOf(k2fSide(d,s));
+// the sides that still have somebody at the table (only these score a block or win); a side alone at the table wins
+const k2fLive=d=>k2fSides(d).filter(t=>d.pl.some((_,s)=>k2fSide(d,s)===t&&d.out[s]!=='1'));
+const k2fSkip=nd=>{if(nd.win!=null)return nd;const L=k2fLive(nd);return L.length===1?k2Win(nd,aliveSeats(nd)):nd;};
 const k2fMax=n=>n>4?9:6;
 const k2fCnt=n=>({2:9,3:7,4:5,5:8,6:7,7:6,8:5})[n]||5;
 // the open ends: [end id, value, what it counts]
@@ -241,11 +244,11 @@ function k2fPlay(d,i,end){const s=d.turn,hs=cardsOf(d.hands[s]),t=hs[i];if(!t||!
 const k2fPips=(d,s)=>cardsOf(d.hands[s]).reduce((x,t)=>x+k2dPip(t),0);
 function k2fHandEnd(d,w){const sides=k2fSides(d),sc=[...d.sc];let add=sides.map(()=>0),msg;
   if(w>=0){const tot=d.pl.reduce((x,_,s)=>x+(d.out[s]!=='1'&&k2fSide(d,s)!==k2fSide(d,w)?k2fPips(d,s):0),0);add[k2fSi(d,w)]=k2fRound(tot);msg=`${nameTag(d,w)} خلّص قطعه`;}
-  else{const al=aliveSeats(d),bySide=sides.map(t=>al.filter(s=>k2fSide(d,s)===t).reduce((x,s)=>x+k2fPips(d,s),0)),mn=Math.min(...bySide),lo=sides.filter((_,i)=>bySide[i]===mn);
+  else{const al=aliveSeats(d),live=k2fLive(d),bySide=sides.map(t=>al.filter(s=>k2fSide(d,s)===t).reduce((x,s)=>x+k2fPips(d,s),0)),mn=Math.min(...live.map(t=>bySide[sides.indexOf(t)])),lo=live.filter(t=>bySide[sides.indexOf(t)]===mn);
     msg='انقفل اللعب';if(lo.length===1){const i=sides.indexOf(lo[0]);add[i]=k2fRound(bySide.reduce((x,v,j)=>j===i?x:x+v,0));w=al.find(s=>k2fSide(d,s)===lo[0]);}
-    else if(lo.length===2&&sides.length===3){const third=bySide.findIndex(v=>v!==mn);const half=k2fRound(bySide[third]/2);lo.forEach(t=>add[sides.indexOf(t)]=half);w=-1;}else w=-1;}
+    else if(lo.length===2&&live.length===3){const third=sides.indexOf(live.find(t=>!lo.includes(t)));const half=k2fRound(bySide[third]/2);lo.forEach(t=>add[sides.indexOf(t)]=half);w=-1;}else w=-1;}
   add.forEach((x,i)=>sc[i]+=x);const nd={...d,sc,ph:'sum',sum:{w,add,pips:d.pl.map((_,s)=>k2fPips(d,s))},last:msg};
-  const hi=Math.max(...sc);if(hi>=k2fT(d)){const top=sides.filter((_,i)=>sc[i]===hi);if(top.length===1)return k2fEndGame(nd,top[0]);}
+  const L=k2fLive(d),of=t=>sc[sides.indexOf(t)],hi=Math.max(...L.map(of));if(hi>=k2fT(d)){const top=L.filter(t=>of(t)===hi);if(top.length===1)return k2fEndGame(nd,top[0]);}
   return nd;}
 function k2fEndGame(d,t){const ws=d.pl.map((_,s)=>s).filter(s=>k2fSide(d,s)===t);return k2Win(d,ws);}
 function k2fDeal(d){const n=d.pl.length,m=k2fMax(n),x=k2dDeal(d,m,k2fCnt(n));const al=aliveSeats(d);const st=d.lead>=0&&d.out[d.lead]!=='1'?d.lead:al[rnd(al.length)];
@@ -268,6 +271,7 @@ GAMES.k_fives={name:'الدومينو الخمسات',cat:'cards',lbc:'#6B4F3A',
   redeal:d=>d.win!=null?d:{...k2fDeal(d),last:'انعادت الجولة من جديد'},
   net:{local:['tile']},
   viewer:d=>d.win!=null?null:d.turn,coverMsg:d=>d.last||'',
+  onSkip:k2fSkip,
   points:d=>d.pl.map((_,s)=>d.tm||d.ph==='sum'?d.sc[k2fSi(d,s)]:d.sc[k2fSi(d,s)]+' • '+cardsOf(d.hands[s]).length+' قطع'),
   winText:d=>`فاز ${(d.wins||[d.win]).map(s=>nm(d,s)).join(' و')} بـ${d.sc[k2fSi(d,d.win)]} نقطة`,
   pass(d){const ps=d.ps+1,nd={...d,ps,last:`${nameTag(d,d.turn)} مرّر`};if(ps>=aliveSeats(d).length)return k2fHandEnd(nd,-1);return {...nd,turn:nextSeat(d,d.turn)};},
