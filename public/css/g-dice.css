@@ -485,7 +485,7 @@ button.cd.can:active{transform:translateY(1px) scale(.95)}
   #app.gframe>.board>.ytray:not(.d2-tray)>.dice{--ds:clamp(56px,min(calc((100cqh - 46px)/2),calc((100cqw - 60px)/3)),96px);width:var(--ds);height:var(--ds);padding:calc(var(--ds)*.14);margin:0 calc((100cqw - 3*var(--ds) - 18px)/6 - 1px)}
 }
 /* shut the box: the flaps stand taller, the dice tray takes the room left and its two dice grow in it; the button at the bottom */
-#app.gframe>.board>.sbox>.stile{height:clamp(50px,calc(14 * var(--uvh)),112px);font-size:22px}
+#app.gframe>.board>.sbox>.stile{aspect-ratio:auto;width:100%;height:clamp(50px,calc(14 * var(--uvh)),112px);font-size:22px}
 #app.gframe>.board>.sbox+.stray{flex:1 1 0;min-height:94px;max-height:280px;margin:12px 0;container-type:size}
 #app.gframe>.board>.sbox+.stray>.tapd{--ds:clamp(70px,min(calc((100cqw - 110px)/2),calc(100cqh - 36px)),124px);width:var(--ds);height:var(--ds);padding:calc(var(--ds)*.12)}
 #app.gframe>.board>.sbox~.acts{margin:auto 0 6px}
