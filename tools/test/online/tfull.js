@@ -254,5 +254,5 @@ const frameCheck = async (P, A, g) => { let n = 0;
     if (await A.evaluate(() => S.st.g) !== 'c4') fail('non-host pick game not applied'); else console.log('nonhost pick OK');
   } catch (e) { fail('ERR', String(e).slice(0, 400)); } finally { await b.close(); srv.kill(); }
   console.log('SUMMARY', JSON.stringify(summary));
-  console.log(fails.length ? 'TFULL FAILURES ' + fails.length : 'TFULL OK');
+  console.log(fails.length ? 'TFULL FAILURES ' + fails.length : 'TFULL OK'); if (fails.length) process.exitCode = 1;
 })();
