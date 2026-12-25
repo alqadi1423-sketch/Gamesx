@@ -100,7 +100,8 @@ function k2okDraw(d,from){const s=d.turn,hands=[...d.hands];let t,dk=d.dk,disc=d
 function k2okDisc(d,t){const s=d.turn;const hands=[...d.hands];hands[s]=k2Rm(hands[s],t);
   return {...d,hands,disc:d.disc.map((x,k)=>k===s?x+t:x),ph:'draw',fst:setAt(d.fst,s,'1'),turn:nextSeat(d,s),lt:'',last:`${nameTag(d,s)} رمى حجر`};}
 function k2okShow(d,s){if(d.fst[s]!=='0'||d.shown[s]!=='0'||!cardsOf(d.hands[s]).includes(d.ind))return d;
-  return {...d,shown:setAt(d.shown,s,'1'),pts:d.pts.map((x,k)=>k===s||d.out[k]==='1'?x:x-1),last:`${nameTag(d,s)} ورّى المؤشر، الباقين −1`};}
+  const pts=d.pts.map((x,k)=>k===s||d.out[k]==='1'?x:x-1),nd={...d,shown:setAt(d.shown,s,'1'),pts,last:`${nameTag(d,s)} ورّى المؤشر، الباقين −1`};
+  return pts.some((x,k)=>x<=0&&d.out[k]!=='1')?k2Win(nd,k2Best(nd,pts,true)):nd;}
 const k2okCanShow=(d,s)=>d.ph!=='sum'&&d.fst[s]==='0'&&d.shown[s]==='0'&&cardsOf(d.hands[s]||'').includes(d.ind);
 // the rack laid out by melds (best arrangement), by colour or by number; the buttons keep the index into the hand
 function k2okOrder(h,ok,mode){const ts=k2okTiles(h).map((t,i)=>({t,i}));const key=t=>t==='jj'?ok:t;
@@ -120,6 +121,8 @@ GAMES.k_okey={name:'أوكي',cat:'cards',lbc:'#B5651D',teams:'none',
   viewer:d=>d.win!=null?null:d.turn,coverMsg:d=>d.last||'',
   points:d=>d.pts.slice(),
   winText:d=>`فاز ${(d.wins||[d.win]).map(s=>nm(d,s)).join(' و')} بأعلى نقاط (${d.pts[d.win]})`,
+  // a player who left after drawing: the next one starts his own turn with a draw
+  onSkip:(nd,d)=>nd.win!=null||nd.ph!=='disc'||nd.turn===d.turn?nd:{...nd,ph:'draw',lt:''},
   onTimeout(d){if(d.ph==='sum')return k2okNext(d);if(d.ph==='draw')return k2okDraw(d,'stock');const t=d.lt||cardsOf(d.hands[d.turn]).filter(x=>x!==d.ok).pop();return k2okDisc(d,t);},
   status(d,ctx){const s=d.last?`<small>${d.last}</small><br>`:'';if(d.ph==='sum')return s+'انتهت الجولة';
     return s+k2Who(d,ctx)+(d.ph==='draw'?': اسحب من الكومة أو خذ الحجر المرمي':': ارمِ حجر');},
@@ -164,7 +167,7 @@ function k2okVal(ts,ok,dead){const r=k2okSolve(ts,ok,6000);let v=r.cov*10;const 
 function k2okBestDisc(hs,ok,lv,dead){const ts=cardsOf(hs);const opts=[...new Set(ts)].filter(t=>t!==ok||ts.every(x=>x===ok));
   const sc=opts.map(t=>({t,v:k2okVal(cardsOf(k2Rm(hs,t)),ok,lv===3?dead:null)+(t==='jj'?-6:0)+(lv===1?Math.random()*14:lv===2?Math.random()*4:0)}));
   sc.sort((a,b)=>b.v-a.v);return sc[0];}
-GAMES.k_okey.bot=(d,s,lv)=>{if(d.ph==='sum')return k2okNext(d);let nd=d;if(k2okCanShow(d,s))nd=k2okShow(d,s);const ok=d.ok;
+GAMES.k_okey.bot=(d,s,lv)=>{if(d.ph==='sum')return k2okNext(d);let nd=d;if(k2okCanShow(d,s))nd=k2okShow(d,s);if(nd.win!=null)return nd;const ok=d.ok;
   const dead={};for(const x of d.disc)for(const t of cardsOf(x))dead[t]=(dead[t]||0)+1;
   if(nd.ph==='draw'){const p=k2Prev(d,s),top=d.disc[p].slice(-2);
     if(top&&d.dk){const now=k2okVal(cardsOf(d.hands[s]),ok),w=k2okBestDisc(d.hands[s]+top,ok,lv,dead);
