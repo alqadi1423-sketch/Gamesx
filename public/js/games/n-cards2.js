@@ -68,7 +68,7 @@ function c2Trick(d,me){const H=d.H,tk=cardsOf(d.tk);const show=tk.length?tk.map(
   return s;}
 function c2Table(d,me,o){const H=d.H;let h=`<div class="c2felt ${H>4?'many':''} ${o.cls||''}">`;
   for(let k=0;k<H;k++){const r=(k-me+H)%H,[x,y]=c2Pos(H,r),cnt=cardsOf(d.hands[k]).length;
-    h+=`<div class="c2seat ${r===0?'me':''} ${o.on===k?'on':''} ${o.mark&&o.mark(k)?'mk':''}" style="left:${(50+41*x).toFixed(1)}%;top:${(50+(r===0?43:39)*y).toFixed(1)}%;--c:${col(d,d.ctl[k])}"><span class="c2nm">${c2Name(d,k)}</span><span class="c2inf">${o.info?o.info(k):''}${r&&cnt?`<i class="c2bk">${cnt}</i>`:''}</span></div>`;}
+    h+=`<div class="c2seat ${r===0?'me':''} ${Math.abs(x)>.6?'sd':''} ${o.on===k?'on':''} ${o.mark&&o.mark(k)?'mk':''}" style="left:${(50+41*x).toFixed(1)}%;top:${(50+(r===0?43:39)*y).toFixed(1)}%;--c:${col(d,d.ctl[k])}"><span class="c2nm">${c2Name(d,k)}</span><span class="c2inf">${o.info?o.info(k):''}${r&&cnt?`<i class="c2bk">${cnt}</i>`:''}</span></div>`;}
   return h+`<div class="c2mid">${o.center!=null?o.center:c2Trick(d,me)}</div></div>`;}
 // the last trick stays readable while the next one is played
 function c2Last(d,extra){if(!d.lt||!d.tk)return '';return `<div class="blast"><small>آخر لمّة</small><span class="lc">${d.lt.c.map((c,i)=>`<span class="${(d.lt.f+i)%d.H===d.lt.w?'w':''}">${c2Mini(c)}</span>`).join('')}</span><b>${c2Name(d,d.lt.w)}</b>${extra||''}</div>`;}
@@ -527,7 +527,7 @@ function c2txNext(d){let ow=d.ow,used=d.used;if((used[ow]||'').length>=5)ow=(ow+
   if(used.every(u=>(u||'').length>=5))used=used.map((u,h)=>h===ow?'':u);
   return {...c2txDeal({...d,ow,used,k,ctl:d.team?c2Ctl(d.pl.length,4,k,d.out,1):d.ctl}),last:''};}
 function c2txLayHTML(d){return `<div class="trx-lay">${'shdc'.split('').map((s,i)=>{const lo=d.lay[i*2],hi=d.lay[i*2+1];
-  return `<div class="trx-row"><em class="${'hd'.includes(s)?'rs':''}">${C2SN[s]}</em><span class="lc">${lo<0?'':C2R.slice(lo,hi+1).split('').map(r=>miniCard(r+s).replace('<div class="card','<div data-k="'+r+s+'" class="card')).join('')}</span></div>`;}).join('')}
+  return `<div class="trx-row"><em class="${'hd'.includes(s)?'rs':''}">${C2SN[s]}</em><span class="lc ${hi-lo>7?'long':''}">${lo<0?'':C2R.slice(lo,hi+1).split('').map(r=>miniCard(r+s).replace('<div class="card','<div data-k="'+r+s+'" class="card')).join('')}</span></div>`;}).join('')}
   ${d.fin?`<div class="trx-fin">${d.fin.split('').map((h,i)=>`<span>${i+1}. ${c2Name(d,+h)}</span>`).join('')}</div>`:''}</div>`;}
 GAMES.c_trix=c2IndGame({name:'تركس',lbc:'#5B3A8C',teams:'native',teamsOk:z=>z.length===2&&Math.abs(z[0]-z[1])<=1,
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#5B3A8C"/><circle cx="50" cy="50" r="40" fill="#6C4AA0"/>${['s','h','d','c'].map((s,i)=>`<g transform="translate(${11+i*20} ${26+(i%2)*6})"><rect width="18" height="26" rx="3" fill="#fff"/><text direction="ltr" x="9" y="18" font-size="13" font-weight="800" text-anchor="middle" fill="${'hd'.includes(s)?'#D43C33':'#2D4763'}">J</text></g>`).join('')}<path d="M26 78l6-10 6 7 6-11 6 11 6-7 6 10z" fill="#F0B429"/><rect x="26" y="78" width="48" height="6" rx="2" fill="#E09E14"/></svg>`,
