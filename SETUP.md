@@ -29,8 +29,8 @@ available:()=>WSROOM.app()||/(\.workers\.dev|^games\.example\.com|^localhost|^12
 
 ## نسختك الخاصة من المستودع وتطبيق أندرويد
 الموقع يشتغل على عنوانك بدون تعديل، لأن الغرف تروح لنفس العنوان اللي انفتحت منه الصفحة. لكن التطبيق مكتوب فيه عنوان الخادم الأصلي ورابط تحديثه، فلو بنيته بدون تعديل بيدخل لاعبينك غرف خادم ثاني، ويجيهم تنبيه تحديث لتطبيق ثاني. قبل ما تبني التطبيق غيّر:
-1. `SERVER` في `public/js/core.js`: عنوان موقعك (منه يقرأ التطبيق `version.json`)
-2. عنوان `wss://…/ws/` في `public/js/transport-ws.js`: نفس العنوان بـ `wss://`
+1. `SERVERS` في `public/js/core.js`: عنوان موقعك. منه يقرأ التطبيق `version.json`، ومنه ينبني عنوان الغرف (`wss://…/ws/`) في `public/js/transport-ws.js`، فما تحتاج تغيّر شي هناك
+2. فحص رابط الإصدار في `findServer` (تحت `SERVERS` في نفس الملف): التطبيق ما يعتمد `version.json` إلا إذا رابط `apk` فيه يشير لصفحة إصدارات المستودع الأصلي (`github.com/alqadi1423-sketch/gamesx`). غيّره لمستودعك، وإلا ما يطلع تنبيه التحديث في تطبيقك
 3. رابط التطبيق في `tools/bump.sh`: `https://github.com/<حسابك>/<المستودع>/releases/tag/app-latest`، وبعدين شغّله عشان يتحدّث `public/version.json`
 4. `applicationId` في `app/android/app/build.gradle` و`appId` في `app/capacitor.config.json`: اسم خاص فيك (مثلًا `com.yourname.games`)، عشان تطبيقك ما يتعارض مع التطبيق الأصلي على نفس الجوال
 5. مفتاح توقيع خاص فيك وأسراره: الخطوات في القسم اللي تحت
