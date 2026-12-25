@@ -48,6 +48,10 @@ GAMES.arena={name:'حلبة القتال',cat:'fight',lbc:'#922B21',
     if(a==='cancel'){S.arA=null;render();return;}
     if(a==='act'){const k=['atk','def','heal','spc'][i];if(k==='atk'||k==='spc'){const ts=targets(d,ctx.v);if(ts.length===1){S.arA=null;simulPick(d,ctx.v,{a:k,t:ts[0]});return;}S.arA=k;render();return;}S.arA=null;simulPick(d,ctx.v,{a:k});return;}
     if(a==='tgt'&&S.arA){const k=S.arA;S.arA=null;simulPick(d,ctx.v,{a:k,t:i});}},
+  // a pick is one of the four actions; an attack or the special names a foe still standing, and the special needs full energy
+  // (a bot's defence or healing carries a foe too: it is not read)
+  privOk:pickOk((d,s,k)=>{if(!pObj(k)||!['atk','def','heal','spc'].includes(k.a))return false;const foe=k.t!=null&&targets(d,s).includes(k.t);
+    return k.a==='def'||k.a==='heal'?k.t==null||foe:foe&&(k.a==='atk'||d.en[s]>=3);}),
   resolve(d,picks){const n=d.pl.length,R=srng(d,'ar'+d.rd);const hp=[...d.hp],en=[...d.en];const dmg=Array(n).fill(0),heal=Array(n).fill(0);
     const def=picks.map(p=>p&&p.a==='def');
     picks.forEach((p,s)=>{if(!p||d.out[s]==='1')return;if(p.a==='heal')heal[s]=Math.min(15,100-hp[s]);});
@@ -223,6 +227,8 @@ GAMES.duel.cat='fight';
    Five rounds of 5 seconds, and the rounds change (the same on every phone, from the round's seed):
    0 the most taps wins; 1 hit an exact number: the counter hides for the last ten, so you count in your head, and the closest wins;
    2 two pads, left and right: only taps that change hands count */
+// the most taps a round of five seconds can hold (a hundred a second: no hand comes near it)
+const TW_MAX=500;
 const twType=d=>(Math.floor(srng(d,'twt')()*3)+d.rd)%3;
 const twGoal=d=>22+Math.floor(srng(d,'twg'+d.rd)()*14);
 const TWT=[['👊','الأسرع','اضغط الزر بأسرع وأكثر ما تقدر خلال 5 ثواني'],['🎯','بالضبط',''],['🤲','يمين ويسار','زرّين: اضغط يمين ثم يسار بالتناوب. ضغطتين ورا بعض على نفس الزر ما تنحسب']];
@@ -253,6 +259,8 @@ GAMES.tapwar={...spdBase({name:'معركة الضغط',lbc:'#1E8449',icon:iconE(
   // easy is slow and counts badly, hard is quick and steady
   botPick(d,s,lv){const t=twType(d);if(t===1){const g=twGoal(d),e=[0,5,2,1][lv];return {ok:true,ms:Math.max(0,g+rnd(e*2+1)-e)};}
     const n=[0,18,27,35][lv]+rnd(8);return {ok:true,ms:t===2?Math.round(n*.7):n};},
+  // a pick is the taps counted in the round's five seconds: a whole number no hand reaches the end of (TW_MAX)
+  privOk:pickOk((d,s,k)=>pObj(k)&&k.ok===true&&pInt(k.ms,0,TW_MAX)),
   resolve(d,picks){const pts=[...d.pts],t=twType(d),g=twGoal(d);const v=picks.map(p=>p&&p.ok&&Number.isFinite(p.ms)?Math.max(0,Math.round(p.ms)):-1);
     const sc=v.map(x=>x<0?-1e9:t===1?-Math.abs(x-g):x),mx=Math.max(...sc);const top=sc.map((x,s)=>x===mx&&v[s]>0?s:-1).filter(s=>s>=0);
     // the exact round can have several winners (everyone who is as close); the others need a single best

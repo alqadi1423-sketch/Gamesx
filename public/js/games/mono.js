@@ -156,6 +156,8 @@ GAMES.mono={maxP:6,name:'عقارات الحارة',cat:'board',lbc:'#C0392B',no
   simulNow:d=>d.ph==='auc',
   viewer:d=>d.win==null&&d.ph==='auc'?simulViewer(d):null,
   resolve:(d,picks)=>mAuction(d,picks),
+  // a pick is a bid in the auction: from nothing to the cash the seat holds (one that comes after the auction closed bids on nothing)
+  privOk:pickOk((d,s,k)=>d.ph!=='auc'||pNum(k)&&k>=0&&k<=d.cash[s]),
   status(d,ctx){if(d.ph==='auc')return (d.last?`<small>${d.last}</small><br>`:'')+`مزاد على ${MP[d.auc][1]} 🔨 كل واحد يكتب مبلغه بالسر`;return (d.last?`<small>${d.last}</small><br>`:'')+turnTxt(d,ctx);},
   onTimeout:d=>mAuto(d),
   onSkip(nd){let own=nd.own,hs=nd.hs,mg=nd.mg;for(let i=0;i<40;i++)if(own[i]!=='.'&&nd.out[+own[i]]==='1'){own=setAt(own,i,'.');hs=setAt(hs,i,'0');mg=setAt(mg,i,'0');}

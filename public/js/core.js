@@ -12,6 +12,11 @@ function shade(hex,f){const n=parseInt(hex.slice(1),16);const r=n>>16,g=n>>8&255
 const tapDie=(n,can,c,cls,ga)=>`<${can?'button':'div'} class="tapd ${can?'can':''} ${cls||''}" ${can?`data-ga="${ga||'roll'}" aria-label="ارمِ"`:''} style="--c:${c||'var(--line)'}">${diceSVG(n||6)}</${can?'button':'div'}>`;
 const onceSet=new Set();const once=k=>{if(onceSet.has(k))return false;onceSet.add(k);return true;};
 const escH=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* a value from the game state written into a style="…" attribute goes through cssV, so a state made on another device can never
+   add CSS of its own there: a number stays that number, a colour (#hex, or one of our own var(--…)) stays that colour, anything
+   else becomes the fallback. tools/guards/check-ui.js asks for it wherever a ${…} stands inside a style attribute, unless what
+   stands there can only be a number or one of our own colours (arithmetic, col(), a constant table) */
+const cssV=(v,def=0)=>typeof v==='number'?(Number.isFinite(v)?v:def):typeof v==='string'&&/^(?:-?\d+(?:\.\d+)?|#[0-9A-Fa-f]{3,8}|var\(--[\w-]+\))$/.test(v)?v:def;
 const BACK='<svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const PERSON='<svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="8" r="5" fill="#fff"/><path d="M3 23c0-6 4-9 9-9s9 3 9 9z" fill="#fff"/></svg>';
 const LSK={room:'alaabna.v4',name:'alaabna.name',mute:'alaabna.mute',local:'alaabna.local',lgame:'alaabna.lgame',recent:'alaabna.recent',lite:'alaabna.lite',
@@ -155,7 +160,7 @@ function setCfg(patch){if(netDown())return;if(S.mode==='online'&&!amHost())retur
 function setPriv(role,p){if(NET_CAP){NET_CAP.pv={role,p};return;}if(netDown())return;
   if(S.mode==='online'&&!amHost()){if(role!==S.me||S.me==null)return;S.priv[role]=p;queueIntent({t:'pv',p});render();return;}
   S.priv[role]=p;afterChange();}
-function afterChange(){ensurePriv();publish();render();queueSimul();}
+function afterChange(){roundAt();ensurePriv();publish();render();queueSimul();}
 
 /* simultaneous rounds: every alive seat stores {rd,pick} in its private part; one resolver applies G.resolve.
    A game can mix both kinds: simulNow(d) says whether the current phase is a simultaneous one */
@@ -182,6 +187,17 @@ function trySimul(){
 }
 function simulPick(d,seat,pick){const r=d.pl[seat];const p=S.priv[r]||{gid:d.gid};setPriv(r,{...p,gid:d.gid,rd:d.rd,pick});}
 const hasPicked=(d,seat)=>{const p=S.priv[d.pl[seat]];return !!(p&&p.gid===d.gid&&p.rd===d.rd&&p.pick!=null);};
+/* G.privOk of a game whose rounds collect picks: ok(d,seat,pick) says whether that seat's own screen (or its bot) could have
+   made this pick in the round being played. The host asks it for every part a player hands in (net.js handleIntent). A part
+   with no pick in it, «no answer» (NOPICK) and a pick that names another round (it counts for nothing) are not its business */
+const pickOk=ok=>(d,r,o,p)=>{if(p.pick==null||p.pick===NOPICK||p.rd!==d.rd)return true;const s=d.pl.indexOf(r);if(s<0)return false;try{return !!ok(d,s,p.pick);}catch(e){return false;}};
+// small checks the games' validators share: a whole number from a to b, a number that is a number, a plain object
+const pInt=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b,pNum=x=>typeof x==='number'&&isFinite(x),pObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+/* what the host itself saw of a pick: the ms from the moment it had the round to the moment the seat's pick reached it
+   (null: it saw none, as for its own tap, a bot's, one phone, or a pick it took over with the room). fair.js bounds a time
+   a phone measured itself with it (FAIR.own) where the phone's clock started when the round showed */
+function roundAt(){const d=S.st.d;if(!d)return null;const k=d.gid+':'+d.rd;if(S.rdK!==k){S.rdK=k;S.rdAt=Date.now();}return S.rdAt;}
+function pickSeen(d,seat){const x=S.mode==='online'&&S.pkAt?S.pkAt[d.pl[seat]]:null;return x&&x.k===d.gid+':'+d.rd?x.ms:null;}
 function ensurePriv(){
   const {g,d}=S.st;if(!g||!d)return;const G=GAMES[g];if(!G||!(G.privInit||G.resolve))return;
   // online the host makes every seat's part (dice, secrets, first fleets); the players get theirs sealed from it
@@ -198,9 +214,11 @@ function loadSaved(){try{const v=JSON.parse(lsGet(LSK.room)||'null');return v&&t
 // a local game that was not finished when the app closed or went home
 // (a damaged copy, one that is not a state this app could have made, is not offered)
 // (ended=true: also a game that has ended, for a reload that comes back to its result)
-function loadLocal(ended){try{const l=JSON.parse(lsGet(LSK.lgame)||'null');const d=l&&l.st&&l.st.d;return d&&(ended||d.win==null)&&Array.isArray(d.pl)&&hasG(l.st.g)&&cleanD(d)?l:null;}catch(e){return null;}}
+function loadLocal(ended){try{const l=JSON.parse(lsGet(LSK.lgame)||'null');const d=l&&l.st&&l.st.d;if(!d||!(ended||d.win==null)||!Array.isArray(d.pl)||!hasG(l.st.g))return null;
+  // only the cleaned copy is offered and resumed, never the stored text as it is (cleanD: before the game files are in, GAMES is still empty)
+  return {st:{g:l.st.g,s:inInt(l.st.s,0,Number.MAX_SAFE_INTEGER,0),d:cleanD(d),sc:cleanSc(l.st.sc)||Array(MAXP).fill(0),cfg:cleanCfg(l.st.cfg)},priv:inPriv(l.priv),n:l.n,names:l.names,bots:l.bots};}catch(e){return null;}}
 function localResume(l){l=l||loadLocal();if(!l)return;S.mode='local';S.me=null;const t=cleanTable({...l,n:Number.isInteger(l.n)&&l.n>=2&&l.n<=MAXP?l.n:l.st.d.pl.length});S.localN=t.n;S.localNames=t.names;S.bots=t.bots;
-  S.st={...l.st,s:Number.isInteger(l.st.s)?l.st.s:0,cfg:cleanCfg(l.st.cfg),sc:cleanSc(l.st.sc)||Array(MAXP).fill(0)};S.priv=Array(MAXP).fill(null).map((x,r)=>{const p=Array.isArray(l.priv)?l.priv[r]:null;return p&&typeof p==='object'?p:null;});
+  S.st={...l.st};S.priv=l.priv.slice();
   S.seen=null;S.browse=false;S.showResult=false;resetUI();afterChange();}
 
 /* ================= turn timer ================= */
@@ -306,12 +324,13 @@ async function enterRoom(code,host,restore,given){
     if(why==='noroom'){S.joining=false;S.roomErr='ما فيه غرفة بهالرمز. تأكد من الرمز، أو أنشئ غرفة جديدة.';render();return;}
     S.joining=false;S.roomErr=e&&e.message==='full'?'الغرفة مليانة، ما فيها مكان لك الحين.':given?nearErr(e&&e.message):'ما قدرت أتصل بالغرفة، تأكد من النت وجرّب مرة ثانية.';render();return;}
   netReset();S.codeTries=0;NETLOG('enter',host&&!restore?'host':restore?'restore':'join');
-  S.mode='online';S.via=given?'near':'net';S.code=code;S.nr=nr;S.joining=false;S.chat={};S.myChat=[];S.chatSkip=new Set();S.chatIn={};S.avs={};S.chatJump=false;S.chatTray=false;S.chatReady=false;S.chatSeen=Date.now();S.priv=Array(MAXP).fill(null);S.seen=null;S.roles=new Set();S.names={};lastPeers=[];S.browse=!!(restore&&restore.b&&restore.st&&restore.st.g);S.modal=null;
+  // a saved room is used only as its cleaned copy (inSaved), never as the storage holds it; `restore` only says there was one
+  const sv=restore?inSaved(restore):null;
+  S.mode='online';S.via=given?'near':'net';S.code=code;S.nr=nr;S.joining=false;S.chat={};S.myChat=[];S.chatSkip=new Set();S.chatIn={};S.avs={};S.chatJump=false;S.chatTray=false;S.chatReady=false;S.chatSeen=Date.now();S.priv=Array(MAXP).fill(null);S.seen=null;S.roles=new Set();S.names={};lastPeers=[];S.browse=!!(sv&&sv.b&&sv.st&&sv.st.g);S.modal=null;
   S.offline=false;S.roomEmpty=false;S.goneAt={};S.joinT=Date.now();tabEnter(code);
   // a saved room: its state, the seat table and the epoch it was at; a saved host takes the room back only if nobody else did (net.js)
-  if(restore&&restore.st){S.st={cfg:{...CFG0},...restore.st,cfg:cleanCfg(restore.st.cfg)};if(!cleanSc(S.st.sc))S.st.sc=Array(MAXP).fill(0);
-    S.ids=validIds(restore.ids)||S.ids;S.epoch=Number.isInteger(restore.ep)?restore.ep:0;S.sentN=+restore.n||0;
-    if(restore.host)S.restore=restore;else{S.hst={...S.st};const r=S.ids.indexOf(SEAL.fp),p=restore.priv&&restore.priv[r];if(r>=0&&p)S.priv[r]=p;}}
+  if(sv&&sv.st){S.st={...sv.st};S.ids=sv.ids||S.ids;S.epoch=sv.ep;S.sentN=sv.n;
+    if(sv.host)S.restore=sv;else{S.hst={...S.st};const r=S.ids.indexOf(SEAL.fp);if(r>=0&&sv.priv[r])S.priv[r]=sv.priv[r];}}
   else S.st={g:null,s:host?1:0,d:null,sc:Array(MAXP).fill(0),cfg:{...CFG0}};
   if(host&&!restore){S.me=0;S.pending=false;S.ids[0]=SEAL.fp;S.epoch=1;S.hostFp=SEAL.fp;S.hostK=SEAL.k;S.hostSince=Date.now();S.lostAt=0;S.modal='settings';}
   else{S.me=null;S.pending=true;
@@ -363,11 +382,26 @@ const fpList=a=>Array.isArray(a)&&a.length<=16&&a.every(x=>typeof x==='string'&&
 const tmOk=v=>!!v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length<=MAXP&&Object.keys(v).every(k=>/^[0-7]$/.test(k)&&Number.isInteger(v[k])&&v[k]>=0&&v[k]<4);
 const CFGOK={pick:v=>v==='host'||v==='all',timer:v=>[0,15,30,60].includes(v),target:v=>[0,3,5,10].includes(v),lock:v=>typeof v==='boolean',kick:fpList,members:fpList,teams:v=>[0,2,3,4].includes(v),tm:tmOk,chat:v=>typeof v==='boolean'};
 function cleanCfg(c,base){const o={...CFG0,...base};if(c&&typeof c==='object')for(const k in CFGOK)if(CFGOK[k](c[k]))o[k]=Array.isArray(c[k])?[...new Set(c[k])]:c[k]&&typeof c[k]==='object'?{...c[k]}:c[k];return o;}
-const cleanSc=sc=>Array.isArray(sc)&&sc.length===MAXP&&sc.every(x=>typeof x==='number'&&isFinite(x))?sc.slice():null;
+// session scores are whole numbers from 0 up: a win is one point, and the older versions that gave more never went below 0
+// (anything else is not a score a host of any version makes, and the scores this phone has stay)
+const SC_MAX=1000000;
+const cleanSc=sc=>Array.isArray(sc)&&sc.length===MAXP&&sc.every(x=>Number.isInteger(x)&&x>=0&&x<=SC_MAX)?sc.slice():null;
 const TAGOK=/^<(?:\/(?:b|small|span|em|i|u|strong|bdi)|br\s*\/?|(?:b|small|span|em|i|u|strong|bdi)(?:\s+(?:class="[\w -]{0,40}"|dir="(?:ltr|rtl|auto)"|style="(?:(?:color|background|font-size|font-weight|--c):(?:#[0-9A-Fa-f]{3,8}|var\(--[\w-]+\)|\d{1,3}(?:px|%)?|bold);?)+"))*)\s*>$/;
 function cleanStr(t){return t.split(/(<[^<>]*>)/).map((x,i)=>i%2&&TAGOK.test(x)?x:x.replace(/<(?=[A-Za-z\/!?])/g,'&lt;').replace(/"/g,'”')).join('');}
-function cleanVal(v,k){if(typeof v==='string')return cleanStr(v);if(v==null||typeof v==='number'||typeof v==='boolean')return v;if(k>12||typeof v!=='object')throw 0;
-  if(Array.isArray(v))return v.map(x=>cleanVal(x,k+1));const o={};for(const n of Object.keys(v))if(n!=='__proto__')o[cleanStr(n)]=cleanVal(v[n],k+1);return o;}
+/* how much one state, private part or patch may hold. Measured on every live game, played by its own bots with its fewest and
+   its most players and by random taps with typed words (2026-12-25): a state has at most 809 values, 3,416 characters as JSON,
+   a string of 256, a list of 132, an object of 48 keys (names up to 7 letters), 4 levels; a private part 34 values and a
+   string of 106. By the games' own limits a string reaches 7,000 (the moves of a sliding puzzle) and a list 120 (a chess
+   history). The caps are ten times that or more, so nothing a game of this or an older version makes is ever turned down;
+   what is over them is not a state this app could have made (the callers keep what they had, as for any such state) */
+const CLEAN_MAX={str:100000,arr:5000,keys:1000,key:100,nodes:50000,chars:1000000};
+let cleanN=0,cleanC=0;
+function cleanVal(v,k){if(!k){cleanN=0;cleanC=0;}if(++cleanN>CLEAN_MAX.nodes)throw 0;
+  if(typeof v==='string'){if(v.length>CLEAN_MAX.str||(cleanC+=v.length)>CLEAN_MAX.chars)throw 0;return cleanStr(v);}
+  if(v==null||typeof v==='number'||typeof v==='boolean')return v;if(k>12||typeof v!=='object')throw 0;
+  if(Array.isArray(v)){if(v.length>CLEAN_MAX.arr)throw 0;return v.map(x=>cleanVal(x,k+1));}
+  const ks=Object.keys(v);if(ks.length>CLEAN_MAX.keys)throw 0;const o={};
+  for(const n of ks){if(n.length>CLEAN_MAX.key)throw 0;if(n!=='__proto__')o[cleanStr(n)]=cleanVal(v[n],k+1);}return o;}
 function cleanD(d){
   if(d==null)return null;if(typeof d!=='object'||Array.isArray(d))throw 0;
   const pl=d.pl,n=Array.isArray(pl)?pl.length:0,seat=x=>Number.isInteger(x)&&x>=0&&x<n;
@@ -381,6 +415,31 @@ function cleanD(d){
   return cleanVal(d,0);}
 // a peer's {g,d} made safe, or null when it is not a state this app could have made
 function cleanSt(pr){try{const g=pr.g==null?null:pr.g;if(g!==null&&!(typeof g==='string'&&Object.prototype.hasOwnProperty.call(GAMES,g)))return null;return {g,d:g==null?null:cleanD(pr.d)};}catch(e){return null;}}
+/* ---- the one way in for state made elsewhere ----
+   What another device made (the copy a host leaves for whoever takes over) and what this phone saved earlier (its room, its
+   game on one phone) are never kept as they are: inSt, inPriv, inBk and inSaved give the cleaned copy, and only that copy goes
+   into S.st / S.priv and is acted on. A copy that is not a state this app could have made gives no state at all: the caller
+   goes on as it does without one (the round dealt again, the public state it already has, or the game list).
+   tools/guards/check-ui.js keeps it so: peer or storage data may not be assigned to S.st / S.priv any other way. */
+const inInt=(x,lo,hi,def)=>Number.isInteger(x)&&x>=lo&&x<=hi?x:def;
+// {g,s,d,sc,cfg} made safe; null when the game or its state is not one this app could have made
+function inSt(st){if(!st||typeof st!=='object'||Array.isArray(st))return null;const c=cleanSt(st);if(!c)return null;
+  return {g:c.g,s:inInt(st.s,0,Number.MAX_SAFE_INTEGER,0),d:c.d,sc:cleanSc(st.sc)||Array(MAXP).fill(0),cfg:cleanCfg(st.cfg)};}
+// the private parts, one place per role (a list, or {role: part} as a player saves his own): each made safe, or null
+function inPriv(a){const o=Array(MAXP).fill(null);if(!a||typeof a!=='object')return o;
+  for(let r=0;r<MAXP;r++){const p=a[r];if(p&&typeof p==='object')try{o[r]=cleanVal(p,0);}catch(e){}}return o;}
+// how far each player's moves were read: {device key: number}
+function inLastN(o){const x={};if(o&&typeof o==='object'&&!Array.isArray(o))for(const k of Object.keys(o))if(isFpStr(k)&&Number.isInteger(o[k]))x[k]=o[k];return x;}
+// the copy a host leaves for whoever takes over (net.js): {ep,s,g,d,priv,lastN}. d is only there in a game with secrets (a
+// public game is carried on from the state this phone already has)
+function inBk(o){if(!o||typeof o!=='object'||!Number.isInteger(o.ep)||!Number.isInteger(o.s)||o.s<0)return null;
+  const c=cleanSt({g:o.g,d:o.d==null?null:o.d});if(!c||c.g==null)return null;
+  return {ep:o.ep,s:o.s,g:c.g,d:c.d,priv:inPriv(o.priv),lastN:inLastN(o.lastN)};}
+// a room this phone saved (save): its state, seats, epoch and private parts. A state that cannot be read leaves the room
+// with no game on (the list shows); st is null only when nothing was saved
+function inSaved(v){if(!v||typeof v!=='object')return null;const raw=v.st&&typeof v.st==='object'&&!Array.isArray(v.st)?v.st:null;
+  const st=raw?(inSt(raw)||{g:null,s:inInt(raw.s,0,Number.MAX_SAFE_INTEGER,0),d:null,sc:cleanSc(raw.sc)||Array(MAXP).fill(0),cfg:cleanCfg(raw.cfg)}):null;
+  return {host:!!v.host,b:!!v.b,ep:inInt(v.ep,0,Number.MAX_SAFE_INTEGER,0),n:Number.isFinite(+v.n)?+v.n:0,ids:validIds(v.ids),st,priv:inPriv(v.priv),lastN:inLastN(v.lastN)};}
 // onPeers (reading the room) is in net.js
 
 /* ================= helpers ================= */
@@ -595,7 +654,7 @@ function renderHome(){
   const l=loadLocal(),rec=recentGames().filter(g=>!l||g!==l.st.g).slice(0,5),n=GREADY?Object.keys(GAMES).length:GMETA.n,st=statsAll();
   const near=!!(window.NEARROOM&&NEARROOM.available());
   OUT=`<div class="hx-hero">${LOGO}<div class="hx-tt"><h1>ألعابنا</h1><p>${n?`${n} لعبة • `:''}من 2 إلى ${MAXP} لاعبين</p></div></div>
-  ${S.update?`<a class="upd" href="${S.update.apk}" target="_blank" rel="noopener"><i>⬇️</i><span>فيه تحديث للتطبيق<small>اضغط وحمّله</small></span></a>`:''}
+  ${S.update&&apkOk(S.update.apk)?`<a class="upd" href="${escH(S.update.apk)}" target="_blank" rel="noopener"><i>⬇️</i><span>فيه تحديث للتطبيق<small>اضغط وحمّله</small></span></a>`:''}
   ${l?`<button class="hx-cont" data-a="lresume"><span class="gi">${gInfo(l.st.g).icon}</span><span class="mode-tx"><small>كمّل اللعبة</small><b>${gInfo(l.st.g).name}</b></span><i class="hx-play">${ICO_PLAY}</i></button>`:''}
   ${typeof KH!=='undefined'?KH.homeScene():''}<div class="hx-tiles">${modeTile('local','red','على نفس الجهاز','جوال واحد للكل')}${modeTile('lobby','blue','أونلاين','كل واحد بجواله')}${modeTile('vsbot','navy','ضد البوت','العب لحالك')}${modeTile('near','green','قريب بدون نت',near?'بلوتوث':'متوفر في التطبيق',!near)}</div>
   ${rec.length||st.n?`<div class="hx-foot">${rec.length?`<div class="hx-rec" role="group" aria-label="لعبت مؤخرًا">${rec.map(g=>{const G=gInfo(g);return `<button class="hr" data-a="quick" data-v="${g}" aria-label="${G.name}"><span class="gi">${G.icon}</span></button>`;}).join('')}</div>`:''}${st.n?`<button class="hx-st" data-a="stats" aria-label="إحصائياتي"><b>${st.w}</b><small>فوز</small></button>`:''}</div>`:''}`;
@@ -1132,11 +1191,16 @@ const kface=(r,o)=>typeof KH!=='undefined'&&isRole(r)?KH.pface(r,o):shapeW(r);
 // the server, for the Android app (its pages come from the phone). The account's workers.dev name moved from alqadi1423 to alaabna
 // (docs/decisions.md, 2026-11-18). An answer counts only if it points to our own release page
 const SERVERS=['https://gamesx.alaabna.workers.dev'];
+/* the app's release page: the WHOLE text must be this project's releases address on GitHub (the list, the latest release, a
+   tag's page, or a file of a release), in letters, digits, dot, dash and underscore only, so no quote, space or markup can
+   ride in on it. Where it is written into the page it is escaped all the same (renderHome) */
+const APK_RE=/^(?!.*\.\.)https:\/\/github\.com\/alqadi1423-sketch\/gamesx\/releases(?:\/(?:latest|tag\/[\w.-]{1,64}|download\/[\w.-]{1,64}\/[\w.-]{1,96}))?$/i;
+const apkOk=u=>typeof u==='string'&&APK_RE.test(u);
 let SERVER=SERVERS[0],serverAsk=null;
 function findServer(){if(serverAsk)return serverAsk;let i=0;
   const next=()=>i>=SERVERS.length?Promise.resolve(null):fetch(SERVERS[i]+'/version.json',{cache:'no-store'})
     .then(r=>{if(!r.ok)throw 0;return r.json();})
-    .then(j=>{if(!j||!/^https:\/\/github\.com\/alqadi1423-sketch\/gamesx\//i.test(String(j.apk||'')))throw 0;SERVER=SERVERS[i];return j;})
+    .then(j=>{if(!j||typeof j!=='object'||!apkOk(j.apk))throw 0;SERVER=SERVERS[i];return j;})
     .catch(()=>{i++;return next();});
   return serverAsk=next().finally(()=>{serverAsk=null;});}
 const isApp=()=>!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
@@ -1145,10 +1209,11 @@ function appSetup(){
   // back from the phone settings: look again for nearby rooms
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.mode==='near'&&(S.nearDiag||[]).length&&!S.joining)startNear();});
   if(A)A.addListener('backButton',()=>backAction(()=>A.exitApp()));
-  // tell the player when a newer app build is out
-  const el=document.querySelector('script[src*="core.js"]');const mine=+((el&&/v=(\d+)/.exec(el.src)||[])[1]||0);
-  findServer().then(j=>{if(j&&+j.v>mine&&j.apk){S.update=j;if(S.mode===null)render();}}).catch(()=>{});
+  checkUpdate();
 }
+// tell the player when a newer app build is out: only the build number and the checked link are kept from the answer
+function checkUpdate(){const el=document.querySelector('script[src*="core.js"]');const mine=+((el&&/v=(\d+)/.exec(el.src)||[])[1]||0);
+  return findServer().then(j=>{const v=j?+j.v:NaN;if(Number.isSafeInteger(v)&&v>mine&&apkOk(j.apk)){S.update={v,apk:j.apk};if(S.mode===null)render();}}).catch(()=>{});}
 function infoScreen(){
   const mq=q=>{try{return matchMedia(q).matches?'نعم':'لا';}catch(e){return '?';}};
   const sup=p=>{try{return CSS.supports(p)?'نعم':'لا';}catch(e){return '?';}};

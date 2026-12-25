@@ -1,6 +1,7 @@
 name: Guards (games)
 
-# Every game has its rules, its log, sane player limits and a secrecy hook when it hides something (docs/rules.md).
+# Every game has its rules, its log, sane player limits and a secrecy hook when it hides something (docs/rules.md),
+# and a game that collects picks checks them by a validator its own bot's and screen's picks pass.
 on:
   pull_request:
   push:
@@ -26,3 +27,4 @@ jobs:
         with:
           node-version: 20
       - run: node tools/guards/check-games.js
+      - run: node tools/guards/check-picks.js

@@ -221,7 +221,7 @@ GAMES.r_darts={name:'السهام',cat:'sport',lbc:'#8E3B2F',
     const [ax,ay]=dtAimPt(a),r=d.rem[t],plan=r<=170?dtPlan(r):null;
     let s=`<div class="r2-root r2fit r2dt"><div class="dt-top"><div class="dt-turn">${[0,1,2].map(k=>{const x=d.dar[k];return `<span class="${x?'on':''}">${x?x[3]:'—'}</span>`;}).join('')}</div></div>`;
     s+=`<div class="r2sc"><svg class="dt-svg ${my?'can':''}" viewBox="-205 -205 410 410" data-k="dts"><circle r="204" fill="#3B2A22"/><circle r="200" fill="#1E2328"/>${r2DtBoard()}
-      ${d.dar.map((x,k)=>`<g class="dt-dart ${k===d.dar.length-1?'last':''}" data-k="dd${d.sid}-${k}" style="transform:translate(${x[0]}px,${x[1]}px)"><circle r="5" fill="#fff" stroke="#111" stroke-width="2"/><path d="M0 0l22-22" stroke="#F0B429" stroke-width="4"/><path d="M18-26l12-4-4 12z" fill="${col(d,t)}"/></g>`).join('')}
+      ${d.dar.map((x,k)=>`<g class="dt-dart ${k===d.dar.length-1?'last':''}" data-k="dd${d.sid}-${k}" style="transform:translate(${cssV(x[0])}px,${cssV(x[1])}px)"><circle r="5" fill="#fff" stroke="#111" stroke-width="2"/><path d="M0 0l22-22" stroke="#F0B429" stroke-width="4"/><path d="M18-26l12-4-4 12z" fill="${col(d,t)}"/></g>`).join('')}
       ${my?`<g class="dt-aim" style="transform:translate(${ax.toFixed(1)}px,${ay.toFixed(1)}px)"><circle r="13" fill="none" stroke="#FFD84D" stroke-width="3"/><path d="M-20 0h12M8 0h12M0-20v12M0 8v12" stroke="#FFD84D" stroke-width="3"/></g>`:''}</svg></div>`;
     if(my){const m=r2mPar(key,1150);
       s+=`<p class="r2lbl">🎯 تصوّب على: <b>${dtAimTx(a)}</b>${plan!=null&&plan!==a?` <button class="sm" data-ga="aim" data-i="${plan}">اقتراح: ${dtAimTx(plan)}</button>`:''}</p>
@@ -406,9 +406,9 @@ GAMES.r_golf={name:'الغولف الصغير',cat:'sport',lbc:'#3E9D4A',
       <circle cx="${c.cup[0]}" cy="${c.cup[1]}" r="2.6" fill="#173A1E"/><path d="M${c.cup[0]} ${c.cup[1]}V${c.cup[1]-13}" stroke="#fff" stroke-width=".9"/><path d="M${c.cup[0]} ${c.cup[1]-13}l8 2.6-8 2.6z" fill="#EC6158"/>
       ${my?`<path class="gl-aim" d="M${d.bx[t]} ${d.by[t]}l${(Math.sin(a*Math.PI/180)*26).toFixed(1)} ${(-Math.cos(a*Math.PI/180)*26).toFixed(1)}" stroke="#fff" stroke-width="1" stroke-dasharray="2.4 2" stroke-linecap="round"/>`:''}
       ${d.pl.map((_,i)=>{const done=d.hin[i]==='1';if(d.hin[i]==='x'||(done&&!(L&&L.s===i)))return '';
-        return `<g class="gl-ball ${i===t&&d.win==null?'on':''} ${L&&L.s===i?'mv':''}" style="transform:translate(${done?c.cup[0]:d.bx[i]}px,${done?c.cup[1]:d.by[i]}px)">${i===t&&d.win==null?'<circle r="3.6" fill="none" stroke="#FFD84D" stroke-width=".8"/>':''}<circle r="${GL_BR}" fill="#fff" stroke="${col(d,i)}" stroke-width="1"/></g>`;}).join('')}</svg></div>${my?gs(1):''}</div>`;
+        return `<g class="gl-ball ${i===t&&d.win==null?'on':''} ${L&&L.s===i?'mv':''}" style="transform:translate(${cssV(done?c.cup[0]:d.bx[i])}px,${cssV(done?c.cup[1]:d.by[i])}px)">${i===t&&d.win==null?'<circle r="3.6" fill="none" stroke="#FFD84D" stroke-width=".8"/>':''}<circle r="${GL_BR}" fill="#fff" stroke="${col(d,i)}" stroke-width="1"/></g>`;}).join('')}</svg></div>${my?gs(1):''}</div>`;
     // the strokes of every hole, under the controls so the shot never needs a scroll (their sum is in the players' strip)
-    const card=`<div class="gl-card" style="--h:${d.H}"><span></span>${[...Array(d.H).keys()].map(h=>`<span class="hd ${h===d.hl?'on':''}">${h+1}</span>`).join('')}
+    const card=`<div class="gl-card" style="--h:${cssV(d.H)}"><span></span>${[...Array(d.H).keys()].map(h=>`<span class="hd ${h===d.hl?'on':''}">${h+1}</span>`).join('')}
       ${d.pl.map((_,i)=>`<b style="color:${col(d,i)}">${nm(d,i)}</b>${[...Array(d.H).keys()].map(h=>`<span class="${h===d.hl?'on':''}">${d.sc[i][h]!=null?d.sc[i][h]:h===d.hl&&d.sk[i]?`<i>${d.sk[i]}</i>`:''}</span>`).join('')}`).join('')}</div>`;
     if(my){const m=r2mPar(key,1500);
       s+=`<p class="r2lbl">اضغط على الملعب عشان تصوّب، أو عدّل بالأسهم</p>

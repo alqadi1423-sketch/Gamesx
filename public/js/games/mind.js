@@ -78,7 +78,7 @@ GAMES.word={name:'خمّن الكلمة',cat:'mind',lbc:'#3E7C59',
   // or gold when someone solved the whole word
   render(d,ctx){if(mdTurn(d)){if(S.draft)delete S.draft.wsol;if(S.gkOn==='wsol')S.gkOn=null;}const end=d.win!=null,W=[...d.w],sol=d.sol!=null&&d.sol>=0;
     const hid=W.filter(ch=>!d.g.includes(ch)).length;
-    let s=`<div class="gm-root gm-word"><p class="wcat"><span>التصنيف</span><b>${d.cat}</b></p><div class="wordbox" style="--n:${W.length}">${W.map(ch=>{const o=d.g.includes(ch),sh=o||end;return `<div class="wl ${o?'on':sh?(sol?'sol':'miss'):''}" data-k="${sh?'o':''}">${sh?ch:''}</div>`;}).join('')}</div>`;
+    let s=`<div class="gm-root gm-word"><p class="wcat"><span>التصنيف</span><b>${d.cat}</b></p><div class="wordbox" style="--n:${cssV(W.length)}">${W.map(ch=>{const o=d.g.includes(ch),sh=o||end;return `<div class="wl ${o?'on':sh?(sol?'sol':'miss'):''}" data-k="${sh?'o':''}">${sh?ch:''}</div>`;}).join('')}</div>`;
     const solve=ctx.my&&!end&&hid>1,typing=solve&&S.gkOn==='wsol';
     // the letters, or (the solve box tapped) the game's keyboard that types the whole word
     if(!typing)s+=`<div class="kb">${[...ALPHA].map((ch,i)=>{const u=d.g.includes(ch),pk=!end&&erMv(d,ctx.v)==='L:'+ch?ctx.v:-1;return `<button class="key ${u?(d.w.includes(ch)?'hit':'miss'):pk>=0?'pend':''}" data-ga="k" data-i="${i}" ${pk>=0?`style="--c:${col(d,pk)}"`:''} ${ctx.my&&!u?'':'disabled'}>${ch}</button>`;}).join('')}</div>`;

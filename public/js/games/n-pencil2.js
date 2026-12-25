@@ -138,7 +138,7 @@ GAMES.g_domin={...PNTEAM,name:'الدومينو المتقاطع',cat:'board',lb
   status:(d,ctx)=>pnStat(d,ctx,PNDN,d.sd?'↔':'↕'),
   render(d,ctx){const z=d.z,s=d.sd,my=ctx.my,P=pnSel(d);const anc=my?new Set(pndMoves(d.b,z,s)):new Set();const part=new Set();anc.forEach(i=>{part.add(i);part.add(s?i+1:i+z);});
     const opt=P?P.c.map(x=>x===P.i?x+(s?1:z):x):null;let h=pnOpts(d,ctx,'sz',[[5,'5×5'],[6,'6×6'],[8,'8×8']],z);
-    h+=`<div class="pndm ${my?'my':''} t${s}" style="--z:${z}"><div class="pndg" style="grid-template-columns:repeat(${z},minmax(0,1fr))">`;
+    h+=`<div class="pndm ${my?'my':''} t${s}" style="--z:${cssV(z)}"><div class="pndg" style="grid-template-columns:repeat(${cssV(z)},minmax(0,1fr))">`;
     for(let i=0;i<z*z;i++){const tap=my&&part.has(i);const o=opt&&opt.includes(i);
       h+=`<${tap?'button':'div'} class="pndc ${tap?'can':''} ${o?'to':''} ${P&&P.i===i?'sel':''}"${tap?` data-ga="c" data-i="${i}"`:''}></${tap?'button':'div'}>`;}
     h+='</div>';d.dm.forEach(([i,ps],k)=>{const r=i/z|0,c=i%z;h+=`<i class="pndp s${ps} ${k===d.lm?'lm':''}" data-k="p${k}" style="left:${(c/z*100).toFixed(3)}%;top:${(r/z*100).toFixed(3)}%;width:${((ps?2:1)/z*100).toFixed(3)}%;height:${((ps?1:2)/z*100).toFixed(3)}%"></i>`;});
@@ -181,7 +181,7 @@ GAMES.g_kayles={...PNTEAM,name:'القناني',cat:'mind',lbc:'#7C4A9E',
   status:(d,ctx)=>pnStat(d,ctx,PNKN2,'',1),
   render(d,ctx){const my=ctx.my,P=pnSel(d),N=d.p.length;const lm=new Set(d.lm||[]);let h=pnOpts(d,ctx,'n',[[9,'9 قناني'],[13,'13'],[17,'17']],N);
     const to=P?[P.i-1,P.i+1].filter(j=>d.p[j]==='1'):[];
-    h+=`<div class="pnkl ${my?'my':''}" style="--n:${N}"><div class="pnkr">`;
+    h+=`<div class="pnkl ${my?'my':''}" style="--n:${cssV(N)}"><div class="pnkr">`;
     for(let i=0;i<N;i++){const up=d.p[i]==='1',tap=my&&up;
       h+=`<${tap?'button':'div'} class="pnkp ${up?'up':'dn'} ${lm.has(i)?'lm':''} ${P&&P.i===i?'sel':''} ${to.includes(i)?'to':''}"${tap?` data-ga="p" data-i="${i}"`:''}><i${!up&&lm.has(i)?` data-k="f${d.mvn}"`:''}></i></${tap?'button':'div'}>`;}
     h+='</div></div>';
@@ -336,7 +336,7 @@ GAMES.g_knight={maxP:4,name:'حصار الفارس',cat:'board',lbc:'#5B3A8C',
   points:d=>d.pl.map((_,s)=>d.out[s]==='1'?(d.pl.length>2?'—':'محاصر'):`${pnnMob(d.b,d.kn,s,d.z)} نطّة`),
   status:(d,ctx)=>(d.last?`<small>${d.last}</small><br>`:'')+turnTxt(d,ctx),
   render(d,ctx){const z=d.z,t=d.turn,my=ctx.my;const to=my?new Set(pnnJumps(d.b,d.kn,d.kn[t],z)):new Set();const lm=d.lm||[];
-    const at={};d.kn.forEach((k,s)=>{if(k>=0)at[k]=s;});let h=`<div class="pnnb ${my?'my':''}" style="grid-template-columns:repeat(${z},minmax(0,1fr));grid-auto-rows:minmax(0,1fr);--c:${col(d,t)}">`;
+    const at={};d.kn.forEach((k,s)=>{if(k>=0)at[k]=s;});let h=`<div class="pnnb ${my?'my':''}" style="grid-template-columns:repeat(${cssV(z)},minmax(0,1fr));grid-auto-rows:minmax(0,1fr);--c:${col(d,t)}">`;
     for(let i=0;i<z*z;i++){const r=i/z|0,c=i%z,dk=(r+c)%2,gone=d.b[i]==='#',tap=to.has(i),s=at[i];
       h+=`<${tap?'button':'div'} class="pnnc ${dk?'dk':''} ${gone?'gone':''} ${tap?'to':''} ${lm[0]===i?'lmf':''} ${lm[1]===i?'lmt':''}"${tap?` data-ga="j" data-i="${i}"`:''}>${s!=null?`<svg class="pnnk ${s===t&&d.win==null?'on':''}" data-k="k${s}" viewBox="0 0 36 38" style="--c:${col(d,s)}">${PNNK}</svg>`:''}</${tap?'button':'div'}>`;}
     return h+'</div>';},
@@ -433,7 +433,7 @@ GAMES.g_kings={maxP:4,name:'سباق الملوك',cat:'board',lbc:'#A8541E',
     // the goal sides: a strip in the colour of every king that runs to it
     const goals=[[],[],[],[]];d.pl.forEach((_,s)=>{if(d.out[s]!=='1')goals[[1,0,3,2][s%4]].push(col(d,s));});
     const strip=(k,cls)=>`<div class="pnrg ${cls}">${goals[k].map(c=>`<i style="background:${c}"></i>`).join('')}</div>`;
-    h+=`<div class="pnrw">${strip(1,'gt')}${strip(0,'gb')}${strip(2,'gl')}${strip(3,'gr')}<div class="pnrb ${my?'my':''} m${mode}" style="--z:${z}"><div class="pnrgd" style="grid-template-columns:repeat(${z},minmax(0,1fr));grid-auto-rows:minmax(0,1fr)">`;
+    h+=`<div class="pnrw">${strip(1,'gt')}${strip(0,'gb')}${strip(2,'gl')}${strip(3,'gr')}<div class="pnrb ${my?'my':''} m${mode}" style="--z:${cssV(z)}"><div class="pnrgd" style="grid-template-columns:repeat(${cssV(z)},minmax(0,1fr));grid-auto-rows:minmax(0,1fr)">`;
     for(let i=0;i<z*z;i++){const tap=to.has(i)||anc.has(i),s=at[i];
       h+=`<${tap?'button':'div'} class="pnrc ${to.has(i)?'to':''} ${anc.has(i)?'an':''} ${ghost.includes(i)?'gh':''} ${lm.has(i)&&d.b[i]==='.'?'lm':''}"${tap?` data-ga="c" data-i="${i}"`:''}>${s!=null?`<svg class="pnrk ${s===t&&d.win==null?'on':''}" data-k="k${s}" viewBox="0 0 40 36" style="--c:${col(d,s)}">${PNRCR}</svg>`:''}</${tap?'button':'div'}>`;}
     h+='</div>';d.br.forEach(([i,o,s],k)=>{const r=i/z|0,c=i%z;h+=`<i class="pnrs ${k===d.br.length-1&&d.lm&&d.lm[0]===i?'nw':''}" data-k="s${k}" style="left:${(c/z*100).toFixed(3)}%;top:${(r/z*100).toFixed(3)}%;width:${((o?1:2)/z*100).toFixed(3)}%;height:${((o?2:1)/z*100).toFixed(3)}%;--c:${col(d,s)}"></i>`;});
@@ -517,7 +517,7 @@ GAMES.g_conn6={...PNTEAM,name:'ستة في صف',cat:'board',lbc:'#3B5B46',
   status:(d,ctx)=>pnStat(d,ctx,pn6Names(d),d.nmv?`• ${d.left===2?'حط حجرين':'حط الحجر الثاني'}`:'• أول حجر بس'),
   render(d,ctx){const z=d.z,my=ctx.my,lm=new Set(d.lm||[]),ln=new Set(d.ln||[]),bk=d.s0||0;const R=rowsOf(d),e=3,m=z-4,n=R-4;const star=new Set([[e,e],[e,m],[n,e],[n,m],[(R-1)/2,(z-1)/2]].map(([r,c])=>r*z+c));
     let s=pnOpts(d,ctx,'sz',[[11,'صغيرة'],[13,'كبيرة']],z);
-    s+=`<div class="pn6 ${my?'my':''} ${d.sd===bk?'tb':'tw'}" style="--ar:${(z/R).toFixed(3)}"><div class="pn6g" style="grid-template-columns:repeat(${z},minmax(0,1fr))">`;
+    s+=`<div class="pn6 ${my?'my':''} ${d.sd===bk?'tb':'tw'}" style="--ar:${(z/R).toFixed(3)}"><div class="pn6g" style="grid-template-columns:repeat(${cssV(z)},minmax(0,1fr))">`;
     for(let i=0;i<d.b.length;i++){const v=d.b[i],free=v==='.';
       s+=`<button class="pn6c ${star.has(i)?'hs':''}" ${free&&my?`data-ga="m" data-i="${i}"`:'disabled'}>${free?'':`<i class="pn6s ${+v===bk?'bk':'wh'} ${lm.has(i)?'lm':''} ${ln.has(i)?'won':''}"></i>`}</button>`;}
     return s+'</div></div>';},
@@ -617,7 +617,7 @@ GAMES.g_tower={...PNTEAM,name:'البرج',cat:'mind',lbc:'#8E5A2B',
   winText:d=>pnWinTxt(d,PNKN2,{last:'أخذ آخر قطعة'}),
   status:(d,ctx)=>pnStat(d,ctx,PNKN2,'',1),
   render(d,ctx){const my=ctx.my,P=pnSel(d);const sel=P&&P.i<d.t.length?P:null;
-    let h=`<div class="pntw" style="--mx:${Math.max(8,...d.t)};--nt:${d.t.length}"><div class="pntr">${d.t.map((n,i)=>{let blk='';for(let j=n-1;j>=0;j--){const top=n-j;const take=sel&&sel.i===i&&top<=sel.n;const can=my&&top<=3;
+    let h=`<div class="pntw" style="--mx:${Math.max(8,...d.t)};--nt:${cssV(d.t.length)}"><div class="pntr">${d.t.map((n,i)=>{let blk='';for(let j=n-1;j>=0;j--){const top=n-j;const take=sel&&sel.i===i&&top<=sel.n;const can=my&&top<=3;
         blk+=`<${can?'button':'div'} class="pntb ${take?'up':''} ${can?'can':''}" style="--c:${PNTC[(i*2+j)%6]}"${can?` data-ga="b" data-i="${i*100+top}"`:''}></${can?'button':'div'}>`;}
       return `<div class="pntt ${d.lm&&d.lm.i===i&&!d.lm.a?'lm':''}" data-k="t${i}-${n}"><div class="pnts">${blk}</div><b>${n}</b></div>`;}).join('')}</div></div>`;
     if(my&&sel){const m=d.t[sel.i]-sel.n;h+=`<div class="pntc"><p class="pnnote">تاخذ ${sel.n} من البرج، ويبقى فيه ${m}</p><div class="row chact"><button class="btn pngo" data-ga="go" data-i="0">${m?'خذ بدون تقسيم':'خذها'}</button>${[...Array(Math.floor(m/2))].map((_,a)=>`<button class="btn" data-ga="go" data-i="${a+1}">قسّم ${a+1} و${m-a-1}</button>`).join('')}</div></div>`;}
@@ -709,7 +709,7 @@ GAMES.g_chomp={...PNTEAM,name:'صندوق الألوان',cat:'mind',lbc:'#B5462
   winText:d=>pnWinTxt(d,PNKN2,{chili:'الخصم أكل الحبة الحارّة'}),
   status:(d,ctx)=>pnStat(d,ctx,PNKN2,'',1),
   render(d,ctx){const R=d.R,C=d.C,my=ctx.my,P=pnSel(d);const ate=d.ate||d.h;let h=pnOpts(d,ctx,'sz',PNHS.map(([r,c],k)=>[k,`${r}×${c}`]),PNHS.findIndex(([r,c])=>r===R&&c===C));
-    h+=`<div class="pnhb ${my?'my':''}" style="--ar:${(C/R).toFixed(3)}"><div class="pnhg" style="grid-template-columns:repeat(${C},minmax(0,1fr))">`;
+    h+=`<div class="pnhb ${my?'my':''}" style="--ar:${(C/R).toFixed(3)}"><div class="pnhg" style="grid-template-columns:repeat(${cssV(C)},minmax(0,1fr))">`;
     for(let r=R-1;r>=0;r--)for(let c=0;c<C;c++){const here=r<d.h[c],was=r<ate[c];const chili=!c&&!r;const pre=P&&here&&c>=P.c&&r>=P.r;
       if(!here){h+=`<div class="pnhc e">${was&&d.mvn?`<i class="pnhs gone" data-k="g${d.mvn}" style="--k:${PNHC[(r*3+c)%7]}"></i>`:''}</div>`;continue;}
       h+=`<${my?'button':'div'} class="pnhc ${pre?'pre':''} ${P&&P.c===c&&P.r===r?'sel':''}"${my?` data-ga="e" data-i="${c*10+r}"`:''}>${chili?'<i class="pnhs chili">🌶️</i>':`<i class="pnhs" style="--k:${PNHC[(r*3+c)%7]}"></i>`}</${my?'button':'div'}>`;}

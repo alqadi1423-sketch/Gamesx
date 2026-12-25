@@ -31,8 +31,12 @@ function w2Race(o){const R=o.rounds;
       if(a==='quit'){w2RSend(d,ctx.v,o.timeUp(d,st));render();return;}
       o.click(a,i,d,ctx,st);},
     resolve(d,picks){const nd=o.resolve(d,picks);const rd=d.rd+1;return {...nd,rd,win:rd>=R?mostPts(nd.pts,nd):null};},
+    // a pick is the result a phone hands in for the round; each race says what its own looks like (o.pickOk)
+    privOk:pickOk((d,s,k)=>o.pickOk(d,k)),
     botPick:o.botPick,net:W2RNET,redeal:d=>d};
   return G;}
+// a list of found words, as the grid and the hive hand it in: at most 80, none longer than n letters (resolve checks each word)
+const w2WordsOk=(k,n)=>pObj(k)&&Array.isArray(k.w)&&k.w.length<=80&&k.w.every(w=>typeof w==='string'&&w2Len(w)<=n);
 // what every seat earned this round, one row each, best first
 function w2RaceRows(d,rows){return `<div class="w2rows">${rows.sort((a,b)=>b.g-a.g).map(r=>`<div class="w2row" style="--c:${col(d,r.s)}"><i></i><b>${nm(d,r.s)}</b><span>${r.t}</span><em>${r.g>0?'+'+r.g:'0'}</em></div>`).join('')}</div>`;}
 const w2Len=w=>[...w].length;
@@ -63,6 +67,7 @@ GAMES.w_grid=w2Race({name:'شبكة الحروف',lbc:'#B8742A',rounds:3,T:()=>9
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#D88F3A"/><rect x="10" y="10" width="80" height="80" rx="12" fill="#8A5A2B"/>${['ق','ل','م','ب','ح','ر','ن','ي','ت'].map((c,k)=>{const x=16+(k%3)*24,y=16+Math.floor(k/3)*24;const on=[0,1,2,5].includes(k);return `<rect x="${x}" y="${y}" width="20" height="20" rx="5" fill="${on?'#FFE08A':'#FFF4DE'}"/><text x="${x+10}" y="${y+15}" font-size="12" font-weight="900" fill="#5A3B12" text-anchor="middle">${c}</text>`;}).join('')}<path d="M74 26 L50 26 L26 26 L26 50" stroke="#EC6158" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/></svg>`,
   begin(d,st){st.path=[];st.found=[];},
   timeUp:(d,st)=>({w:(st.found||[]).slice(0,80)}),
+  pickOk:(d,k)=>w2WordsOk(k,W2GZ*W2GZ),
   view(d,ctx,st){const G=w2Grid(d,d.rd);const p=st.path||[];const w=p.map(i=>G.g[i]).join('');const last=p[p.length-1];
     const nb=last==null?null:new Set(w2Nb(last,W2GZ));
     return `<div class="w2gw">${w2TypedBox(w,'المس الحروف بالترتيب')}</div><div class="w2stage"><div class="w2grid" style="--z:${W2GZ}">${G.g.map((c,i)=>{const k=p.indexOf(i);return `<button class="w2gt ${k>=0?'on':''} ${i===last?'last':''} ${nb&&nb.has(i)&&k<0?'nb':''}" data-ga="t" data-i="${i}">${c}${k>=0?`<small>${k+1}</small>`:''}</button>`;}).join('')}</div></div>
@@ -105,6 +110,7 @@ GAMES.w_hive=w2Race({name:'خلية الحروف',lbc:'#C9921B',rounds:2,T:()=>1
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#F2B632"/>${[[50,50,'م',1],[50,24,'ل'],[72,37,'ع'],[72,63,'ب'],[50,76,'ة'],[28,63,'ا'],[28,37,'ر']].map(([x,y,c,m])=>`<path d="M${x-12} ${y}l6-11h12l6 11-6 11h-12z" fill="${m?'#8A5A00':'#FFF3D0'}" stroke="#C98A10" stroke-width="2"/><text x="${x}" y="${y+5}" font-size="13" font-weight="900" fill="${m?'#FFE08A':'#8A5A00'}" text-anchor="middle">${c}</text>`).join('')}</svg>`,
   begin(d,st){st.cur='';st.found=[];st.ord=null;},
   timeUp:(d,st)=>({w:(st.found||[]).slice(0,80)}),
+  pickOk:(d,k)=>w2WordsOk(k,12),
   view(d,ctx,st){const H=w2Hive(d,d.rd);const ord=st.ord||H.ls;const pos=[[0,-1],[.87,-.5],[.87,.5],[0,1],[-.87,.5],[-.87,-.5]];
     const cell=(c,x,y,m)=>`<button class="w2hx ${m?'mid':''}" style="--x:${x};--y:${y}" data-ga="kk" data-i="${W2KA.indexOf(c)}">${c}</button>`;
     const score=st.found.reduce((a,w)=>a+w2HvPts(w,H),0);
@@ -149,6 +155,8 @@ GAMES.w_ladder=w2Race({name:'سلّم الكلمات',lbc:'#5A7D2E',rounds:3,T:(
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#79A63E"/><path d="M28 8v86M72 8v86" stroke="#7A4A2A" stroke-width="6" stroke-linecap="round"/>${['قلم','قلب','كلب'].map((w,k)=>`<rect x="31" y="${14+k*27}" width="38" height="18" rx="5" fill="${k===2?'#FFE08A':'#FFF8EA'}"/><text x="50" y="${27+k*27}" font-size="13" font-weight="900" fill="#3E5A1E" text-anchor="middle">${w}</text>`).join('')}</svg>`,
   begin(d,st){const P=w2Ladder(d,d.rd);st.ch=[P.a];st.pos=-1;},
   timeUp:(d,st)=>({ok:0,n:(st.ch||[]).length-1,ms:0}),
+  // reached or not, the steps taken, the time, and (when reached) the chain of three-letter words, which resolve checks
+  pickOk:(d,k)=>pObj(k)&&(k.ok===0||k.ok===1)&&pInt(k.n,-1,9999)&&pNum(k.ms)&&k.ms>=0&&(k.ch==null||Array.isArray(k.ch)&&k.ch.length<=40&&k.ch.every(w=>typeof w==='string'&&w2Len(w)===3)),
   view(d,ctx,st){const P=w2Ladder(d,d.rd);const cur=st.ch[st.ch.length-1];
     return `<div class="w2lad-top"><span class="w2lw a">${escH(w2LDisp(P.a))}</span><i>←</i><span class="w2lw b">${escH(w2LDisp(P.b))}</span><small>أقصر حل: ${P.n} خطوات</small></div>
       <div class="w2steps">${st.ch.slice(0,-1).map((w,k)=>`<span data-k="s${k}">${escH(w2LDisp(w))}</span>`).join('<i>←</i>')}</div>
@@ -465,6 +473,8 @@ GAMES.w_cross=w2Race({name:'كلمات متقاطعة',lbc:'#2D5B8C',rounds:2,T:
   init:n=>({xs:w2Deal('xw',[...Array(W2XPZ.length).keys()],2)}),
   begin(d,st){const X=w2Xw(w2XId(d,d.rd));st.f=X.g.map(()=>'');st.sel=X.words[0].cs[0];st.dn=X.words[0].dn;st.pen=0;},
   timeUp(d,st){const X=w2Xw(w2XId(d,d.rd));const n=X.g.filter(Boolean).length;const ok=X.g.filter((c,i)=>c&&st.f[i]===c).length;return {ok:0,f:Math.round(ok/n*100)/100,ms:0};},
+  // solved (then the whole grid is filled) or the share of it filled right, and the time
+  pickOk:(d,k)=>pObj(k)&&(k.ok===0||k.ok===1)&&pNum(k.f)&&k.f>=0&&k.f<=1&&(k.ok===0||k.f===1)&&pNum(k.ms)&&k.ms>=0,
   view(d,ctx,st){const X=w2Xw(w2XId(d,d.rd));const cw=w2XWord(X,st.sel,st.dn)||w2XWord(X,st.sel,1-st.dn);const on=new Set(cw?cw.cs:[]);
     const grid=`<div class="w2stage"><div class="w2xg" style="--w:${X.W};--h:${X.H}">${X.g.map((c,i)=>{if(!c)return '<i class="w2xb"></i>';const n=X.starts.indexOf(i)+1;const f=st.f[i];
       return `<button class="w2xc ${i===st.sel?'sel':''} ${on.has(i)?'on':''} ${f&&f===c&&st.chk?'ok':''}" data-ga="c" data-i="${i}">${n&&X.words.some(w=>w.cs[0]===i)?`<small>${n}</small>`:''}${f?escH(f):''}</button>`;}).join('')}</div></div>`;
@@ -743,6 +753,9 @@ GAMES.w_long={name:'أطول كلمة',cat:'words',lbc:'#A23B5A',
     if(a==='keep'){const w=st.sel.map(j=>d.L[j]).join('');if(w.length<3)return;if(!w2Known(w)){toast(`«${w}» مو بالقاموس`);return;}
       if(st.keep&&w2Len(st.keep)>w2Len(w)){toast('عندك كلمة أطول مثبتة');return;}st.keep=w;st.sel=[];try{sfx('pop');}catch(e){}render();return;}
     if(a==='go'){w2RSend(d,ctx.v,st.keep||'');render();}},
+  // a pick is the word kept while the letters are on: none (''), or three letters or more out of the round's nine, each
+  // used once (resolve looks the word up)
+  privOk:pickOk((d,s,k)=>d.ph==='play'&&typeof k==='string'&&(k===''||w2Len(k)>=3&&w2Len(k)<=9&&w2LgFits(d.L,k))),
   resolve(d,picks){const ws=picks.map(p=>typeof p==='string'&&w2Len(p)>=3&&w2Len(p)<=9&&w2LgFits(d.L,p)&&w2Known(p)?p:'');const mx=Math.max(0,...ws.map(w2Len));const pts=[...d.pts];
     // a word earns its length, and the longest of the round 2 more
     const lr=ws.map((w,s)=>{const g=w?w2Len(w)+(w2Len(w)===mx?2:0):0;pts[s]+=g;return w+':'+g;});const best=w2LgWords(d.L)[0]||'';

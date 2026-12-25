@@ -23,7 +23,7 @@ GAMES.rev={maxP:4,name:'عطيل',cat:'board',lbc:'#1F6B4A',onTimeout:d=>{const 
     // last move, kept on this phone only (S.rvL): the cell that was empty in the board seen before and holds a disc now
     let L=S.rvL;if(!L||L.gid!==d.gid||L.b!==d.b){let pl=-1;if(L&&L.gid===d.gid&&L.b.length===d.b.length)for(let i=0;i<d.b.length;i++)if(L.b[i]==='.'&&d.b[i]!=='.'){pl=i;break;}L=S.rvL={gid:d.gid,b:d.b,pl};}
     // a disc is keyed by its owner, so a flipped one is a new node and turns over; a legal cell shows a soft dot in the mover's colour
-    return `<div class="cellgrid revb" style="grid-template-columns:repeat(${z},minmax(0,1fr));--c:${col(d,t)}">${[...d.b].map((v,i)=>{
+    return `<div class="cellgrid revb" style="grid-template-columns:repeat(${cssV(z)},minmax(0,1fr));--c:${col(d,t)}">${[...d.b].map((v,i)=>{
       if(v!=='.')return `<div class="cg rc ${i===L.pl?'last':''}" style="--d:${col(d,+v)}"><i class="rd" data-k="${v}"></i></div>`;
       const ok=ctx.my&&revFlips(d.b,z,i,t).length;return `<button class="cg rc ${ok?'ok':''}" data-ga="m" data-i="${i}" ${ok?'':'disabled'}></button>`;}).join('')}</div>`;},
   click(a,i,d,ctx){

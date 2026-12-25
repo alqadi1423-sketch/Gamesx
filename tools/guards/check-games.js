@@ -6,6 +6,8 @@
 //      `hide` is in its first state (a name the state does not have hides nothing)
 //   4. core.js names no game id outside the lists written below
 //   5. a win is worth one session point in every game: no game sets its own (dsc, wpts)
+//   6. a game whose rounds collect picks from the players (resolve) checks every pick a phone hands in (privOk): without
+//      it the host takes whatever comes. That each validator lets through what its own game makes is check-picks.js
 // Games stopped by the owner (STOPPED in core.js) are outside every guard; the one check on them is that each still has
 // its code and its log, so it can be brought back.
 //   node tools/guards/check-games.js
@@ -53,6 +55,7 @@ for (const [id, g] of Object.entries(G)) { if (STOPPED.has(id)) continue;
   if (g.nP && !(Array.isArray(g.nP) && g.nP.length > 1 && g.nP[0] === minP && g.nP[g.nP.length - 1] === g.maxP)) out.push(`${id}: nP (the exact numbers of players) does not start at minP and end at maxP`);
   if (SECRET_SIGNS.some(k => g[k] != null) && !SECRET_HOOKS.some(k => g[k] != null)) out.push(`${id}: has a secret (${SECRET_SIGNS.filter(k => g[k] != null).join(', ')}) but no secrecy hook`);
   if (g.hide) for (const x of hideGaps(ctx, id, g)) out.push(`${id}: hide ${x}`);
+  if (g.resolve && typeof g.privOk !== 'function') out.push(`${id}: its rounds collect picks (resolve) but it has no privOk to check a pick a player hands in`);
 }
 const ids = new Set(Object.keys(G).filter(i => !STOPPED.has(i))), core = coreSrc.split('\n');
 core.forEach((l, n) => { if (CORE_LISTS.test(l)) return;

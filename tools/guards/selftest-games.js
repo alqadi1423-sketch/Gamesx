@@ -22,6 +22,7 @@ const cases = [
   ['secret behind net alone', () => edit('public/js/games/classic.js', s => s + '\nGAMES.ttt.viewer=()=>0;GAMES.ttt.net={host:[]};\n')],
   ['hide names a field that is not there', () => edit('public/js/games/classic.js', s => s + '\nGAMES.ttt.hide={all:["zz_none"]};\n')],
   ['hide names a per-seat field that is not a list', () => edit('public/js/games/classic.js', s => s + '\nGAMES.ttt.hide={seat:["turn"]};\n')],
+  ['picks without a validator', () => edit('public/js/games/quiz.js', s => s + '\nGAMES.rps.privOk=null;\n')],
   ['stopped game lost its log', () => fs.renameSync(path.join(tmp, 'docs/games/bj.md'), path.join(tmp, 'docs/games/bj.bak'))],
   ['stopped game lost its code', () => edit('public/js/games/cards.js', s => s.replace(/GAMES\.bj\s*=/, 'GAMES.bjx='))],
   ['core.js names a game', () => edit('public/js/core.js', s => s + '\nconst ZZ_GUARD_TEST="uno";\n')] ];

@@ -45,11 +45,11 @@ GAMES.c4={maxP:4,name:'أربعة في صف',cat:'board',lbc:'#2F6FB5',
     // the column just pulled: its discs are new nodes and slide down one hole
     const lp=d.lp&&d.lp[1]===(d.nmv||0)?d.lp[0]:-1;
     let h=fresh?`<div class="segs tttv">${[['0','كلاسيكية'],['1','تقدر تسحب من تحت']].map(([v,t])=>`<button class="seg ${+v===(d.vr||0)?'on':''}" data-ga="vr" data-i="${v}" ${ctx.my?'':'disabled'}>${t}</button>`).join('')}</div>`:'';
-    h+=`<div class="cellgrid bd-c4" style="--ar:${(C/R).toFixed(3)};grid-template-columns:repeat(${C},minmax(0,1fr));gap:4px;--c:${col(d,d.turn)}">${[...d.b].map((v,i)=>{const c=i%C;
+    h+=`<div class="cellgrid bd-c4" style="--ar:${(C/R).toFixed(3)};grid-template-columns:repeat(${cssV(C)},minmax(0,1fr));gap:4px;--c:${col(d,d.turn)}">${[...d.b].map((v,i)=>{const c=i%C;
       return `<button class="cg ${nx.has(i)?'nx':''}" data-ga="m" data-i="${c}" ${ctx.my&&d.b[c]==='.'?'':'disabled'}>${v==='.'?'<i class="hole"></i>':`<i class="dk ${d.ln&&d.ln.includes(i)?'won':''} ${i===lm?'lm':''} ${c===lp?'pp':''}" ${c===lp?`data-k="p${d.nmv}_${i}"`:''} style="--c:${col(d,+v)};--r:${(i-c)/C+1}"></i>`}</button>`;}).join('')}</div>`;
     // the pull buttons sit under the columns whose bottom disc is yours
     if(d.vr&&ctx.my&&d.win==null){const me=String(d.turn),row=d.b.slice((R-1)*C);
-      h+=`<div class="c4pull" style="grid-template-columns:repeat(${C},minmax(0,1fr));gap:4px">${[...row].map((v,c)=>v===me?`<button class="c4p" data-ga="pop" data-i="${c}" aria-label="اسحب" style="--c:${col(d,d.turn)}">⬇</button>`:'<i></i>').join('')}</div>`;}
+      h+=`<div class="c4pull" style="grid-template-columns:repeat(${cssV(C)},minmax(0,1fr));gap:4px">${[...row].map((v,c)=>v===me?`<button class="c4p" data-ga="pop" data-i="${c}" aria-label="اسحب" style="--c:${col(d,d.turn)}">⬇</button>`:'<i></i>').join('')}</div>`;}
     return h;},
   click(a,c,d,ctx){
     if(!ctx.my)return;const {C,R}=d,t=d.turn,nmv=(d.nmv||0)+1;
@@ -89,7 +89,7 @@ GAMES.gomoku={maxP:4,name:'خمسة على التوالي',cat:'board',lbc:'#9A6
     const gone={};for(const [c,o] of d.cx||[])gone[c]=o;
     let s=fresh?`<div class="segs tttv">${[['0','كلاسيكية'],['1','بالأسر']].map(([v,t])=>`<button class="seg ${+v===(d.vr||0)?'on':''}" data-ga="vr" data-i="${v}" ${ctx.my?'':'disabled'}>${t}</button>`).join('')}</div>`:'';
     if(d.vr&&!fresh)s+=`<div class="gmcap">${d.pl.map((_,o)=>d.out[o]==='1'?'':`<span style="--c:${col(d,o)}"><i></i>${'●'.repeat(Math.min(5,(d.cp||[])[o]||0))}<small>${'○'.repeat(Math.max(0,5-((d.cp||[])[o]||0)))}</small></span>`).join('')}</div>`;
-    return s+`<div class="cellgrid bd-gm ${ctx.my?'my':''}" style="--ar:${(z/R).toFixed(3)};grid-template-columns:repeat(${z},minmax(0,1fr));--z:${z};--rw:${R};--c:${col(d,d.turn)}">${[...d.b].map((v,i)=>
+    return s+`<div class="cellgrid bd-gm ${ctx.my?'my':''}" style="--ar:${(z/R).toFixed(3)};grid-template-columns:repeat(${cssV(z)},minmax(0,1fr));--z:${cssV(z)};--rw:${cssV(R)};--c:${col(d,d.turn)}">${[...d.b].map((v,i)=>
       `<button class="cg ${star.has(i)?'hs':''}" data-ga="m" data-i="${i}" ${ctx.my&&v==='.'?'':'disabled'}>${v==='.'?(i in gone?`<i class="st gone" data-k="x${d.nmv}" style="--c:${col(d,gone[i])}"></i>`:''):`<i class="st ${d.ln&&d.ln.includes(i)?'won':''} ${i===lm?'lm':''}" style="--c:${col(d,+v)}"></i>`}</button>`).join('')}</div>`;},
   click(a,i,d,ctx){
     if(!ctx.my)return;const t=d.turn;
@@ -123,7 +123,7 @@ GAMES.treasure={name:'الكنز المدفون',cat:'mind',lbc:'#B07B2A',
     return {...x,o,by,last:`الجولة ${e.r}: ${res.length?'الكنز يبعد '+res.join('، ')+' خطوات':'ما أحد حفر'}`};},
   render(d,ctx){const z=d.z,lm=bdLast('treasure',d,d.o),t=d.turn,pend=d.win!=null?[]:d.pl.map((_,s)=>s===ctx.v?erMv(d,s):null),rm=ctx.my&&S.trR===d.gid+d.o+t&&(d.rdr||'')[t]==='1';
     const yes=new Set(),no=new Set();for(const [c,y] of d.sc||[])for(let j=0;j<d.o.length;j++)if(trNear(z,j,c))(y?yes:no).add(j);
-    let h=`<div class="cellgrid bd-tr ${ctx.my?'my':''} ${rm?'radar':''}" style="--ar:${(z/rowsOf(d)).toFixed(3)};grid-template-columns:repeat(${z},minmax(0,1fr))">${[...d.o].map((v,i)=>{
+    let h=`<div class="cellgrid bd-tr ${ctx.my?'my':''} ${rm?'radar':''}" style="--ar:${(z/rowsOf(d)).toFixed(3)};grid-template-columns:repeat(${cssV(z)},minmax(0,1fr))">${[...d.o].map((v,i)=>{
       const sc=no.has(i)?'sn':yes.has(i)?'sy':'';
       if(v==='.'){const pk=pend.indexOf(i);return `<button class="cg sand ${sc} ${pk>=0?'pend':''}" data-ga="${rm?'r':'m'}" data-i="${i}" ${pk>=0?`style="--c:${col(d,pk)}"`:''} ${ctx.my?'':'disabled'}></button>`;}
       if(v==='*')return `<div class="cg gold"><span>💰</span></div>`;
@@ -165,7 +165,7 @@ GAMES.mines={name:'حقل الألغام',cat:'mind',lbc:'#4E6A57',
   winExtra:d=>'النقاط: '+d.pts.map((x,s)=>`${nm(d,s)} ${x}`).join('، '),
   render(d,ctx){const z=d.z,end=d.win!=null,fl=ctx.my&&S.mnF===d.gid+d.rv+d.turn,kk=d.k||'';
     const flags=[...kk].filter(c=>c==='f').length,total=(MNS[d.pl.length]||[9,20])[1];
-    let h=`<div class="cellgrid bd-mn ${ctx.my?'my':''} ${fl?'flag':''}" style="--ar:${(z/rowsOf(d)).toFixed(3)};grid-template-columns:repeat(${z},minmax(0,1fr))">${[...d.rv].map((v,i)=>{
+    let h=`<div class="cellgrid bd-mn ${ctx.my?'my':''} ${fl?'flag':''}" style="--ar:${(z/rowsOf(d)).toFixed(3)};grid-template-columns:repeat(${cssV(z)},minmax(0,1fr))">${[...d.rv].map((v,i)=>{
       if(v==='.')return `<button class="cg tile ${end&&d.m[i]==='1'?'mine':''}" data-ga="${fl?'f':'m'}" data-i="${i}" ${ctx.my?'':'disabled'}>${end&&d.m[i]==='1'?MINE:''}</button>`;
       if(kk[i]==='f')return `<div class="cg flg" style="--c:${col(d,+v)}"><span>🚩</span></div>`;
       if(d.m[i]==='1')return `<div class="cg boom" style="--c:${col(d,+v)}">${MINE}</div>`;

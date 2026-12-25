@@ -47,12 +47,14 @@ function netReset(){S.seenHost=false;clearTimeout(S.takeT);clearTimeout(S.pubT);
     needUpd:false,hostGoneAt:null,vgen:0,peersByFp:{},qByFp:{},lostAt:Date.now(),hostSince:0,badC:new Set(),oldSeen:false,ackN:0,sentN:0,hostKeyC:null,vwC:{},bkCache:null,seatGone:{},
     restore:null,takeT:null,pubT:null,pubBusy:false,pubAgain:false,pubRx:null,procBusy:false,procAgain:false,sendTimes:[],bigWarn:false,
     hbSeen:{},vh:{},vtry:{},fpPeer:{},vwSig:null,lastPubAt:0,tickAt:Date.now(),rxAt:Date.now(),myPv:null,resend:null,selfPubLast:undefined,dRef:null,dS:0,
-    hist:[],ab:{},abR:[],abQ:{},synced:false,clickSnap:null,prevHost:null,splitAt:null,awSince:{},expT:0});}
+    hist:[],ab:{},abR:[],abQ:{},synced:false,clickSnap:null,prevHost:null,splitAt:null,awSince:{},expT:0,pkAt:{}});}
 netReset();
 const amHost=()=>S.mode==='online'&&!!S.hostFp&&S.hostFp===SEAL.fp;
 const roleOfFp=fp=>fp?S.ids.indexOf(fp):-1;
 const present=fp=>!!fp&&(fp===SEAL.fp||!!S.peersByFp[fp]);
 const kickedFp=fp=>(cfg().kick||[]).includes(fp);
+// a device this room gives no seat: one its owner put out, or, while the room is locked, one that is neither a member nor seated
+const barredFp=fp=>kickedFp(fp)||!!cfg().lock&&!(cfg().members||[]).includes(fp)&&!S.ids.includes(fp);
 // a peer (relay connection) is awake while its presence keeps changing (heartbeat hb)
 const fresh=peer=>{const x=S.hbSeen[String(peer)];return !!x&&Date.now()-x.at<(x.aw?AW_DEAD:HB_DEAD);};
 const freshFp=fp=>fp===SEAL.fp||!!(S.peersByFp[fp]&&fresh(S.peersByFp[fp].peer));
@@ -168,7 +170,9 @@ function onPeers(ch){
   S.peersByFp=P;S.qByFp=Q;
   // the host is the awake key with a verified host message of the highest epoch; at the same epoch the lower role, then the lower key
   // (the role is the one in this phone's seat table when it has one, so a peer cannot move itself up by its own table)
-  const rank=fp=>{if(!vhLive(fp))return null;const pr=S.vh[fp].pr;if(!(Number.isInteger(pr.h)&&pr.h>0))return null;const ids=validIds(pr.ids);if(!ids||ids.indexOf(fp)<0)return null;const m=S.ids.indexOf(fp);return [pr.h,m>=0?m:ids.indexOf(fp),fp];};
+  // A device the room gives no seat (barredFp) is never the host, whatever it claims: a kicked phone, or one that only knows
+  // the code of a locked room, could otherwise take the room after any short cut and put its owner out with its own settings
+  const rank=fp=>{if(barredFp(fp)||!vhLive(fp))return null;const pr=S.vh[fp].pr;if(!(Number.isInteger(pr.h)&&pr.h>0))return null;const ids=validIds(pr.ids);if(!ids||ids.indexOf(fp)<0)return null;const m=S.ids.indexOf(fp);return [pr.h,m>=0?m:ids.indexOf(fp),fp];};
   const better=(a,b)=>!b||a[0]>b[0]||a[0]===b[0]&&(a[1]<b[1]||a[1]===b[1]&&a[2]<b[2]);
   let H=null,hr=null;for(const fp in P){const r=rank(fp);if(r&&better(r,hr)){H=fp;hr=r;}}
   // a host that is here stays the host: someone takes over only while it is away (or asleep), and a newer host counts once the old one steps down
@@ -240,7 +244,9 @@ function followHost(fp){
     // a part the host made (dice, cards, a character) is never sent back
     const mp=S.me!=null&&S.priv[S.me];S.resend=mp&&S.myPv&&jsEq(mp,S.myPv)?mp:null;reseal();}
   const bk=pr.bk;if(bk&&typeof bk==='object'&&bk.to===SEAL.fp&&typeof bk.c==='string'&&bk.c!==S.bkC){S.bkC=bk.c;const k=pr.k,ep=pr.h;
-    SEAL.open(k,bk.c,'b'+S.code).then(o=>{if(o&&typeof o==='object'&&o.ep===ep&&S.hostK===k&&Number.isInteger(o.s))S.bk=o;});}
+    // only the cleaned copy is kept (core.js inBk); one that is not a state this app could have made is no copy at all, and a
+    // takeover goes on without it (the round dealt again, or the public state this phone has)
+    SEAL.open(k,bk.c,'b'+S.code).then(o=>{if(o&&typeof o==='object'&&o.ep===ep&&S.hostK===k)S.bk=inBk(o);});}
   // the parts the host marks '@' are read from their owners' own messages: a change there is a change of what this phone shows
   const at=pr.pp&&typeof pr.pp==='object'?Object.keys(pr.pp).filter(r=>pr.pp[r]==='@').map(r=>{const o=S.peersByFp[ids[r]];return o?o.pr.pp:null;}):[];
   const key=JSON.stringify([fp,pr.h,pr.s,pr.g,pr.d,pr.sc,pr.cfg,pr.ids,pr.pp,v,pr.ack&&pr.ack[SEAL.fp],at]);if(key===S.hostKeyC)return;S.hostKeyC=key;
@@ -318,10 +324,10 @@ function maybeTakeOver(){
 function takeOver(mode){
   NETLOG('take',mode,(S.epoch||0)+1);clearTimeout(S.takeT);const sv=S.restore;S.restore=null;S.prevHost=S.hostFp!==SEAL.fp?S.hostFp:null;
   const prevAck=S.lastAck||{};
-  if(mode==='resume'){S.epoch=Math.max(1,sv.ep||1);S.st={...sv.st,cfg:cleanCfg(sv.st.cfg),sc:cleanSc(sv.st.sc)||Array(MAXP).fill(0)};
-    S.priv=Array(MAXP).fill(null).map((x,r)=>(Array.isArray(sv.priv)?sv.priv[r]:null)??null);S.lastN={...(sv.lastN||{})};S.ids=validIds(sv.ids)||S.ids;}
+  // (sv and S.bk are cleaned copies: core.js inSaved and inBk are the only way a saved room or a host's backup gets here)
+  if(mode==='resume'){S.epoch=Math.max(1,sv.ep||1);S.st={...sv.st};S.priv=sv.priv.slice();S.lastN={...sv.lastN};S.ids=sv.ids||S.ids;}
   else{S.epoch=(S.epoch||0)+1;if(S.hst)S.st={...S.hst};S.lastN={};for(const fp in prevAck)if(prevAck[fp]&&Number.isInteger(prevAck[fp].n))S.lastN[fp]=prevAck[fp].n;
-    if(mode==='bk'){const b=S.bk;S.st={...S.st,g:b.g,s:b.s,d:b.d||S.st.d};S.priv=Array(MAXP).fill(null).map((x,r)=>(Array.isArray(b.priv)?b.priv[r]:null)??null);if(b.lastN&&typeof b.lastN==='object')S.lastN={...S.lastN,...b.lastN};}
+    if(mode==='bk'){const b=S.bk;S.st={...S.st,g:b.g,s:b.s,d:b.d||S.st.d};S.priv=b.priv.slice();S.lastN={...S.lastN,...b.lastN};}
     else{const mine=S.me!=null?S.priv[S.me]:null;S.priv=Array(MAXP).fill(null);if(mode==='public'&&S.me!=null)S.priv[S.me]=mine;}}
   S.hostFp=SEAL.fp;S.hostK=SEAL.k;S.hostSince=Date.now();S.hostGoneAt=null;S.hostKeyC=null;S.outQ=[];S.pend=false;S.bk=null;S.bkC=null;S.ack={};S.vwC={};S.bkCache=null;S.rejN={};
   // the seats the last host's bot played go on with this one's
@@ -329,7 +335,7 @@ function takeOver(mode){
   if(S.ids.indexOf(SEAL.fp)<0){const r=[1,2,3,4,5,6,7,0].find(r=>!S.ids[r]||!present(S.ids[r]));if(r!=null){S.ids[r]=SEAL.fp;S.st.sc=[...S.st.sc];S.st.sc[r]=0;}}
   S.me=roleOfFp(SEAL.fp);if(S.me<0)S.me=null;S.pending=false;recomputeRoles();
   if(mode==='redeal'){const G=GAMES[S.st.g],d=S.st.d;let nd=null;
-    if(G&&G.redeal&&d)try{nd=G.redeal(d);cleanD(nd);}catch(e){console.error(e);nd=null;}
+    if(G&&G.redeal&&d)try{nd=cleanD(G.redeal(d));}catch(e){console.error(e);nd=null;}
     toast('صاحب الغرفة طلع، بدأنا الجولة من جديد');
     if(nd){S.st={...S.st,s:S.st.s+1,d:nd};resetUI();afterChange();return;}
     const gid=d&&d.gid;newRound();if(S.st.d&&S.st.d.gid===gid){S.st={...S.st,s:S.st.s+1,d:null};resetUI();afterChange();}return;}
@@ -344,7 +350,7 @@ function seatPeers(){
     if(now-S.seatGone[fp]>=HOLD&&!(d&&d.win==null&&d.pl.includes(r))){S.ids[r]=null;delete S.seatGone[fp];S.st={...S.st,sc:[...S.st.sc]};S.st.sc[r]=0;ch=true;}}
   if(S.ids.indexOf(SEAL.fp)<0){const r=S.ids.indexOf(null);if(r>=0){S.ids[r]=SEAL.fp;S.me=r;ch=true;}}
   for(const fp of Object.keys(S.peersByFp).sort((a,b)=>String(S.peersByFp[a].peer)<String(S.peersByFp[b].peer)?-1:1)){
-    if(S.ids.includes(fp)||kickedFp(fp)||c.lock&&!(c.members||[]).includes(fp))continue;
+    if(S.ids.includes(fp)||barredFp(fp))continue;
     const r=[1,2,3,4,5,6,7,0].find(r=>!S.ids[r]);if(r==null)break;
     S.ids[r]=fp;S.st={...S.st,sc:[...S.st.sc]};S.st.sc[r]=0;ch=true;}
   if(ch){recomputeRoles();save();publish();}}
@@ -385,6 +391,9 @@ function handleIntent(fp,r,m){
   switch(m.t){
     case 'nd':{if(!G||!d)return {x:'over'};if(m.dep&&(S.rejN[fp]||[]).some(e=>e[0]===m.dep))return {x:'dep'};
       if(isSecretG(G))return {x:'over'};if(!m.dp||typeof m.dp!=='object'||jsonLen(m.dp)>40000)return {x:'bad'};
+      // in a round everyone plays at once a phone hands in its own pick (pv) and the host makes the board: no app sends one
+      // there, so a board that comes is not a move (it could end the round, with a winner, before anyone answered)
+      if(isSimul(G,d))return {x:'bad'};
       const seat=d.pl.indexOf(r);if(seat<0)return {x:'seat'};
       if(!baseOk(m.base)){const old=histAt(m.base);if(!old)return {x:'stale'};if(old.gid!==d.gid)return {x:'over'};
         if(ndClash(old,d,m.dp))return {x:canPropose(d,d,seat)?'stale':'turn'};}
@@ -397,8 +406,18 @@ function handleIntent(fp,r,m){
     // a private part (an answer, a pick, typing, a drawing). One for a round that is over is let go quietly
     case 'pv':{if(!d||!m.p||typeof m.p!=='object'||jsonLen(m.p)>16384)return {x:'pv'};if(!d.pl.includes(r))return {x:'seat'};let p;try{p=cleanVal(m.p,0);}catch(e){return {x:'pv'};}
       if(p.gid!==d.gid)return {x:'over'};const o=S.priv[r];if(o&&jsEq(o,p))return {};
-      if(o&&o.gid===d.gid&&o.rd===d.rd&&o.pick!=null&&p.rd===d.rd&&!jsEq(o.pick,p.pick))return {x:'pick'};
+      /* a pick counts for the round it names. One made for the round being played is final: a later part cannot change it
+         (turned down), nor drop it or move it to another round (it stays, the rest of the part is taken). And a pick that
+         names another round is no pick here: it stays only when it is the one already held (carried along with a part's
+         other fields); otherwise it is left out, so nothing can wait in a part for a round that has not come */
+      const made=!!o&&o.gid===d.gid&&o.rd===d.rd&&o.pick!=null;
+      if(made&&p.rd===d.rd&&!jsEq(o.pick,p.pick))return {x:'pick'};
+      if(made&&p.rd!==d.rd)p={...p,rd:o.rd,pick:o.pick};
+      else if(p.pick!=null&&p.rd!==d.rd&&!(o&&o.gid===d.gid&&o.rd===p.rd&&jsEq(o.pick,p.pick))){p={...p};delete p.pick;}
+      if(o&&jsEq(o,p))return {};
       if(G&&G.privOk&&!G.privOk(d,r,o,p))return {x:'pv'};
+      // when the host saw this pick come in, counted from the moment it had the round (core.js pickSeen)
+      if(p.pick!=null&&p.rd===d.rd&&!made)S.pkAt[r]={k:d.gid+':'+d.rd,ms:Date.now()-roundAt()};
       setPriv(r,p);return {};}
     case 'ck':{if(!G||!d||m.gid!==d.gid)return {x:'over'};if(!isSecretG(G))return {x:'over'};const seat=d.pl.indexOf(r);if(seat<0)return {x:'seat'};
       let ui={};if(m.ui&&typeof m.ui==='object'&&jsonLen(m.ui)<=2048)try{ui=cleanVal(m.ui,0);}catch(e){ui={};}
@@ -411,7 +430,8 @@ function handleIntent(fp,r,m){
       const R=FAIR.as(Number.isFinite(m.rt)?m.rt:null,()=>sandboxClick(G,d,seat,a,i,ui));
       if(R.err)console.warn('sandbox click',R.err);
       if(R.pv&&R.pv.role===r)setPriv(r,R.pv.p);
-      if(R.v!==undefined&&R.v&&R.v!==d){try{cleanD(R.v);act(R.v);}catch(e){return {x:'bad',t:R.toasts};}}
+      // (the cleaned copy is what is kept and published, not the object the replay made)
+      if(R.v!==undefined&&R.v&&R.v!==d){try{act(cleanD(R.v));}catch(e){return {x:'bad',t:R.toasts};}}
       return {t:R.toasts,u:R.u};}
     case 'skip':skipAbsent(6000);return {};
     // forfeit: the seat leaves this round, the others play on
@@ -471,7 +491,7 @@ function abMove1(G,d,s){const r=d.pl[s],sec=isSecretG(G),sim=isSimul(G,d);let di
     else{const want=sim?undefined:abSee(G,v,s,pv,{},()=>G.bot?G.bot(v,s,AB_LV):undefined);
       // the game's own bot waits here (this game moves on by itself, on the host)
       if(want===v)did=true;
-      else{if(want&&!sec){try{cleanD(want);if(want.gid===d.gid&&validateProposal(d,want,r)){act(want);did=true;}}catch(e){}}
+      else{if(want&&!sec){try{const w=cleanD(want);if(w.gid===d.gid&&validateProposal(d,w,r)){act(w);did=true;}}catch(e){}}
         if(!did)did=abTap(G,d,s,v,pv,want);}}}
   catch(e){console.error('autobot',e);}finally{S.inIntent=false;}
   const x=S.ab[r];if(x){x.fail=did?0:(x.fail||0)+1;if(x.fail>=AB_FAIL){publish();render();}}}
@@ -493,7 +513,7 @@ function abTap(G,d,s,v,pv,want,only){let ui={};const r=d.pl[s];
     if(best.sc<1){ui=best.u;continue;}
     const R=sandboxClick(G,d,s,best.a,best.i,best.ui0);
     if(R.pv&&R.pv.role===r)setPriv(r,R.pv.p);
-    if(R.v!==undefined&&R.v&&R.v!==d){try{cleanD(R.v);act(R.v);}catch(e){return false;}return true;}
+    if(R.v!==undefined&&R.v&&R.v!==d){try{act(cleanD(R.v));}catch(e){return false;}return true;}
     return !!(R.pv&&R.pv.role===r);}
   return false;}
 setInterval(()=>{if(S.mode==='online')abTick();},300);

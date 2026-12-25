@@ -10,12 +10,15 @@ const k2Seen=d=>{const k=d.gid+':'+d.rd;if(!(k in K2T0)){K2T0[k]=Date.now();cons
 const k2Ms=d=>Math.max(0,Math.min(60000,Date.now()-k2Seen(d)));
 const k2BotMs=(d,s,lo,hi)=>{const k=d.gid+':'+d.rd+':'+s;if(!(k in K2BR)){K2BR[k]=lo+rnd(hi-lo);const ks=Object.keys(K2BR);if(ks.length>80)delete K2BR[ks[0]];}return K2BR[k];};
 /* no advantage for the host or a seat (design.md «قواعد الغرفة»): the taps of a round go in the order of the times the phones
-   measured (never under the human floor, FAIR.own); equal times come in a random order, never by seat. A slap round is open
+   measured (never under the human floor, and never better than what the host saw of the tap less the network allowance:
+   FAIR.own with pickSeen); equal times come in a random order, never by seat. A slap round is open
    K2SNW / K2ERW on each player's own screen (a later tap does not count, the host's own neither), and the host waits K2GR
    more for the taps still on their way, so a slow line does not lose the end of the round */
 const K2GR=700;
-const k2Ord=(picks,d)=>FAIR.sortFair(picks.map((p,s)=>p&&typeof p==='object'&&d.out[s]!=='1'?{...p,s,ms:FAIR.own(p.ms)??K2KL}:null).filter(Boolean),(a,b)=>a.ms-b.ms);
-const k2PickOk=p=>p.pick==null||p.pick===NOPICK||(p.pick&&typeof p.pick==='object'&&typeof p.pick.ms==='number'&&isFinite(p.pick.ms));
+const k2Ord=(picks,d)=>FAIR.sortFair(picks.map((p,s)=>p&&typeof p==='object'&&d.out[s]!=='1'?{...p,s,ms:FAIR.own(p.ms,pickSeen(d,s))??K2KL}:null).filter(Boolean),(a,b)=>a.ms-b.ms);
+// a tap's time is what k2Ms gives: from 0 to its cap
+const k2MsOk=ms=>pNum(ms)&&ms>=0&&ms<=60000;
+const k2PickOk=p=>p.pick==null||p.pick===NOPICK||(pObj(p.pick)&&k2MsOk(p.pick.ms));
 // who taps on this phone: online only this player; on one phone every human seat still in the round
 const k2Tappers=(d,ctx)=>S.mode==='local'?d.pl.map((_,s)=>s).filter(s=>d.out[s]!=='1'&&!isBot(d,s)):ctx.v>=0&&d.out[ctx.v]!=='1'?[ctx.v]:[];
 const k2TapSeat=(d,ctx,i)=>S.mode==='local'?(Number.isInteger(i)&&i>=0&&i<d.pl.length&&!isBot(d,i)?i:-1):ctx.v;
@@ -162,7 +165,7 @@ GAMES.k_speed={name:'السرعة',cat:'cards',lbc:'#1F6FB2',teams:'none',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#2A82C9"/><path d="M8 70l26-40h10L18 70z" fill="#5DA9E2"/><path d="M22 76l26-40h10L32 76z" fill="#8CC3EE"/><g transform="rotate(-8 64 50)"><rect x="46" y="26" width="34" height="48" rx="5" fill="#fff"/><text x="63" y="58" font-size="22" font-weight="900" text-anchor="middle" fill="#D43C33">7</text></g><g transform="rotate(12 76 56)"><rect x="60" y="34" width="30" height="42" rx="5" fill="#fff" stroke="#DCE3EC"/><text x="75" y="62" font-size="20" font-weight="900" text-anchor="middle" fill="#2D4763">8</text></g><path d="M40 14h22l-6 10h12L46 46l6-16H40z" fill="#FFE07A"/></svg>`,
   init:n=>k2spInit(n),start:d=>({...d,t0:Date.now()}),
   mask:(d,v)=>d.win!=null?d:{...d,hands:d.hands.map((h,s)=>s===v?h:k2Hide(h)),dk:k2Hide(d.dk),res:k2Hide(d.res)},
-  privOk:(d,r,o,p)=>{if(p.pick==null||p.pick===NOPICK)return true;const x=p.pick;return !!x&&typeof x==='object'&&typeof x.ms==='number'&&typeof x.c==='string'&&Number.isInteger(x.p)&&cardsOf(d.hands[d.pl.indexOf(r)]).includes(x.c);},
+  privOk:(d,r,o,p)=>{if(p.pick==null||p.pick===NOPICK)return true;const x=p.pick;return pObj(x)&&k2MsOk(x.ms)&&typeof x.c==='string'&&Number.isInteger(x.p)&&cardsOf(d.hands[d.pl.indexOf(r)]).includes(x.c);},
   noTimer:true,
   points:d=>d.pl.map((_,s)=>k2spLeft(d,s)),
   winText:d=>k2spLeft(d,d.win)&&d.rd>=400?`طالت اللعبة: فاز ${(d.wins||[d.win]).map(s=>nm(d,s)).join(' و')} بأقل ورق`:k2spLeft(d,d.win)?`فاز ${nm(d,d.win)}!`:`فاز ${nm(d,d.win)}، خلّص ورقه أول واحد! ⚡`,
@@ -455,7 +458,7 @@ GAMES.k_r500={maxP:6,name:'رمي ٥٠٠',cat:'cards',lbc:'#5A3E8E',teams:'none'
     if(d.ph==='sum'){const r=d.sum;h+=`<div class="panel k2sum"><h3>${r.w>=0?nameTag(d,r.w)+' خلّص 🏆':'خلصت الكومة'}</h3>${d.pl.map((_,s)=>`<div class="bsr"><span>${nameTag(d,s)}</span><em></em><b>${r.add[s]>=0?'+':''}${r.add[s]}</b></div>`).join('')}${ctx.my?k2Next(d):''}</div>`;return h+'</div>';}
     if(v<0)return h+'</div>';const H=cardsOf(d.hands[v]),sel=my&&d.ph==='play'?k2Sel(d,'rm',d.hands[v]):[],cs=sel.map(i=>H[i]).filter(Boolean);
     if(my&&d.ph==='play'){const xs=[];const m=cs.length>=3?k2rmMeld(cs,d.pl.length>4):null;if(m)xs.push([0,'نزّل الملف','green']);
-      if(cs.length===1){d.mel.forEach((M,k)=>{if(k2rmAdd(M,cs[0]))xs.push([10+k,`زِد على ملف ${nm(d,M.o)} (${M.f.map(f=>f[0]==='T'?'10':f[0]).join('')})`,'blue']);});
+      if(cs.length===1){d.mel.forEach((M,k)=>{if(k2rmAdd(M,cs[0]))xs.push([10+k,`زِد على ملف ${nm(d,M.o)} (${escH(M.f.map(f=>f[0]==='T'?'10':f[0]).join(''))})`,'blue']);});
         if(k2rmThrow(d,v,cs[0]))xs.push([1,'ارمِ الورقة','navy']);}
       if(cs.length)xs.push([2,'إلغاء الاختيار','soft']);h+=k2Btns(xs,'do');if(d.must&&!k2rmFree(d,v))h+=`<p class="hint k2hint">لازم تنزّل ${k2Lab(d.must)} بملف أو تزيدها على ملف قبل ما ترمي</p>`;}
     else if(my&&d.ph==='draw'&&!d.dk)h+=k2Btns([[3,'خلصت الكومة، أنهِ الجولة','red']],'do');

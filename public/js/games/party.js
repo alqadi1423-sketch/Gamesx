@@ -179,6 +179,8 @@ GAMES.major={name:'لو خيروك',cat:'quiz',lbc:'#2F7F86',
   render(d,ctx){const last=majLast(d);if(d.win!=null)return `<div class="pq">${last}</div>`;const Q=this.q(d,d.rd),mi=majMin(d,d.rd);
     return `<div class="pq pq-major ${mi?'minr':''}">${last}${mi?`<p class="majmin" data-k="mm${d.rd}">🔄 <b>جولة الأقلية!</b> اللي يختارون الخيار الأقل ياخذون نقطتين</p>`:''}<p class="lbl" style="text-align:center">لو خيروك بين…</p><div class="wyr">${Q.map((t,k)=>`<button class="wyrc ${k?'b':'a'}" data-ga="m" data-i="${k}" ${ctx.my?'':'disabled'}><span>${t}</span></button>`).join('<span class="or">أو</span>')}</div></div>`;},
   click(a,k,d,ctx){if(!ctx.my||(k!==0&&k!==1))return;simulPick(d,ctx.v,k);},
+  // a pick is one of the two choices
+  privOk:pickOk((d,s,k)=>k===0||k===1),
   resolve(d,picks){const Q=this.q(d,d.rd),mi=majMin(d,d.rd);const c=[0,0];picks.forEach(p=>{if(p===0||p===1)c[p]++;});const pts=[...d.pts];
     const big=c[0]===c[1]?-1:c[0]>c[1]?0:1,win=big<0?-1:mi?1-big:big;if(win>=0&&c[win])picks.forEach((p,s)=>{if(p===win)pts[s]+=mi?2:1;});
     const rd=d.rd+1;return {...d,pts,rd,res:`${Q[0]} ${c[0]} • ${Q[1]} ${c[1]}${big<0?' • تعادل':''}`,win:rd>=d.rounds?mostPts(pts,d):null};}
@@ -204,6 +206,8 @@ GAMES.close={name:'أقرب تخمين',cat:'quiz',lbc:'#6A4C93',
     if(a==='x2'){if(!(d.x2&&d.x2[ctx.v]>0))return;const key=d.gid+':'+d.rd+':'+ctx.v;S.clx=S.clx===key?null:key;render();return;}
     const t=String((S.draft||{}).n||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/٫/g,'.').replace(/[,٬\s]/g,'');const v=/^-?\d+(\.\d+)?$/.test(t)?parseFloat(t):NaN;if(!isFinite(v)){toast('اكتب رقم');return;}
     const dbl=S.clx===d.gid+':'+d.rd+':'+ctx.v&&d.x2&&d.x2[ctx.v]>0;S.clx=null;S.draft={};simulPick(d,ctx.v,dbl?{v,x:1}:v);},
+  // a pick is the number typed, or {v,x:1} with a ×2 chip while the seat has one left
+  privOk:pickOk((d,s,k)=>pNum(k)||pObj(k)&&pNum(k.v)&&k.x===1&&Object.keys(k).length===2&&!!d.x2&&d.x2[s]>0),
   resolve(d,picks){const Q=this.q(d,d.rd),n=d.pl.length;const val=picks.map(clV);const diff=val.map(p=>p==null?Infinity:Math.abs(p-Q[1]));const mn=Math.min(...diff);
     const pts=[...d.pts],x2=[...(d.x2||Array(n).fill(0))],gain=Array(n).fill(0);let dx='';const w=[];
     val.forEach((p,s)=>{const dbl=p!=null&&picks[s]&&typeof picks[s]==='object'&&picks[s].x===1&&x2[s]>0;if(dbl)x2[s]--;dx+=dbl?'1':'0';if(p==null)return;
