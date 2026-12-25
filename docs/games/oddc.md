@@ -58,10 +58,9 @@
 |---|---|---|
 | 2026-12-04 | بدون أفضلية: الوقت اللي أقل من 0.12 ثانية ينحسب 0.12 | `ac8822e` |
 | 2026-11-28 | مساحة الشاشة (طلب صاحب المشروع): شي اللعب (الزر، الشبكة، الملعب) ياخذ المساحة اللي تناسبه في نص الشاشة، والأزرار تحت عند الإبهام، والألعاب اللي كانت تطلع من الشاشة صارت تكفيها | `7e54cf1` |
-| 2026-11-15 | **انضافت اللعبة.** (ما له ملخص عربي بعد) Online freezes: a phone going to sleep re-sends its last message with the away mark at once (no sealing needed), and the others read the mark from that connection | `d01786b` |
-| 2026-11-15 | **انضافت اللعبة.** (ما له ملخص عربي بعد) Merge Jakaro: the approved real board for 4, 6 and 8 players, cards style A, full turn flow and motion, three rule levels | `7120be2` |
-| 2026-11-14 | **انضافت اللعبة.** (ما له ملخص عربي بعد) The kids of the neighbourhood are the players everywhere, and every game dresses them its own way | `ced1338` |
-| 2026-11-14 | **انضافت اللعبة.** (ما له ملخص عربي بعد) Docs: the checklist every game passes before it joins a section | `57fe1e4` |
+| 2026-11-14 | تطوير ب: لعب أعمق وبوتات أذكى ومحتوى وحركة لـ16 لعبة | `14bfc12` |
+| 2026-11-14 | المسابقات: مستويات وسلاسل وشريحتين ×2، وأسئلة تقريبًا ضعف بدون تكرار، واليد الذهبية في حجرة ورقة مقص، وسودوكو أصعب، وبوتات أذكى | `c28ef41` |
+| 2026-11-13 | **انضافت اللعبة.** تصميم موحد ووضع ليلي، وارسم وخمّن، ووين شخصيتك، و12 لعبة جديدة | `bf890bf` |
 <!-- auto:end history -->
 
 ## القرارات
