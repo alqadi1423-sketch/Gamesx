@@ -20,6 +20,8 @@ const node = (...a) => { try { execFileSync(process.execPath, a, { cwd: ROOT, st
 // The sources the CSP may name: the site itself, and its own address once more for the rooms socket (older browsers do not
 // count wss: under 'self'). No other site: the font is in public/fonts. Adding one needs a written reason and the owner's decision.
 const CSP_ALLOWED = new Set(["'self'", "'none'", "'unsafe-inline'", 'data:', 'blob:', 'wss://gamesx.alaabna.workers.dev']);
+// The addresses the app's own files may name: its server, the project's release page, the SVG and Capacitor namespaces, a test machine.
+const OUTSIDE_OK = new Set(['gamesx.alaabna.workers.dev', 'github.com', 'www.w3.org', 'capacitorjs.com', 'localhost', '127.0.0.1']);
 // The CSP directives and the exact sources each may carry today; a new source anywhere fails.
 const CSP_EXPECTED = {
   'default-src': ["'self'"], 'script-src': ["'self'"], 'object-src': ["'none'"], 'base-uri': ["'none'"], 'form-action': ["'none'"],
@@ -146,6 +148,20 @@ const checks = {
     if (!code) out.push('public/js/net.js: NETV is no longer written as NETV=<number>');
     else for (const f of tracked().filter(f => /^(?:README\.md|SETUP\.md|docs\/[^/]+\.md)$/.test(f))) read(f).split('\n').forEach((l, i) => { if (!l.includes('NETV')) return;
       for (const m of l.matchAll(/الحين\s+\*{0,2}(\d+)|NETV\s*=\s*(\d+)/g)) if (+(m[1] || m[2]) !== +code[1]) out.push(`${f}:${i + 1}: says NETV is ${m[1] || m[2]}, public/js/net.js has ${code[1]}`); });
+    return out; },
+
+  // the device's identity key never becomes text: no private key is exported, and no key pair is made exportable (public/js/seal.js)
+  key() { const out = [];
+    for (const f of tracked()) if (/^public\/js\/.*\.js$/.test(f)) { const s = read(f).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/[^\n]*/g, '$1');
+      if (/exportKey\(\s*['"`](?:jwk|pkcs8)['"`]/.test(s)) out.push(`${f}: exports a key as jwk or pkcs8 (a private key must never become text)`);
+      if (/generateKey\([^)]*,\s*true\s*,/.test(s)) out.push(`${f}: makes an exportable key pair (generateKey(..., true, ...))`); }
+    return out; },
+
+  // the app loads nothing from another site and names none: its font, scripts and styles are its own files, so no outside
+  // server learns who opened it and it works with no internet. A new address needs a written reason and the owner's decision
+  outside() { const out = [];
+    for (const f of tracked()) if (/^public\/(?:.*\.(?:html|css|js|json|webmanifest)|_headers)$/.test(f)) read(f).split('\n').forEach((l, i) => {
+      for (const m of l.matchAll(/\b(?:https?|wss?):\/\/([A-Za-z0-9.-]+)/g)) if (!OUTSIDE_OK.has(m[1].toLowerCase())) out.push(`${f}:${i + 1}: names another site (${m[1]})`); });
     return out; } };
 
 let bad = 0;

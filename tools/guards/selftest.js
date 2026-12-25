@@ -53,6 +53,10 @@ const cases = [
   ['ci', () => edit(WF, s => swap(s, "  publish:\n    needs: apk\n    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'\n", "  publish:\n    needs: apk\n    if: github.event_name != 'pull_request'\n"))],
   // a newer run cancels a run on main that may be publishing
   ['ci', () => edit(WF, s => swap(s, "cancel-in-progress: ${{ github.event_name == 'pull_request' }}", 'cancel-in-progress: true'))],
+  ['key', () => edit('public/js/seal.js', s => s + "\ncrypto.subtle.exportKey('jwk',SEAL._priv);\n")],
+  ['key', () => edit('public/js/seal.js', s => swap(s, "generateKey(A,false,['deriveKey'])", "generateKey(A,true,['deriveKey'])"))],
+  ['outside', () => edit('public/index.html', s => swap(s, '</head>', '<link rel="stylesheet" href="https://fonts.example.com/x.css"></head>'))],
+  ['outside', () => edit('public/css/style.css', s => s + '\n@font-face{font-family:x;src:url(https://cdn.example.net/x.woff2)}\n')],
   ['drift', () => edit('README.md', s => s + '\nفيه 999 لعبة\n')],
   ['drift', () => edit('docs/architecture.md', s => swap(s, 'الحين **', 'الحين **9'))] ];
 let fail = 0;
