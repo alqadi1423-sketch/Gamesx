@@ -20,7 +20,7 @@ const k2PickOk=p=>p.pick==null||p.pick===NOPICK||(p.pick&&typeof p.pick==='objec
 const k2Tappers=(d,ctx)=>S.mode==='local'?d.pl.map((_,s)=>s).filter(s=>d.out[s]!=='1'&&!isBot(d,s)):ctx.v>=0&&d.out[ctx.v]!=='1'?[ctx.v]:[];
 const k2TapSeat=(d,ctx,i)=>S.mode==='local'?(Number.isInteger(i)&&i>=0&&i<d.pl.length&&!isBot(d,i)?i:-1):ctx.v;
 const k2Pad=(d,s,on,label,cls)=>`<button class="k2pad ${cls||''} ${on?'':'off'}" style="--c:${col(d,s)}" data-ga="slap" data-i="${s}" ${on?'':'disabled'}><b>${label}</b><small>${nm(d,s)}</small></button>`;
-const k2Cnt=(d,s)=>(d.st[s]||'').length/2+((d.up&&d.up[s])||'').length/2;
+const k2Cnt=(d,s)=>(d.sk[s]||'').length/2+((d.up&&d.up[s])||'').length/2;
 
 /* =================================================================
    اللقطة (Snap). The whole pack is dealt face down (two packs from 5 players). In turn each player turns his top card onto his
