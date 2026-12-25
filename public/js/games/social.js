@@ -69,7 +69,8 @@ GAMES.bara={teams:'none',name:'برة السالفة',cat:'quiz',lbc:'#B5452B',m
   init:n=>({ph:'cat',cat:-1,w:-1,bo:-1,pr:[],qi:0,q2:false,rd:0,votes:null,vw:null,opts:null,hn:[],res:'',last:''}),
   simulNow:d=>d.ph==='see'||d.ph==='vote',
   // online: until the guess only the one out of the loop knows it is them, and only the others get the word
-  mask:(d,seat)=>d.ph==='guess'||d.ph==='end'||d.win!=null?d:{...d,bo:seat>=0&&seat===d.bo?d.bo:-1,w:seat>=0&&d.bo>=0&&seat!==d.bo?d.w:-1},
+  // while he guesses, everybody knows who he is, and the word stays off his phone (and off the public frame)
+  mask:(d,seat)=>d.ph==='end'||d.win!=null?d:d.ph==='guess'?(seat<0||seat===d.bo?{...d,w:-1}:d):{...d,bo:seat>=0&&seat===d.bo?d.bo:-1,w:seat>=0&&d.bo>=0&&seat!==d.bo?d.w:-1},
   net:{local:['ok','v']},
   viewer:d=>d.win!=null?null:(d.ph==='see'||d.ph==='vote')?simulViewer(d):d.ph==='guess'?d.bo:null,
   coverMsg:d=>d.res||'',
