@@ -366,7 +366,7 @@ GAMES.p_qa={name:'سؤال وجواب',cat:'party',lbc:'#117864',teams:'none',mi
     const ws=p2QaWriters(d);const sel=S.p2qs!=null&&S.p2qs<d.an.length?S.p2qs:-1;const shown=d.ph==='show'||d.win!=null;
     h+=`<div class="p2-ansl">${d.an.map((t,k)=>{const m=d.mt[k],o=d.ow[k];const ok=shown&&m===o;
       return `<div class="p2-an ${sel===k&&iA&&!shown?'sel':''} ${shown?(ok?'ok':'no'):''}" data-k="an${d.k}_${k}"><${iA&&!shown?'button':'span'} class="p2-ant" ${iA&&!shown?`data-ga="qsel" data-i="${k}"`:''}>${escH(t)}</${iA&&!shown?'button':'span'}>
-        <div class="p2-anw">${shown?`<i style="--c:${col(d,o)}">✍️ ${nm(d,o)}</i>${m>=0&&m!==o?`<i class="x" style="--c:${col(d,m)}">قال ${nm(d,m)}</i>`:''}`:m>=0?`<i style="--c:${col(d,m)}">${nm(d,m)}</i>`:'<i class="q">؟</i>'}</div></div>`;}).join('')}</div>`;
+        <div class="p2-anw">${shown?`<i style="--c:${col(d,o)}">✍️ ${nm(d,o)}</i>${m>=0&&m!==o?`<i class="xo" style="--c:${col(d,m)}">قال ${nm(d,m)}</i>`:''}`:m>=0?`<i style="--c:${col(d,m)}">${nm(d,m)}</i>`:'<i class="q">؟</i>'}</div></div>`;}).join('')}</div>`;
     if(d.ph==='match'){if(iA){h+=sel>=0?`<p class="p2-lead small">مين كتب «${escH(d.an[sel])}»؟</p><div class="p2-row">${ws.map(s=>`<button class="p2-gsr" style="--c:${col(d,s)}" data-ga="mt" data-i="${sel*8+s}">${nm(d,s)}</button>`).join('')}</div>`:'<p class="note">اضغط على جواب وبعدها على اللي تتوقعه كتبه</p>';
         h+=`<button class="big red" data-ga="done" ${d.mt.every(x=>x>=0)?'':'disabled'}>اكشف ✓</button>`;}
       else h+='<p class="note">يوزّع الأجوبة…</p>';}
