@@ -6,8 +6,9 @@
 // text a player typed: no markup characters, one line, short
 const p2T=(t,n)=>String(t==null?'':t).replace(/[<>"&'`\\{}~]/g,'').replace(/\s+/g,' ').trim().slice(0,n||40);
 // spelling-tolerant form: hamza, ta marbuta, alef maqsura, «ال» and spaces do not matter
-const p2N=t=>String(t||'').replace(/[ً-ْـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
-  .replace(/[^ء-يa-z0-9 ]/gi,' ').replace(/\s+/g,' ').trim().split(' ').map(x=>x.length>3&&x.startsWith('ال')?x.slice(2):x).join('');
+// one word with its letters unified (its «ال» stays)
+const p2W=t=>String(t||'').replace(/[ً-ْـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
+const p2N=t=>p2W(t).replace(/[^ء-يa-z0-9 ]/gi,' ').replace(/\s+/g,' ').trim().split(' ').map(x=>x.length>3&&x.startsWith('ال')?x.slice(2):x).join('');
 function p2Lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=[...Array(n+1).keys()];
   for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c;}return p[n];}
 // 2 = right, 1 = close, 0 = wrong

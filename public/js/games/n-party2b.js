@@ -121,7 +121,9 @@ const P2STOP=['كان فيه ولد اسمه فهد يحب يجرب كل شي ج
 const P2STW=['جمل','صاروخ','بطريق','دلة','مظلة','كبسة','بالون','تاج','مفتاح','كنز','خريطة','ثلج','سلحفاة','روبوت','قطار','كيكة','صقر','جزيرة','بركان','مرآة','فانوس','حبحب','قارب','قطوة','مكنسة','ديناصور','نظارة','شماغ','تمر','نجمة','غيمة','صندوق','سمكة','بطاطس','زرافة','طيارة','حصان','دراجة','عصير','ساعة'];
 const P2STB=['وفجأة طلع لهم {w} من ورا الباب!','وقرروا يدورون {w} قبل لا تغيب الشمس.','بس المشكلة إن {w} كان أكبر مما توقعوا.','وصاح واحد منهم: شوفوا {w} فوق السطح!','وما كان أحد يدري إن {w} هو الحل.','فجأة رن الجوال، وكان المتصل يسأل عن {w}.','وبعد ساعة لقوا {w} جنب الدلة.','وقرروا يبيعون {w} بالحراج.','ولما فتحوا الصندوق لقوا فيه {w}.','وطلع إن {w} هو السبب من البداية!','وراحوا يسألون الجيران: أحد شاف {w}؟','وقال الجد: هذا {w} عندي من وأنا صغير.','ورسموا خطة كاملة عشان يرجعون {w}.','وفي نص الطريق خرب كل شي بسبب {w}.','وفجأة صار {w} يتكلم!','فسووا مسابقة بالحارة، والجايزة {w}.','وطلع لهم {w} يلمع تحت ضوء القمر.'];
 const p2StRound=d=>d.ln.slice(d.rs).map((x,k)=>[x,d.rs+k]);
-const p2StHas=(t,w)=>p2N(t).includes(p2N(w));
+// the secret word as a word of its own, with what Arabic joins to it (و ف ب ل ك ع هـ ال … ـه ـها ـي ـات): «استمر» has no «تمر» in it
+const p2StHas=(t,w)=>{const st=p2N(w).replace(/ه$/,'');const re=new RegExp('^[وف]?[بلكعه]?(?:ال|ل)?'+st+(/ة$/.test(w)?'(?:ه|ت|ات)':'(?:ه|ات)?')+'(?:ي|نا|ك|كم|ه|ها|هم|هن|ين|ان|ا)?$');
+  return String(t||'').split(/[^\u0621-\u0652\u0670\u0671]+/).some(x=>{const y=p2W(x);return y!=='تمرين'&&re.test(y);});};
 function p2StWriter(d){const left=aliveSeats(d).filter(s=>!d.wr.includes(s));if(!left.length)return -1;let s=(d.st+d.r)%d.pl.length;for(let j=0;j<d.pl.length;j++){if(left.includes(s))return s;s=(s+1)%d.pl.length;}return left[0];}
 function p2StWrite(d,s,txt){const tw=d.tw;const b=txt&&p2StHas(txt,P2STW[tw])?1:0;const P=[...d.pts];P[s]+=b;const x={...d,ln:[...d.ln,[s,txt,tw,b]],wr:[...d.wr,s],pts:P};
   const nx=p2StWriter(x);if(nx>=0)return {...x,turn:nx,tw:p2Fresh('stw',P2STW.length)};
