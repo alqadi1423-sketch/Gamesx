@@ -74,7 +74,7 @@ function pwPick(used,k){const ok=PW.map((_,i)=>i).filter(i=>!used.includes(i));c
   for(let t=0;t<Math.min(k,3);t++){const pool=ok.filter(i=>pTier(i)===t&&!out.includes(i));if(!pool.length)continue;
     let i=pool[rnd(pool.length)];for(let g=0;g<30&&cats.has(PW[i].cat);g++)i=pool[rnd(pool.length)];out.push(i);cats.add(PW[i].cat);}
   for(let g=0;out.length<k&&g<400;g++){const i=ok[rnd(ok.length)];if(out.includes(i)||(cats.has(PW[i].cat)&&g<200))continue;out.push(i);cats.add(PW[i].cat);}return out;}
-const pGuessers=d=>d.pl.map((_,s)=>s).filter(s=>s!==pDrawer(d));
+const pGuessers=d=>d.pl.map((_,s)=>s).filter(s=>s!==pDrawer(d)&&d.out[s]!=='1');
 const pLeft=d=>Math.max(0,Math.ceil(d.T-(Date.now()-d.t0)/1000));
 function pStart(d,wi){const now=Date.now(),tier=pTier(wi);const x={...d,ph:'draw',w:wi,wm:PTM[tier],t0:now,ts:now,fz:[],used:[...d.used,wi].slice(-80),got:[],feed:[],gn:{},hl:[],last:`${nm(d,pDrawer(d))} بدأ يرسم ✏️ كلمة ${PTN[tier]}`};
   // bots guess on their own clock: quicker when they are harder, slower and more often lost on a hard word
@@ -95,7 +95,8 @@ function pFzSettle(d){if(!Array.isArray(d.fz)||!d.fz.length)return d;const first
   for(const e of FAIR.rank(d.fz,s=>d.out[s]!=='1'))x=pGot(x,e.s,d.t0+e.r,first&&e.k===0);return x;}
 function pShow(d,why){d=pFzSettle(d);const c=d.got.length,all=pGuessers(d).length;const dp=c?pMul(d,Math.min(12,3*c+(c===all?2:0))):0;const P=[...d.pts];P[pDrawer(d)]+=dp;
   return {...d,ph:'show',ts:Date.now(),dp,why,pts:P,last:''};}
-function pNext(d){const q=d.q+1,n=d.pl.length;if(q>=n*d.R)return {...d,ph:'end',win:mostPts(d.pts)};
+function pNext(d){const n=d.pl.length;let q=d.q+1;while(q<n*d.R&&d.out[(d.st+q)%n]==='1')q++; // a player who left has no turn to draw
+  if(q>=n*d.R)return {...d,ph:'end',win:mostPts(d.pts,d)};
   const x={...d,q,ph:'pick',ch:pwPick(d.used,3),w:null,ts:Date.now(),got:[],feed:[],gn:{},hl:[],dp:0,turn:(d.st+q)%n,last:''};delete x.bt;delete x.fz;return x;}
 function pHint(d){const w=PW[d.w].w;const free=[...w].map((c,i)=>c===' '||d.hl.includes(i)?-1:i).filter(i=>i>=0);return free.length?{...d,hl:[...d.hl,free[rnd(free.length)]]}:d;}
 function pSlots(d,show){const E=pWord(d);const w=E?E.w:String(d.wp&&d.wp.s||'');return `<div class="pslots">${[...w].map((c,i)=>c===' '?'<i class="sp"></i>':`<b>${E?(show||d.hl.includes(i)?c:''):(c==='_'?'':escH(c))}</b>`).join('')}</div>`;}
@@ -122,6 +123,8 @@ GAMES.tele={name:'ارسم وخمّن',cat:'quiz',lbc:'#D35400',noTimer:true,
   privOk:(d,r,o,p)=>(p.dr==null||typeof p.dr==='object'&&typeof p.dr.s==='string'&&p.dr.s.length<=2*PMAX+400&&(r===d.pl[pDrawer(d)]||p.dr.k!==pKey(d)))&&
     (p.gq==null||typeof p.gq==='object'&&Array.isArray(p.gq.l)&&p.gq.l.length<=3&&p.gq.l.every(x=>Array.isArray(x)&&x.length<=3&&Number.isInteger(x[0])&&typeof x[1]==='string'&&x[1].length<=24&&(x[2]==null||typeof x[2]==='number'))),
   selfPub:true,
+  // the drawer left: his drawing ends (what was guessed counts); a guesser left: the others are not kept waiting for him
+  onSkip:nd=>nd.win!=null||nd.ph==='show'||nd.out[pDrawer(nd)]!=='1'?nd:nd.ph==='pick'?pNext(nd):pShow(nd,nd.got.length?'left':'skip'),
   // the drawing is a race to the word: each phone times its guesser from when it started there (fair.js)
   fair:d=>pFairKey(d),
   net:{local:['col','sz','undo','clr','peek','send']},
