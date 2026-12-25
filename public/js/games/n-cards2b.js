@@ -219,10 +219,11 @@ function c2e8Play(d,c,su){const s=d.turn,hands=[...d.hands];hands[s]=c2Rm(hands[
   if(!hands[s])return c2e8End(nd,s);return {...nd,turn:nextSeat(nd,s)};}
 function c2e8Draw(d){const s=d.turn,hands=[...d.hands];hands[s]=c2Sort(hands[s]+d.dk.slice(0,2));return {...d,hands,dk:d.dk.slice(2),drew:d.drew+1,last:`${nameTag(d,s)} سحب`};}
 function c2e8Pass(d){const s=d.turn,ps=d.ps+1,nd={...d,ps,drew:0,last:`${nameTag(d,s)} مرّر`};
-  if(ps>=aliveSeats(d).length){const al=aliveSeats(d),v=al.map(x=>cardsOf(d.hands[x]).reduce((a,c)=>a+c2e8Pen(c),0)),mn=Math.min(...v);return c2e8End(nd,al[v.indexOf(mn)],true);}
+  if(ps>=aliveSeats(d).length){const al=aliveSeats(d),v=al.map(x=>cardsOf(d.hands[x]).reduce((a,c)=>a+c2e8Pen(c),0)),mn=Math.min(...v);return c2e8End(nd,al.filter((_,i)=>v[i]===mn),true);}
   return {...nd,turn:nextSeat(nd,s)};}
-function c2e8End(d,w,blocked){const pen=d.pl.map((_,s)=>s===w||d.out[s]==='1'?0:cardsOf(d.hands[s]).reduce((a,c)=>a+c2e8Pen(c),0));const got=pen.reduce((a,x)=>a+x,0);
-  const sc=d.sc.map((x,s)=>x+pen[s]);const nd={...d,sc,ph:'sum',sum:{w,pen,got,blocked:!!blocked},turn:w,last:blocked?`انقفلت اللعبة، ${nameTag(d,w)} أقل ورق`:`${nameTag(d,w)} خلّص ورقه`};
+// w: the seat that went out, or the seats that share the lightest hand of a blocked game (none of them pays)
+function c2e8End(d,w,blocked){const ws0=[].concat(w);w=ws0[0];const pen=d.pl.map((_,s)=>ws0.includes(s)||d.out[s]==='1'?0:cardsOf(d.hands[s]).reduce((a,c)=>a+c2e8Pen(c),0));const got=pen.reduce((a,x)=>a+x,0);
+  const sc=d.sc.map((x,s)=>x+pen[s]);const nd={...d,sc,ph:'sum',sum:{w,ws:ws0,pen,got,blocked:!!blocked},turn:w,last:blocked?`انقفلت اللعبة، ${ws0.map(s=>nameTag(d,s)).join(' و')} أقل ورق`:`${nameTag(d,w)} خلّص ورقه`};
   if(sc.some(x=>x>=100)){const al=aliveSeats(nd),mn=Math.min(...al.map(s=>sc[s])),ws=al.filter(s=>sc[s]===mn);return {...nd,win:ws[0],wins:ws};}return nd;}
 const c2e8Next=d=>({...c2e8Deal({...d,dl:nextSeat(d,d.dl)}),last:''});
 const c2e8Key=d=>c2shKey(d,'e8');
@@ -242,7 +243,7 @@ GAMES.c_eights={name:'الثمانيات',cat:'cards',lbc:'#2E7D9A',
   render(d,ctx){const v=ctx.local?d.turn:ctx.v,my=ctx.my&&d.turn===v&&d.ph==='play';const top=d.disc.slice(-2);
     let h=`<div class="c2-root"><div class="sh-tab"><${my&&d.dk.length?'button data-ga="draw"':'div'} class="sh-stk">${cardHTML('??',true)}<small>${d.dk.length/2}</small></${my&&d.dk.length?'button':'div'}>
       <div class="sh-pile"><span class="sh-top" data-k="e${d.disc.length}">${c2Card(top,true)}</span></div>${d.su!==top[1]?`<span class="sh-suit">الطلب <em class="${'hd'.includes(d.su)?'rs':''}">${C2SN[d.su]}</em></span>`:''}</div>`;
-    if(d.ph==='sum'){const r=d.sum;h+=`<div class="panel bsum"><h3>${nameTag(d,r.w)} ${r.blocked?'أقل ورق (انقفلت)':'خلّص ورقه'} 🏆</h3>${d.pl.map((_,s)=>`<div class="bsr"><span>${nameTag(d,s)}</span><em>${s===r.w?'🏆 0':'+'+r.pen[s]}</em><b>${d.sc[s]}</b></div>`).join('')}
+    if(d.ph==='sum'){const r=d.sum;h+=`<div class="panel bsum"><h3>${(r.ws||[r.w]).map(s=>nameTag(d,s)).join(' و')} ${r.blocked?'أقل ورق (انقفلت)':'خلّص ورقه'} 🏆</h3>${d.pl.map((_,s)=>`<div class="bsr"><span>${nameTag(d,s)}</span><em>${(r.ws||[r.w]).includes(s)?'🏆 0':'+'+r.pen[s]}</em><b>${d.sc[s]}</b></div>`).join('')}
       ${ctx.my&&d.win==null?'<button class="big green" data-ga="next">الجولة التالية</button>':''}</div>`;return h+'</div>';}
     const pend=my&&Array.isArray(S.sel)&&S.sel[0]===c2e8Key(d)?S.sel[1]:null;
     if(pend)h+=`<p class="lbl c2lb">اختر النوع اللي تطلبه</p>`+c2Btns([...'shdc'.split('').map((s,i)=>[i,C2SN[s],'bsuit '+('hd'.includes(s)?'rs':'')]),[9,'رجوع','']],'suit');
