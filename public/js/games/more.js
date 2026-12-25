@@ -111,7 +111,7 @@ GAMES.two3={name:'ثلثين المتوسط',cat:'quiz',lbc:'#5D4E9E',
     const diff=picks.map(x=>x==null?Infinity:Math.abs(f[1]*vals.length*x-f[0]*sum));const mn=Math.min(...diff);const pts=[...d.pts];const w=[],lw=[];
     const hit=isFinite(mn)&&mn<=f[1]*vals.length;diff.forEach((x,s)=>{if(x===mn&&isFinite(x)){pts[s]+=hit?2:1;w.push(nm(d,s));lw.push(s);}});
     const rd=d.rd+1,pool=T3F.filter(x=>x[0]!==x[1]||aliveSeats(d).length>2);
-    return {...d,pts,rd,lp:picks.map(x=>x==null?-1:x),tg:Math.min(100,tg),lw,fr:pool[rnd(pool.length)],res:`${t3Txt(f)}: المتوسط ${Math.round(avg*10)/10}، والهدف ${tg}. `+d.pl.map((r,s)=>picks[s]==null?'':`${nm(d,s)} ${picks[s]}`).filter(Boolean).join('، ')+`. الأقرب: ${w.join('، ')}${hit?' (إصابة! +2)':''}`,win:rd>=d.rounds?mostPts(pts,d):null};}
+    return {...d,pts,rd,lp:picks.map(x=>x==null?-1:x),tg:Math.min(100,tg),lw,fr:pool[rnd(pool.length)],res:!vals.length?'ما أحد اختار رقم هالجولة':`${t3Txt(f)}: المتوسط ${Math.round(avg*10)/10}، والهدف ${tg}. `+d.pl.map((r,s)=>picks[s]==null?'':`${nm(d,s)} ${picks[s]}`).filter(Boolean).join('، ')+`. الأقرب: ${w.join('، ')}${hit?' (إصابة! +2)':''}`,win:rd>=d.rounds?mostPts(pts,d):null};}
 };
 // the bots: the best reply to what the others are expected to pick (last round's picks drifting down, or a naive guess):
 // x = f·S/(n−f) where S is the others' sum. Between two players with f < 1 the lower number always wins, so the hard bot goes low
