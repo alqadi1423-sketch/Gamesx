@@ -1,0 +1,5 @@
+[
+ "public/js/core.js :: href=\"${escH(S.update.apk)}\"",
+ "public/js/icons.js :: href=\"${file(e)}\"",
+ "public/js/icons.js :: src=\"${file(e)}\""
+]
