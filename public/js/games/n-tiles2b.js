@@ -165,7 +165,7 @@ GAMES.k_speed={name:'السرعة',cat:'cards',lbc:'#1F6FB2',teams:'none',
   privOk:(d,r,o,p)=>{if(p.pick==null||p.pick===NOPICK)return true;const x=p.pick;return !!x&&typeof x==='object'&&typeof x.ms==='number'&&typeof x.c==='string'&&Number.isInteger(x.p)&&cardsOf(d.hands[d.pl.indexOf(r)]).includes(x.c);},
   noTimer:true,
   points:d=>d.pl.map((_,s)=>k2spLeft(d,s)),
-  winText:d=>`فاز ${nm(d,d.win)}، خلّص ورقه أول واحد! ⚡`,
+  winText:d=>k2spLeft(d,d.win)&&d.rd>=400?`طالت اللعبة: فاز ${(d.wins||[d.win]).map(s=>nm(d,s)).join(' و')} بأقل ورق`:k2spLeft(d,d.win)?`فاز ${nm(d,d.win)}!`:`فاز ${nm(d,d.win)}، خلّص ورقه أول واحد! ⚡`,
   // the round closes as soon as everyone who can play has tapped, at once when nobody can, else when the time is up
   host(d){const pk=simulPicks(d),al=aliveSeats(d),can=al.filter(s=>k2spLegal(d,s).length);
     const close=can.every(s=>pk[s]!==undefined)&&(can.length||Date.now()-d.t0>900)||Date.now()-d.t0>K2SPW;
