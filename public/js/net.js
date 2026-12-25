@@ -53,6 +53,8 @@ const amHost=()=>S.mode==='online'&&!!S.hostFp&&S.hostFp===SEAL.fp;
 const roleOfFp=fp=>fp?S.ids.indexOf(fp):-1;
 const present=fp=>!!fp&&(fp===SEAL.fp||!!S.peersByFp[fp]);
 const kickedFp=fp=>(cfg().kick||[]).includes(fp);
+// a device this room gives no seat: one its owner put out, or, while the room is locked, one that is neither a member nor seated
+const barredFp=fp=>kickedFp(fp)||!!cfg().lock&&!(cfg().members||[]).includes(fp)&&!S.ids.includes(fp);
 // a peer (relay connection) is awake while its presence keeps changing (heartbeat hb)
 const fresh=peer=>{const x=S.hbSeen[String(peer)];return !!x&&Date.now()-x.at<(x.aw?AW_DEAD:HB_DEAD);};
 const freshFp=fp=>fp===SEAL.fp||!!(S.peersByFp[fp]&&fresh(S.peersByFp[fp].peer));
@@ -168,7 +170,9 @@ function onPeers(ch){
   S.peersByFp=P;S.qByFp=Q;
   // the host is the awake key with a verified host message of the highest epoch; at the same epoch the lower role, then the lower key
   // (the role is the one in this phone's seat table when it has one, so a peer cannot move itself up by its own table)
-  const rank=fp=>{if(!vhLive(fp))return null;const pr=S.vh[fp].pr;if(!(Number.isInteger(pr.h)&&pr.h>0))return null;const ids=validIds(pr.ids);if(!ids||ids.indexOf(fp)<0)return null;const m=S.ids.indexOf(fp);return [pr.h,m>=0?m:ids.indexOf(fp),fp];};
+  // A device the room gives no seat (barredFp) is never the host, whatever it claims: a kicked phone, or one that only knows
+  // the code of a locked room, could otherwise take the room after any short cut and put its owner out with its own settings
+  const rank=fp=>{if(barredFp(fp)||!vhLive(fp))return null;const pr=S.vh[fp].pr;if(!(Number.isInteger(pr.h)&&pr.h>0))return null;const ids=validIds(pr.ids);if(!ids||ids.indexOf(fp)<0)return null;const m=S.ids.indexOf(fp);return [pr.h,m>=0?m:ids.indexOf(fp),fp];};
   const better=(a,b)=>!b||a[0]>b[0]||a[0]===b[0]&&(a[1]<b[1]||a[1]===b[1]&&a[2]<b[2]);
   let H=null,hr=null;for(const fp in P){const r=rank(fp);if(r&&better(r,hr)){H=fp;hr=r;}}
   // a host that is here stays the host: someone takes over only while it is away (or asleep), and a newer host counts once the old one steps down
@@ -346,7 +350,7 @@ function seatPeers(){
     if(now-S.seatGone[fp]>=HOLD&&!(d&&d.win==null&&d.pl.includes(r))){S.ids[r]=null;delete S.seatGone[fp];S.st={...S.st,sc:[...S.st.sc]};S.st.sc[r]=0;ch=true;}}
   if(S.ids.indexOf(SEAL.fp)<0){const r=S.ids.indexOf(null);if(r>=0){S.ids[r]=SEAL.fp;S.me=r;ch=true;}}
   for(const fp of Object.keys(S.peersByFp).sort((a,b)=>String(S.peersByFp[a].peer)<String(S.peersByFp[b].peer)?-1:1)){
-    if(S.ids.includes(fp)||kickedFp(fp)||c.lock&&!(c.members||[]).includes(fp))continue;
+    if(S.ids.includes(fp)||barredFp(fp))continue;
     const r=[1,2,3,4,5,6,7,0].find(r=>!S.ids[r]);if(r==null)break;
     S.ids[r]=fp;S.st={...S.st,sc:[...S.st.sc]};S.st.sc[r]=0;ch=true;}
   if(ch){recomputeRoles();save();publish();}}
