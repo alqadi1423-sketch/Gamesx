@@ -53,7 +53,7 @@ GAMES.war.botPick=(d,s,lv)=>{const free=warFree(d,s);if(!free.length)return null
 // when no number is unique the prize stays and adds to the next round
 const luFree=(d,s)=>{const u=(d.used||[])[s]||[];return Array.from({length:d.max},(_,k)=>k+1).filter(x=>!u.includes(x));};
 const LUP=[1,1,2,2,3];
-GAMES.lowu={name:'أصغر رقم فريد',cat:'quiz',lbc:'#2E6F73',
+GAMES.lowu={minP:3,name:'أصغر رقم فريد',cat:'quiz',lbc:'#2E6F73',
   // its own picture (it used the same emoji as guess the number): number balls, the unique lowest one in gold
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#3E9298"/>${[[30,26,'2',0],[70,26,'2',0],[30,58,'3',0],[70,58,'1',1]].map(([x,y,t,g])=>`<circle cx="${x}" cy="${y+3}" r="15" fill="rgba(0,0,0,.18)"/><circle cx="${x}" cy="${y}" r="15" fill="${g?'#F0B429':'#fff'}"/><text x="${x}" y="${y+7}" font-size="20" font-weight="800" fill="${g?'#5A3B00':'#2E6F73'}" text-anchor="middle">${t}</text>`).join('')}</svg>`,
   init:n=>({rd:0,max:n>4?15:10,pts:Array(n).fill(0),res:'',rounds:8,used:Array(n).fill(0).map(()=>[]),prize:LUP[rnd(LUP.length)],pot:0}),
@@ -92,7 +92,7 @@ GAMES.lowu.botPick=(d,s,lv)=>{const free=luFree(d,s);if(!free.length)return null
 // each round has its own fraction of the average to aim at; the first is always two thirds
 const T3F=[[2,3],[2,3],[1,2],[3,4],[1,3],[1,1]];
 const t3Txt=f=>f[0]===f[1]?'المتوسط نفسه':({'2/3':'ثلثين','1/2':'نص','3/4':'ثلاثة أرباع','1/3':'ثلث'}[f.join('/')]||'⅔')+' المتوسط';
-GAMES.two3={name:'ثلثين المتوسط',cat:'quiz',lbc:'#5D4E9E',
+GAMES.two3={minP:3,name:'ثلثين المتوسط',cat:'quiz',lbc:'#5D4E9E',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#7A69C4"/><text x="50" y="62" font-size="38" font-weight="800" fill="#fff" text-anchor="middle">⅔</text></svg>`,
   init:n=>({rd:0,pts:Array(n).fill(0),res:'',rounds:6,fr:[2,3]}),
   viewer:d=>simulViewer(d),coverMsg:d=>d.res||'',

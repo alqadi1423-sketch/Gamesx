@@ -8,7 +8,7 @@ function revFlips(b,z,i,p){if(b[i]!=='.')return [];const r=Math.floor(i/z),c=i%z
   for(const [dr,dc] of DIR8){const line=[];let rr=r+dr,cc=c+dc;while(rr>=0&&rr<z&&cc>=0&&cc<z){const v=b[rr*z+cc];if(v==='.')break;if(v===ps){if(line.length)out.push(...line);break;}line.push(rr*z+cc);rr+=dr;cc+=dc;}}
   return out;}
 const revAny=(b,z,p)=>{for(let i=0;i<z*z;i++)if(b[i]==='.'&&revFlips(b,z,i,p).length)return true;return false;};
-GAMES.rev={name:'عطيل',cat:'board',lbc:'#1F6B4A',onTimeout:d=>{const n=d.pl.length;for(let k=1;k<=n;k++){const s=(d.turn+k)%n;if(d.out[s]!=='1'&&revAny(d.b,d.z,s))return {...d,turn:s};}return {...d,win:mostPts(cntSeat(d.b,n).map((x,s)=>d.out[s]==='1'?-1:x))};},
+GAMES.rev={maxP:4,name:'عطيل',cat:'board',lbc:'#1F6B4A',onTimeout:d=>{const n=d.pl.length;for(let k=1;k<=n;k++){const s=(d.turn+k)%n;if(d.out[s]!=='1'&&revAny(d.b,d.z,s))return {...d,turn:s};}return {...d,win:mostPts(cntSeat(d.b,n).map((x,s)=>d.out[s]==='1'?-1:x))};},
   // a player left: the turn goes to the first seat from here that can place a disc, or the game ends
   onSkip:d=>d.win!=null?d:GAMES.rev.onTimeout({...d,turn:(d.turn+d.pl.length-1)%d.pl.length}),
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#2E8B5E"/>${[1,2,3].map(k=>`<path d="M${k*25} 0V100M0 ${k*25}H100" stroke="#1F6B4A" stroke-width="2"/>`).join('')}<circle cx="37.5" cy="37.5" r="10" fill="#fff"/><circle cx="62.5" cy="62.5" r="10" fill="#fff"/><circle cx="62.5" cy="37.5" r="10" fill="#2D4763"/><circle cx="37.5" cy="62.5" r="10" fill="#2D4763"/><circle cx="62.5" cy="12.5" r="10" fill="#EC6158"/></svg>`,
@@ -67,7 +67,7 @@ const OMK='Ks';// the old maid: the only king left in the deck
 const omFrom=(d,t,out)=>{out=out||d.out;const al=aliveSeats(d,out);return al.find(p=>p!==t&&nextSeat(d,p,out)===t)??null;};
 /* After drawing, a player arranges the hand that the next taker will draw from: swap cards around, shuffle, and may stick one
    card up (up[s], public, as at a real table). The taker sees only the backs and which one sticks up: a lure or a bluff */
-GAMES.oldmaid={outDone:true,name:'الشايب',cat:'cards',lbc:'#7B3F61',noTimer:true,hide:{seat:['hands']},points:d=>d.hands.map((h,s)=>d.out[s]==='1'?'خلّص ✓':h.length/2+' ورق'),
+GAMES.oldmaid={minP:3,outDone:true,name:'الشايب',cat:'cards',lbc:'#7B3F61',noTimer:true,hide:{seat:['hands']},points:d=>d.hands.map((h,s)=>d.out[s]==='1'?'خلّص ✓':h.length/2+' ورق'),
   // the selected card belongs to the phone; a swap carries both places in its number
   net:{local:['sel']},
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#9C527C"/><rect x="18" y="22" width="34" height="50" rx="6" fill="#4AB1E8" stroke="#fff" stroke-width="3" transform="rotate(-12 35 47)"/><rect x="46" y="22" width="36" height="54" rx="6" fill="#fff" transform="rotate(8 64 49)"/><text x="64" y="60" font-size="26" font-weight="800" fill="#2D4763" text-anchor="middle" transform="rotate(8 64 49)">K♠</text></svg>`,

@@ -52,7 +52,7 @@ function readApp() {
     const hide = G.hide && typeof G.hide === 'object' ? { seat: G.hide.seat || [], all: G.hide.all || [], open: typeof G.hide.open === 'function' } : null;
     out.games.push({
       id, name: String(G.name || id), cat: catOf(id), ownCat: G.cat || null,
-      minP: G.minP || 2, maxP: G.maxP || MAXP, teams: G.teams || null,
+      minP: G.minP || 2, maxP: G.maxP || MAXP, nP: G.nP || null, teams: G.teams || null,
       bot: typeof G.bot === 'function', botPick: typeof G.botPick === 'function',
       simul: typeof G.resolve === 'function', simulNow: typeof G.simulNow === 'function',
       hide, mask: typeof G.mask === 'function', privShow: typeof G.privShow === 'function', net: !!G.net,
@@ -96,7 +96,7 @@ function modesOf(g, D) {
   m.push('O', 'N');
   return m;
 }
-const playersTxt = g => g.minP === g.maxP ? `${g.minP}` : `${g.minP}–${g.maxP}`;
+const playersTxt = g => g.nP ? g.nP.join(' أو ') : g.minP === g.maxP ? `${g.minP}` : `${g.minP}–${g.maxP}`;
 function botTxt(g, D) {
   if (D.nobot.includes(g.id)) return 'ما تنعرض ضد البوت';
   if (g.bot || g.botPick) return 'بوت خاص فيها (سهل، متوسط، صعب)';

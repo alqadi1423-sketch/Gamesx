@@ -59,6 +59,7 @@ node tools/test/smoke.js --workers=1                       # كل الألعاب
 ```sh
 node tools/test/online/tfull.js 18901 hide,uno,mafia 4        # المنفذ، الألعاب، عدد اللاعبين
 node tools/test/online/tfull.js 18902 baloot 4 250 2          # ... أقصى خطوات، عدد الفرق
+# اللعبة اللي ما تقبل هالعدد (شطرنج بأربعة) تنلعب بأقرب عدد تقبله، في غرفة لحالها. نفس الشي في smoke.
 BOT=1 node tools/test/online/tfull.js 18903 hand,uno 8 3000    # كل حركة يختارها بوت اللعبة، لين نهاية اللعبة
 ```
 

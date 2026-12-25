@@ -164,7 +164,7 @@ function headerBlock(g, D, src) {
   L.push(`| **الاسم** | ${md(g.name)} |`);
   L.push(`| **المعرّف** | \`${g.id}\` |`);
   L.push(`| **القسم** | [${cat ? cat.label : g.cat}](README.md#cat-${g.cat}) |`);
-  L.push(`| **اللاعبين** | ${g.minP === g.maxP ? g.minP : `من ${g.minP} إلى ${g.maxP}`} |`);
+  L.push(`| **اللاعبين** | ${g.nP ? g.nP.join(' أو ') : g.minP === g.maxP ? g.minP : `من ${g.minP} إلى ${g.maxP}`} |`);
   L.push(`| **الفرق** | ${G.teamsTxt(g)}${g.teams === 'native' && D.teams.native ? ` (${md(D.teams.native)})` : ''} |`);
   L.push(`| **البوت** | ${G.botTxt(g, D)} |`);
   const sec = G.secretList(g);

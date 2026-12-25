@@ -388,7 +388,7 @@ function domPass(d){const t=d.turn,pass=d.pass+1;let win=null;
   if(pass>=aliveSeats(d).length){const sums=d.hands.map((h,s)=>d.out[s]==='1'?999:[...h].reduce((x,c)=>x+ +c,0)),mn=Math.min(...sums),top=sums.map((x,s)=>x===mn?s:-1).filter(s=>s>=0);
     win=top.length===1||d.tm&&top.every(s=>d.tm[s]===d.tm[top[0]])?top[0]:'d';}
   return {...d,pass,turn:nextSeat(d,t),win,last:win==='d'?'اللعب انقفل، وأقل النقاط متعادلة':win!=null?'اللعب انقفل، والأقل نقاط فاز':`${nm(d,t)} مرّر`};}
-GAMES.domino={name:'دومينو',cat:'cards',lbc:'#5B4636',hide:{seat:['hands'],all:['bone']},
+GAMES.domino={maxP:4,name:'دومينو',cat:'cards',lbc:'#5B4636',hide:{seat:['hands'],all:['bone']},
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#7A5C45"/><g transform="rotate(-20 50 50)"><rect x="18" y="36" width="64" height="32" rx="6" fill="#fff" stroke="#2D4763" stroke-width="3"/><line x1="50" y1="40" x2="50" y2="64" stroke="#2D4763" stroke-width="2.5"/>${[[28,44],[40,60],[34,52]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.6" fill="#2D4763"/>`).join('')}${[[60,44],[72,44],[60,60],[72,60]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.6" fill="#2D4763"/>`).join('')}</g></svg>`,
   init:n=>{const all=[];for(let a=0;a<=6;a++)for(let b=a;b<=6;b++)all.push(''+a+b);const s=shuffle(all);const k=DOMH[n]||3;const hands=[];for(let p=0;p<n;p++)hands.push(s.slice(p*k,p*k+k).join(''));
     return {hands,bone:s.slice(n*k).join(''),ch:'',pass:0,lp:-1,ls:'',last:''};},
