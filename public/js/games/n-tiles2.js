@@ -100,7 +100,8 @@ function k2okDraw(d,from){const s=d.turn,hands=[...d.hands];let t,dk=d.dk,disc=d
 function k2okDisc(d,t){const s=d.turn;const hands=[...d.hands];hands[s]=k2Rm(hands[s],t);
   return {...d,hands,disc:d.disc.map((x,k)=>k===s?x+t:x),ph:'draw',fst:setAt(d.fst,s,'1'),turn:nextSeat(d,s),lt:'',last:`${nameTag(d,s)} رمى حجر`};}
 function k2okShow(d,s){if(d.fst[s]!=='0'||d.shown[s]!=='0'||!cardsOf(d.hands[s]).includes(d.ind))return d;
-  return {...d,shown:setAt(d.shown,s,'1'),pts:d.pts.map((x,k)=>k===s||d.out[k]==='1'?x:x-1),last:`${nameTag(d,s)} ورّى المؤشر، الباقين −1`};}
+  const pts=d.pts.map((x,k)=>k===s||d.out[k]==='1'?x:x-1),nd={...d,shown:setAt(d.shown,s,'1'),pts,last:`${nameTag(d,s)} ورّى المؤشر، الباقين −1`};
+  return pts.some((x,k)=>x<=0&&d.out[k]!=='1')?k2Win(nd,k2Best(nd,pts,true)):nd;}
 const k2okCanShow=(d,s)=>d.ph!=='sum'&&d.fst[s]==='0'&&d.shown[s]==='0'&&cardsOf(d.hands[s]||'').includes(d.ind);
 // the rack laid out by melds (best arrangement), by colour or by number; the buttons keep the index into the hand
 function k2okOrder(h,ok,mode){const ts=k2okTiles(h).map((t,i)=>({t,i}));const key=t=>t==='jj'?ok:t;
@@ -120,6 +121,8 @@ GAMES.k_okey={name:'أوكي',cat:'cards',lbc:'#B5651D',teams:'none',
   viewer:d=>d.win!=null?null:d.turn,coverMsg:d=>d.last||'',
   points:d=>d.pts.slice(),
   winText:d=>`فاز ${(d.wins||[d.win]).map(s=>nm(d,s)).join(' و')} بأعلى نقاط (${d.pts[d.win]})`,
+  // a player who left after drawing: the next one starts his own turn with a draw
+  onSkip:(nd,d)=>nd.win!=null||nd.ph!=='disc'||nd.turn===d.turn?nd:{...nd,ph:'draw',lt:''},
   onTimeout(d){if(d.ph==='sum')return k2okNext(d);if(d.ph==='draw')return k2okDraw(d,'stock');const t=d.lt||cardsOf(d.hands[d.turn]).filter(x=>x!==d.ok).pop();return k2okDisc(d,t);},
   status(d,ctx){const s=d.last?`<small>${d.last}</small><br>`:'';if(d.ph==='sum')return s+'انتهت الجولة';
     return s+k2Who(d,ctx)+(d.ph==='draw'?': اسحب من الكومة أو خذ الحجر المرمي':': ارمِ حجر');},
@@ -164,7 +167,7 @@ function k2okVal(ts,ok,dead){const r=k2okSolve(ts,ok,6000);let v=r.cov*10;const 
 function k2okBestDisc(hs,ok,lv,dead){const ts=cardsOf(hs);const opts=[...new Set(ts)].filter(t=>t!==ok||ts.every(x=>x===ok));
   const sc=opts.map(t=>({t,v:k2okVal(cardsOf(k2Rm(hs,t)),ok,lv===3?dead:null)+(t==='jj'?-6:0)+(lv===1?Math.random()*14:lv===2?Math.random()*4:0)}));
   sc.sort((a,b)=>b.v-a.v);return sc[0];}
-GAMES.k_okey.bot=(d,s,lv)=>{if(d.ph==='sum')return k2okNext(d);let nd=d;if(k2okCanShow(d,s))nd=k2okShow(d,s);const ok=d.ok;
+GAMES.k_okey.bot=(d,s,lv)=>{if(d.ph==='sum')return k2okNext(d);let nd=d;if(k2okCanShow(d,s))nd=k2okShow(d,s);if(nd.win!=null)return nd;const ok=d.ok;
   const dead={};for(const x of d.disc)for(const t of cardsOf(x))dead[t]=(dead[t]||0)+1;
   if(nd.ph==='draw'){const p=k2Prev(d,s),top=d.disc[p].slice(-2);
     if(top&&d.dk){const now=k2okVal(cardsOf(d.hands[s]),ok),w=k2okBestDisc(d.hands[s]+top,ok,lv,dead);
@@ -209,6 +212,9 @@ const K2FV=150,k2fT=d=>d.pl.length>4?250:K2FV;
 const k2fSide=(d,s)=>d.tm?d.tm[s]:d.pairs?s%2:s;
 const k2fSides=d=>[...new Set(d.pl.map((_,s)=>k2fSide(d,s)))];
 const k2fSi=(d,s)=>k2fSides(d).indexOf(k2fSide(d,s));
+// the sides that still have somebody at the table (only these score a block or win); a side alone at the table wins
+const k2fLive=d=>k2fSides(d).filter(t=>d.pl.some((_,s)=>k2fSide(d,s)===t&&d.out[s]!=='1'));
+const k2fSkip=nd=>{if(nd.win!=null)return nd;const L=k2fLive(nd);return L.length===1?k2Win(nd,aliveSeats(nd)):nd;};
 const k2fMax=n=>n>4?9:6;
 const k2fCnt=n=>({2:9,3:7,4:5,5:8,6:7,7:6,8:5})[n]||5;
 // the open ends: [end id, value, what it counts]
@@ -238,11 +244,11 @@ function k2fPlay(d,i,end){const s=d.turn,hs=cardsOf(d.hands[s]),t=hs[i];if(!t||!
 const k2fPips=(d,s)=>cardsOf(d.hands[s]).reduce((x,t)=>x+k2dPip(t),0);
 function k2fHandEnd(d,w){const sides=k2fSides(d),sc=[...d.sc];let add=sides.map(()=>0),msg;
   if(w>=0){const tot=d.pl.reduce((x,_,s)=>x+(d.out[s]!=='1'&&k2fSide(d,s)!==k2fSide(d,w)?k2fPips(d,s):0),0);add[k2fSi(d,w)]=k2fRound(tot);msg=`${nameTag(d,w)} خلّص قطعه`;}
-  else{const al=aliveSeats(d),bySide=sides.map(t=>al.filter(s=>k2fSide(d,s)===t).reduce((x,s)=>x+k2fPips(d,s),0)),mn=Math.min(...bySide),lo=sides.filter((_,i)=>bySide[i]===mn);
+  else{const al=aliveSeats(d),live=k2fLive(d),bySide=sides.map(t=>al.filter(s=>k2fSide(d,s)===t).reduce((x,s)=>x+k2fPips(d,s),0)),mn=Math.min(...live.map(t=>bySide[sides.indexOf(t)])),lo=live.filter(t=>bySide[sides.indexOf(t)]===mn);
     msg='انقفل اللعب';if(lo.length===1){const i=sides.indexOf(lo[0]);add[i]=k2fRound(bySide.reduce((x,v,j)=>j===i?x:x+v,0));w=al.find(s=>k2fSide(d,s)===lo[0]);}
-    else if(lo.length===2&&sides.length===3){const third=bySide.findIndex(v=>v!==mn);const half=k2fRound(bySide[third]/2);lo.forEach(t=>add[sides.indexOf(t)]=half);w=-1;}else w=-1;}
+    else if(lo.length===2&&live.length===3){const third=sides.indexOf(live.find(t=>!lo.includes(t)));const half=k2fRound(bySide[third]/2);lo.forEach(t=>add[sides.indexOf(t)]=half);w=-1;}else w=-1;}
   add.forEach((x,i)=>sc[i]+=x);const nd={...d,sc,ph:'sum',sum:{w,add,pips:d.pl.map((_,s)=>k2fPips(d,s))},last:msg};
-  const hi=Math.max(...sc);if(hi>=k2fT(d)){const top=sides.filter((_,i)=>sc[i]===hi);if(top.length===1)return k2fEndGame(nd,top[0]);}
+  const L=k2fLive(d),of=t=>sc[sides.indexOf(t)],hi=Math.max(...L.map(of));if(hi>=k2fT(d)){const top=L.filter(t=>of(t)===hi);if(top.length===1)return k2fEndGame(nd,top[0]);}
   return nd;}
 function k2fEndGame(d,t){const ws=d.pl.map((_,s)=>s).filter(s=>k2fSide(d,s)===t);return k2Win(d,ws);}
 function k2fDeal(d){const n=d.pl.length,m=k2fMax(n),x=k2dDeal(d,m,k2fCnt(n));const al=aliveSeats(d);const st=d.lead>=0&&d.out[d.lead]!=='1'?d.lead:al[rnd(al.length)];
@@ -265,6 +271,7 @@ GAMES.k_fives={name:'الدومينو الخمسات',cat:'cards',lbc:'#6B4F3A',
   redeal:d=>d.win!=null?d:{...k2fDeal(d),last:'انعادت الجولة من جديد'},
   net:{local:['tile']},
   viewer:d=>d.win!=null?null:d.turn,coverMsg:d=>d.last||'',
+  onSkip:k2fSkip,
   points:d=>d.pl.map((_,s)=>d.tm||d.ph==='sum'?d.sc[k2fSi(d,s)]:d.sc[k2fSi(d,s)]+' • '+cardsOf(d.hands[s]).length+' قطع'),
   winText:d=>`فاز ${(d.wins||[d.win]).map(s=>nm(d,s)).join(' و')} بـ${d.sc[k2fSi(d,d.win)]} نقطة`,
   pass(d){const ps=d.ps+1,nd={...d,ps,last:`${nameTag(d,d.turn)} مرّر`};if(ps>=aliveSeats(d).length)return k2fHandEnd(nd,-1);return {...nd,turn:nextSeat(d,d.turn)};},
@@ -350,6 +357,8 @@ GAMES.k_train={name:'قطار الدومينو',cat:'cards',lbc:'#8E3B2E',teams:
   redeal:d=>d.win!=null||d.ph==='opt'?d:{...k2tDeal(d),last:'انعادت الجولة من جديد'},
   net:{local:['tile']},
   viewer:d=>d.win!=null||d.ph==='opt'?null:d.turn,coverMsg:d=>d.last||'',
+  // a player who left: the tile he drew is not the next one's draw, and a double on his train (gone with him) needs no cover
+  onSkip(nd,d){if(nd.win!=null)return nd;let x=nd.turn===d.turn?nd:{...nd,drew:0,dt:''};if(x.dbl&&x.dbl.k!=='m'&&x.out[x.dbl.k]==='1')x={...x,dbl:null};return x;},
   points:d=>d.sc.map((x,s)=>d.ph==='play'?x+' • '+cardsOf(d.hands[s]).length+' قطع':x),
   winText:d=>`فاز ${(d.wins||[d.win]).map(s=>nm(d,s)).join(' و')} بأقل مجموع (${d.sc[d.win]})`,
   onTimeout(d){if(d.ph==='opt')return k2tDeal({...d,nr:4,dl:d.turn});if(d.ph==='sum')return k2tNext(d);const s=d.turn,L=k2tLegal(d,s);
@@ -363,7 +372,7 @@ GAMES.k_train={name:'قطار الدومينو',cat:'cards',lbc:'#8E3B2E',teams:
     if(d.ph==='sum'){const r=d.sum;h+=`<div class="panel k2sum"><h3>${r.w>=0?nameTag(d,r.w)+' خلّص قطعه 🚂':'انقفل اللعب'}</h3>${d.pl.map((_,s)=>`<div class="bsr"><span>${nameTag(d,s)}</span><em>+${r.pips[s]}</em><b>${d.sc[s]}</b></div>`).join('')}${ctx.my?k2Next(d):''}</div>`;return h+'</div>';}
     if(v<0)return h+'</div>';const L=my?k2tLegal(d,v):[];
     if(my&&!L.length)h+=k2Btns([[0,d.bone&&!d.drew?'اسحب قطعة':'مرّر وافتح قطارك',d.bone&&!d.drew?'blue':'navy']],d.bone&&!d.drew?'draw':'pass');
-    h+=`<p class="lbl hlbl">قطعك (${cardsOf(d.hands[v]).reduce((x,t)=>x+k2dPip(t),0)} نقطة)</p>`+k2dHand(d,v,L,my,si,true);return h+'</div>';},
+    h+=`<p class="lbl hlbl">قطعك (${cardsOf(d.hands[v]).reduce((x,t)=>x+k2dPip(t),0)} نقطة)</p>`+k2dHand(d,v,L,my,si,true,'',7);return h+'</div>';},
   click(a,i,d,ctx){if(!ctx.my)return;const s=d.turn;
     if(a==='nr'){if(d.ph!=='opt'||![4,13].includes(i))return;act(k2tDeal({...d,nr:i,dl:d.turn}));return;}
     if(a==='next'){if(d.ph==='sum')act(k2tNext(d));return;}if(d.ph!=='play')return;const hs=d.hands[s];

@@ -20,7 +20,7 @@ const k2PickOk=p=>p.pick==null||p.pick===NOPICK||(p.pick&&typeof p.pick==='objec
 const k2Tappers=(d,ctx)=>S.mode==='local'?d.pl.map((_,s)=>s).filter(s=>d.out[s]!=='1'&&!isBot(d,s)):ctx.v>=0&&d.out[ctx.v]!=='1'?[ctx.v]:[];
 const k2TapSeat=(d,ctx,i)=>S.mode==='local'?(Number.isInteger(i)&&i>=0&&i<d.pl.length&&!isBot(d,i)?i:-1):ctx.v;
 const k2Pad=(d,s,on,label,cls)=>`<button class="k2pad ${cls||''} ${on?'':'off'}" style="--c:${col(d,s)}" data-ga="slap" data-i="${s}" ${on?'':'disabled'}><b>${label}</b><small>${nm(d,s)}</small></button>`;
-const k2Cnt=(d,s)=>(d.st[s]||'').length/2+((d.up&&d.up[s])||'').length/2;
+const k2Cnt=(d,s)=>(d.sk[s]||'').length/2+((d.up&&d.up[s])||'').length/2;
 
 /* =================================================================
    اللقطة (Snap). The whole pack is dealt face down (two packs from 5 players). In turn each player turns his top card onto his
@@ -165,7 +165,7 @@ GAMES.k_speed={name:'السرعة',cat:'cards',lbc:'#1F6FB2',teams:'none',
   privOk:(d,r,o,p)=>{if(p.pick==null||p.pick===NOPICK)return true;const x=p.pick;return !!x&&typeof x==='object'&&typeof x.ms==='number'&&typeof x.c==='string'&&Number.isInteger(x.p)&&cardsOf(d.hands[d.pl.indexOf(r)]).includes(x.c);},
   noTimer:true,
   points:d=>d.pl.map((_,s)=>k2spLeft(d,s)),
-  winText:d=>`فاز ${nm(d,d.win)}، خلّص ورقه أول واحد! ⚡`,
+  winText:d=>k2spLeft(d,d.win)&&d.rd>=400?`طالت اللعبة: فاز ${(d.wins||[d.win]).map(s=>nm(d,s)).join(' و')} بأقل ورق`:k2spLeft(d,d.win)?`فاز ${nm(d,d.win)}!`:`فاز ${nm(d,d.win)}، خلّص ورقه أول واحد! ⚡`,
   // the round closes as soon as everyone who can play has tapped, at once when nobody can, else when the time is up
   host(d){const pk=simulPicks(d),al=aliveSeats(d),can=al.filter(s=>k2spLegal(d,s).length);
     const close=can.every(s=>pk[s]!==undefined)&&(can.length||Date.now()-d.t0>900)||Date.now()-d.t0>K2SPW;
@@ -204,7 +204,7 @@ GAMES.k_speed={name:'السرعة',cat:'cards',lbc:'#1F6FB2',teams:'none',
       if(ps.length===1){S.k2sps=null;simulPick(d,s,{c,p:ps[0],ms:k2Ms(d)});render();return;}S.k2sps=[d.gid+':'+d.rd+':'+s,k];render();return;}
     if(a==='to'){const sel=Array.isArray(S.k2sps)&&S.k2sps[0]===d.gid+':'+d.rd+':'+s?S.k2sps[1]:-1;const c=H[sel];if(!c||!d.mid[k]||!k2spAdj(c,d.mid[k].slice(-2)))return;S.k2sps=null;simulPick(d,s,{c,p:k,ms:k2Ms(d)});render();}}};
 GAMES.k_speed.net={local:['card'],ui:['k2sps']};
-HELP.k_speed='لعبة السرعة: الكل يلعب بنفس الوقت. كل واحد معه 5 أوراق بيده وكومة مقلوبة له، وبالوسط كومات مكشوفة (2 لين 3 لاعبين، 3 لـ4 و5، و4 من 6 وفوق) واحتياط. بكل جولة كل واحد يقدر يحط ورقة وحدة على أي كومة بالوسط لو رقمها أعلى أو أقل بواحد من اللي فوق (الإكة تمشي مع الشايب ومع الاثنين). الجوال يحسب سرعتك، وصاحب الغرفة يرتب الأوراق حسب الأسرع: لو سبقك أحد وصارت ورقتك ما تمشي ترجع ليدك. بعد ما تلعب تكمّل يدك لين 5 من كومتك. لو محد عنده لعب تنقلب ورقة جديدة على كل كومة من الاحتياط. أول واحد يخلّص ورقه كله يفوز.';
+HELP.k_speed='لعبة السرعة: الكل يلعب بنفس الوقت. كل واحد معه 5 أوراق بيده وكومة مقلوبة له، وبالوسط كومات مكشوفة (2 لين 3 لاعبين، 3 لـ4 و5، و4 من 6 وفوق) واحتياط. بكل جولة كل واحد يقدر يحط ورقة وحدة على أي كومة بالوسط لو رقمها أعلى أو أقل بواحد من اللي فوق (الإكة تمشي مع الشايب ومع الاثنين). الجوال يحسب سرعتك، وصاحب الغرفة يرتب الأوراق حسب الأسرع: لو سبقك أحد وصارت ورقتك ما تمشي ترجع ليدك. بعد ما تلعب تكمّل يدك لين 5 من كومتك. لو محد عنده لعب تنقلب ورقة جديدة على كل كومة من الاحتياط. أول واحد يخلّص ورقه كله يفوز (ولو طالت، بعد 400 جولة يفوز صاحب أقل ورق).';
 
 /* =================================================================
    سوليتير السباق (a Klondike race). Everyone plays the same deal at once, each on his own board: seven columns (1 to 7 cards,
@@ -339,7 +339,7 @@ function k2piPlay(d,c){const s=d.turn,hands=[...d.hands];hands[s]=k2Rm(hands[s],
 function k2piScore(d){const caps=[...d.caps];if(d.pot&&d.lc>=0)caps[k2Si(d,d.lc)]+=d.pot;const cnt=caps.map(x=>x.length/2),mx=Math.max(...cnt),top=cnt.filter(x=>x===mx).length===1?cnt.indexOf(mx):-1;
   const add=caps.map((x,i)=>cardsOf(x).reduce((a,c)=>a+k2piPts(c),0)+d.pis[i]+(i===top?3:0));const sc=d.sc.map((x,i)=>x+add[i]);
   const nd={...d,caps,pot:'',sc,ph:'sum',sum:{add,cnt,top},turn:nextSeat(d,d.dl),last:'انتهت الجولة'};
-  const hi=Math.max(...sc);if(hi>=K2PV&&sc.filter(x=>x===hi).length===1)return k2SideWin(nd,k2Sides(d)[sc.indexOf(hi)]);return nd;}
+  const S0=k2Sides(d),L=k2fLive(d),of=t=>sc[S0.indexOf(t)],hi=Math.max(...L.map(of)),ws=L.filter(t=>of(t)===hi);if(hi>=K2PV&&ws.length===1)return k2SideWin(nd,ws[0]);return nd;}
 const k2piNext=d=>({...k2piDeal({...d,dl:nextSeat(d,d.dl)}),last:''});
 GAMES.k_pishti={name:'بشتي',cat:'cards',lbc:'#B03A48',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#C24A57"/><circle cx="50" cy="52" r="38" fill="#2E9A62"/><g transform="rotate(-14 42 52)"><rect x="26" y="30" width="30" height="42" rx="5" fill="#fff"/><text x="41" y="58" font-size="20" font-weight="900" text-anchor="middle" fill="#2D4763">9</text></g><g transform="rotate(12 60 50)"><rect x="46" y="28" width="30" height="42" rx="5" fill="#fff" stroke="#F0B429" stroke-width="2.5"/><text x="61" y="56" font-size="20" font-weight="900" text-anchor="middle" fill="#D43C33">9</text></g><rect x="30" y="76" width="40" height="14" rx="7" fill="#F0B429"/><text x="50" y="87" font-size="11" font-weight="900" text-anchor="middle" fill="#5A3B00">+10</text></svg>`,
@@ -348,6 +348,7 @@ GAMES.k_pishti={name:'بشتي',cat:'cards',lbc:'#B03A48',
   mask:(d,v)=>d.win!=null?d:d.ph==='sum'?{...d,dk:k2Hide(d.dk)}:{...d,hands:d.hands.map((h,s)=>s===v?h:k2Hide(h)),dk:k2Hide(d.dk),pot:'??'.repeat(Math.min(d.hid,d.pot.length/2))+d.pot.slice(d.hid*2)},
   redeal:d=>d.win!=null?d:{...k2piDeal(d),last:'انعادت الجولة من جديد'},
   viewer:d=>d.win!=null?null:d.turn,coverMsg:d=>d.last||'',
+  onSkip:k2fSkip,
   points:d=>d.pl.map((_,s)=>d.sc[k2Si(d,s)]),
   winText:d=>`فاز ${(d.wins||[d.win]).map(s=>nm(d,s)).join(' و')} بـ${d.sc[k2Si(d,d.win)]} نقطة`,
   onTimeout(d){if(d.ph==='sum')return k2piNext(d);return k2piPlay(d,cardsOf(d.hands[d.turn])[0]);},
@@ -427,6 +428,8 @@ function k2rmEnd(d,w){const add=d.pl.map((_,s)=>d.out[s]==='1'?0:d.mp[s]-k2rmHan
 // can the card that must be melded still go into a meld or onto one?
 const k2rmCanUse=(d,H,c)=>k2rmFind(H,d.pl.length>4).some(m=>m.includes(c))||d.mel.some(m=>k2rmAdd(m,c));
 const k2rmFree=(d,s)=>!d.must||!k2rmCanUse(d,cardsOf(d.hands[s]),d.must);
+// may c be thrown: not the top discard just taken, unless it is the only card left (else the turn could never end)
+const k2rmThrow=(d,s,c)=>(c!==d.tk||cardsOf(d.hands[s]).length===1)&&k2rmFree(d,s);
 const k2rmMini=(f,j)=>j==='1'?`<div class="card mini jk k2rmj"><b>★</b><i>${f[0]==='T'?'10':f[0]}</i></div>`:miniCard(f);
 const k2rmCard=c=>k2rmJ(c)?(typeof hCard==='function'?hCard(c):'<div class="card jk"></div>'):cardHTML(c);
 GAMES.k_r500={name:'رمي ٥٠٠',cat:'cards',lbc:'#5A3E8E',teams:'none',
@@ -437,6 +440,8 @@ GAMES.k_r500={name:'رمي ٥٠٠',cat:'cards',lbc:'#5A3E8E',teams:'none',
   redeal:d=>d.win!=null?d:{...k2rmDeal(d),last:'انعادت الجولة من جديد'},
   net:{local:['card','clr']},
   viewer:d=>d.win!=null?null:d.turn,coverMsg:d=>d.last||'',
+  // a player who left after drawing: the next one starts his own turn, and owes no card
+  onSkip:(nd,d)=>nd.win!=null||nd.ph!=='play'||nd.turn===d.turn?nd:{...nd,ph:'draw',must:'',tk:''},
   points:d=>d.sc.map((x,s)=>d.ph==='sum'?x:(d.mp[s]?x+'+'+d.mp[s]:x)+' • '+cardsOf(d.hands[s]).length+' ورق'),
   winText:d=>`فاز ${nm(d,d.win)} بـ${d.sc[d.win]} نقطة`,
   onTimeout(d){if(d.ph==='sum')return k2rmNext(d);if(d.ph==='draw')return k2rmDraw(d);const s=d.turn;
@@ -451,7 +456,7 @@ GAMES.k_r500={name:'رمي ٥٠٠',cat:'cards',lbc:'#5A3E8E',teams:'none',
     if(v<0)return h+'</div>';const H=cardsOf(d.hands[v]),sel=my&&d.ph==='play'?k2Sel(d,'rm',d.hands[v]):[],cs=sel.map(i=>H[i]).filter(Boolean);
     if(my&&d.ph==='play'){const xs=[];const m=cs.length>=3?k2rmMeld(cs,d.pl.length>4):null;if(m)xs.push([0,'نزّل الملف','green']);
       if(cs.length===1){d.mel.forEach((M,k)=>{if(k2rmAdd(M,cs[0]))xs.push([10+k,`زِد على ملف ${nm(d,M.o)} (${M.f.map(f=>f[0]==='T'?'10':f[0]).join('')})`,'blue']);});
-        if(cs[0]!==d.tk&&k2rmFree(d,v))xs.push([1,'ارمِ الورقة','navy']);}
+        if(k2rmThrow(d,v,cs[0]))xs.push([1,'ارمِ الورقة','navy']);}
       if(cs.length)xs.push([2,'إلغاء الاختيار','soft']);h+=k2Btns(xs,'do');if(d.must&&!k2rmFree(d,v))h+=`<p class="hint k2hint">لازم تنزّل ${k2Lab(d.must)} بملف أو تزيدها على ملف قبل ما ترمي</p>`;}
     else if(my&&d.ph==='draw'&&!d.dk)h+=k2Btns([[3,'خلصت الكومة، أنهِ الجولة','red']],'do');
     const ids=handIds(H,'kr'+v+'-');
@@ -465,9 +470,9 @@ GAMES.k_r500={name:'رمي ٥٠٠',cat:'cards',lbc:'#5A3E8E',teams:'none',
     if(a==='do'){const H=cardsOf(hs),sel=k2Sel(d,'rm',hs),cs=sel.map(x=>H[x]).filter(Boolean);
       if(i===2){S.sel=[];render();return;}if(i===3){if(!d.dk)act(k2rmEnd(d,-1));return;}
       if(i===0){if(!k2rmMeld(cs,d.pl.length>4))return;S.sel=[];act(k2rmPut(d,cs));return;}
-      if(i===1){if(cs.length!==1||cs[0]===d.tk||!k2rmFree(d,s))return;S.sel=[];act(k2rmDisc(d,cs[0]));return;}
+      if(i===1){if(cs.length!==1||!k2rmThrow(d,s,cs[0]))return;S.sel=[];act(k2rmDisc(d,cs[0]));return;}
       if(i>=10){if(cs.length!==1||!d.mel[i-10])return;S.sel=[];act(k2rmOff(d,cs[0],i-10));}}}};
-HELP.k_r500='رمي ٥٠٠: كوتشينة مع جوكرين (ومن 5 لاعبين وفوق كوتشينتين و4 جواكر). لو كنتوا اثنين كل واحد 13 ورقة، وأكثر 7. المرمي يكون مفروش وتشوفه كله: في دورك اسحب من الكومة، أو خذ أي ورقة من المرمي مع كل اللي فوقها، بس لازم تنزّل أعمق ورقة أخذتها بملف بنفس الدور (ولو أخذت آخر ورقة بس ما ترجع ترميها). الملفات: 3 أو 4 من نفس الرقم بأنواع مختلفة، أو 3 وفوق من نفس النوع بالتسلسل (الإكة تحت أو فوق بس ما تلف)، والجوكر يصير أي ورقة. تقدر تزيد على ملفات أي أحد والنقاط لك. بعدها ارمِ ورقة. اللي يخلّص ورقه (بملف أو برمية) تخلص الجولة، وكذلك لو خلصت الكومة ومحد يبي المرمي. الملفات تنحسب لك: من 2 لين 9 برقمها، 10 والصور 10، الإكة 15 (و1 في إكة 2 3)، الجوكر 15، واللي بيدك ينقص منك. أول من يوصل 500 يفوز.';
+HELP.k_r500='رمي ٥٠٠: كوتشينة مع جوكرين (ومن 5 لاعبين وفوق كوتشينتين و4 جواكر). لو كنتوا اثنين كل واحد 13 ورقة، وأكثر 7. المرمي يكون مفروش وتشوفه كله: في دورك اسحب من الكومة، أو خذ أي ورقة من المرمي مع كل اللي فوقها، بس لازم تنزّل أعمق ورقة أخذتها بملف بنفس الدور (ولو أخذت آخر ورقة بس ما ترجع ترميها، إلا إذا ما بقى بيدك غيرها). الملفات: 3 أو 4 من نفس الرقم بأنواع مختلفة، أو 3 وفوق من نفس النوع بالتسلسل (الإكة تحت أو فوق بس ما تلف)، والجوكر يصير أي ورقة. تقدر تزيد على ملفات أي أحد والنقاط لك. بعدها ارمِ ورقة. اللي يخلّص ورقه (بملف أو برمية) تخلص الجولة، وكذلك لو خلصت الكومة ومحد يبي المرمي. الملفات تنحسب لك: من 2 لين 9 برقمها، 10 والصور 10، الإكة 15 (و1 في إكة 2 3)، الجوكر 15، واللي بيدك ينقص منك. أول من يوصل 500 يفوز.';
 // the bot: melds every set and run it holds (jokers fill the gaps), lays off what fits, takes from the discards when the
 // deepest card it needs makes a meld and the cards it picks up are worth it, and throws the card it can least use
 // (hard: never one the next player could lay off)

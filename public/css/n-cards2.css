@@ -21,6 +21,7 @@
 .c2seat.mk .c2nm{outline:2px dashed #FFD84D;outline-offset:2px}
 .c2inf{display:flex;gap:4px;align-items:center;justify-content:center;flex-wrap:wrap;color:#fff;font-size:12px;font-weight:800;text-shadow:0 1px 1px rgba(0,0,0,.4)}
 .c2inf:empty{display:none}
+.c2seat.sd .c2inf{max-width:64px}/* at the rim of the table: two short lines rather than one that runs off the screen */
 .c2inf small{font-size:11px;opacity:.9}
 .c2bid,.c2tw,.c2pt{font-style:normal;background:#F0B429;color:#2D4763;border-radius:8px;padding:0 6px;font-size:12px;line-height:1.5;text-shadow:none}
 .c2tw{background:rgba(255,255,255,.92)}
@@ -42,7 +43,7 @@
 .c2jk.b{background:linear-gradient(162deg,#fff,#E3E8EF)}
 .card.mini.c2jb b{color:#1F3249}
 /* header, choices, hand */
-.c2sc .bmode{font-size:16px}
+.c2sc .bmode{font-size:16px}.c2sc .bmode b{font-size:inherit}
 .c2s{font-style:normal;font-size:20px;color:#1F3249}.c2s.rs{color:#D43C33}
 @media (prefers-color-scheme:dark){.c2s{color:#E7EEF6}.c2s.rs{color:#FF7A70}}
 .c2lb{text-align:center;margin:4px 0 0}
@@ -53,6 +54,12 @@
 .c2hand.big.bhand.bhand{--cw:44px}
 .c2-root .bcard.sel .card.card.card{transform:translateY(-18px);box-shadow:inset 0 0 0 1px rgba(34,54,77,.17),var(--ring),0 8px 14px rgba(14,28,46,.24)}
 .c2-root .bsum{margin:8px 0}
+/* nine lines or more (shakba, from five players): shorter lines, so the button under them stays on the screen */
+.c2-root .bsum:has(.bsr:nth-of-type(9)) .bsr{padding:1px 0;font-size:14px;line-height:1.35;grid-template-columns:1.5fr 1fr 1fr}
+.c2-root .bsum:has(.bsr:nth-of-type(9)) .bsr.tot em{font-size:15px}
+.c2-root:has(>.bsum .bsr:nth-of-type(9))>.fs-piles{display:none}
+/* a short phone with seven or eight players: the table makes room, or the button would cover the last lines */
+@media (max-height:740px){.c2-root:has(>.bsum .bsr:nth-of-type(7))>.c2felt{display:none}}
 .c2-root .bsr em small{font-size:11px;color:var(--mut)}
 /* thirty-one: the three cards of a hand side by side in the round's result, so the result fits without scrolling */
 .c2-root .bsr em.sc-h{display:flex;align-items:center;justify-content:center;gap:2px;direction:ltr;--cwm:22px}
@@ -63,12 +70,13 @@
 .trx-k{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
 .trx-k .btn{min-height:44px;padding:0 12px;font-size:16px}
 .trx-k .btn.done{opacity:.35}
-.trx-lay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;gap:3px;padding:6px 8px;direction:ltr;--cwm:22px;background:rgba(0,0,0,.14);border-radius:14px}
+.trx-lay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;gap:3px;width:max-content;padding:6px 8px;direction:ltr;--cwm:22px;background:rgba(0,0,0,.14);border-radius:14px}
 .trx-row{display:flex;align-items:center;gap:6px;min-height:31px;min-width:170px}
 .trx-row>em{font-style:normal;font-size:18px;width:18px;color:#fff;text-align:center}.trx-row>em.rs{color:#FFB3AD}
 .trx-row .lc{display:flex}
 .trx-row .card.card.card.mini{margin-left:-11px;padding:2px 0 0 3px}.trx-row .card.card.mini:first-child{margin-left:0}
-.trx-row .card.mini b{font-size:11px}.trx-row .card.mini .sv{width:8px;height:8px}
+.trx-row .lc.long .card.card.card.mini:not(:first-child){margin-left:-15px}/* nine cards or more: closer, so the row stays between the two side players */
+.trx-row .card.mini b{font-size:11px}.trx-row .lc.long .card.mini b{font-size:10px;letter-spacing:-.6px}.trx-row .card.mini .sv{width:8px;height:8px}
 .trx-row .lc>.card{animation:cd-pop var(--t2) var(--spring)}
 .trx-fin{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:4px 0}
 .trx-fin span{background:rgba(0,0,0,.3);color:#fff;border-radius:99px;padding:0 9px;font-weight:800;font-size:12px}

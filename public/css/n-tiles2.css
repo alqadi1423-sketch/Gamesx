@@ -23,6 +23,7 @@
 .k2-root .bcard.sel .card.card.card{transform:translateY(-18px);box-shadow:inset 0 0 0 1px rgba(34,54,77,.17),var(--ring),0 8px 14px rgba(14,28,46,.24)}
 .k2go{margin:12px 0 2px}
 .k2hint{text-align:center;color:var(--ink)}
+.k2felt .note{color:rgba(255,255,255,.82)}
 .k2sum h3{text-align:center}
 .k2sum>p{text-align:center}
 .k2tot{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
@@ -229,7 +230,7 @@ button.k2pile .k2t{box-shadow:0 0 0 3px var(--sel);border-radius:6px}
 .k2klt{padding:8px 6px 10px;--cw:min(48px,calc((calc(100 * var(--uvw)) - 64px)/7))}
 .k2kltop{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;direction:ltr;justify-items:center;margin-bottom:10px}
 .k2kls,.k2klw,.k2klf{position:relative;background:none;padding:0;display:block}
-.k2kls small{position:absolute;left:0;right:0;bottom:-15px;text-align:center;font-size:11px;font-weight:800;color:#fff}
+.k2kls small{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);padding:0 6px;border-radius:99px;background:rgba(8,20,34,.82);text-align:center;font-size:11px;font-weight:800;color:#fff}/* on the card: under it the first column covered the number */
 .k2kslot{display:grid;place-items:center;width:var(--cw);height:calc(var(--cw)*1.4);border-radius:6px;border:2px dashed rgba(255,255,255,.4);color:rgba(255,255,255,.7);font-style:normal;font-weight:800;font-size:16px;background:none;padding:0}
 .k2kslot.tgt{border-color:var(--sel);background:rgba(255,216,77,.18)}
 .k2kre{display:grid;place-items:center;width:var(--cw);height:calc(var(--cw)*1.4);border-radius:6px;border:2px solid rgba(255,255,255,.5);font-style:normal;font-size:22px;color:#fff}
@@ -245,7 +246,7 @@ button.k2pile .k2t{box-shadow:0 0 0 3px var(--sel);border-radius:6px}
 
 /* ---------- بشتي ---------- */
 .k2pipot{position:relative;display:flex;align-items:center;justify-content:center;min-width:120px;min-height:100px;padding-bottom:16px}
-.k2pic{display:block;margin:0 -18px;transform:rotate(calc(var(--j)*8deg));animation:k2flipin var(--t3) var(--ease)}
+.k2pic{display:block;margin:0 calc(var(--cwb)*-.32);transform:rotate(calc(var(--j)*8deg));animation:k2flipin var(--t3) var(--ease)}
 .k2pipot small{position:absolute;bottom:-2px;left:0;right:0;text-align:center;font-size:12px;font-weight:700}
 .k2piw{text-align:center;margin:-4px 0 6px;animation:k2pop var(--t3) var(--spring)}
 .k2piw b{display:inline-block;background:#F0B429;color:#4A3000;border-radius:99px;padding:2px 16px;font-size:18px;box-shadow:0 3px 0 #B07E10}
@@ -307,13 +308,21 @@ button.k2rmdc:active{transform:translateY(-3px)}
 #app.gframe .k2fv>.k2dtab{min-height:150px;margin-bottom:8px}
 #app.gframe .k2fv>.k2dtab .chain .dom:not(.dbl) svg{width:clamp(40px,17cqw,58px);height:auto}
 #app.gframe .k2fv>.k2dtab .chain .dom.dbl svg{height:clamp(40px,17cqw,58px);width:auto}
+/* the round's result: a small layout above it, without the end labels */
+#app.gframe .k2fv:has(>.k2sum)>.k2dtab{min-height:0;padding:8px}
+/* five players or more: the result needs the whole screen (its button must never fall below it) */
+#app.gframe .k2-root:is(.k2fv,.k2tr,.k2pi):has(>.k2sum .bsr:nth-of-type(5))>:is(.k2dtab,.k2tfelt,.k2pit){display:none}
+#app.gframe .k2ok:has(>.k2sum) .k2okd{display:none}
+#app.gframe .k2fv:has(>.k2sum)>.k2dtab .chain .dom:not(.dbl) svg{width:34px}
+#app.gframe .k2fv:has(>.k2sum)>.k2dtab .chain .dom.dbl svg{height:34px}
+#app.gframe .k2fv:has(>.k2sum)>.k2dtab>:is(.ends,.bone){display:none}
 /* the train: the station and the trains share the felt, one row each; the tiles follow the row's height */
 #app.gframe .k2tr>.k2opt{margin:auto 0}
 #app.gframe .k2tr>.k2tfelt{display:flex;flex-direction:column;justify-content:center;gap:5px;min-height:0}
 #app.gframe .k2tfelt>.k2hub{flex:none;margin-bottom:0}
 #app.gframe .k2tfelt>.k2trow{flex:1 1 0;min-height:30px;max-height:68px;margin:0;padding:2px 6px}
 #app.gframe .k2tfelt .k2tline{align-self:stretch;min-height:0;container-type:size}
-#app.gframe .k2tfelt .k2tline .dom:not(.dbl) svg{width:clamp(24px,calc(200cqh - 14px),54px);height:auto}
+#app.gframe .k2tfelt .k2tline .dom:not(.dbl) svg{width:clamp(24px,min(calc(200cqh - 14px),calc((100cqw - 76px)/4)),54px);height:auto}
 #app.gframe .k2tfelt .k2tline .dom.dbl svg{height:clamp(24px,calc(100cqh - 6px),54px);width:auto}
 #app.gframe .k2tfelt .k2trow .btn.k2here{min-height:30px}
 /* the fool: the trump and the table cards grow; the hand a bit bigger at the bottom */
@@ -334,6 +343,11 @@ button.k2rmdc:active{transform:translateY(-3px)}
 #app.gframe .k2rmt .k2rmdc{margin-inline-start:calc(var(--cwm)*-.3)}
 #app.gframe .k2rmt{justify-content:flex-start}
 #app.gframe .k2rmt .k2rmm{flex:1 1 0;min-height:0;align-content:center}
+/* the round's result: the melds small above it, the stock and the discards put away; with a long result only the result */
+#app.gframe .k2rm:has(>.k2sum)>.k2rmt{--cwm:22px;padding:8px}
+#app.gframe .k2rm:has(>.k2sum) .k2rmtop,#app.gframe .k2rm:has(>.k2sum .bsr:nth-of-type(5))>.k2rmt{display:none}
+#app.gframe .k2rm:has(>.k2sum) .k2rmm{flex:none;margin:0;gap:4px}
+#app.gframe .k2rm:has(>.k2sum) .k2rmml{padding:3px 4px 4px 12px}
 /* race solitaire: the felt holds the tableau, which runs down as it grows; the button at the bottom */
 #app.gframe .k2klt{display:flex;flex-direction:column}
 #app.gframe .k2klt>.k2klb{flex:1 1 0;min-height:0}
