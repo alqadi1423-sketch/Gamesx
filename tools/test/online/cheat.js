@@ -142,13 +142,15 @@ async function timeCase(b) {
   const { ps } = await room(b, ['Xt', 'Yt', 'Zt']); const [x, y] = ps; const name = 'time/k_snap: a slap reported in 0 ms, sent 1.3 s after the cards showed';
   if (!await start(ps, 'k_snap')) { line(false, name, 'the game did not start'); for (const p of ps) await p.ctx.close(); return; }
   const me = await who(y);
+  // what the host counts is read where it orders the slaps (the screen no longer lists the times)
+  await x.evaluate(() => { const f = FAIR.sortFair; window.__ms = []; FAIR.sortFair = (l, ...a) => { for (const q of l || []) if (q && typeof q === 'object' && 'ms' in q) window.__ms.push([q.s, q.ms]); return f(l, ...a); }; });
   // the host turns a card (its own move): the slap round opens on every phone
   await x.evaluate(() => act(k2snFlip(S.st.d)));
   await until(() => y.evaluate(() => S.st.d.ph === 'slap'), 4000); const d = await y.evaluate(() => S.st.d);
   await L.sleep(1300); await send(x, y, { t: 'pv', p: { gid: d.gid, rd: d.rd, pick: { ms: 0 } } });
   const obs = await x.evaluate(r => (S.pkAt || {})[r] ? S.pkAt[r].ms : null, me.role);
   await until(() => x.evaluate(rd => S.st.d.ph !== 'slap' || S.st.d.rd !== rd, d.rd), 6000);
-  const rt = await x.evaluate(() => S.st.d.rt || ''), m = /(\d+\.\d+)ث/.exec(rt), counted = m ? Math.round(+m[1] * 1000) : null, bound = obs == null ? null : Math.max(120, obs - 1000);
+  const m = await x.evaluate(s => window.__ms.find(q => q[0] === s), d.pl.indexOf(me.role)), counted = m ? m[1] : null, bound = obs == null ? null : Math.max(120, obs - 1000);
   const ok = obs != null && obs >= 1300 && counted != null && Math.abs(counted - bound) <= 10 && counted > 200;
   line(ok, name, `the host saw it ${obs} ms after the round opened and counted ${counted} ms (the bound: ${bound} ms; before, the floor of 120 ms)`);
   for (const p of ps) await p.ctx.close();
