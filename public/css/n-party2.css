@@ -374,9 +374,18 @@ button.p2-st:active{transform:translateY(2px)}
 #app.gframe>.board>.p2-fake>.p2-card{margin-block:auto;width:100%;padding-block:clamp(16px,6cqh,40px)}
 #app.gframe>.board>.p2-fake>.p2-easel~.p2-things{flex:0 1 auto;min-height:0;overflow-y:auto;padding:2px}
 #app.gframe>.board>.p2-fake>.p2-waitl:last-child{margin-bottom:auto}
-/* توقع الأغلبية: already a full form; only the button margins go so it fits with many players */
+/* توقع الأغلبية: the question is a panel that takes the room the form leaves, the three steps and «تم» sit under it.
+   The form's buttons and the space between its rows (--g) follow the height of the room: on the shortest phone
+   (360x640, a question of two lines, four answers) all of it is on the screen, on a tall one it is not left small under a hole.
+   4px stay under «تم» for its lower edge, which the play area would cut */
+#app.gframe>.board>.p2-maj{gap:0;--g:clamp(5px,1.5cqh - 3px,8px);padding-bottom:4px}
 #app.gframe>.board>.p2-maj>*{flex:none}
-#app.gframe>.board>.p2-maj>.p2-qcard{margin-bottom:auto}
+#app.gframe>.board>.p2-maj>*+*,#app.gframe>.board>.p2-maj>.big{margin-top:var(--g)}
+#app.gframe>.board>.p2-maj>.p2-qcard{flex:1 1 auto;display:grid;place-items:center;padding-block:8px}
+/* a step's title is as tall as its number, and sits nearer its own buttons than the row over it */
+#app.gframe>.board>.p2-maj>.p2-step{margin-top:calc(var(--g) + 3px);margin-bottom:-3px;line-height:24px}
+#app.gframe>.board>.p2-maj>.p2-opts button{padding-block:clamp(11px,3cqh - 5px,18px)}
+#app.gframe>.board>.p2-maj>.p2-conf button{padding-block:clamp(8px,2cqh - 3px,13px)}
 /* سؤال وجواب: the asker on top, the question (or the answers to match) in the middle, writing and naming at the bottom */
 #app.gframe>.board>.p2-qa>*{flex:none}
 #app.gframe>.board>.p2-qa>.p2-stm,#app.gframe>.board>.p2-qa>.p2-qcard:not(:has(~.p2-ansl)),#app.gframe>.board>.p2-qa>.p2-ansl{margin-block:auto}
