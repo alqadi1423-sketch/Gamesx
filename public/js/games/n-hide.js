@@ -111,7 +111,7 @@ function hdEnd(d,why){const sk=d.sk,pd=d.pd.slice(),H=d.pl.map((_,s)=>s).filter(
   const alive=H.filter(s=>d.hs[s]==='h'||d.hs[s]==='s'),caught=H.filter(s=>d.hs[s]==='c'||d.hs[s]==='g');let win,wins;
   if(!alive.length){if(!caught.length)return {...d,ph:'end',win:'d',why,dl:0,end:0};pd[sk]+=10;win=sk;wins=[sk];}
   else{H.forEach(s=>{if(d.hs[s]==='h')pd[s]+=15;});wins=d.pl.length>=4?H.filter(s=>d.hs[s]!=='x'):alive;win=alive[0];}
-  return {...d,ph:'end',pd,dsc:pd,win,wins,why,dl:0,end:0,ch:-1,bk:-1};}
+  return {...d,ph:'end',pd,win,wins,why,dl:0,end:0,ch:-1,bk:-1};}
 
 /* ---------- bots (they read only GAMES.hide.mask(d, seat)) ---------- */
 function hdMem(){return S.hdMem||(S.hdMem={sk:{},hp:{},run:{n:0,r:0},seen:{},ns:0});}

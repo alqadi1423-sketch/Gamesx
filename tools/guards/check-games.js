@@ -4,6 +4,7 @@
 //   2. player limits: minP between 2 and 8 (absent = 2), maxP absent or at most 8
 //   3. a game with something hidden from other seats uses one of the engine's secrecy hooks
 //   4. core.js names no game id outside the lists written below
+//   5. a win is worth one session point in every game: no game sets its own (dsc, wpts)
 // Games stopped by the owner (STOPPED in core.js) are outside every guard; the one check on them is that each still has
 // its code and its log, so it can be brought back.
 //   node tools/guards/check-games.js
@@ -46,5 +47,6 @@ for (const [id, g] of Object.entries(G)) { if (STOPPED.has(id)) continue;
 const ids = new Set(Object.keys(G).filter(i => !STOPPED.has(i))), core = coreSrc.split('\n');
 core.forEach((l, n) => { if (CORE_LISTS.test(l)) return;
   for (const m of l.matchAll(/['"`]([a-z][a-z0-9_]{1,11})['"`]/g)) if (ids.has(m[1]) && !CORE_WORDS[m[1]]) out.push(`public/js/core.js:${n + 1}: names the game "${m[1]}"`); });
+for (const m of gameSrc.matchAll(/[,{]\s*(dsc|wpts)\s*:/g)) out.push(`a game sets ${m[1]}: a win is worth one session point in every game`);
 if (out.length) { console.log(`✗ games: ${out.length}`); for (const x of out) console.log('    ' + x); process.exit(1); }
 console.log(`✓ games: ${ids.size} games checked, ${STOPPED.size} stopped games still have their code and log`);

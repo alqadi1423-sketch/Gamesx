@@ -24,8 +24,8 @@ function defsEl(){if(DEF&&document.body.contains(DEF))return DEF;DEF=document.cr
 <radialGradient id="jkhole" cx=".58" cy=".62" r=".62"><stop offset="0" stop-color="#DEC193"/><stop offset=".65" stop-color="#C9A673"/><stop offset="1" stop-color="#8E6A40"/></radialGradient>
 <radialGradient id="jkrec" cx=".55" cy=".58" r=".6"><stop offset="0" stop-color="#DDBF90"/><stop offset=".85" stop-color="#CFAE7C"/><stop offset="1" stop-color="#A9844F"/></radialGradient>
 <radialGradient id="jkmsh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1A0E06" stop-opacity=".55"/><stop offset="1" stop-color="#1A0E06" stop-opacity="0"/></radialGradient>
-<g id="jkgrain">${g}</g><g id="jkh"><circle r="11.5" fill="url(#jkhole)"/><path d="M-9.2 -5.2a11.5 11.5 0 0 1 16.1 -5.7" fill="none" stroke="#3B2311" stroke-opacity=".45" stroke-width="1.6"/></g>
-<g id="jkhp"><circle r="10" fill="url(#jkhole)"/><path d="M-8 -4.5a10 10 0 0 1 14 -5" fill="none" stroke="#3B2311" stroke-opacity=".45" stroke-width="1.6"/></g>${ms}</defs></svg>`;
+<g id="jkgrain">${g}</g><g id="jkh" transform="scale(1.18)"><circle r="11.5" fill="url(#jkhole)"/><path d="M-9.2 -5.2a11.5 11.5 0 0 1 16.1 -5.7" fill="none" stroke="#3B2311" stroke-opacity=".45" stroke-width="1.6"/></g>
+<g id="jkhp" transform="scale(1.35)"><circle r="10" fill="url(#jkhole)"/><path d="M-8 -4.5a10 10 0 0 1 14 -5" fill="none" stroke="#3B2311" stroke-opacity=".45" stroke-width="1.6"/></g>${ms}</defs></svg>`;
   document.body.appendChild(DEF);return DEF;}
 const SUIT={h:'M0 .38C-.06 .3-.5 .04-.5-.17C-.5-.42-.12-.47 0-.24C.12-.47 .5-.42 .5-.17C.5 .04 .06 .3 0 .38Z',d:'M0-.5L.36 0L0 .5L-.36 0Z',
  s:'M0-.5C.12-.3 .5-.1 .5 .12C.5 .33 .22 .38 .07 .22C.09 .34 .15 .43 .23 .5H-.23C-.15 .43-.09 .34-.07 .22C-.22 .38-.5 .33-.5 .12C-.5-.1-.12-.3 0-.5Z',
@@ -42,15 +42,14 @@ function boardDef(B){if(DB[B]&&document.getElementById('jkb'+B))return;const hos
   v+=`<path d="${ptsD(rec)}" fill="url(#jkrec)"/><path d="${ptsD(rec)}" fill="none" stroke="#7A5530" stroke-opacity=".55" stroke-width="3" transform="translate(-1.5 -1.5)"/>`;
   for(const k of [1,1+N/2]){const c=rot({x:G.A.x-214,y:G.A.y+55},k*th);v+=`<g transform="translate(${f(c.x)} ${f(c.y)}) rotate(${f(k*th/D2R)})"><rect x="-66" y="-13" width="132" height="26" rx="13" fill="#E9E1D3" stroke="#C9A673" stroke-width="4"/></g>`;}
   const sts=['h','c','d','s','h','c','d','s'];for(let k=0;k<N;k++){const p=rot({x:G.A.x-216,y:G.A.y-4},k*th);v+=`<path d="${SUIT[sts[k]]}" transform="translate(${f(p.x)} ${f(p.y)}) rotate(${f(k*th/D2R)}) scale(84)" fill="none" stroke="${ENG}" stroke-width=".032"/>`;}
-  for(const pn of G.pens){v+=`<rect x="-31" y="-31" width="62" height="62" rx="12" fill="none" stroke="${ENG}" stroke-width="2.6" transform="translate(${f(pn.c.x)} ${f(pn.c.y)}) rotate(${f(pn.a)})"/>`;pn.holes.forEach(h=>v+=`<use href="#jkhp" x="${f(h.x)}" y="${f(h.y)}"/>`);}
+  for(const pn of G.pens){v+=`<rect x="-37" y="-37" width="74" height="74" rx="14" fill="none" stroke="${ENG}" stroke-width="2.6" transform="translate(${f(pn.c.x)} ${f(pn.c.y)}) rotate(${f(pn.a)})"/>`;pn.holes.forEach(h=>v+=`<use href="#jkhp" x="${f(h.x)}" y="${f(h.y)}"/>`);}
   G.track.forEach((p,i)=>{if(p.no===0){let d='';for(let j=0;j<16;j++){const a=j*Math.PI/8,r=j%2?17:23;d+=(j?'L':'M')+f(p.x+r*Math.cos(a))+' '+f(p.y+r*Math.sin(a));}v+=`<path d="${d}Z" fill="none" stroke="${ENG}" stroke-width="2.2"/>`;}
     v+=`<use href="#jkh" x="${f(p.x)}" y="${f(p.y)}"/>`;
     if(p.no>0){const nx=G.track[(i+1)%G.L],pv=G.track[(i-1+G.L)%G.L],d=unit({x:nx.x-pv.x,y:nx.y-pv.y}),o=lft(d),q=add(p,o,22);
       v+=`<text x="${f(q.x)}" y="${f(q.y+5)}" font-size="14" text-anchor="middle" fill="${ENG}" font-family="Arial,Helvetica,sans-serif" transform="rotate(${f(Math.atan2(d.y,d.x)/D2R+180)} ${f(q.x)} ${f(q.y)})">${p.no}</text>`;}});
   G.lanes.forEach(l=>l.forEach(p=>v+=`<use href="#jkh" x="${f(p.x)}" y="${f(p.y)}"/>`));
   const el=document.createElementNS('http://www.w3.org/2000/svg','g');el.id='jkb'+B;el.innerHTML=v;host.appendChild(el);
-  const dot=p=>`M${f(p.x-9)} ${f(p.y)}a9 9 0 1 0 18 0a9 9 0 1 0 -18 0`;const mm=document.createElementNS('http://www.w3.org/2000/svg','g');mm.id='jkmm'+B;
-  mm.innerHTML=`<path d="${ptsD(poly)}" fill="#6B3F23" stroke="#C9A673" stroke-width="14"/><path d="${ptsD(rec)}" fill="#CFAE7C"/><path d="${G.track.concat(...G.lanes).map(dot).join('')}" fill="#D9BC8E"/>`;host.appendChild(mm);DB[B]=1;}
+  DB[B]=1;}
 
 /* ================= cards, direction A «كلاسيكي بلمسة» ================= */
 const PIPS={A:[[.5,.5]],2:[[.5,.2],[.5,.8]],3:[[.5,.2],[.5,.5],[.5,.8]],4:[[.3,.2],[.7,.2],[.3,.8],[.7,.8]],5:[[.3,.2],[.7,.2],[.5,.5],[.3,.8],[.7,.8]],
@@ -108,28 +107,23 @@ const sameO=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 
 /* ================= render ================= */
 // the board is turned so the viewer's own corner is always the bottom one (as at a real table); TH is that turn, in degrees
-let TH=0;
+let TH=0,TU=2.6;
 const turnOf=(d,v)=>-armOf(MS(d),v>=0?v:0)*360/sidesOf(MS(d));
 const W=q=>rot(q,TH*D2R);
 const down=(q,k)=>add(q,rot({x:0,y:1},-TH*D2R),k);
 const up=TH=>TH?` rotate(${f(-TH)})`:'';
 const EVI={boost:c=>`<path d="M-5 2l5-6 5 6M-5 8l5-6 5 6" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,trap:c=>`<path d="M-5-4l5 6 5-6M-5 2l5 6 5-6" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,shield:c=>`<path d="M0-7l7 2.5v4c0 4.5-3 7-7 9c-4-2-7-4.5-7-9v-4z" fill="${c}"/>`};
 const EVC={boost:'#4DB6FF',trap:'#FF6B48',shield:'#66C46B'};
-function board(d,ctx,sel,opts,live,vs){const n=MS(d),B=sidesOf(n),G=geo(B);boardDef(B);const [vx,vy,vw,vh]=G.vb,Rl=R(d);TH=turnOf(d,vs);
-  const cs=ctl(d,d.turn);
+function board(d,ctx,sel,opts,live,vs,tv,over){const n=MS(d),B=sidesOf(n),G=geo(B);boardDef(B);const [vx,vy,vw,vh]=G.vb,Rl=R(d);TH=turnOf(d,tv);
+  TU=vw/360;const cs=ctl(d,d.turn);
   // what can be tapped, and the preview of the chosen move
-  const tap=new Set(),pv=[];let focus=[];const opt=sel&&sel.opt;
-  if(live&&opts.length&&!opt){const want=pickWant(d,sel,opts);for(const g of want)tap.add(g);for(const g of want){const s=Math.floor(g/4),k=g%4;focus.push(xy(d,s,k,d.mb[g]));}}
-  if(live&&opt){const pr=previewOf(d,opt);pv.push(...pr.items);focus.push(...pr.pts);}
-  if(live&&!opt&&sel&&sel.k!=null){const g=cs*4+sel.k;focus=[xy(d,cs,sel.k,d.mb[g])];for(const x of tap){const s=Math.floor(x/4),k=x%4;focus.push(xy(d,s,k,d.mb[x]));}}
-  // zoom on the move (the real board stays the same; the camera moves and never leaves the board)
-  const st=app.querySelector('.jkst'),sw=st&&st.clientWidth||360,sh=st&&st.clientHeight||420,u=Math.max(vw/sw,vh/sh),VW=sw*u,VH=sh*u;
-  const full=S.jkFull||!live||(!opts.length&&!opt);let tf='',z=1,fx=0,fy=0;
-  if(!full&&focus.length){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const q of focus){const p=W(q);x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y);}
-    const zMax=n<=4?2.5:n<=6?3.3:4.1,pad=95;z=Math.min(zMax,VW/(x1-x0+pad*2),VH/(y1-y0+pad*2));if(z<1.3)z=1;
-    if(z>1){const cl=(c,h,a,len)=>h*2>=len?a+len/2:Math.max(a+h,Math.min(a+len-h,c));fx=cl((x0+x1)/2,VW/2/z,vx,vw);fy=cl((y0+y1)/2,VH/2/z,vy,vh);
-      tf=`transform:translate(${f(vx+vw/2-fx*z)}px,${f(vy+vh/2-fy*z)}px) scale(${f(z)})`;}}
-  let v=`<div class="jkst"><svg class="jkb" viewBox="${f(vx)} ${f(vy)} ${f(vw)} ${f(vh)}" role="img" aria-label="لوح الجكارو"><g class="jkz" style="${tf||'transform:none'}"><g transform="rotate(${f(TH)})"><use href="#jkb${B}"/>`;
+  const tap=new Set(),pv=[];const opt=sel&&sel.opt;let want=new Set();
+  // a picked marble can still be changed by tapping another one, until «حرّك»
+  if(live&&opts.length){want=pickWant(d,opt&&!'7j'.includes(opt.t)?{...sel,k:null}:sel,opts);if(!opt)for(const g of want)tap.add(g);}
+  if(live&&opt)pv.push(...previewOf(d,opt).items);
+  // the whole board, always the same size and place: no camera (owner, 2026-12-25)
+  const U=vw/360;
+  let v=`<div class="jkst"><svg class="jkb" viewBox="${f(vx)} ${f(vy)} ${f(vw)} ${f(vh)}" role="img" aria-label="لوح الجكارو"><g><g transform="rotate(${f(TH)})"><use href="#jkb${B}"/>`;
   // الحريف: the event holes, marked from the start
   if(Rl.events)for(let k=0;k<B;k++)for(const [no,t] of EVK){const p=G.track[k*19+no],q=add(p,unit(p),-30);v+=`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${HR+5}" fill="none" stroke="${EVC[t]}" stroke-width="3.5"/><g transform="translate(${f(q.x)} ${f(q.y)})${up(TH)}">${EVI[t](EVC[t])}</g>`;}
   // the pile in the pocket: the last cards played
@@ -139,18 +133,21 @@ function board(d,ctx,sel,opts,live,vs){const n=MS(d),B=sidesOf(n),G=geo(B);board
   v+=pv.filter(x=>x.under).map(x=>x.svg).join('');
   // the marbles: one <use> each
   for(let s=0;s<n;s++)for(let k=0;k<4;k++){const g=gIdx(s,k),p=d.mb[g],q=xy(d,s,k,p),can=tap.has(g),isSel=sel&&((sel.k!=null&&s===cs&&k===sel.k)||(sel.o!=null&&s===sel.o&&k===sel.ok&&sel.ok!=null));
-    v+=`<g id="jkm-${s}-${k}" class="jkmb ${can?'can':''}" style="transform:translate(${f(q.x)}px,${f(q.y)}px)"${can?` data-ga="mb" data-i="${g}"`:''}>${can?`<circle r="${MR+16}" fill="transparent"/><circle r="${MR+9}" fill="#FFD54A" opacity=".28"/><circle r="${MR+5}" fill="none" stroke="#FFD54A" stroke-width="3.4"/>`:''}${isSel?`<circle r="${MR+8}" fill="none" stroke="#FFB300" stroke-width="4"/>`:''}${d.sh&&d.sh[g]==='1'?`<circle r="${MR+6}" fill="none" stroke="#4CAF50" stroke-width="3" stroke-dasharray="4 3"/>`:''}<use href="#jkm${d.pl[s]}"${TH?` transform="rotate(${f(-TH)})"`:''}/></g>`;}
+    v+=`<g id="jkm-${s}-${k}" class="jkmb ${can?'can':''}" style="transform:translate(${f(q.x)}px,${f(q.y)}px)">${can?`<circle r="${MR+14}" fill="#FFD54A" opacity=".45"/><circle r="${MR+8}" fill="none" stroke="#FFE27A" stroke-width="5"/>`:''}${isSel?`<circle r="${MR+10}" fill="none" stroke="#FFB300" stroke-width="7"/>`:''}${d.sh&&d.sh[g]==='1'?`<circle r="${MR+6}" fill="none" stroke="#4CAF50" stroke-width="3" stroke-dasharray="4 3"/>`:''}<use href="#jkm${d.pl[s]}" transform="rotate(${f(-TH)}) scale(1.2)"/></g>`;}
   v+=pv.filter(x=>!x.under).map(x=>x.svg).join('');
   // teams: which corner is the partner's
-  if(!tf&&d.team&&d.win==null&&vs>=0){const q=down(G.pens[armOf(n,partner(d,vs))].c,n<=4?54:62);v+=tagS(q.x,q.y,'شريكك','#F6F1E8',1,n<=4?28:n<=6?36:42);}
+  if(d.team&&d.win==null&&vs>=0&&vs===tv){const pc=G.pens[armOf(n,partner(d,vs))].c,q=add(pc,unit(pc),-(38+10*U));v+=tagS(q.x,q.y,'شريكك','#F6F1E8',1);}
+  v+=hitAreas(d,want,34*U);
   v+=`</g></g></svg>`;
-  // the mini map while zoomed: the whole board, every marble, and the part on screen
-  if(tf){v+=`<svg class="jkmini" viewBox="${f(vx)} ${f(vy)} ${f(vw)} ${f(vh)}" aria-hidden="true"><g transform="rotate(${f(TH)})"><use href="#jkmm${B}"/>`;
-    for(let s=0;s<n;s++)for(let k=0;k<4;k++){const q=xy(d,s,k,d.mb[gIdx(s,k)]);v+=`<circle cx="${f(q.x)}" cy="${f(q.y)}" r="${n<=4?21:28}" fill="${glassC(COLS[d.pl[s]])}" stroke="#fff" stroke-width="4"/>`;}
-    v+=`</g><rect x="${f(Math.max(vx+8,fx-VW/2/z))}" y="${f(Math.max(vy+8,fy-VH/2/z))}" width="${f(Math.min(vw-16,VW/z))}" height="${f(Math.min(vh-16,VH/z))}" fill="none" stroke="#FF9A1F" stroke-width="20" rx="14"/></svg>`;}
-  if(tf||(S.jkFull&&live&&focus.length))v+=`<button class="jkfull" data-ga="full">${S.jkFull?'قرّب':'اللوح كامل'}</button>`;
-  if(!tf&&(d.np>0||(d.pp||[]).some(Boolean)))v+=`<span class="jklvt">${Rl.name}</span>`;
-  return v+'</div>';}
+  if(d.np>0||(d.pp||[]).some(Boolean))v+=`<span class="jklvt">${Rl.name}</span>`;
+  return v+(over||'')+'</div>';}
+// where a tap picks each marble: everything nearer to it than to the others, up to a finger's width around it
+function hitAreas(d,want,Rr){const c=[...want].map(g=>({g,p:xy(d,Math.floor(g/4),g%4,d.mb[g])}));let v='';
+  for(const a of c){let po=[...Array(12).keys()].map(i=>({x:a.p.x+Rr*Math.cos(i*Math.PI/6),y:a.p.y+Rr*Math.sin(i*Math.PI/6)}));
+    for(const b of c){if(a===b)continue;const nx=b.p.x-a.p.x,ny=b.p.y-a.p.y,m=(nx*(a.p.x+b.p.x)+ny*(a.p.y+b.p.y))/2,sd=q=>q.x*nx+q.y*ny-m,out=[];if(!nx&&!ny)continue;
+      po.forEach((q,i)=>{const w=po[(i+1)%po.length],s=sd(q),e=sd(w);if(s<=0)out.push(q);if((s<0&&e>0)||(s>0&&e<0)){const k=s/(s-e);out.push({x:q.x+(w.x-q.x)*k,y:q.y+(w.y-q.y)*k});}});po=out;}
+    if(po.length>2)v+=`<path class="jkhit" d="${ptsD(po.map(q=>[q.x,q.y]))}" fill="#000" fill-opacity="0" data-ga="mb" data-i="${a.g}"/>`;}
+  return v;}
 // which marbles the next tap may pick, given the selection so far
 function pickWant(d,sel,opts){const cs=ctl(d,d.turn),out=new Set();
   if(sel.g){for(let k=0;k<4;k++){const p=d.mb[cs*4+k];if(p>=0&&p<Lg(d))out.add(cs*4+k);}return out;}
@@ -163,9 +160,9 @@ function pickWant(d,sel,opts){const cs=ctl(d,d.turn),out=new Set();
   return out;}
 // the dotted path, the ghost marble where it lands, a target on a marble it captures
 function previewOf(d,opt){const items=[],pts=[];const cs=ctl(d,d.turn);
-  const dots=(s,k,from,to,bk,c)=>{const L=Lg(d);let p=from;const n=bk?((from-to+L)%L):(to-from+(to<from?L:0));for(let i=1;i<n;i++){p=bk?((from-i)%L+L)%L:from+i;let pp=p;if(!bk&&from<L&&pp>=L&&to<L)pp-=L;const q=xy(d,s,k,pp);pts.push(q);items.push({svg:`<circle cx="${f(q.x)}" cy="${f(q.y)}" r="4.2" fill="#FFF6D8" stroke="${c||'#E0A800'}" stroke-width="1.6"/>`});}};
-  const ghost=(s,k,p,lab,c)=>{const q=xy(d,s,k,p);pts.push(q);items.push({svg:`<g transform="translate(${f(q.x)} ${f(q.y)})${up(TH)}" opacity=".6"><use href="#jkm${d.pl[s]}"/></g><circle cx="${f(q.x)}" cy="${f(q.y)}" r="${MR+4}" fill="none" stroke="#fff" stroke-width="2.4" stroke-dasharray="4 3"/>`});if(lab){const g=down(q,44);items.push({svg:tagS(g.x,g.y,lab,c)});}};
-  const target=m=>{const q=xy(d,m.s,m.k,m.p!=null?m.p:d.mb[m.s*4+m.k]);items.push({svg:`<g transform="translate(${f(q.x)} ${f(q.y)})"><circle r="${MR+6}" fill="none" stroke="#FF3347" stroke-width="3" stroke-dasharray="7 4"/><path d="M0 ${-MR-13}v8M0 ${MR+13}v-8M${-MR-13} 0h8M${MR+13} 0h-8" stroke="#FF3347" stroke-width="3" stroke-linecap="round"/></g>`});};
+  const dots=(s,k,from,to,bk,c)=>{const L=Lg(d);let p=from;const n=bk?((from-to+L)%L):(to-from+(to<from?L:0));for(let i=1;i<n;i++){p=bk?((from-i)%L+L)%L:from+i;let pp=p;if(!bk&&from<L&&pp>=L&&to<L)pp-=L;const q=xy(d,s,k,pp);pts.push(q);items.push({svg:`<circle cx="${f(q.x)}" cy="${f(q.y)}" r="7.5" fill="#FFF6D8" stroke="${c||'#E0A800'}" stroke-width="3"/>`});}};
+  const ghost=(s,k,p,lab,c)=>{const q=xy(d,s,k,p);pts.push(q);items.push({svg:`<g transform="translate(${f(q.x)} ${f(q.y)})${up(TH)}" opacity=".75"><use href="#jkm${d.pl[s]}" transform="scale(1.2)"/></g><circle cx="${f(q.x)}" cy="${f(q.y)}" r="${MR+7}" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="7 5"/>`});if(lab){const g=down(q,20+TU*11);items.push({svg:tagS(g.x,g.y,lab,c)});}};
+  const target=m=>{const q=xy(d,m.s,m.k,m.p!=null?m.p:d.mb[m.s*4+m.k]);items.push({svg:`<g transform="translate(${f(q.x)} ${f(q.y)})"><circle r="${MR+9}" fill="none" stroke="#FF3347" stroke-width="6"/><path d="M0 ${-MR-13}v8M0 ${MR+13}v-8M${-MR-13} 0h8M${MR+13} 0h-8" stroke="#FF3347" stroke-width="6" stroke-linecap="round"/></g>`});};
   const one=(m,c,lab)=>{if(!m)return;pts.push(xy(d,m.s,m.k,m.from));dots(m.s,m.k,m.from,m.to,m.back,c);m.kills.forEach(target);ghost(m.s,m.k,m.to,lab,m.kills.length?'#FF3347':c);};
   const occ=occOf(d);
   if(opt.t==='o')one(X.outMove(d,cs,occ),null,'طلعة');
@@ -174,11 +171,11 @@ function previewOf(d,opt){const items=[],pts=[];const cs=ctl(d,d.turn);
   else if(opt.t==='f5')one(fwd(d,opt.o,opt.k,5,occ,{wrap:!teamOf(d,cs).includes(opt.o)}),null,'5');
   else if(opt.t==='7'){const tr=d.luck==='sevenTramples'?{tr:1}:null;const m1=fwd(d,cs,opt.k,opt.a,occ,tr);one(m1,'#E0A800',String(opt.a));if(opt.k2!=null&&m1){const d2=X.doMove(d,m1);one(fwd(d2,cs,opt.k2,7-opt.a,occOf(d2),tr),'#2E9E5B',String(7-opt.a));}}
   else if(opt.t==='j'){const a=xy(d,cs,opt.k,d.mb[cs*4+opt.k]),b=xy(d,opt.o,opt.ok,d.mb[opt.o*4+opt.ok]);pts.push(a,b);const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y,cx=mx-dy*.35,cy=my+dx*.35;
-    items.push({svg:`<path d="M${f(a.x)} ${f(a.y)}Q${f(cx)} ${f(cy)} ${f(b.x)} ${f(b.y)}" fill="none" stroke="#FFD54A" stroke-width="7" opacity=".45" stroke-linecap="round"/><path d="M${f(a.x)} ${f(a.y)}Q${f(cx)} ${f(cy)} ${f(b.x)} ${f(b.y)}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/>`,under:1});
+    items.push({svg:`<path d="M${f(a.x)} ${f(a.y)}Q${f(cx)} ${f(cy)} ${f(b.x)} ${f(b.y)}" fill="none" stroke="#FFD54A" stroke-width="13" opacity=".5" stroke-linecap="round"/><path d="M${f(a.x)} ${f(a.y)}Q${f(cx)} ${f(cy)} ${f(b.x)} ${f(b.y)}" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="11 9" stroke-linecap="round"/>`,under:1});
     const L=Lg(d),pa=d.mb[cs*4+opt.k],gain=((cellOf(d,opt.o,d.mb[opt.o*4+opt.ok])-cellOf(d,cs,pa))%L+L)%L;items.push({svg:tagS((a.x+b.x)/2,(a.y+b.y)/2,'⇄ '+(gain<=L/2?'تكسب '+gain:'ترجع '+(L-gain)),'#FFD54A',1)});}
   else if(opt.t==='tb'||opt.t==='rq'){}
   return {items,pts};}
-function tagS(x,y,t,c,dark,fs=15){const w=t.length*fs*.56+20,h=fs+12;return `<g transform="translate(${f(x)} ${f(y)})${up(TH)}"><rect x="${f(-w/2)}" y="${-h/2}" width="${f(w)}" height="${h}" rx="${h/2}" fill="${c||'#fff'}"/><text y="${f(fs*.36)}" font-size="${fs}" font-weight="800" text-anchor="middle" fill="${c&&!dark?'#fff':'#2A1A0E'}">${t}</text></g>`;}
+function tagS(x,y,t,c,dark){const fs=TU*12.5,w=t.length*fs*.56+20,h=fs+12;return `<g transform="translate(${f(x)} ${f(y)})${up(TH)}"><rect x="${f(-w/2)}" y="${-h/2}" width="${f(w)}" height="${h}" rx="${h/2}" fill="${c||'#fff'}"/><text y="${f(fs*.36)}" font-size="${fs}" font-weight="800" text-anchor="middle" fill="${c&&!dark?'#fff':'#2A1A0E'}">${t}</text></g>`;}
 // the hand, fanned like real cards (RTL: the first card on the right)
 function handSVG(d,s,sel,ok,mode,lv){const hd=d.hd[s]||[],n=hd.length;const w=74,h=105,gap=Math.min(62,300/Math.max(1,n-1));
   const order=[...hd.keys()].reverse().sort((a,b)=>(a===sel.ci)-(b===sel.ci));let v='';
@@ -188,18 +185,20 @@ function handSVG(d,s,sel,ok,mode,lv){const hd=d.hd[s]||[],n=hd.length;const w=74
 const pickHTML=(c,lv,body)=>`<div class="jkpick"><button class="jkone" data-ga="undo" aria-label="رجّع الورقة"><svg viewBox="-6 -6 86 117">${face(c,lv,74,105)}</svg></button><div class="jkpb">${body}</div></div>`;
 
 function jkRender(d,ctx){if(!validD(d))return `<div class="jkwrap bleed"><p class="hint">هذي جولة من نسخة قديمة من جكارو</p><button class="btn red wide" data-a="again">ابدأ جولة جديدة</button></div>`;
-  const s0=d.turn,my=ctx.my&&d.win==null,v0=ctx.local?s0:ctx.v,Rl=R(d);const sel=my?jkSel(d):{};
+  const s0=d.turn,my=ctx.my&&d.win==null,v0=ctx.local?s0:ctx.v;
+  // your corner is at the bottom; when several people pass one phone around, the board stays as it is for all of them
+  const hum=d.pl.map((r,s)=>s).filter(s=>!isBot(d,s)),tv=S.mode!=='local'?ctx.v:hum.length===1?hum[0]:0;const Rl=R(d);const sel=my?jkSel(d):{};
   const fresh=!(d.np>0)&&!(d.pp||[]).some(Boolean)&&d.win==null;
   let h=`<div class="jkwrap bleed">`;
   // the rule level: picked before the first card by the host (or on one phone), shown to all
   const canLv=fresh&&(S.mode!=='online'||(ctx.v>=0&&d.pl[ctx.v]===S.me&&amHost()));
-  if(fresh)h+=`<div class="jklv">${LVS.map(k=>`<button class="seg ${d.lv===k?'on':''}" data-ga="lv" data-i="${LVS.indexOf(k)}" ${canLv?'':'disabled'}>${JK_RULES[k].name}</button>`).join('')}</div>`;
   const cards=v0>=0?(d.hd[v0]||[]):[];
+  const lvs=!fresh?'':`<div class="jklv">${LVS.map(k=>`<button class="seg ${d.lv===k?'on':''}" data-ga="lv" data-i="${LVS.indexOf(k)}" ${canLv?'':'disabled'}>${JK_RULES[k].name}</button>`).join('')}</div>`;
   // what this player may do now
   let opts=[],plays=[],ok=[],mode='wait';
   if(my){if(d.ph==='pass')mode='pass';else if(d.ph==='throw')mode='throw';else{mode='play';plays=allPlays(d,s0,false);ok=cards.map((c,i)=>plays.some(p=>p[0]===i)||(c[0]==='X'&&cardOpts(d,s0,c).length>0));if(!plays.length)mode='burn';
       if(mode==='play'&&sel.ci!=null)opts=selOpts(d,s0,sel);}}
-  h+=board(d,ctx,sel,opts,my&&mode==='play'&&(sel.ci!=null||!!sel.g),v0);
+  h+=board(d,ctx,sel,opts,my&&mode==='play'&&(sel.ci!=null||!!sel.g),v0,tv,lvs);
   if(d.win==null&&v0>=0){
     const cs=ctl(d,s0),c=cards[sel.ci];let hint='',btns='',pick='';
     // a moment of الحريف that everybody sees takes the hint's line
@@ -213,7 +212,7 @@ function jkRender(d,ctx){if(!validD(d))return `<div class="jkwrap bleed"><p clas
       const step=sel.split&&!sel.opt?(sel.a==null?'كم خطوة للحبة الأولى؟':`اختر الحبة الثانية، تمشي ${7-sel.a}`):'';
       if(cs!==s0)hint=`حباتك وصلت، تلعب بحبات ${nm(d,cs)}. `;
       if(sel.g)hint+='ترس: اختر حبتك اللي تحميها';
-      else if(c==null)hint+='دورك، اختر ورقة';
+      else if(c==null)hint+='دورك، اختر ورقة'+(d.team&&cs===s0&&tv!==s0?`، وشريكك ${nm(d,partner(d,s0))}`:'');
       else if(X0&&!sel.as)hint+='الجوكر يصير أي ورقة: اختر وش يصير';
       else if(!opts.length)hint+=word+'ما تمشي الحين';
       else hint+=word+(step||powerWords(d,X0?sel.as+'h':c));
@@ -237,7 +236,6 @@ function optWords(d,o){const L=Lg(d);if(o.t==='o')return 'تطلّع حبة';if(
 
 /* ================= clicks ================= */
 function click(a,i,d,ctx){if(!validD(d))return;
-  if(a==='full'){S.jkFull=!S.jkFull;window.render();return;}
   if(a==='lv'){const fresh=!(d.np>0)&&!(d.pp||[]).some(Boolean);if(!fresh||!LVS[i])return;if(S.mode==='online'&&!(amHost()&&ctx.v>=0&&d.pl[ctx.v]===S.me))return;
     const lv=LVS[i];setPref(lv);try{if(typeof setCfg==='function'&&isHost())setCfg({jklv:lv});}catch(e){}
     const base=jkInit(d.pl.length,lv);act(jkStart({...d,...base,lv,gid:d.gid,st:d.st,turn:d.st,pl:d.pl,out:d.out,win:null}));return;}

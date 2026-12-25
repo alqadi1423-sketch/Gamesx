@@ -1,17 +1,16 @@
 /* «جكارو»: the wooden board on a table, glass marbles, real cards. Transform/opacity only, finite animations.
-   One fixed picture: the stage (board and camera) fills the phone's width, and the bottom part (line, hand, buttons) keeps
+   One fixed picture: the whole board fills the phone's width, and the bottom part (line, hand, buttons) keeps
    one height in every step, so the board never moves or changes size while playing. */
 .jkwrap{--jkt:#EFE6D6;--jkt2:#DCCDB3;--jkink:#2A1A0E;--jkchip:#FFFCF5;--jkh:clamp(104px,calc(17.5 * var(--uvh)),176px);flex:1 1 0;min-height:0;width:100%;display:flex;flex-direction:column;background:radial-gradient(120% 70% at 50% 30%,var(--jkt),var(--jkt2));color:var(--jkink)}
 @media (prefers-color-scheme:dark){.jkwrap{--jkt:#38302A;--jkt2:#1D1815;--jkink:#F3E7D3;--jkchip:#4A3C31}}
 .jkwrap>.hint{margin:auto;padding:16px}
-.jklv{flex:none;display:flex;gap:6px;justify-content:center;padding:6px 12px 0}
-.jklv .seg{flex:1;max-width:120px;font-size:14px;min-height:36px;padding:4px 8px}
+.jklv{position:absolute;inset:0;margin:auto;height:fit-content;display:flex;flex-direction:column;gap:4px;width:124px;padding:5px;border-radius:14px;background:#F6F1E8;color:#2A1A0E;box-shadow:0 3px 12px rgba(30,15,5,.45)}
+.jklv .seg{flex:none;width:100%;min-height:34px;padding:2px 8px;font-size:14px;color:#2A1A0E}
+.jklv .seg.on{background:#5E361D;color:#F4DDB2}
 .jkst{flex:1 1 0;min-height:0;position:relative;overflow:hidden}
 .jkb{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;touch-action:manipulation}
-.jkz{transform-box:view-box;transform-origin:0 0;transition:transform .35s cubic-bezier(.3,.7,.3,1)}
-.jkmb{transition:none}.jkmb.can{cursor:pointer}
-.jkmini{position:absolute;top:8px;inset-inline-end:8px;width:82px;height:82px;padding:5px;border-radius:50%;background:#F6F1E8;box-shadow:0 2px 8px rgba(30,15,5,.35);pointer-events:none}
-.jkfull{position:absolute;top:8px;inset-inline-start:8px;border:0;min-height:38px;padding:0 13px;border-radius:19px;font-family:inherit;font-weight:800;font-size:13px;background:#F6F1E8;color:#2A1A0E;box-shadow:0 2px 8px rgba(30,15,5,.35)}
+.jkmb{transition:none}
+.jkhit{cursor:pointer}
 .jklvt{position:absolute;top:6px;inset-inline-start:12px;font-size:12px;font-weight:800;opacity:.6}
 .jkbot{flex:none;padding:0 12px calc(10px + env(safe-area-inset-bottom))}
 .jkhint{height:22px;margin:4px 0 0;text-align:center;font-size:14px;font-weight:700;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -46,5 +45,4 @@
 .jkpw{flex:none;font-size:13.5px;background:#5E361D;color:#F4DDB2;box-shadow:0 0 0 2px #E2B648}
 .jkpw.on{background:#E2B648;color:#3A2014}
 .jkwait{flex:1;margin:0;text-align:center;font-size:16px;font-weight:800;opacity:.8}
-html.lite .jkz{transition:none}
-@media (prefers-reduced-motion:reduce){.jkz{transition:none}}
+html.lite @media (prefers-reduced-motion:reduce){

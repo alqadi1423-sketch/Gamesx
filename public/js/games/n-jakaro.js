@@ -40,7 +40,7 @@ function geo(B){if(GEO[B])return GEO[B];const th=2*Math.PI/B;let A;
     for(let i=11;i<=15;i++)h.push({...add(h[10],d3,SP*(i-10)),no:i});for(let i=16;i<=18;i++){const t=(i-15)/4;h.push({x:h[15].x+(B0.x-h[15].x)*t,y:h[15].y+(B0.y-h[15].y)*t,no:i});}return h;};
   for(let k=0;k<B;k++){const a=k*th,Ak=rot(A,a),Bk=rot(A,a+th),e=rot({x:-1,y:0},a),n=rot({x:0,y:-1},a);
     side(Ak,Bk,e,n).forEach(p=>track.push({...p,k}));
-    const pc=add(add(Ak,e,108),n,-30);pens.push({c:pc,a:Math.atan2(e.y,e.x)/D2R,holes:[[-1,-1],[1,-1],[-1,1],[1,1]].map(([u,v])=>add(add(pc,e,15*u),n,15*v))});}
+    const pc=add(add(Ak,e,108),n,-30);pens.push({c:pc,a:Math.atan2(e.y,e.x)/D2R,holes:[[-1,-1],[1,-1],[-1,1],[1,1]].map(([u,v])=>add(add(pc,e,17*u),n,17*v))});}
   const L=19*B;for(let k=0;k<B;k++){const t18=track[(k*19-1+L)%L],t17=track[(k*19-2+L)%L],d=rgt(unit({x:t18.x-t17.x,y:t18.y-t17.y}));lanes.push([0,1,2,3].map(j=>add(t18,d,SP*(.85+j))));}
   let ap=0,dc=0;if(B===4){ap=440;dc=463.2;}else for(let k=0;k<B;k++){const su=rot({x:0,y:1},k*th),cu=rot({x:0,y:1},k*th+th/2),pr=(p,u)=>p.x*u.x+p.y*u.y;
     for(const p of track.concat(...lanes)){ap=Math.max(ap,pr(p,su)+45);dc=Math.max(dc,pr(p,cu)+60);}for(const pn of pens){ap=Math.max(ap,pr(pn.c,su)+60);dc=Math.max(dc,pr(pn.c,cu)+74);}}

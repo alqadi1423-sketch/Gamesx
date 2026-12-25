@@ -58,7 +58,7 @@ function tqNext(d,now){if(d.end>0&&now>=d.end)return tqEnd(d,'خلص الوقت 
   const r=d.rs||{nl:d.lf,th:tqMod(d.wp)};let L=r.nl;if(d.out[L]==='1'){L=d.cr.find(s=>d.out[s]!=='1');d={...d,cr:d.cr.filter(s=>s!==L)};}
   return tqRound({...d,rn:d.rn+1},L,r.th,now);}
 function tqEnd(d,why){const pd=d.pd.slice(),al=aliveSeats(d),mx=Math.max(...al.map(s=>pd[s])),top=al.filter(s=>pd[s]===mx);
-  return {...d,ph:'end',dsc:pd,win:top[0],wins:top,why,dl:0,turn:d.lf};}
+  return {...d,ph:'end',win:top[0],wins:top,why,dl:0,turn:d.lf};}
 // one host step of the walk: the walker's new place (clamped to a walking pace), the drop, «شرب»
 function tqWalk(d,now,want,drop,auto){const dt=Math.max(1,Math.min(1000,now-d.ht));let wp=d.wp,mv=d.mv;
   const hi=wp+Math.ceil(TQ.VW*dt/1000*1.3)+15;if(Number.isFinite(want)&&want>wp){wp=Math.min(Math.round(want),hi);if(!auto)mv=now;}

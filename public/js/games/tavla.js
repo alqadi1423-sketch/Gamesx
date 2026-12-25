@@ -1,6 +1,6 @@
 'use strict';
 /* backgammon (طاولة الزهر), full rules: opening roll, bar and entering, hitting, bearing off,
-   using both dice when possible (or the larger one), doubles played four times, doubling cube, gammon and backgammon.
+   using both dice when possible (or the larger one), doubles played four times, gammon and backgammon.
    With more than two players the seats make two teams that take turns (see tmSeats in chess.js). */
 
 // pts[i] is point i+1: positive = side 0 checkers (moves 24 -> 1), negative = side 1 (moves 1 -> 24)
@@ -40,7 +40,7 @@ function tvRolled(d,dice){const s=d.sd;const mv=dice[0]===dice[1]?[dice[0],dice[
 function tvEnd(d,s){// side s bore off everything
   const l=1-s;let k=1,how='';if(!d.off[l]){k=2;how='مارس';const homeOfS=i=>s?i>=18:i<=5;
     if(d.bar[l]||d.pts.some((v,i)=>tvOwn(v,l)&&homeOfS(i))){k=3;how='مارس كبير';}}
-  return {...d,...tmWin(d,s),wpts:k*d.cube,end:how,ph:'end'};}
+  return {...d,...tmWin(d,s),end:how,ph:'end'};}
 function tvPlay(d,m){const s=d.sd;const t=tvMove(d,s,m.from,m.to);const mv=[...d.mv];mv.splice(mv.indexOf(m.die),1);
   let nd={...d,...t,mv,lm:[m.from,m.to,s]};
   if(t.off[s]===15)return tvEnd(nd,s);
@@ -64,17 +64,17 @@ function tvOpen(d,r){const o=[...d.op];o[d.sd]=r;
   const nd={...d,op:o,sd:s,turn:tmNow(d,s),ph:'move',dice,mv:dice,last:`${tmName(d,s)} يبدأ بـ ${o[0]} و${o[1]}`};
   return tvAllowed(nd,s,dice).length?nd:tvNoMove(nd,s,dice);}
 function tvAnswer(d,take){const s=d.sd,o=1-s;// side o was asked
-  if(!take)return {...d,...tmWin(d,s),wpts:d.cube,end:'drop',ph:'end',last:`${tmName(d,o)} رفض المضاعفة`};
+  if(!take)return {...d,...tmWin(d,s),end:'drop',ph:'end',last:`${tmName(d,o)} رفض المضاعفة`};
   return {...d,cube:d.cube*2,own:o,ph:'roll',turn:tmNow(d,s),last:`${tmName(d,o)} قبل المضاعفة، صارت ${d.cube*2}`};}
 GAMES.tavla={teams:'native',teamsOk:z=>z.length===2&&Math.abs(z[0]-z[1])<=1,name:'طاولة الزهر',cat:'board',lbc:'#6B3D1F',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#7A4A26"/><rect x="6" y="8" width="88" height="84" rx="4" fill="#E9CF9E"/><rect x="47" y="8" width="6" height="84" fill="#7A4A26"/>${[0,1,2].map(k=>`<path d="M${9+k*13} 10l6 34 6-34z" fill="${k%2?'#2D4763':'#C9473E'}"/><path d="M${56+k*13} 90l6-34 6 34z" fill="${k%2?'#C9473E':'#2D4763'}"/>`).join('')}<circle cx="70" cy="30" r="8" fill="#fff" stroke="#2D4763" stroke-width="2"/><circle cx="30" cy="70" r="8" fill="#2D4763"/></svg>`,
   init:()=>({pts:[...TV0],bar:[0,0],off:[0,0],sd:0,tr:[0,0],ph:'open',op:[0,0],dice:[0,0],mv:[],cube:1,own:-1,lm:null,last:''}),
   start:d=>({...d,turn:0}),// white (seat 0) always rolls the first opening die
-  onSkip(nd,d){const x=tmSkip(nd,d);return x.win!=null?{...x,ph:'end',wpts:x.cube}:x;},
+  onSkip(nd,d){const x=tmSkip(nd,d);return x.win!=null?{...x,ph:'end'}:x;},
   onTimeout:d=>tvAuto(d),
   points:d=>d.pl.map((_,s)=>`${s%2?'⚫':'⚪'} برّا ${d.off[s%2]}`),
-  winText(d){const side=d.win%2;const nm2=side?'الأسود':'الأبيض';const x=d.wpts||1;
-    return d.end==='drop'?`فاز ${nm2}، الخصم رفض المضاعفة`:d.end==='left'?`فاز ${nm2}، الخصم طلع`:`فاز ${nm2}${d.end?' '+d.end:''}${x>1?` (${x} نقاط)`:''}`;},
+  winText(d){const side=d.win%2,nm2=side?'الأسود':'الأبيض';
+    return d.end==='drop'?`فاز ${nm2}، الخصم رفض المضاعفة`:d.end==='left'?`فاز ${nm2}، الخصم طلع`:`فاز ${nm2}${d.end?' '+d.end:''}`;},
   status(d,ctx){let s=d.last?`<small>${d.last}</small><br>`:'';const me=!ctx.local&&d.turn===ctx.v;
     const who=me?'<b class="yt">دورك</b>':`دور ${tmName(d,d.sd)}`;const side=`<span class="chside ${d.sd?'bk':''}">${d.sd?'الأسود':'الأبيض'}</span>`;
     if(d.ph==='open')s+=`${who} ${side}: ارمِ زهرة وحدة، الأعلى يبدأ`;
@@ -90,8 +90,7 @@ GAMES.tavla={teams:'native',teamsOk:z=>z.length===2&&Math.abs(z[0]-z[1])<=1,name
     // dice and actions
     h+='<div class="tvbar">';
     if(d.ph==='open'){h+=`<div class="tvop">${[0,1].map(x=>`<div><small>${x?'الأسود':'الأبيض'}</small>${tapDie(d.op[x]||6,my&&s===x,COLS[d.pl[tmNow(d,x)]],'tvs','open')}</div>`).join('')}</div>`;}
-    else if(d.ph==='roll'){h+=`${tapDie(d.dice[0]||6,my,col(d,d.turn))}${tapDie(d.dice[1]||6,my,col(d,d.turn))}`;
-      if(my&&(d.own===-1||d.own===s)&&d.cube<64)h+=`<button class="btn" data-ga="dbl">ضاعف إلى ${d.cube*2}</button>`;}
+    else if(d.ph==='roll'){h+=`${tapDie(d.dice[0]||6,my,col(d,d.turn))}${tapDie(d.dice[1]||6,my,col(d,d.turn))}`;}
     else if(d.ph==='move'){const used=d.dice[0]===d.dice[1]?4-d.mv.length:2-d.mv.length;
       h+=(d.dice[0]===d.dice[1]?[0,1,2,3]:[0,1]).map(j=>`<div class="tapd ${j<used?'used':''} ${used?'':'roll'}" style="--c:${col(d,d.turn)}">${diceSVG(d.dice[d.dice[0]===d.dice[1]?0:j])}</div>`).join('');}
     else if(d.ph==='dbl'&&myAct)h+=`<button class="btn green" data-ga="take">أقبل (×${d.cube*2})</button><button class="btn" data-ga="drop">أرفض وأخسر ${d.cube}</button>`;
@@ -110,7 +109,6 @@ GAMES.tavla={teams:'native',teamsOk:z=>z.length===2&&Math.abs(z[0]-z[1])<=1,name
     if(!ctx.my)return;
     if(a==='open'&&d.ph==='open'){act(tvOpen(d,1+rnd(6)));return;}
     if(a==='roll'&&d.ph==='roll'){S.tv=null;act(tvRolled(d,[1+rnd(6),1+rnd(6)]));return;}
-    if(a==='dbl'&&d.ph==='roll'&&(d.own===-1||d.own===s)){act({...d,ph:'dbl',turn:tmNow(d,1-s),last:`${tmName(d,s)} طلب مضاعفة`});return;}
     if(a!=='pt'||d.ph!=='move')return;const k=d.pts.join(',')+d.bar+d.mv.join('');const al=tvAllowed(d,s,d.mv);
     const sel=S.tv&&S.tv.k===k?S.tv.f:null;
     if(sel!=null){const ms=al.filter(m=>m.from===sel&&m.to===i);if(ms.length){const m=ms.reduce((x,y)=>y.die<x.die?y:x);S.tv=null;act(tvPlay(d,m));return;}}
@@ -161,9 +159,6 @@ function tvBoard(d,flip,srcs,sel,dests,my){
   // borne off: chips seen from the side, stacked in the tray
   for(const side of [0,1]){const n=d.off[side];if(!n)continue;const low=(side===0)!==flip;const ox=offX+(OFF-6)/2;
     for(let j=0;j<n;j++){const y=low?H-TOP-6-j*7:TOP+2+j*7;g+=`<rect ${j===n-1?`data-q="o${side}" `:''}x="${ox-8.5}" y="${y}" width="17" height="5.4" rx="2.2" fill="url(#tvc${side})" stroke="${stroke[side]}" stroke-width=".8"/>`;}}
-  // doubling cube: in the middle of the tray until someone owns it, then on the owner's side
-  {const own=d.own,cy=own<0?H/2:((own===0)!==flip?H/2+30:H/2-30),cx=offX+(OFF-6)/2,v=d.cube>1?d.cube:64;
-    g+=`<g class="tvcb"><rect x="${cx-9}" y="${cy-7.5}" width="18" height="18" rx="4" fill="rgba(0,0,0,.35)"/><rect x="${cx-9}" y="${cy-9}" width="18" height="18" rx="4" fill="#FBF7EE" stroke="#8B6B43" stroke-width="1"/><text x="${cx}" y="${cy+(v>9?3.4:4.2)}" font-size="${v>9?9.5:12}" font-weight="900" text-anchor="middle" fill="#2D4763">${v}</text></g>`;}
   // last move: a faint ring where the checker came from
   if(lmFrom>=1&&lmFrom<=24&&!d.pts[lmFrom-1]){const q=view(lmFrom),bottom=q<=12;g+=`<circle cx="${xOf(q)+PW/2}" cy="${sy(bottom,0)}" r="${CR-1}" fill="none" stroke="#F0B429" stroke-width="1.6" stroke-dasharray="3 2.4" opacity=".75"/>`;}
   // what can be tapped: the whole half-column of a point, the bar or the tray
@@ -217,8 +212,7 @@ const tvWinP=(t,s,lv)=>{const sc=8+(tvPips(t,0)+tvPips(t,1))/14;return 1/(1+Math
 GAMES.tavla.bot=(d,s,lv)=>{const side=d.sd;
   if(d.ph==='open')return tvOpen(d,1+rnd(6));
   if(d.ph==='dbl'){const p=tvWinP(d,1-side,3);return tvAnswer(d,lv===1?Math.random()<.85:p>(lv===3?.24:.3));}
-  if(d.ph==='roll'){const p=tvWinP(d,side,3);
-    if(lv>1&&(d.own===-1||d.own===side)&&d.cube<16&&p>(lv===3?.7:.76)&&p<.94&&(lv===3||Math.random()<.5))return {...d,ph:'dbl',turn:tmNow(d,1-side),last:`${tmName(d,side)} طلب مضاعفة`};
+  if(d.ph==='roll'){
     return tvRolled(d,[1+rnd(6),1+rnd(6)]);}
   if(d.ph==='move'){const al=tvAllowed(d,side,d.mv);if(!al.length)return tvAuto(d);
     if(lv===1){if(Math.random()<.4)return tvPlay(d,pickR(al));let best=al[0],bv=-1e9;

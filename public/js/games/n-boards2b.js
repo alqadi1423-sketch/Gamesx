@@ -382,7 +382,7 @@ function b2mbAllowed(t,s,dice){const memo=new Map(),mx=b2mbDepth(t,s,dice,memo);
 const b2mbT=d=>({a0:d.a0,a1:d.a1,pin:d.pin,off:d.off});
 function b2mbNoMove(d,s,dice){const nd=b2Pass(d,s,{ph:'roll',dice,mv:[],nm:(d.nm||0)+1,last:`${b2Tm(d,s)} رمى ${dice[0]} و${dice[1]} وما عنده حركة`});
   // both sides locked by pins for 20 turns in a row: more checkers off wins, then the shorter way home
-  if(nd.nm<20)return nd;const t=b2mbT(nd),k=t.off[0]-t.off[1]||b2mbPips(t,1)-b2mbPips(t,0);return k?{...nd,...tmWin(d,k>0?0:1),wpts:1,end:'lock',ph:'end'}:{...nd,win:'d',end:'lock',ph:'end'};}
+  if(nd.nm<20)return nd;const t=b2mbT(nd),k=t.off[0]-t.off[1]||b2mbPips(t,1)-b2mbPips(t,0);return k?{...nd,...tmWin(d,k>0?0:1),end:'lock',ph:'end'}:{...nd,win:'d',end:'lock',ph:'end'};}
 function b2mbRolled(d,dice){const s=d.sd,mv=dice[0]===dice[1]?[dice[0],dice[0],dice[0],dice[0]]:[...dice];
   if(!b2mbAllowed(b2mbT(d),s,mv).length)return b2mbNoMove(d,s,dice);return {...d,ph:'move',dice,mv,mvn:(d.mvn||0)+1,last:`${b2Tm(d,s)} رمى ${dice[0]} و${dice[1]}`};}
 function b2mbOpen(d,r){const o=[...d.op];o[d.sd]=r;
@@ -392,7 +392,7 @@ function b2mbOpen(d,r){const o=[...d.op];o[d.sd]=r;
   return b2mbAllowed(b2mbT(nd),s,dice).length?nd:b2mbNoMove(nd,s,dice);}
 function b2mbPlay(d,m){const s=d.sd,t=b2mbMove(d,s,m.from,m.to),mv=[...d.mv];mv.splice(mv.indexOf(m.die),1);
   let nd={...d,...t,mv,nm:0,lm:[m.from,m.to,s],hp:t.pinned?m.to:-1,mvn:(d.mvn||0)+1,last:`${b2Tm(d,s)} لعب ${d.dice[0]} و${d.dice[1]}${t.pinned?' وحبس حجر 🔒':''}`};delete nd.pinned;
-  if(t.off[s]===15){const k=d.off[1-s]?1:2;return {...nd,...tmWin(d,s),wpts:k,end:k>1?'mars':'',ph:'end'};}
+  if(t.off[s]===15){const k=d.off[1-s]?1:2;return {...nd,...tmWin(d,s),end:k>1?'mars':'',ph:'end'};}
   const left=mv.length?b2mbAllowed(b2mbT(nd),s,mv):[];if(!left.length)nd={...nd,ph:'roll',mv:[],sd:1-s,...tmPass(d,s)};return nd;}
 function b2mbAuto(d){const me=d.sd;let x=d,g=0;while(g++<8&&x.win==null){
     if(x.ph==='open'){x=b2mbOpen(x,1+rnd(6));if(x.ph!=='move'||x.sd!==me)break;continue;}if(x.sd!==me)break;
@@ -453,7 +453,7 @@ GAMES.b_mahbusa={...B2TEAM,name:'المحبوسة',cat:'board',lbc:'#7A2B26',
   // the dice are thrown on the host; choosing a checker stays on the phone
   net:{host:['roll','open'],ui:['b2']},
   points:d=>d.pl.map((_,s)=>`${s%2?'🟤':'⚪'} برّا ${d.off[s%2]}`),
-  winText(d){if(d.win==='d')return d.end==='lock'?'تعادل: الحجار انحبست من الطرفين':'تعادل';const sd=d.win%2;return `فاز ${sd?'الأحمر':'الأبيض'}${d.end==='mars'?' مارس (نقطتين)':d.end==='lock'?': الحجار انحبست، وطلّع أكثر أو طريقه أقصر':d.end==='resign'?' بالاستسلام':d.end==='left'?'، الخصم طلع':''}`;},
+  winText(d){if(d.win==='d')return d.end==='lock'?'تعادل: الحجار انحبست من الطرفين':'تعادل';const sd=d.win%2;return `فاز ${sd?'الأحمر':'الأبيض'}${d.end==='mars'?' مارس':d.end==='lock'?': الحجار انحبست، وطلّع أكثر أو طريقه أقصر':d.end==='resign'?' بالاستسلام':d.end==='left'?'، الخصم طلع':''}`;},
   status(d,ctx){let s=d.last?`<small>${d.last}</small><br>`:'';const me=!ctx.local&&d.turn===ctx.v;const who=me?'<b class="yt">دورك</b>':`دور ${b2Tm(d,d.sd)}`;
     const side=`<span class="chside ${d.sd?'mbr':''}">${d.sd?'الأحمر':'الأبيض'}</span>`;
     if(d.ph==='open')return s+`${who} ${side}: ارمِ زهرة وحدة، الأعلى يبدأ`;if(d.ph==='roll')return s+`${who} ${side}: ارمِ الزهر`;
@@ -489,7 +489,7 @@ GAMES.b_mahbusa={...B2TEAM,name:'المحبوسة',cat:'board',lbc:'#7A2B26',
     if(nd.ph==='move'&&nd.sd===side){const rest=b2mbPlans(nd,side).find(x=>b2mbKey(x.t,[])===b2mbKey(best.t,[])&&x.t.off+''===best.t.off+'');if(rest)S.b2mbPlan={k:nd.gid+':'+b2mbKey(nd,nd.mv),m:rest.first};}
     return nd;},
   botDelay:(d)=>d.ph==='move'?450+rnd(300):700+rnd(400)};
-HELP.b_mahbusa='المحبوسة: على لوحة الطاولة، وكل واحد عنده 15 حجر تبدأ كلها في أول خانة من طريقه (الخانة 24 من جهته)، والاثنين يمشون بعكس بعض لين يوصلون بيتهم (آخر 6 خانات) ويطلّعونها. في البداية كل واحد يرمي زهرة والأعلى يبدأ بالرقمين، والدبل يتلعب أربع مرات، ولازم تستخدم الزهرين إذا تقدر (وإذا ما تقدر إلا واحد لازم الأكبر). ما فيه ضرب: إذا نزلت على خانة فيها حجر واحد للخصم تحبسه تحت حجرك 🔒، والمحبوس ما يتحرك لين يمشي آخر حجر للي حابسه من فوقه. ما تنزل على خانة فيها حجرين أو أكثر للخصم، ولا على خانة الخصم حابس فيها حجر لك. ما تطلّع حجارك إلا إذا كل الـ15 صارت في بيتك (المحبوس منها يحسب). أول واحد يطلّع كل حجاره يفوز: نقطة، أو نقطتين (مارس) إذا الخصم ما طلّع ولا حجر. وإذا انحبست حجار الطرفين وما أحد يقدر يتحرك 20 دور ورا بعض، يفوز اللي طلّع حجار أكثر، وإذا تساووا اللي طريقه أقصر. إذا أكثر من لاعبين: فريقين يتناوبون.';
+HELP.b_mahbusa='المحبوسة: على لوحة الطاولة، وكل واحد عنده 15 حجر تبدأ كلها في أول خانة من طريقه (الخانة 24 من جهته)، والاثنين يمشون بعكس بعض لين يوصلون بيتهم (آخر 6 خانات) ويطلّعونها. في البداية كل واحد يرمي زهرة والأعلى يبدأ بالرقمين، والدبل يتلعب أربع مرات، ولازم تستخدم الزهرين إذا تقدر (وإذا ما تقدر إلا واحد لازم الأكبر). ما فيه ضرب: إذا نزلت على خانة فيها حجر واحد للخصم تحبسه تحت حجرك 🔒، والمحبوس ما يتحرك لين يمشي آخر حجر للي حابسه من فوقه. ما تنزل على خانة فيها حجرين أو أكثر للخصم، ولا على خانة الخصم حابس فيها حجر لك. ما تطلّع حجارك إلا إذا كل الـ15 صارت في بيتك (المحبوس منها يحسب). أول واحد يطلّع كل حجاره يفوز، وإذا الخصم ما طلّع ولا حجر يصير فوزه «مارس». وإذا انحبست حجار الطرفين وما أحد يقدر يتحرك 20 دور ورا بعض، يفوز اللي طلّع حجار أكثر، وإذا تساووا اللي طريقه أقصر. إذا أكثر من لاعبين: فريقين يتناوبون.';
 
 // no advantage for a seat (design.md «قواعد الغرفة»): seat 0 opens by these games' rules, so the players move round the seats
 // every round (core.js newD) and the first move goes round them too
