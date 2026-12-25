@@ -92,8 +92,7 @@ const CHP={
   k:'<path d="M18.6 2.6h2.8v2.7h2.7v2.7h-2.7v3.4h-2.8V8h-2.7V5.3h2.7z"/><path d="M20 11.6c-6.7 0-10.7 2.5-10.7 6.3 0 2.6 1.6 5 3.5 7.9h14.4c1.9-2.9 3.5-5.3 3.5-7.9 0-3.8-4-6.3-10.7-6.3z"/><path d="M20 12v13.6" class="cut"/><path d="M12.8 25.8h14.4l1.3 5.6H11.5z"/>'+CHB};
 // shared shading for the pieces: one hidden set of gradients per board
 const CHDEFS='<svg class="bd-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="chgw" x1="0" y1="0" x2="1" y2=".35"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#F2ECE0"/><stop offset="1" stop-color="#D3C6AE"/></linearGradient><linearGradient id="chgb" x1="0" y1="0" x2="1" y2=".35"><stop offset="0" stop-color="#66788F"/><stop offset=".45" stop-color="#2E3B4C"/><stop offset="1" stop-color="#151C26"/></linearGradient></defs></svg>';
-// papercut set by Nikolay Anzarov (CC BY 4.0, see public/img/LICENSES.txt); its king wears a plain crown
-const chPiece=p=>{const s=chSide(p);return `<img class="chp ${s?'bk':'wh'}" src="img/chess/${s?'b':'w'}${p.toUpperCase()}.svg" alt="" draggable="false">`;};
+const chPiece=p=>{const s=chSide(p),t=p.toLowerCase();return `<svg viewBox="0 0 40 40" class="chp ${s?'bk':'wh'}">${CHP[t]}</svg>`;};
 GAMES.chess={teams:'native',teamsOk:z=>z.length===2&&Math.abs(z[0]-z[1])<=1,name:'شطرنج',cat:'board',lbc:'#5B4632',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#C9A66B"/>${[0,1,2,3].map(r=>[0,1,2,3].map(c=>(r+c)%2?`<rect x="${c*25}" y="${r*25}" width="25" height="25" fill="#8B6B43"/>`:'').join('')).join('')}<g transform="translate(18 14) scale(1.6)" fill="#fff" stroke="#2D4763" stroke-width="1.6" stroke-linejoin="round">${CHP.k}</g></svg>`,
   init:n=>({b:CH0,sd:0,cr:'KQkq',ep:-1,hm:0,hist:[chKey(CH0,0,'KQkq',-1)],tr:[0,0],lm:null,offer:null,last:''}),
