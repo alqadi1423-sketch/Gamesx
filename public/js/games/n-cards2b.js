@@ -344,11 +344,11 @@ function c2scThrow(d,c){const s=d.turn,hands=[...d.hands];hands[s]=c2Rm(hands[s]
 function c2scAfter(d,s){if(d.kn>=0){const left=d.left-1;if(left<=0)return c2scShow({...d,left:0},-1);return {...d,left,turn:nextSeat(d,s)};}return {...d,turn:nextSeat(d,s)};}
 function c2scKnock(d){const s=d.turn,al=aliveSeats(d).length;return {...d,kn:s,left:al-1,last:`${nameTag(d,s)} دق! 👊 الباقين لهم دور واحد`,turn:nextSeat(d,s)};}
 function c2scShow(d,b31){const al=aliveSeats(d),val=d.pl.map((_,s)=>d.out[s]==='1'?-1:c2scVal(d.hands[s]));const loss=Array(d.pl.length).fill(0);
-  if(b31>=0)al.forEach(s=>{if(s!==b31)loss[s]=1;});
+  if(b31>=0)al.forEach(s=>{if(val[s]!==31)loss[s]=1;});// two dealt a 31: both are safe
   else{const mn=Math.min(...al.map(s=>val[s])),lo=al.filter(s=>val[s]===mn);if(lo.includes(d.kn)){if(lo.length===1)loss[d.kn]=2;else lo.forEach(s=>{if(s!==d.kn)loss[s]=1;});}else lo.forEach(s=>loss[s]=1);}
   const lives=d.lives.map((x,s)=>Math.max(0,x-loss[s]));let out=d.out;lives.forEach((x,s)=>{if(!x&&out[s]!=='1')out=setAt(out,s,'1');});
   const alive=d.pl.map((_,s)=>s).filter(s=>out[s]!=='1');
-  const nd={...d,lives,ph:'sum',sum:{val,loss,b31},out:d.out,dead:out,turn:al.includes(d.turn)?d.turn:al[0],last:b31>=0?`${nameTag(d,b31)} جاب 31! 🎉`:'كشفنا الورق'};
+  const nd={...d,lives,ph:'sum',sum:{val,loss,b31},out:d.out,dead:out,turn:al.includes(d.turn)?d.turn:al[0],last:b31>=0?`${al.filter(s=>val[s]===31).map(s=>nameTag(d,s)).join(' و')} جاب 31! 🎉`:'كشفنا الورق'};
   // everyone out at once: the best hand wins, and equal hands share it (never the lower seat)
   if(alive.length<=1){if(alive.length)return {...nd,win:alive[0]};const mx=Math.max(...al.map(s=>val[s])),ws=al.filter(s=>val[s]===mx);return {...nd,win:ws[0],wins:ws};}
   return nd;}
@@ -362,16 +362,21 @@ GAMES.c_scat={name:'واحد وثلاثين',cat:'cards',lbc:'#C7662B',outDone:f
   redeal:d=>d.win!=null||d.ph==='sum'?d:{...c2scDeal(d),last:'انعادت الجولة من جديد'},
   viewer:d=>d.win!=null?null:d.turn,coverMsg:d=>d.last||'',
   points:d=>d.lives.map(x=>x?'❤️'.repeat(x):'💀'),
-  winText:d=>d.win!=null?`فاز ${nm(d,d.win)}، آخر واحد باقي`:null,
-  onSkip(nd,d){if(nd.win!=null)return nd;let x=nd;if(d.ph==='disc'&&nd.out[d.turn]==='1')x={...x,ph:'draw',took:''};if(x.kn>=0&&x.out[x.kn]==='1')x={...x,kn:-1,left:0};
-    if(x.kn>=0){x={...x,left:Math.max(1,x.left-1)};}return x;},
+  winText:d=>d.win==null?null:d.lives[d.win]||!d.sum?`فاز ${nm(d,d.win)}، آخر واحد باقي`:`خلصت أرواح الكل، وفاز ${(d.wins||[d.win]).map(s=>nm(d,s)).join(' و')} بأعلى مجموع`,
+  onSkip(nd,d){if(nd.win!=null)return nd;let x=nd;
+    // between two deals: he is out of the next one too, and if that leaves one player with lives the game is his
+    if(x.ph==='sum'){const dead=d.pl.map((_,s)=>x.out[s]==='1'||(d.dead||'')[s]==='1'?'1':'0').join(''),al=d.pl.map((_,s)=>s).filter(s=>dead[s]!=='1');
+      if(al.length>1)return {...x,dead};const ws=al.length?al:aliveSeats(x);return {...x,dead,win:ws[0],wins:ws};}
+    if(d.ph==='disc'&&x.out[d.turn]==='1')x={...x,ph:'draw',took:''};if(x.kn<0)return x;if(x.out[x.kn]==='1')return {...x,kn:-1,left:0};
+    // after a knock: the last turns still to come are those of the seats from the one on turn up to the knocker
+    let left=0;for(let s=x.turn;s!==x.kn;s=(s+1)%x.pl.length)if(x.out[s]!=='1')left++;return left?{...x,left}:c2scShow({...x,left:0},-1);},
   onTimeout(d){if(d.ph==='sum')return c2scNext(d);if(d.ph==='draw')return c2scDraw(d,false);const H=cardsOf(d.hands[d.turn]).filter(c=>c!==d.took);return c2scThrow(d,H.sort((a,b)=>c2scV(a)-c2scV(b))[0]);},
   status(d,ctx){let s=d.last?`<small>${d.last}</small><br>`:'';if(d.ph==='sum')return s+'انتهت الجولة';
     return s+c2shWho(d,ctx)+(d.ph==='draw'?`: اسحب، خذ المكشوفة${d.kn<0?'، أو دق':''}`:': ارمِ ورقة')+(d.kn>=0?` <small>• ${nm(d,d.kn)} داق</small>`:'');},
   render(d,ctx){const v=ctx.local?d.turn:ctx.v,my=ctx.my&&d.turn===v;const top=d.disc.slice(-2);const can=my&&d.ph==='draw';
     let h=`<div class="c2-root"><div class="sh-tab"><${can?'button data-ga="stock"':'div'} class="sh-stk">${cardHTML('??',true)}<small>${d.dk.length/2}</small></${can?'button':'div'}>
       <${can&&top?'button data-ga="take"':'div'} class="sh-stk sh-pile"><span class="sh-top" data-k="s${d.disc.length}">${top?c2Card(top,true):'<div class="card big hempty"></div>'}</span><small>المكشوفة</small></${can&&top?'button':'div'}></div>`;
-    if(d.ph==='sum'){const r=d.sum;h+=`<div class="panel bsum"><h3>${r.b31>=0?`${nameTag(d,r.b31)} جاب 31!`:'النتيجة'}</h3>${d.pl.map((_,s)=>r.val[s]<0?'':`<div class="bsr"><span>${nameTag(d,s)}${s===d.kn?' 👊':''}</span><em class="sc-h">${cardsOf(d.hands[s]).map(c2Mini).join('')} ${r.val[s]}</em><b>${r.loss[s]?'‎-'+r.loss[s]+' 💔':'✓'} ${'❤️'.repeat(d.lives[s])||'💀'}</b></div>`).join('')}
+    if(d.ph==='sum'){const r=d.sum;h+=`<div class="panel bsum"><h3>${r.b31>=0?`${d.pl.map((_,s)=>s).filter(s=>r.val[s]===31).map(s=>nameTag(d,s)).join(' و')} جاب 31!`:'النتيجة'}</h3>${d.pl.map((_,s)=>r.val[s]<0?'':`<div class="bsr"><span>${nameTag(d,s)}${s===d.kn?' 👊':''}</span><em class="sc-h">${cardsOf(d.hands[s]).map(c2Mini).join('')} ${r.val[s]}</em><b>${r.loss[s]?'‎-'+r.loss[s]+' 💔':'✓'} ${'❤️'.repeat(d.lives[s])||'💀'}</b></div>`).join('')}
       ${ctx.my&&d.win==null?'<button class="big green" data-ga="next">الجولة التالية</button>':''}</div>`;return h+'</div>';}
     if(my&&d.ph==='draw'&&d.kn<0)h+=`<div class="row bopts"><button class="btn red" data-ga="knock">دق 👊</button></div>`;
     if(v>=0&&d.hands[v]!=null&&d.out[v]!=='1'){const L=my&&d.ph==='disc'?cardsOf(d.hands[v]).filter(c=>c!==d.took):[];h+=`<p class="lbl c2lb">مجموعك ${c2scVal(d.hands[v])}</p>`+c2shHand(d,v,L,my&&d.ph==='disc',null);}
