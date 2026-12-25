@@ -281,7 +281,7 @@ GAMES.k_fives={name:'الدومينو الخمسات',cat:'cards',lbc:'#6B4F3A',
   render(d,ctx){const v=ctx.local?d.turn:ctx.v,my=ctx.my&&d.turn===v&&d.ph==='play';
     let h=`<div class="k2-root k2fv">${k2fTable(d)}`;
     if(d.ph==='sum'){const r=d.sum;h+=`<div class="panel k2sum"><h3>${r&&r.w>=0?nameTag(d,r.w)+(cardsOf(d.hands[r.w]).length?' أقل نقاط':' خلّص قطعه')+' 🏆':'انقفل اللعب بتعادل'}</h3>
-      ${d.pl.map((_,s)=>`<div class="bsr"><span>${nameTag(d,s)}</span><em>${r?r.pips[s]:0} بالقطع</em><b>${d.sc[k2fSi(d,s)]}</b></div>`).join('')}
+      ${d.pl.map((_,s)=>`<div class="bsr"><span>${nameTag(d,s)}</span><em></em><b>${r?r.pips[s]:0} بالقطع</b></div>`).join('')}
       <div class="k2tot">${r?k2fSides(d).map((t,i)=>r.add[i]?`<span style="--c:${col(d,d.pl.findIndex((_,s)=>k2fSide(d,s)===t))}">+${r.add[i]}</span>`:'').join(''):''}</div>${ctx.my?k2Next(d):''}</div>`;return h+'</div>';}
     if(v<0)return h+'</div>';const L=my?k2fLegal(d,v):[],sel=my?k2Sel(d,'fv',d.hands[v]):[],si=sel.length?sel[0]:-1;
     if(my&&si>=0){const t=cardsOf(d.hands[v])[si];h+=k2Btns([...k2fFits(d,t).map(e=>['lrud'.indexOf(e),K2FEN[e],'navy']),[9,'رجوع','soft']],'end');}
@@ -369,7 +369,7 @@ GAMES.k_train={name:'قطار الدومينو',cat:'cards',lbc:'#8E3B2E',teams:
     if(d.ph==='opt')return h+`<div class="panel k2opt"><h3>قطار الدومينو</h3><p>كل جولة تبدأ من دبل أصغر من اللي قبلها</p>${ctx.my?k2Btns([[4,'قصيرة: 4 جولات','navy'],[13,'كاملة: 13 جولة','blue']],'nr'):'<p class="note">ننتظر اختيار عدد الجولات</p>'}</div></div>`;
     const my=ctx.my&&d.turn===v&&d.ph==='play';const sel=my?k2Sel(d,'tr',d.hands[v]):[],si=sel.length?sel[0]:-1;const st=si>=0?cardsOf(d.hands[v])[si]:null;const can=st?k2tFits(d,v,st):[];
     h+=`<div class="k2felt k2tfelt"><div class="k2hub"><span class="dom dbl eng">${k2dV(k2dT(d.eng,d.eng),48,true)}</span><small>المحطة</small><span class="bone"><i></i>المخزن ${d.bone.length/2}</span></div>${['m',...d.pl.map((_,s)=>s).filter(s=>d.out[s]!=='1')].map(k=>k2tRow(d,k,v,can.includes(k))).join('')}</div>`;
-    if(d.ph==='sum'){const r=d.sum;h+=`<div class="panel k2sum"><h3>${r.w>=0?nameTag(d,r.w)+' خلّص قطعه 🚂':'انقفل اللعب'}</h3>${d.pl.map((_,s)=>`<div class="bsr"><span>${nameTag(d,s)}</span><em>+${r.pips[s]}</em><b>${d.sc[s]}</b></div>`).join('')}${ctx.my?k2Next(d):''}</div>`;return h+'</div>';}
+    if(d.ph==='sum'){const r=d.sum;h+=`<div class="panel k2sum"><h3>${r.w>=0?nameTag(d,r.w)+' خلّص قطعه 🚂':'انقفل اللعب'}</h3>${d.pl.map((_,s)=>`<div class="bsr"><span>${nameTag(d,s)}</span><em></em><b>+${r.pips[s]}</b></div>`).join('')}${ctx.my?k2Next(d):''}</div>`;return h+'</div>';}
     if(v<0)return h+'</div>';const L=my?k2tLegal(d,v):[];
     if(my&&!L.length)h+=k2Btns([[0,d.bone&&!d.drew?'اسحب قطعة':'مرّر وافتح قطارك',d.bone&&!d.drew?'blue':'navy']],d.bone&&!d.drew?'draw':'pass');
     h+=`<p class="lbl hlbl">قطعك (${cardsOf(d.hands[v]).reduce((x,t)=>x+k2dPip(t),0)} نقطة)</p>`+k2dHand(d,v,L,my,si,true,'',7);return h+'</div>';},
@@ -672,7 +672,7 @@ GAMES.k_golf={name:'غولف الورق',cat:'cards',lbc:'#2E7D4F',teams:'none',
     h+=`<div class="k2felt k2gft"><div class="k2mid">${k2Stock(d.dk.length/2,my&&d.ph==='play'&&!d.dc,'stock')}<div class="k2disc">${top?`<${canTop?'button data-ga="take"':'div'} class="k2top ${canTop?'can':''}" data-k="f${d.disc.length}">${cardHTML(top,true)}</${canTop?'button':'div'}>`:'<i class="k2emp"></i>'}<small>المرمي</small></div>
       ${d.dc?`<div class="k2held"><span data-k="h${d.dc}">${cardHTML(d.dc,true)}</span><small>بيد ${nm(d,d.turn)}</small></div>`:''}</div>
       <div class="k2gfo ${d.pl.length>4?'many':''}">${d.pl.map((_,s)=>s===v||d.out[s]==='1'?'':`<div class="k2gfp ${d.turn===s?'on':''}" style="--c:${col(d,s)}"><small>${nm(d,s)}</small>${k2gfGrid(d,s,null,true)}</div>`).join('')}</div></div>`;
-    if(d.ph==='sum'){h+=`<div class="panel k2sum"><h3>نتيجة الحفرة ${d.ho+1}</h3>${d.pl.map((_,s)=>`<div class="bsr"><span>${nameTag(d,s)}</span><em>${d.rs[s]>=0?'+':''}${d.rs[s]}</em><b>${d.sc[s]}</b></div>`).join('')}${ctx.my?k2Next(d,'الحفرة الجاية'):''}</div>`;return h+'</div>';}
+    if(d.ph==='sum'){h+=`<div class="panel k2sum"><h3>نتيجة الحفرة ${d.ho+1}</h3>${d.pl.map((_,s)=>`<div class="bsr"><span>${nameTag(d,s)}</span><em></em><b>${d.rs[s]>=0?'+':''}${d.rs[s]}</b></div>`).join('')}${ctx.my?k2Next(d,'الحفرة الجاية'):''}</div>`;return h+'</div>';}
     if(v<0)return h+'</div>';let can=null;
     if(my&&d.ph==='flip')can=[0,1,2,3,4,5].filter(p=>d.up[v][p]==='0');else if(my&&d.dc)can=[0,1,2,3,4,5];
     h+=`<p class="lbl hlbl">ورقك ${d.ph==='play'?`(المكشوف ${k2gfShown(d,v)})`:''}</p>${k2gfGrid(d,v,can,false)}`;

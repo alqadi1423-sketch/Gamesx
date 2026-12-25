@@ -204,7 +204,7 @@ function jkRender(d,ctx){if(!validD(d))return `<div class="jkwrap bleed"><p clas
     // a moment of الحريف that everybody sees takes the hint's line
     const ev=d.mv&&(d.mv.evs||[]).length?d.mv.evs[d.mv.evs.length-1]:null;
     const news=ev?{boost:'دفعة! الحبة تقدّمت ٣',trap:'فخ! الحبة رجعت ٤',shield:'درع لين دوره الجاي'}[ev.t]:d.mv&&d.mv.pw?'كرت الحريف: ترس':'';
-    if(!my)btns=`<p class="jkwait">${d.ph==='throw'?`${nm(d,s0)} يرمي ورقة`:d.ph==='pass'?`${nm(d,s0)} يعطي شريكه ورقة`:`دور ${nm(d,s0)}`}${cs!==s0?' (يلعب لشريكه)':''}</p>`;
+    if(!my)btns=`<p class="jkwait">${d.ph==='throw'?`${nm(d,s0)} يرمي ورقة`:d.ph==='pass'?`${nm(d,s0)} يعطي شريكه ورقة`:cs!==s0?'يلعب لشريكه':''}</p>`;
     else if(mode==='pass'){hint=`اختر ورقة تعطيها ${nm(d,partner(d,s0))}`;btns=`<button class="btn jkgo" data-ga="pass" ${sel.ci==null?'disabled':''}>أعطِ شريكك الورقة</button>`;}
     else if(mode==='throw'){hint=`${nm(d,d.ret)} لعب العشرة عليك: ارمِ ورقة`;btns=`<button class="btn jkgo burn" data-ga="throw" ${sel.ci==null?'disabled':''}>ارمِ الورقة</button>`;}
     else if(mode==='burn'){hint='ما عندك حركة، اختر ورقة تحرقها';btns=`<button class="btn jkgo burn" data-ga="burn" ${sel.ci==null?'disabled':''}>احرق${sel.ci!=null?' '+CN(c):''}</button>`;}
@@ -212,7 +212,7 @@ function jkRender(d,ctx){if(!validD(d))return `<div class="jkwrap bleed"><p clas
       const step=sel.split&&!sel.opt?(sel.a==null?'كم خطوة للحبة الأولى؟':`اختر الحبة الثانية، تمشي ${7-sel.a}`):'';
       if(cs!==s0)hint=`حباتك وصلت، تلعب بحبات ${nm(d,cs)}. `;
       if(sel.g)hint+='ترس: اختر حبتك اللي تحميها';
-      else if(c==null)hint+='دورك، اختر ورقة'+(d.team&&cs===s0&&tv!==s0?`، وشريكك ${nm(d,partner(d,s0))}`:'');
+      else if(c==null)hint+=d.team&&cs===s0&&tv!==s0?`شريكك ${nm(d,partner(d,s0))}`:'';
       else if(X0&&!sel.as)hint+='الجوكر يصير أي ورقة: اختر وش يصير';
       else if(!opts.length)hint+=word+'ما تمشي الحين';
       else hint+=word+(step||powerWords(d,X0?sel.as+'h':c));

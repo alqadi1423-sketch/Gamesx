@@ -485,7 +485,7 @@ GAMES.n99={name:'لعبة 99',cat:'cards',lbc:'#5B2C6F',hide:{seat:['hands'],all
       return nd;}
     alt=!!alt&&alt99(h[i],d.tot);const c=h.splice(i,1)[0];const tot=v99(c,d.tot,alt);let dk=d.dk;if(dk.length){let c2;[c2,dk]=dkPick(dk);h.push(c2);}
     const hands=[...d.hands];hands[t]=h.join('');const dir=c[0]==='4'?-d.dir:d.dir;
-    return {...d,hands,dk,tot,dir,lc:c,pc:(d.pc||0)+1,turn:uStep(d,t,1,dir),last:`${nm(d,t)} نزّل ${RKN(c[0])}${'AT'.includes(c[0])?` (${lab99(c,d.tot,alt)})`:''} والمجموع ${tot}`};},
+    return {...d,hands,dk,tot,dir,lc:c,pc:(d.pc||0)+1,turn:uStep(d,t,1,dir),last:`${nm(d,t)} نزّل ${RKN(c[0])}${'AT'.includes(c[0])?` (${lab99(c,d.tot,alt)})`:''}`};},
   click(a,i,d,ctx){if(!ctx.my)return;const h=cardsOf(d.hands[d.turn]);
     if(i>=0){const c=h[i],alt=a==='alt';if(!c||(alt&&!alt99(c,d.tot))||v99(c,d.tot,alt)>99)return;act(this.play(d,i,alt));return;}
     if(h.some(c=>v99(c,d.tot)<=99))return;act(this.play(d,-1));}

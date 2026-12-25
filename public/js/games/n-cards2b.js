@@ -94,7 +94,7 @@ GAMES.c_basra={name:'باصرة',cat:'cards',lbc:'#1F7A4D',
   status(d,ctx){const me=!ctx.local&&d.turn===ctx.v;let s=d.last?`<small>${d.last}</small><br>`:'';if(d.ph==='sum')return s+'انتهت الجولة';
     return s+(me?'<b class="yt">دورك</b>':`دور ${nameTag(d,d.turn)}`)+` <small>• باقي في الكوتشينة ${d.dk.length/2}</small>`;},
   render(d,ctx){const v=ctx.local?d.turn:ctx.v;let h=`<div class="c2-root">${c2fsFloor(d,v,{bw:'باصرة! +10'})}${c2fsPiles(d,{bn:'باصرة'})}`;
-    if(d.ph==='sum'){const r=d.sum;h+=`<div class="panel bsum"><h3>نتيجة الجولة</h3>${c2fsSides(d).map((t,i)=>`<div class="bsr"><span>${c2fsSideName(d,t)}</span><em>${r.cnt[i]} ورقة${i===r.top?' 🏆':''}</em><b>+${r.add[i]} → ${d.sc[i]}</b></div>`).join('')}
+    if(d.ph==='sum'){const r=d.sum;h+=`<div class="panel bsum"><h3>نتيجة الجولة</h3>${c2fsSides(d).map((t,i)=>`<div class="bsr"><span>${c2fsSideName(d,t)}</span><em>${r.cnt[i]} ورقة${i===r.top?' 🏆':''}</em><b>+${r.add[i]}</b></div>`).join('')}
       ${r.top<0?'<p class="note">تعادلتوا بعدد الورق: الـ30 تنتقل للجولة الجاية</p>':''}${ctx.my&&d.win==null?'<button class="big green" data-ga="next">الجولة التالية</button>':''}</div>`;return h+'</div>';}
     if(v>=0&&d.hands[v]!=null)h+=c2fsHand(d,v,ctx.my&&d.turn===v);return h+'</div>';},
   click(a,i,d,ctx){if(!ctx.my)return;if(a==='next'&&d.ph==='sum'){act(c2bsNext(d));return;}
@@ -168,7 +168,7 @@ GAMES.c_shakba={name:'شكبة',cat:'cards',lbc:'#A0522D',
     if(d.ph==='sum'){const r=d.sum,nmS=i=>i<0?'تعادل':c2fsSideName(d,c2fsSides(d)[i]);h+=`<div class="panel bsum"><h3>نتيجة الجولة</h3>
       <div class="bsr"><span>الكارطة (أكثر ورق)</span><em>${r.cnt.join(' / ')}</em><b>${nmS(r.kar)}</b></div><div class="bsr"><span>الديمن</span><em></em><b>${nmS(r.din)}</b></div>
       <div class="bsr"><span>البرميلة (السبعات)</span><em></em><b>${nmS(r.bar)}</b></div><div class="bsr"><span>السبعة الحية 7♦</span><em></em><b>${nmS(r.hay)}</b></div>
-      ${c2fsSides(d).map((t,i)=>`<div class="bsr tot"><span>${c2fsSideName(d,t)}</span><em>+${r.add[i]}</em><b>${d.sc[i]}</b></div>`).join('')}
+      ${c2fsSides(d).map((t,i)=>`<div class="bsr tot"><span>${c2fsSideName(d,t)}</span><b></b><em>+${r.add[i]}</em></div>`).join('')}
       ${ctx.my&&d.win==null?'<button class="big green" data-ga="next">الجولة التالية</button>':''}</div>`;return h+'</div>';}
     if(pend&&opts.length>1)h+=`<div class="lbl c2lb c2ask">وش تاكل بـ ${c2Mini(pend)}؟</div><div class="fs-opts">${opts.map((o,i)=>`<button class="btn navy" data-ga="take" data-i="${i}">${o.map(c2Mini).join('')}</button>`).join('')}<button class="btn" data-ga="take" data-i="-1">رجوع</button></div>`;
     if(v>=0&&d.hands[v]!=null)h+=c2fsHand(d,v,my,pend);return h+'</div>';},
@@ -243,7 +243,7 @@ GAMES.c_eights={name:'الثمانيات',cat:'cards',lbc:'#2E7D9A',
   render(d,ctx){const v=ctx.local?d.turn:ctx.v,my=ctx.my&&d.turn===v&&d.ph==='play';const top=d.disc.slice(-2);
     let h=`<div class="c2-root"><div class="sh-tab"><${my&&d.dk.length?'button data-ga="draw"':'div'} class="sh-stk">${cardHTML('??',true)}<small>${d.dk.length/2}</small></${my&&d.dk.length?'button':'div'}>
       <div class="sh-pile"><span class="sh-top" data-k="e${d.disc.length}">${c2Card(top,true)}</span></div>${d.su!==top[1]?`<span class="sh-suit">الطلب <em class="${'hd'.includes(d.su)?'rs':''}">${C2SN[d.su]}</em></span>`:''}</div>`;
-    if(d.ph==='sum'){const r=d.sum;h+=`<div class="panel bsum"><h3>${(r.ws||[r.w]).map(s=>nameTag(d,s)).join(' و')} ${r.blocked?'أقل ورق (انقفلت)':'خلّص ورقه'} 🏆</h3>${d.pl.map((_,s)=>`<div class="bsr"><span>${nameTag(d,s)}</span><em>${(r.ws||[r.w]).includes(s)?'🏆 0':'+'+r.pen[s]}</em><b>${d.sc[s]}</b></div>`).join('')}
+    if(d.ph==='sum'){const r=d.sum;h+=`<div class="panel bsum"><h3>${(r.ws||[r.w]).map(s=>nameTag(d,s)).join(' و')} ${r.blocked?'أقل ورق (انقفلت)':'خلّص ورقه'} 🏆</h3>${d.pl.map((_,s)=>`<div class="bsr"><span>${nameTag(d,s)}</span><em></em><b>${(r.ws||[r.w]).includes(s)?'🏆 0':'+'+r.pen[s]}</b></div>`).join('')}
       ${ctx.my&&d.win==null?'<button class="big green" data-ga="next">الجولة التالية</button>':''}</div>`;return h+'</div>';}
     const pend=my&&Array.isArray(S.sel)&&S.sel[0]===c2e8Key(d)?S.sel[1]:null;
     if(pend)h+=`<p class="lbl c2lb">اختر النوع اللي تطلبه</p>`+c2Btns([...'shdc'.split('').map((s,i)=>[i,C2SN[s],'bsuit '+('hd'.includes(s)?'rs':'')]),[9,'رجوع','']],'suit');
@@ -376,7 +376,7 @@ GAMES.c_scat={name:'واحد وثلاثين',cat:'cards',lbc:'#C7662B',outDone:f
   render(d,ctx){const v=ctx.local?d.turn:ctx.v,my=ctx.my&&d.turn===v;const top=d.disc.slice(-2);const can=my&&d.ph==='draw';
     let h=`<div class="c2-root"><div class="sh-tab"><${can?'button data-ga="stock"':'div'} class="sh-stk">${cardHTML('??',true)}<small>${d.dk.length/2}</small></${can?'button':'div'}>
       <${can&&top?'button data-ga="take"':'div'} class="sh-stk sh-pile"><span class="sh-top" data-k="s${d.disc.length}">${top?c2Card(top,true):'<div class="card big hempty"></div>'}</span><small>المكشوفة</small></${can&&top?'button':'div'}></div>`;
-    if(d.ph==='sum'){const r=d.sum;h+=`<div class="panel bsum"><h3>${r.b31>=0?`${d.pl.map((_,s)=>s).filter(s=>r.val[s]===31).map(s=>nameTag(d,s)).join(' و')} جاب 31!`:'النتيجة'}</h3>${d.pl.map((_,s)=>r.val[s]<0?'':`<div class="bsr"><span>${nameTag(d,s)}${s===d.kn?' 👊':''}</span><em class="sc-h">${cardsOf(d.hands[s]).map(c2Mini).join('')} ${r.val[s]}</em><b>${r.loss[s]?'‎-'+r.loss[s]+' 💔':'✓'} ${'❤️'.repeat(d.lives[s])||'💀'}</b></div>`).join('')}
+    if(d.ph==='sum'){const r=d.sum;h+=`<div class="panel bsum"><h3>${r.b31>=0?`${d.pl.map((_,s)=>s).filter(s=>r.val[s]===31).map(s=>nameTag(d,s)).join(' و')} جاب 31!`:'النتيجة'}</h3>${d.pl.map((_,s)=>r.val[s]<0?'':`<div class="bsr"><span>${nameTag(d,s)}${s===d.kn?' 👊':''}</span><em class="sc-h">${cardsOf(d.hands[s]).map(c2Mini).join('')} ${r.val[s]}</em><b>${r.loss[s]?'‎-'+r.loss[s]+' 💔':'✓'}</b></div>`).join('')}
       ${ctx.my&&d.win==null?'<button class="big green" data-ga="next">الجولة التالية</button>':''}</div>`;return h+'</div>';}
     if(my&&d.ph==='draw'&&d.kn<0)h+=`<div class="row bopts"><button class="btn red" data-ga="knock">دق 👊</button></div>`;
     if(v>=0&&d.hands[v]!=null&&d.out[v]!=='1'){const L=my&&d.ph==='disc'?cardsOf(d.hands[v]).filter(c=>c!==d.took):[];h+=`<p class="lbl c2lb">مجموعك ${c2scVal(d.hands[v])}</p>`+c2shHand(d,v,L,my&&d.ph==='disc',null);}
@@ -464,7 +464,7 @@ GAMES.c_pres={name:'الرئيس والوزير',cat:'cards',lbc:'#9C7A1E',
     return s+c2shWho(d,ctx)+(d.tc?`: اغلب ${d.tc>1?d.tc+' × ':''}${d.tp[0]==='T'?'10':d.tp[0]} أو باس`:': ابدأ لمّة جديدة')+` <small>• جولة ${d.rd+1} من 5</small>`;},
   render(d,ctx){const v=ctx.local?d.turn:ctx.v,my=ctx.my&&d.turn===v;const sel=my?c2shSel(d,c2prKeyT):[];
     let h=`<div class="c2-root"><div class="sh-tab"><div class="sh-pile">${d.tp?cardsOf(d.tp).map(c=>`<span class="sh-top" data-k="t${c}">${c2Card(c,true)}</span>`).join(''):''}</div>${d.tp&&d.lead>=0?`<span class="sh-suit">${nm(d,d.lead)}</span>`:''}</div>`;
-    if(d.ph==='sum'){const r=d.sum;h+=`<div class="panel bsum"><h3>نتيجة الجولة ${d.rd}</h3>${r.ord.map((s,i)=>`<div class="bsr"><span>${nameTag(d,s)}</span><em>${c2prTitle(r.ord.length,i)}</em><b>+${r.ord.length-1-i} → ${d.sc[s]}</b></div>`).join('')}
+    if(d.ph==='sum'){const r=d.sum;h+=`<div class="panel bsum"><h3>نتيجة الجولة ${d.rd}</h3>${r.ord.map((s,i)=>`<div class="bsr"><span>${nameTag(d,s)}</span><em>${c2prTitle(r.ord.length,i)}</em><b>+${r.ord.length-1-i}</b></div>`).join('')}
       ${ctx.my&&d.win==null?'<button class="big green" data-ga="next">الجولة التالية</button>':''}</div>`;return h+'</div>';}
     if(my&&d.ph==='swap'){const k=d.sw[0].k;h+=`<div class="row bopts"><button class="btn green" data-ga="give" ${sel.length===k?'':'disabled'}>أعطِ ${nm(d,d.sw[0].to)} (${sel.length}/${k})</button></div>`;}
     else if(my)h+=`<div class="row bopts"><button class="btn green" data-ga="play" ${c2prOk(d,sel)?'':'disabled'}>نزّل${sel.length?' ('+sel.length+')':''}</button>${d.tc?'<button class="btn navy" data-ga="pass">باس</button>':''}</div>`;

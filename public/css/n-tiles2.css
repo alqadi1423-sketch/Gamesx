@@ -168,7 +168,6 @@ button.k2pile .k2t{box-shadow:0 0 0 3px var(--sel);border-radius:6px}
 .k2pad:active:not(:disabled){transform:translateY(4px) scale(.97);box-shadow:0 1px 0 rgba(0,0,0,.25)}
 .k2pad.off{opacity:.55;box-shadow:none}
 .k2flip{min-width:200px}
-.k2res{margin:4px 0}
 
 /* ---------- اللقطة: every player's stack and face-up pile ---------- */
 .k2snt{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;--cw:44px}
@@ -177,7 +176,6 @@ button.k2pile .k2t{box-shadow:0 0 0 3px var(--sel);border-radius:6px}
 .k2snp.won{transform:scale(1.05)}
 .k2snp.done{opacity:.4}
 .k2snn{font-size:12px;font-weight:800;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-bottom:2px solid var(--c)}
-.k2snn i{font-style:normal;background:var(--c);border-radius:99px;padding:0 6px;margin-right:2px}
 .k2snc{display:flex;gap:6px;align-items:center}
 .k2snb .card{box-shadow:2px 2px 0 #DCE3EC,3px 3px 0 rgba(0,0,0,.25)}
 .k2snu{display:block;animation:k2flipin var(--t3) var(--ease)}
@@ -367,7 +365,6 @@ button.k2rmdc:active{transform:translateY(-3px)}
 #app.gframe :is(.k2sn,.k2er)>.k2pads:has(>.k2pad:nth-child(5))>.k2pad b{font-size:15px;white-space:nowrap}
 #app.gframe :is(.k2sn,.k2er)>.k2pads>.k2pad small{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #app.gframe .k2sn>.row,#app.gframe .k2er>.row{margin:0 0 8px}
-#app.gframe :is(.k2sn,.k2er)>.k2res{margin:0 0 6px}
 /* the war: the fanned pile is the game, it takes the felt */
 #app.gframe .k2ert>.k2erpot{flex:1 1 0;min-height:0;--cwb:clamp(66px,min(36cqw,calc((100cqh - 80px)/1.5)),150px)}
 #app.gframe .k2ert .k2erc{margin:0 calc(var(--cwb)*-.24)}
