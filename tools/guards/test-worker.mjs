@@ -13,6 +13,9 @@
 //   9. a gate that cannot answer lets nobody through, and its answer is not one that makes an app leave its room
 //  10. an IPv6 source is its /64
 //  11. a web page of another site is refused; the site, the app and whatever is not an http(s) page elsewhere get in
+//  12. a storm of joins never gets the phones in the room cut off: a room lets in 16 joins in 10 s and tells the rest
+//      it is full; a room holds 16; a full room that comes back at once stays inside every limit
+//  13. a socket the room has shut says nothing more to the room
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -92,11 +95,12 @@ const check = (name, ok, why) => { if (!ok) fails.push(`${name}: ${why}`); say(`
 { const j = await join('noflag'); const told = j.client && j.client.peerSide.out.concat(j.client.out).some(s => s.includes('noroom'));
   check('a request with neither ?c=1 nor ?j=1 is refused', told && !(j.room.ctx.socks.length), `told=${told}`); }
 
-// --- for the cases below: is this socket in the room, what was it told, is this code open, leaving ---
+// --- for the cases below: is this socket in the room, what was it told, is this code open, a presence, leaving ---
 const inn = j => !!(j.server && !j.server.closed && j.server.out.some(s => s.includes('"hello"')));
 const said = j => (j.client ? j.client.peerSide.out.join('') : ''), closeCode = j => (j.client && j.client.peerSide.closed ? j.client.peerSide.closed.code : null);
 const answer = j => JSON.stringify(j.client ? [j.client.peerSide.out, j.client.peerSide.closed] : [j.r.status]);
 const isOpen = code => !!rooms.get('g-' + code) && rooms.get('g-' + code).ctx.store.has('open');
+const P = () => JSON.stringify({ t: 'p', p: { hb: 1 } });
 const leave = j => j.room.webSocketClose(j.server);
 const n3 = i => String(i).padStart(3, '0');
 
@@ -140,6 +144,35 @@ const n3 = i => String(i).padStart(3, '0');
   for (let i = 0; i < 25; i++) await worker.fetch(req('/ws/g-o11zzz?j=1', { ip: IP, origin: 'https://evil.example' }), env);
   const mine = await join('o11aaa', '?j=1', IP, 'https://x');
   check('and what it tried is not counted against its visitor, nor asked of any room', !rooms.has('g-o11zzz') && inn(mine), `room asked=${rooms.has('g-o11zzz')} visitor in=${inn(mine)}`); }
+// 12. a storm of joins: every phone in a room answers each join it hears with its presence (transport-ws.js)
+{ const H = await join('f12aaa', '?c=1', '203.0.113.120'), B = await join('f12aaa', '?j=1', '203.0.113.121'); const honest = [H, B], seen = new Map(honest.map(h => [h, 0])); let got = 0, full = 0;
+  const answerJoins = async () => { for (const h of honest) { const n = h.server.msgs().filter(m => m.t === 'join').length; for (let i = seen.get(h); i < n && !h.server.closed; i++) await h.room.webSocketMessage(h.server, P()); seen.set(h, n); } };
+  await answerJoins();
+  for (let k = 0; k < 150; k++) { const a = await join('f12aaa', '?j=1', '192.0.2.120'); if (inn(a)) { got++; await answerJoins(); await leave(a); } else if (said(a).includes('full') && closeCode(a) === 4001) full++; }
+  check('a storm of joins does not get the phones in the room cut off', honest.every(h => !h.server.closed), honest.map(h => JSON.stringify(h.server.closed)).join(' '));
+  check('a room lets in 16 joins in 10 s and tells the rest it is full', got === 15 && full === 135, `1 + ${got} got in, ${full} of 150 told full`);
+  const now = Date.now; Date.now = () => now() + 10001; const later = await join('f12aaa', '?j=1', '192.0.2.120'); Date.now = now;
+  check('ten seconds later the room lets people in again', inn(later), answer(later)); }
+// a room has 16 places; and a full room that comes back at once after the server restarts (16 joins, each phone
+// answering every join it hears, then sending as much as its own limit lets it: 100 in 10 s) stays inside every limit
+{ const C = 'f12bbb', IP = '203.0.113.125'; const all = [await join(C, '?c=1', IP)]; for (let i = 1; i < 16; i++) all.push(await join(C, '?j=1', IP));
+  const extra = await join(C, '?j=1', '203.0.113.126');
+  check('a room holds 16 and tells the 17th it is full', all.every(inn) && !inn(extra) && said(extra).includes('full') && closeCode(extra) === 4001, `in=${all.filter(inn).length} 17th: ${answer(extra)}`);
+  const store = rooms.get('g-' + C).ctx.store; for (const j of all) j.server.close(1012, 'restart'); rooms.set('g-' + C, new Room(makeCtx(store), {}));
+  const back = [], seen = new Map();
+  for (let i = 0; i < 16; i++) { const j = await join(C, '?j=1', IP); back.push(j); seen.set(j, 0); if (!inn(j)) continue; await j.room.webSocketMessage(j.server, P());
+    for (const h of back) { if (h === j || !inn(h)) continue; const n = h.server.msgs().filter(m => m.t === 'join').length; for (let k = seen.get(h); k < n; k++) await h.room.webSocketMessage(h.server, P()); seen.set(h, n); } }
+  for (const h of back) for (let k = 0; k < 100 && inn(h); k++) await h.room.webSocketMessage(h.server, P());
+  check('a full room that comes back at once stays inside every limit', back.length === 16 && back.every(inn), `back in and not cut: ${back.filter(inn).length} of 16`); }
+// 13. a socket the room has shut says nothing more: one shut for silence, and one cut for flooding even after the room
+//     object was rebuilt (as when the room slept and its memory is gone)
+{ const C = 's13aaa'; const H = await join(C, '?c=1', '203.0.113.130'), Q = await join(C, '?j=1', '203.0.113.131'), F = await join(C, '?j=1', '203.0.113.132');
+  Q.server.att.at = Date.now() - 60000; await H.room.alarm(); const shutQ = !!Q.server.closed && Q.server.closed.code === 4008; const n0 = H.server.out.length;
+  await Q.room.webSocketMessage(Q.server, JSON.stringify({ t: 'p', p: { x: 'FROM-THE-SILENT-ONE' } }));
+  for (let i = 0; i < 125; i++) await F.room.webSocketMessage(F.server, P()); const cutF = !!F.server.closed && F.server.closed.code === 1008;
+  await new Room(H.room.ctx, {}).webSocketMessage(F.server, JSON.stringify({ t: 'p', p: { x: 'FROM-THE-CUT-ONE' } }));
+  const heard = H.server.out.slice(n0).join('');
+  check('a socket the room has shut says nothing more to the room', shutQ && cutF && !heard.includes('FROM-THE-SILENT-ONE') && !heard.includes('FROM-THE-CUT-ONE'), `silent shut=${shutQ} flood cut=${cutF} heard the silent one=${heard.includes('FROM-THE-SILENT-ONE')} the cut one=${heard.includes('FROM-THE-CUT-ONE')}`); }
 
 fs.rmSync(tmp, { recursive: true, force: true });
 if (fails.length) { say(`${fails.length} failed`); for (const f of fails) say('  ' + f); process.exit(1); }

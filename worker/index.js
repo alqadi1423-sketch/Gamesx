@@ -23,6 +23,12 @@ const SILENT = 45000, SWEEP = 20000;
 // the limit. The count lives in one shared object (GATE) for every code, in memory only for the window: the address
 // is never stored or logged.
 const FAIL_MAX = 20, FAIL_WINDOW = 10 * 60 * 1000, GATE = 'gate';
+// joins a room lets in within JOIN_MS. One more is told 'full', as when the room has no place: an app that was in the
+// room keeps trying by itself, a newcomer reads that the room is full. Every phone in a room answers each join with
+// its presence (transport-ws.js), and a phone is cut above RATE_MAX messages in 10 s: it may already send 100 by its
+// own limit (net.js RATE_N), so joins may add 20 at most. 16 is a full room coming back at once after a deploy; the
+// 4 left over are for the away mark and for messages that arrive bunched
+const JOIN_MAX = 16, JOIN_MS = 10000;
 
 export class Room {
   constructor(ctx, env) {
@@ -70,6 +76,13 @@ export class Room {
     return new Response(JSON.stringify({ blocked }), { headers: { 'content-type': 'application/json' } });
   }
 
+  // one more join within JOIN_MS? Only joins that get in count, and only while the room is awake
+  letIn() {
+    const now = Date.now(), j = this.joins = (this.joins || []).filter(t => now - t < JOIN_MS);
+    if (j.length >= JOIN_MAX) return false;
+    j.push(now); return true;
+  }
+
   async fetch(req) {
     const u = new URL(typeof req === 'string' ? req : (req.url || 'http://x/'));
     if (u.pathname.startsWith('/gate/')) return this.gate(u);
@@ -87,6 +100,8 @@ export class Room {
       s.accept(); s.send('{"t":"full"}'); s.close(4001, 'full');
       return new Response(null, { status: 101, webSocket: c });
     }
+    // a storm of joins is told 'full' too: the phones already in the room must not answer themselves over RATE_MAX
+    if (q.get('c') !== '1' && !this.letIn()) return this.refuse('full', 4001);
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     const peer = crypto.randomUUID().replace(/-/g, '').slice(0, 12);
@@ -100,13 +115,16 @@ export class Room {
 
   async webSocketMessage(ws, msg) {
     const a = ws.deserializeAttachment() || {};
+    // a socket this room has already shut (silent, or over the message limit) may stay open until its phone answers the
+    // close: what it still sends goes to nobody
+    if (a.gone) return;
     const now = Date.now(); this.seen.set(a.peer, now); let r = this.rate.get(a.peer);
     if (r?.cut) return;
     if (!r || now - r.t0 >= RATE_MS) this.rate.set(a.peer, r = { t0: now, n: 0 });
     if (++r.n > RATE_MAX) {
       r.cut = true;
       this.broadcast({ t: 'leave', peer: a.peer }, ws);
-      try { ws.close(1008, 'too many messages'); } catch {}
+      this.shut(ws, 1008, 'too many messages');
       return;
     }
     if (typeof msg !== 'string' || msg.length > MAX_MSG) return;

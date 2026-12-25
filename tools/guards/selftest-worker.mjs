@@ -29,7 +29,15 @@ const cases = [
   // pages of other sites, and everything that must still get in
   ['other sites let in', s => s.replace("if (foreign(req.headers.get('Origin'), url.hostname))", 'if (false)')],
   ['the app refused: only the site itself let in', s => s.replace(" && u.hostname !== 'localhost' && u.hostname !== '127.0.0.1'", '')],
-  ['a page that is not http(s) refused', s => s.replace("(u.protocol === 'http:' || u.protocol === 'https:') && ", '')] ];
+  ['a page that is not http(s) refused', s => s.replace("(u.protocol === 'http:' || u.protocol === 'https:') && ", '')],
+  // joins and places
+  ['join limit removed', s => s.replace('const JOIN_MAX = 16', 'const JOIN_MAX = 1e9')],
+  ['join limit under a full room', s => s.replace('const JOIN_MAX = 16', 'const JOIN_MAX = 15')],
+  ['join limit never frees', s => s.replace('.filter(t => now - t < JOIN_MS)', '')],
+  ['16 places removed', s => s.replace('if (this.alive().length >= 16) {', 'if (this.alive().length >= 1e9) {')],
+  // sockets the room has shut
+  ['a shut socket still relayed', s => s.replace('    if (a.gone) return;\n', '')],
+  ['a cut socket forgotten when the room sleeps', s => s.replace("this.shut(ws, 1008, 'too many messages');", "try { ws.close(1008, 'too many messages'); } catch {}")] ];
 let fail = 0;
 for (let r = 0; r < N; r++) for (const [name, brk] of cases) {
   const broken = brk(src); if (broken === src) { console.log(`✗ ${name}: the break did not apply`); fail++; continue; }
