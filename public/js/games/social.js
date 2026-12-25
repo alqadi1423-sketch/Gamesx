@@ -122,6 +122,9 @@ GAMES.bara={teams:'none',name:'برة السالفة',cat:'quiz',lbc:'#B5452B',m
     if(a==='again'&&d.ph==='more'&&myT&&!d.q2){act(baraAgain(d));return;}
     if(a==='vote'&&d.ph==='more'&&myT){act({...d,ph:'vote',rd:d.rd+1,last:'بدأ التصويت'});return;}
     if(a==='g'&&d.ph==='guess'&&(local||v===d.bo)){act(baraGuess(d,i));return;}},
+  // a pick is «شفت» (1) while the cards are seen, and in the vote another seat still in the round (a bot's vote carries its
+  // reason too, see resolve; -1 is its «no one»). One that comes after the vote closed votes on nothing
+  privOk:pickOk((d,s,k)=>d.ph==='see'?k===1:d.ph!=='vote'||k===-1||pInt(k,0,100*BVW.length-1)&&k%100<d.pl.length&&k%100!==s&&d.out[k%100]!=='1'),
   resolve(d,picks){if(d.ph==='see')return baraEnter({...d,ph:'ask',rd:d.rd+1,res:'',last:'كل واحد شاف بطاقته، بدأت الأسئلة'});
     // a bot's vote carries its reason: seat+100*reason
     const votes=picks.map((p,s)=>p==null||p<0||p%100===s||p%100>=d.pl.length?-1:p%100),vw=picks.map(p=>p==null||p<0?0:Math.floor(p/100)%BVW.length);const cnt=Array(d.pl.length).fill(0);votes.forEach(x=>{if(x>=0)cnt[x]++;});const mx=Math.max(...cnt);const top=cnt.map((c,s)=>c===mx?s:-1).filter(s=>s>=0);
@@ -366,6 +369,8 @@ GAMES.mafia.botPick=(d,s,lv)=>{const r=d.roles[s];if(d.ph==='role')return 1;cons
 
 /* ---------- وصلة: كلمة من خمس حروف بست محاولات، الكل يلعب بنفس الوقت ---------- */
 const WNORM=w=>String(w).replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه');
+// the letters a try can hold: the keys of the game's keyboard, as a try keeps them
+const WKSET=new Set([...WNORM('ضصثقفغعهخحجشسيبلاتنمكطءئؤرذدزظوة')]);
 const WASLA='مدرسة سيارة طائرة مكتبة حديقة ملعقة مروحة نافذة وسادة سفينة مدينة قبيلة جزيرة بحيرة صحراء خريطة رسالة قصيدة عائلة جامعة طاولة خزانة ثلاجة غسالة مكنسة فراشة زرافة غزالة دجاجة بطاطس فاكهة كنافة بسكوت عصفور حمامة تمساح دلفين ثعبان بطريق نعامة سنجاب تفاحة رمانة ليمون جوافة مانجو زيتون طماطم ملفوف بيتزا فطيرة مرقوق قرصان عصيدة زبادي شوربة مزرعة حظيرة بقالة منتزه ميناء عاصمة اليمن لبنان سوريا ليبيا الهند الصين تركيا ايران فرنسا روسيا جازان نجران الخبر بريدة عنيزة سكاكا الجوف بيروت بغداد باريس مدريد طوكيو مهندس محامي ممرضة مزارع سجادة ستارة مصباح ابريق فنجان مقلاة مكواة مفتاح حقيبة محفظة نظارة قلادة مسطرة ممحاة حاسوب تلفاز راديو سماعة بنطال فستان عباءة جاكيت جوارب طاقية سروال سحابة بركان زلزال عاصفة امطار اسنان جمجمة اظافر سباحة رماية شطرنج سعادة صداقة شجاعة كرامة امانة نظافة رمادي بنفسج سماوي كتابة قراءة رياضة سياحة تجارة زراعة صناعة هندسة ادارة سياسة ثقافة ترجمة حكاية رواية سينما اغنية مشكلة اجابة شهادة وظيفة اجازة تذكرة ضيافة ظهيرة اسبوع سنوات دقيقة ثانية الفجر العصر رمضان السبت الصيف دراجة حافلة شاحنة غواصة صاروخ مركبة اسعاف تاكسي ميزان مسمار مطرقة منشار فرشاة صابون معجون منشفة نعناع ريحان خزامى الماس ياقوت تطبيق رسائل جيران اخوان اطفال والدة اعمام اخوال معلمة طالبة تلميذ سبورة قاموس جريدة صحيفة اخبار اعلان البحر الشمس القمر النجم الورد مكتوب مشروع محطات مطاعم ملابس منازل مساجد مدارس أسواق شوارع حدائق أنهار كواكب أقلام دفاتر نوافذ أبواب كراسي فنادق عربات ممرات مطابخ أنفاق أبراج وديان غابات واحات سواحل شواطئ أمواج حجارة أوراق كرتون طاووس ببغاء حيتان أسماك ضفادع أغنام أبقار أرانب فئران ثعالب غزلان جرادة بعوضة ذبابة حلزون بطيخة كمثرى خيارة كاسات ملاعق شوكات أكواب مناشف مرايا ساعات خواتم أساور سلاسل حقائب أحذية قمصان أثواب معاطف قبعات أريكة خزائن أدراج ستائر وسائد مدفأة نشافة محمصة فنجال صينية مغرفة مصفاة مقالة بطاقة هدايا أشجار أغصان بستان صيدلي أقارب أبناء أولاد أجداد أحفاد أخوات بلدان كلمات صفحات تاريخ أحياء اثنين يناير أبريل يونيو يوليو أغسطس أضواء ألوان عنابي إعصار حرارة برودة رطوبة فيضان مسافر رحلات قائمة دولار دينار تعاون ترتيب أسئلة أجوبة أفكار أهداف خسارة تعادل بطولة جائزة جوائز ألعاب بالون صندوق برقوق طنجرة زجاجة شمسية بوابة سلالم عمارة منارة محكمة ملاهي شعبان كوريا الخرج شقراء صلالة صنعاء برلين موسكو مبرمج محاسب مترجم مخترع مسبحة مبخرة ممسحة مجرفة فانوس تجديف ينبوع اصابع حواجب عضلات عدالة اخلاص تواضع نتيجة مضغوط مشاوي فلافل تبولة معمول غريبة فطائر جاموس كناري حرباء قنديل مرجان ثيران حنيني بولنج قافلة قوافل رحالة جمهور حارسة ساحات اضاءة ديكور زخرفة خطاطة مخطوط بوصلة منظار مجرات اقمار نيازك اسلاك قصائد اغاني ألحان مزمار ربابة كمنجة بيانو'.split(' ');
 const WKEYS=['ضصثقفغعهخحج','شسيبلاتنمكط','ءئؤرذدزظوة'];
 let WDICT=null,WDLOAD=null,WDFAIL=0;
@@ -421,6 +426,10 @@ GAMES.wasla={name:'وصلة',cat:'mind',lbc:'#2E7D5B',noTimer:false,
     if(a==='k'){const c='ضصثقفغعهخحجشسيبلاتنمكطءئؤرذدزظوة'[i];if(w.length<5){S.draft.wl=w+WNORM(c);render();}return;}
     if(a==='del'){S.draft.wl=w.slice(0,-1);render();return;}
     if(a==='ent'){if(w.length<5){toast('الكلمة لازم 5 حروف');return;}if(!wKnown(w)){toast('هذي الكلمة مو بالقاموس');return;}S.draft.wl='';simulPick(d,ctx.v,w);}},
+  // a pick is a try: five letters of the game's own keys, in any spelling resolve reads as the same word (WNORM; the
+  // dictionary is looked up on the phone that typed, which may not have it yet), or the hint '*' while the seat still has
+  // it and a row to spend on it
+  privOk:pickOk((d,s,k)=>k==='*'?(d.hu||'')[s]!=='1'&&((d.gs||[])[s]||[]).length<5:typeof k==='string'&&[...WNORM(k)].length===5&&[...WNORM(k)].every(c=>WKSET.has(c))),
   // '*' is the hint: the first place this player has not found yet is shown (a row of its own, so it costs a try)
   resolve(d,picks){const ans=WNORM(WASLA[d.ans]);const gs=(d.gs||d.pl.map(()=>[])).map(x=>[...x]);const solved=[...(d.solved||d.pl.map(()=>0))];let out=d.out,hu=d.hu||'0'.repeat(d.pl.length);
     picks.forEach((p,s)=>{if(p===null&&d.out[s]==='1')return;

@@ -255,6 +255,8 @@ GAMES.cups={...spdBase({name:'وين شخصيتك؟',lbc:'#6C3483',icon:`<svg vi
   click(a,k,d,ctx,st){if(st.phase!=='go')return;if(a==='sure'){st.x=!st.x;render();return;}if(a!=='pick')return;
     // like spdSubmit, with the «متأكد» mark
     const ms=Math.round(performance.now()-st.t0),ok=k===ctx.v;S.sp={...st,phase:'sent'};try{sfx(ok?'pop':'lose');}catch(e){}simulPick(d,ctx.v,{ok,ms,x:st.x?1:0});}}),
+  // a pick is the result of the round (speed.js spdPickOk) with the «متأكد» mark, 1 or 0
+  privOk:pickOk((d,s,k)=>spdPickOk(k)&&(k.x==null||k.x===0||k.x===1)),
   plan(d){const m=d.pl.length+1+(d.rd>2?1:0);const R=srng(d,'cup'+d.rd);const start=[...Array(m).keys()];const pos=[...start];const swaps=[];
     const nsw=6+d.rd*3;for(let i=0;i<nsw;i++){let a=Math.floor(R()*m),b=Math.floor(R()*(m-1));if(b>=a)b++;const w=[a,b];
       // from the third round on, now and then two other cups swap at the same time

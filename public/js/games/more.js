@@ -106,6 +106,8 @@ GAMES.two3={name:'ثلثين المتوسط',cat:'quiz',lbc:'#5D4E9E',
   // the slider's filled part follows the thumb (core only updates the number)
   after(){const r=app.querySelector('.gm-two3 .t3r');if(r&&!r._t3){r._t3=1;r.addEventListener('input',()=>r.style.setProperty('--v',r.value));}},
   click(a,i,d,ctx){if(!ctx.my)return;const v=Math.max(0,Math.min(100,Math.round(+((S.draft||{}).t23??50))));if(S.draft)delete S.draft.t23;simulPick(d,ctx.v,v);},
+  // a pick is a whole number from 0 to 100 (the slider's range): any other number would move the average the round is won by
+  privOk:pickOk((d,s,k)=>pInt(k,0,100)),
   // the closest takes a point, two when within one of the target; the next round's fraction is drawn here
   resolve(d,picks){const f=d.fr||[2,3];const vals=picks.filter(x=>x!=null);const sum=vals.reduce((a,b)=>a+b,0);const avg=vals.length?sum/vals.length:0;const tg=Math.round(avg*f[0]/f[1]*10)/10;
     const diff=picks.map(x=>x==null?Infinity:Math.abs(f[1]*vals.length*x-f[0]*sum));const mn=Math.min(...diff);const pts=[...d.pts];const w=[],lw=[];

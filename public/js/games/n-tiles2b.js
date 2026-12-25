@@ -15,7 +15,9 @@ const k2BotMs=(d,s,lo,hi)=>{const k=d.gid+':'+d.rd+':'+s;if(!(k in K2BR)){K2BR[k
    more for the taps still on their way, so a slow line does not lose the end of the round */
 const K2GR=700;
 const k2Ord=(picks,d)=>FAIR.sortFair(picks.map((p,s)=>p&&typeof p==='object'&&d.out[s]!=='1'?{...p,s,ms:FAIR.own(p.ms)??K2KL}:null).filter(Boolean),(a,b)=>a.ms-b.ms);
-const k2PickOk=p=>p.pick==null||p.pick===NOPICK||(p.pick&&typeof p.pick==='object'&&typeof p.pick.ms==='number'&&isFinite(p.pick.ms));
+// a tap's time is what k2Ms gives: from 0 to its cap
+const k2MsOk=ms=>pNum(ms)&&ms>=0&&ms<=60000;
+const k2PickOk=p=>p.pick==null||p.pick===NOPICK||(pObj(p.pick)&&k2MsOk(p.pick.ms));
 // who taps on this phone: online only this player; on one phone every human seat still in the round
 const k2Tappers=(d,ctx)=>S.mode==='local'?d.pl.map((_,s)=>s).filter(s=>d.out[s]!=='1'&&!isBot(d,s)):ctx.v>=0&&d.out[ctx.v]!=='1'?[ctx.v]:[];
 const k2TapSeat=(d,ctx,i)=>S.mode==='local'?(Number.isInteger(i)&&i>=0&&i<d.pl.length&&!isBot(d,i)?i:-1):ctx.v;
@@ -162,7 +164,7 @@ GAMES.k_speed={name:'السرعة',cat:'cards',lbc:'#1F6FB2',teams:'none',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#2A82C9"/><path d="M8 70l26-40h10L18 70z" fill="#5DA9E2"/><path d="M22 76l26-40h10L32 76z" fill="#8CC3EE"/><g transform="rotate(-8 64 50)"><rect x="46" y="26" width="34" height="48" rx="5" fill="#fff"/><text x="63" y="58" font-size="22" font-weight="900" text-anchor="middle" fill="#D43C33">7</text></g><g transform="rotate(12 76 56)"><rect x="60" y="34" width="30" height="42" rx="5" fill="#fff" stroke="#DCE3EC"/><text x="75" y="62" font-size="20" font-weight="900" text-anchor="middle" fill="#2D4763">8</text></g><path d="M40 14h22l-6 10h12L46 46l6-16H40z" fill="#FFE07A"/></svg>`,
   init:n=>k2spInit(n),start:d=>({...d,t0:Date.now()}),
   mask:(d,v)=>d.win!=null?d:{...d,hands:d.hands.map((h,s)=>s===v?h:k2Hide(h)),dk:k2Hide(d.dk),res:k2Hide(d.res)},
-  privOk:(d,r,o,p)=>{if(p.pick==null||p.pick===NOPICK)return true;const x=p.pick;return !!x&&typeof x==='object'&&typeof x.ms==='number'&&typeof x.c==='string'&&Number.isInteger(x.p)&&cardsOf(d.hands[d.pl.indexOf(r)]).includes(x.c);},
+  privOk:(d,r,o,p)=>{if(p.pick==null||p.pick===NOPICK)return true;const x=p.pick;return pObj(x)&&k2MsOk(x.ms)&&typeof x.c==='string'&&Number.isInteger(x.p)&&cardsOf(d.hands[d.pl.indexOf(r)]).includes(x.c);},
   noTimer:true,
   points:d=>d.pl.map((_,s)=>k2spLeft(d,s)),
   winText:d=>k2spLeft(d,d.win)&&d.rd>=400?`طالت اللعبة: فاز ${(d.wins||[d.win]).map(s=>nm(d,s)).join(' و')} بأقل ورق`:k2spLeft(d,d.win)?`فاز ${nm(d,d.win)}!`:`فاز ${nm(d,d.win)}، خلّص ورقه أول واحد! ⚡`,

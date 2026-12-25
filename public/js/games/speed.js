@@ -17,6 +17,8 @@ function spdResolve(d,picks,rank,exact){
   const res=d.pl.map((r,s)=>picks[s]===null&&d.out[s]==='1'?'':`${nm(d,s)} ${fmt(picks[s])}`).filter(Boolean).join('، ')+(w>=0?`. الأسرع: ${nm(d,w)}`:'. محد فاز بالجولة');
   const rd=d.rd+1;return {...d,pts,rd,res,...(rank?{sg}:{}),win:rd>=SPD_ROUNDS?mostPts(pts,d):null};
 }
+// the result a phone hands in: {ok,ms}, ms never under zero (a count of taps or a distance from a target in some games)
+const spdPickOk=k=>pObj(k)&&typeof k.ok==='boolean'&&pNum(k.ms)&&k.ms>=0;
 const spdSubmit=(d,ctx,ok)=>{const st=spdState(d,ctx.v);const ms=Math.round(performance.now()-st.t0);S.sp={...st,phase:'sent'};try{sfx(ok?'pop':'lose');}catch(e){}simulPick(d,ctx.v,{ok:!!ok,ms});};
 // last round read back from d.res ("name 1.23 ث، name ✗. الأسرع: name"): a row per seat, fastest first
 function spdRows(d){if(!d||!d.res)return null;const body=d.res.replace(/\. (الأسرع: .*|محد فاز بالجولة)$/,'');const es=body.split('، ');const rows=[];
@@ -47,6 +49,8 @@ function spdBase(o){return {name:o.name,cat:'quiz',lbc:o.lbc,icon:o.icon,
   click(a,i,d,ctx){if(!ctx.my)return;const st=spdState(d,ctx.v);
     if(a==='start'){o.start(d,st);render();return;}
     o.click(a,i,d,ctx,st);},
+  // a pick is this phone's result of the round: right or not, and its time in ms (spdSubmit)
+  privOk:pickOk((d,s,k)=>spdPickOk(k)),
   after:o.after,q:o.q,num:o.num,s:o.s};}
 
 /* ---------- reaction ---------- */

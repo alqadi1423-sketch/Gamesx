@@ -187,6 +187,12 @@ function trySimul(){
 }
 function simulPick(d,seat,pick){const r=d.pl[seat];const p=S.priv[r]||{gid:d.gid};setPriv(r,{...p,gid:d.gid,rd:d.rd,pick});}
 const hasPicked=(d,seat)=>{const p=S.priv[d.pl[seat]];return !!(p&&p.gid===d.gid&&p.rd===d.rd&&p.pick!=null);};
+/* G.privOk of a game whose rounds collect picks: ok(d,seat,pick) says whether that seat's own screen (or its bot) could have
+   made this pick in the round being played. The host asks it for every part a player hands in (net.js handleIntent). A part
+   with no pick in it, «no answer» (NOPICK) and a pick that names another round (it counts for nothing) are not its business */
+const pickOk=ok=>(d,r,o,p)=>{if(p.pick==null||p.pick===NOPICK||p.rd!==d.rd)return true;const s=d.pl.indexOf(r);if(s<0)return false;try{return !!ok(d,s,p.pick);}catch(e){return false;}};
+// small checks the games' validators share: a whole number from a to b, a number that is a number, a plain object
+const pInt=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b,pNum=x=>typeof x==='number'&&isFinite(x),pObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 function ensurePriv(){
   const {g,d}=S.st;if(!g||!d)return;const G=GAMES[g];if(!G||!(G.privInit||G.resolve))return;
   // online the host makes every seat's part (dice, secrets, first fleets); the players get theirs sealed from it

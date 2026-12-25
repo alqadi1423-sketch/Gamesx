@@ -89,6 +89,9 @@ function u2Game(o){
     bot(d,s,lv){if(d.ph!=='lv')return d;return {...d,ph:'gen',lv:2,nr:3};},
     botDelay(d,s,lv){if(d.ph!=='go')return 900+u2R(700);return u2BotPlan(o,d,s,lv).ms;},
     botPick(d,s,lv){const P=u2BotPlan(o,d,s,lv),sol=u2Sol(o,d);if(!sol)return {s:'',ms:P.ms};return {s:P.ok?sol:o.spoil(d.pz,sol),ms:P.ms};},
+    // a pick is the answer handed in while the puzzle is on: the solution as text ('' gave up or out of time) and the time
+    // it took; resolve checks the solution itself against the puzzle
+    privOk:pickOk((d,s,k)=>d.ph==='go'&&pObj(k)&&typeof k.s==='string'&&k.s.length<=8000&&pNum(k.ms)),
     render(d,ctx){
       if(d.win!=null)return `<div class="u2-root u2end">${u2Board(d)}</div>`;
       if(d.ph==='lv'){if(!ctx.my)return `<div class="u2-root"><div class="spd-card u2pick"><div class="rdyi">${o.icon}</div><div class="spdt">${o.title}</div><p class="note">${nm(d,d.turn)} يختار المستوى…</p></div></div>`;
