@@ -142,7 +142,7 @@ GAMES.uxo={name:'إكس أو المضاعفة',cat:'board',lbc:'#8E3B46',
   click(a,i,d,ctx){
     if(!ctx.my||d.b[i]!=='.')return;const k=Math.floor(i/9),j=i%9;if(d.w[k]!=='.'||(d.nb>=0&&d.nb!==k))return;const t=String(d.turn);
     const b=setAt(d.b,i,t);let w=d.w;const sw=line3(small(b,k));if(sw)w=setAt(w,k,sw);else if(!small(b,k).includes('.'))w=setAt(w,k,'d');
-    let win=null;const mw=line3(w);if(mw)win=+mw;else if(!w.includes('.')){win=mostPts(cntSeat(w.replace(/d/g,'.'),d.pl.length));}
+    let win=null;const mw=line3(w);if(mw)win=+mw;else if(!w.includes('.')){win=mostPts(cntSeat(w.replace(/d/g,'.'),d.pl.length),d);}
     const nb=w[j]==='.'?j:-1;act({...d,b,w,nb,win,turn:nextSeat(d,d.turn)});
   }
 };
