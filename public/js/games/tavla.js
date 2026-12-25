@@ -72,6 +72,8 @@ GAMES.tavla={teams:'native',teamsOk:z=>z.length===2&&Math.abs(z[0]-z[1])<=1,name
   start:d=>({...d,turn:0}),// white (seat 0) always rolls the first opening die
   onSkip(nd,d){const x=tmSkip(nd,d);return x.win!=null?{...x,ph:'end'}:x;},
   onTimeout:d=>tvAuto(d),
+  // the dice are thrown on the host, so nobody picks his own numbers; choosing a checker stays on the phone
+  net:{host:['roll','open'],ui:['tv']},
   points:d=>d.pl.map((_,s)=>`${s%2?'⚫':'⚪'} برّا ${d.off[s%2]}`),
   winText(d){const side=d.win%2,nm2=side?'الأسود':'الأبيض';
     return d.end==='drop'?`فاز ${nm2}، الخصم رفض المضاعفة`:d.end==='left'?`فاز ${nm2}، الخصم طلع`:`فاز ${nm2}${d.end?' '+d.end:''}`;},
