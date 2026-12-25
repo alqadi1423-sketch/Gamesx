@@ -357,6 +357,8 @@ GAMES.k_train={name:'قطار الدومينو',cat:'cards',lbc:'#8E3B2E',teams:
   redeal:d=>d.win!=null||d.ph==='opt'?d:{...k2tDeal(d),last:'انعادت الجولة من جديد'},
   net:{local:['tile']},
   viewer:d=>d.win!=null||d.ph==='opt'?null:d.turn,coverMsg:d=>d.last||'',
+  // a player who left: the tile he drew is not the next one's draw, and a double on his train (gone with him) needs no cover
+  onSkip(nd,d){if(nd.win!=null)return nd;let x=nd.turn===d.turn?nd:{...nd,drew:0,dt:''};if(x.dbl&&x.dbl.k!=='m'&&x.out[x.dbl.k]==='1')x={...x,dbl:null};return x;},
   points:d=>d.sc.map((x,s)=>d.ph==='play'?x+' • '+cardsOf(d.hands[s]).length+' قطع':x),
   winText:d=>`فاز ${(d.wins||[d.win]).map(s=>nm(d,s)).join(' و')} بأقل مجموع (${d.sc[d.win]})`,
   onTimeout(d){if(d.ph==='opt')return k2tDeal({...d,nr:4,dl:d.turn});if(d.ph==='sum')return k2tNext(d);const s=d.turn,L=k2tLegal(d,s);
