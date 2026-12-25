@@ -196,6 +196,8 @@ function p2FkShape(d,lv){const prev=d.sk.filter(x=>x[0]>=0);if(lv>1&&prev.length
   const cx=12+rnd(39),cy=12+rnd(39),r=4+rnd(7);const k=rnd(3);if(k===0)return p2FkEnc(p2FkArc(cx,cy,r,r,0,360));if(k===1)return p2FkEnc([[cx-r,cy],[cx+r,cy+rnd(5)-2]]);return p2FkEnc([[cx-r,cy],[cx-r/2,cy-r/2],[cx,cy],[cx+r/2,cy-r/2],[cx+r,cy]]);}
 const p2FkReal=(d,e)=>P2FK[d.w]&&P2FK[d.w].sk.includes(e);
 function p2FkEnd(d,fakeWins,why){const al=aliveSeats(d);const wins=fakeWins?[d.fk]:al.filter(s=>s!==d.fk);return {...d,ph:'end',win:wins.length?wins[0]:'d',wins,why};}
+// the line being drawn now: a peek or an unconfirmed stroke belongs to it and never passes to the next player (his time may run out)
+const p2FkLine=d=>d.gid+':'+d.sk.length;
 GAMES.p_fake={name:'الرسام المزيف',cat:'party',lbc:'#5B2C6F',teams:'none',minP:3,
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#6C3483"/><path d="M28 92l14-30M72 92L58 62M50 62v30" stroke="#C8A27A" stroke-width="5" stroke-linecap="round"/><rect x="16" y="10" width="68" height="54" rx="4" fill="#fff" stroke="#C8A27A" stroke-width="4"/><path d="M26 48c8-18 16-20 22-8s14 8 22-14" stroke="#E74C3C" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M28 24h12" stroke="#3498DB" stroke-width="4" stroke-linecap="round"/><circle cx="66" cy="72" r="15" fill="#2D4763"/><circle cx="60" cy="70" r="4.5" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="72" cy="70" r="4.5" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M64.5 70h3M58 78q8 5 16 0" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`,
   init:n=>({ph:'see',w:-1,kc:'',fk:-1,sk:[],K:2*n,rd:1,vt:null,opts:[],gs:-1,why:'',last:''}),
@@ -219,12 +221,13 @@ GAMES.p_fake={name:'الرسام المزيف',cat:'party',lbc:'#5B2C6F',teams:'
     if(d.ph==='see'){if(!ctx.my||v==null||v<0)return h+'<p class="note">كل واحد يشوف بطاقته…</p>'+p2Wait(d)+'</div>';return h+card(v)+'<button class="big green" data-ga="ok">شفت ✓</button></div>';}
     const fin=d.win!=null;const myCard=v!=null&&v>=0&&!fin?(v===d.fk?`<span class="p2-mine fake">🎭 أنت المزيف • النوع: ${kind}</span>`:E?`<span class="p2-mine">كلمتك: ${E.em} <b>${E.w}</b></span>`:''):'';
     const drawMe=d.ph==='draw'&&(ctx.local||v===d.turn)&&!isBot(d,d.turn);
+    // on one phone everybody watches the drawing: the fake and the artists get the very same button, the card shows only while peeked at
     // the kind sits in the row above the drawing, never on the drawing itself (a stroke in that corner went under it)
-    let row='';if(drawMe&&ctx.local&&(S.mode==='local'))row=d.turn===d.fk?`<span class="p2-mine fake">🎭 أنت المزيف • النوع: ${kind}</span>`:`<button class="sm" data-ga="peek">${S.p2peek&&Date.now()-S.p2peek<2500&&E?`${E.em} ${E.w}`:'👁 كلمتي'}</button>`;
+    let row='';if(drawMe&&ctx.local&&(S.mode==='local'))row=`<button class="sm" data-ga="peek">${S.p2peek&&S.p2pkK===p2FkLine(d)&&Date.now()-S.p2peek<2500&&E?(d.turn===d.fk?'🎭 أنت المزيف':`${E.em} ${E.w}`):'👁 بطاقتي'}</button>`;
     else if(myCard&&d.ph!=='guess')row=myCard;
     if(d.ph==='draw'&&kind&&!row.includes('النوع:'))row+=`<small class="p2-kind">النوع: ${kind}</small>`;
     if(row)h+=`<div class="p2-mine-row">${row}</div>`;
-    const cur=drawMe&&S.draft.p2fs&&p2FkOkStroke(S.draft.p2fs)?[[d.turn,S.draft.p2fs]]:[];
+    const cur=drawMe&&S.draft.p2fs&&S.draft.p2fk===p2FkLine(d)&&p2FkOkStroke(S.draft.p2fs)?[[d.turn,S.draft.p2fs]]:[];
     h+=`<div class="p2-easel ${drawMe?'live':''}"><svg viewBox="0 0 63 63" class="p2-drw ${drawMe?'pad':''}" ${drawMe?'id="p2pad"':''}>${p2FkSvg(d,d.sk)}${p2FkSvg(d,cur)}</svg></div>`;
     if(d.ph==='draw'){if(drawMe)h+=cur.length?`<div class="p2-row"><button class="btn red" data-ga="fok">✓ اعتمد الخط</button><button class="btn soft" data-ga="fclr">↶ أعد</button></div>`:'<p class="note">ارسم خط واحد بإصبعك (بدون ما ترفعه)</p><button class="sm p2-fskip" data-ga="fskip">ما عندي فكرة، عدّني ⏭</button>';
       else h+=`<p class="note">${nm(d,d.turn)} يرسم…</p>`;}
@@ -238,10 +241,10 @@ GAMES.p_fake={name:'الرسام المزيف',cat:'party',lbc:'#5B2C6F',teams:'
     return h+'</div>';},
   add(d,s,e){const x={...d,sk:[...d.sk,[s,e]]};if(x.sk.length>=d.K)return {...x,ph:'vote',rd:d.rd+1,vt:null};return {...x,turn:nextSeat(d,s)};},
   click(a,i,d,ctx){const v=ctx.v;
-    if(a==='peek'){S.p2peek=Date.now();render();setTimeout(render,2600);return;}
+    if(a==='peek'){S.p2peek=Date.now();S.p2pkK=p2FkLine(d);render();setTimeout(render,2600);return;}
     if(a==='ok'&&d.ph==='see'&&ctx.my){simulPick(d,v,1);return;}
     if(a==='fclr'){S.draft.p2fs='';render();return;}
-    if(a==='fok'&&d.ph==='draw'&&(ctx.local||v===d.turn)&&!isBot(d,d.turn)){const e=String(S.draft.p2fs||'');if(!p2FkOkStroke(e)){toast('ارسم خط أول');return;}S.draft.p2fs='';act(GAMES.p_fake.add(d,d.turn,e));return;}
+    if(a==='fok'&&d.ph==='draw'&&(ctx.local||v===d.turn)&&!isBot(d,d.turn)){const e=S.draft.p2fk===p2FkLine(d)?String(S.draft.p2fs||''):'';if(!p2FkOkStroke(e)){toast('ارسم خط أول');return;}S.draft.p2fs='';act(GAMES.p_fake.add(d,d.turn,e));return;}
     if(a==='fskip'&&d.ph==='draw'&&(ctx.local||v===d.turn)&&!isBot(d,d.turn)){S.draft.p2fs='';act(GAMES.p_fake.add(d,d.turn,''));return;}
     if(a==='v'&&d.ph==='vote'&&ctx.my&&i!==v&&d.out[i]!=='1'){simulPick(d,v,i);return;}
     if(a==='g'&&d.ph==='guess'&&(ctx.local||v===d.fk)&&!isBot(d,d.fk)&&d.opts.includes(i)){act(p2FkEnd({...d,gs:i},i===d.w,i===d.w?'المزيف عرف الكلمة!':'المزيف ما عرف الكلمة'));}},
@@ -268,7 +271,7 @@ GAMES.p_fake={name:'الرسام المزيف',cat:'party',lbc:'#5B2C6F',teams:'
       for(const o of pad.querySelectorAll('.p2cur'))o.remove();el=document.createElementNS('http://www.w3.org/2000/svg','polyline');el.setAttribute('class','p2cur');el.setAttribute('fill','none');
       el.setAttribute('stroke',col(S.st.d,S.st.d.turn));el.setAttribute('stroke-width','1.7');el.setAttribute('stroke-linecap','round');el.setAttribute('stroke-linejoin','round');el.setAttribute('points',cur.map(p=>p.join(',')).join(' '));pad.appendChild(el);});
     pad.addEventListener('pointermove',e=>{if(!cur)return;const p=pt(e),l=cur[cur.length-1];if(p[0]===l[0]&&p[1]===l[1])return;if(cur.length>=60)return;cur.push(p);el.setAttribute('points',cur.map(q=>q.join(',')).join(' '));});
-    const end=()=>{if(!cur)return;const p=p2FkThin(cur).slice(0,50);cur=null;el=null;S.draft.p2fs=p2FkEnc(p);S.holdRender=false;render();};
+    const end=()=>{if(!cur)return;const p=p2FkThin(cur).slice(0,50);cur=null;el=null;S.draft.p2fs=p2FkEnc(p);S.draft.p2fk=p2FkLine(S.st.d);S.holdRender=false;render();};
     pad.addEventListener('pointerup',end);pad.addEventListener('pointercancel',end);}};
 HELP.p_fake='كل واحد يشوف بطاقته بالسر: الكل يعرف الكلمة (شمس، بيت، سيارة…) إلا واحد «الرسام المزيف» يعرف نوعها بس. بالدور كل واحد يضيف خط واحد للرسمة بدون ما يرفع إصبعه، دورتين. لا ترسم واضح مرة عشان المزيف ما يفهم، ولا غامض مرة عشان ما يشكون فيك! بعدها تصوّتون بالسر: مين المزيف؟ إذا ما انكشف المزيف يفوز. وإذا انكشف عنده فرصة أخيرة: يختار الكلمة من ثمان، لو عرفها يفوز، وإلا يفوز الرسامين كلهم. من 3 لاعبين وفوق.';
 
