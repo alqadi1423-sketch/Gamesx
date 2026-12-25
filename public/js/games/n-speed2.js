@@ -28,7 +28,7 @@ function s2ScRes(d,picks,RN){const n=d.pl.length;
   sc.forEach((x,s)=>{if(x!=null&&x>0)sg[s]=x===mx?2:1;});
   const pts=d.pts.map((p,s)=>p+sg[s]),rd=d.rd+1,top=sc.map((x,s)=>x!=null&&x>0&&x===mx?s:-1).filter(s=>s>=0);
   const res=d.pl.map((r,s)=>sc[s]==null?(d.out[s]==='1'?'':`${nm(d,s)} —`):`${nm(d,s)} ${sc[s]}`).filter(Boolean).join('، ')+(top.length?`. الأعلى: ${top.map(s=>nm(d,s)).join(' و')}`:'. محد سجّل');
-  return {...d,pts,rd,res,lr:sc,sg,win:rd>=RN?mostPts(pts):null};}
+  return {...d,pts,rd,res,lr:sc,sg,win:rd>=RN?mostPts(pts,d):null};}
 function s2ScBoard(d,unit){if(!Array.isArray(d.lr)||!Array.isArray(d.sg))return '';
   const rows=seatsOf(d).filter(s=>d.lr[s]!=null||d.out[s]!=='1').map(s=>({s,v:d.lr[s]})).sort((a,b)=>(b.v??-1e9)-(a.v??-1e9));if(!rows.length)return '';
   const mx=Math.max(1,...rows.map(r=>r.v||0));
@@ -49,7 +49,7 @@ function s2Base(o){const RN=o.rounds||5,box=h=>`<div class="s2-root ${o.cls}">${
     viewer:d=>simulViewer(d),coverMsg:d=>s2Res(o,d),
     status:(d,ctx)=>simulStatus(d,ctx,`<small>جولة ${Math.min(d.rd+1,RN)} من ${RN}</small><br>`,true),
     winExtra:d=>s2Res(o,d),noTimer:false,
-    resolve(d,p){if(o.score)return s2ScRes(d,p,RN);const x=spdResolve(d,p,o.rank!==false,!!o.best);return {...x,win:x.rd>=RN?mostPts(x.pts):null};},
+    resolve(d,p){if(o.score)return s2ScRes(d,p,RN);const x=spdResolve(d,p,o.rank!==false,!!o.best);return {...x,win:x.rd>=RN?mostPts(x.pts,x):null};},
     render(d,ctx){if(d.win!=null)return box(`<div class="spd">${s2Board(o,d)}</div>`);
       if(!ctx.my)return ctx.v>=0&&hasPicked(d,ctx.v)?box(s2Wait(o,d,ctx)):'';
       const st=spdState(d,ctx.v);if(st.phase==='ready')return box(s2Ready(o,d,RN));if(st.phase==='sent')return box(s2Wait(o,d,ctx));return box(o.view(d,ctx,st));},
@@ -264,3 +264,5 @@ GAMES.s_shape=s2Base({name:'طابق الشكل',cls:'s2sh',lbc:'#B03A6B',rank:t
   click(a,i,d,ctx,st){if(a!=='ans'||st.wait||st.k<0)return;const Q=s2shQ(d),x=Q[st.k];if(!x)return;
     st.sum+=s2Now()-st.at;st.wait=true;if((i===1)===x.same)st.fb='ok';else{st.fb='bad';st.bad++;try{sfx('lose');}catch(e){}}render();s2T(st,300,st=>s2shNext(st,Q));}});
 HELP.s_shape='يطلع لك شكلين من مربعات. إذا الثاني هو نفس الأول بس ملفوف (ربع لفة أو نص لفة أو بدون لف) اضغط «نفس الشكل»، وإذا هو صورته في المراية فاضغط «مختلف»، لأن المقلوب ما يرجع مثل الأصل مهما لفيته. ثمان أزواج في الجولة، والأشكال تكبر كل جولتين. وقتك مجموع ردودك وكل غلط يزيده 0.8 ثانية، وأكثر من غلطتين تطلعك من الجولة. الأسرع ياخذ نقطتين وكل واحد ضبط ياخذ نقطة، وبعد خمس جولات اللي نقاطه أكثر يفوز.';
+
+GAMES.s_cword.minTime=30;

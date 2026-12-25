@@ -30,7 +30,7 @@ function w2Race(o){const R=o.rounds;
       if(st.ph!=='go')return;
       if(a==='quit'){w2RSend(d,ctx.v,o.timeUp(d,st));render();return;}
       o.click(a,i,d,ctx,st);},
-    resolve(d,picks){const nd=o.resolve(d,picks);const rd=d.rd+1;return {...nd,rd,win:rd>=R?mostPts(nd.pts):null};},
+    resolve(d,picks){const nd=o.resolve(d,picks);const rd=d.rd+1;return {...nd,rd,win:rd>=R?mostPts(nd.pts,nd):null};},
     botPick:o.botPick,net:W2RNET,redeal:d=>d};
   return G;}
 // what every seat earned this round, one row each, best first
@@ -748,7 +748,7 @@ GAMES.w_long={name:'أطول كلمة',cat:'words',lbc:'#A23B5A',
     // a word earns its length, and the longest of the round 2 more
     const lr=ws.map((w,s)=>{const g=w?w2Len(w)+(w2Len(w)===mx?2:0):0;pts[s]+=g;return w+':'+g;});const best=w2LgWords(d.L)[0]||'';
     const r=d.r+1;const base={...d,pts,lr,best,pL:d.L,rd:d.rd+1,last:''};
-    if(r>=d.R)return {...base,win:mostPts(pts)};
+    if(r>=d.R)return {...base,win:mostPts(pts,d)};
     return {...base,r,L:'',ph:'pick',turn:nextSeat(d,d.turn),ts:Date.now()};},
   onSkip:(nd,d)=>nd.ph==='pick'?{...nd,ts:Date.now()}:nd,
   botDelay:(d,s,lv)=>900+rnd(700),

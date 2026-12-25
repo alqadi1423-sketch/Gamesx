@@ -257,5 +257,5 @@ GAMES.tapwar={...spdBase({name:'معركة الضغط',lbc:'#1E8449',icon:iconE(
     const sc=v.map(x=>x<0?-1e9:t===1?-Math.abs(x-g):x),mx=Math.max(...sc);const top=sc.map((x,s)=>x===mx&&v[s]>0?s:-1).filter(s=>s>=0);
     // the exact round can have several winners (everyone who is as close); the others need a single best
     const won=top.length===1||(t===1&&top.length>0),sg=pts.map(()=>0);if(won)top.forEach(s=>{pts[s]++;sg[s]=1;});
-    const rd=d.rd+1;return {...d,pts,rd,sg,lr:v,lg:t===1?g:0,res:`${TWT[t][0]} ${TWT[t][1]}${t===1?` (${g})`:''}: `+d.pl.map((r,s)=>v[s]>=0?`${nm(d,s)} ${twTx(v[s])}`:'').filter(Boolean).join('، ')+(won?`. الأقوى: ${top.map(s=>nm(d,s)).join(' و')}`:''),win:rd>=SPD_ROUNDS?mostPts(pts):null};},
+    const rd=d.rd+1;return {...d,pts,rd,sg,lr:v,lg:t===1?g:0,res:`${TWT[t][0]} ${TWT[t][1]}${t===1?` (${g})`:''}: `+d.pl.map((r,s)=>v[s]>=0?`${nm(d,s)} ${twTx(v[s])}`:'').filter(Boolean).join('، ')+(won?`. الأقوى: ${top.map(s=>nm(d,s)).join(' و')}`:''),win:rd>=SPD_ROUNDS?mostPts(pts,d):null};},
 };

@@ -978,7 +978,7 @@ body.rxon #app.gframe{padding-bottom:calc(6px + var(--rxh))}
 #app.gframe .players .pt.on i{box-shadow:0 0 0 2px #fff}
 #app.gframe .players .pt.won{background:var(--gold)}
 #app.gframe .players .pt.done i::after{content:'';position:absolute;inset-inline-end:-3px;bottom:-2px;width:11px;height:11px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 2px var(--surface)}
-#app.gframe .players .pt i b{top:-5px;left:auto;inset-inline-end:-7px;min-width:15px;height:15px;line-height:15px;font-size:9.5px;padding:0 3px}
+#app.gframe .players .pt i b{top:-5px;left:auto;right:auto;inset-inline-end:-7px;min-width:15px;height:15px;line-height:15px;font-size:9.5px;padding:0 3px}
 #app.gframe .players:not(.four):not(.many) .pt.on,#app.gframe .players:not(.four):not(.many) .pt.won{flex:1.15 1 0}
 /* 5 players or more: the score sits as a small tag on the kid */
 #app.gframe .players.many .pt:not(.on):not(.won) .tx{position:absolute;bottom:0;inset-inline-end:calc(50% - 19px)}
@@ -1330,6 +1330,8 @@ html.lite .floatrx{will-change:auto}
 .gk-box:not(.gk-own){min-height:46px;width:100%;padding:0 12px;border:2px solid var(--edge);border-radius:var(--r-m);background:var(--surface);font-size:19px}
 .gk-box.field{display:flex;margin-top:0}
 .gk-box.on{border-color:var(--blue)}
+/* an empty box keeps the caret beside its hint (.ph is also a column of the shell) */
+.gk-box.ph{flex-direction:row;line-height:1.5}
 .gk-box.ph .gk-t{color:var(--mut);font-weight:700;font-size:.9em;opacity:.85;direction:rtl;text-overflow:ellipsis}
 .gk-t{min-width:0;overflow:hidden;white-space:nowrap;direction:ltr}
 .gk-box[dir="ltr"]{justify-content:center}

@@ -148,7 +148,7 @@ function makeQuiz(o){const deep=!!o.deep;return {name:o.name,cat:'quiz',lbc:o.lb
       if(k===Q.a){stk[s]++;const g=t*(dbl?2:1)+(stk[s]>=3?1:0);gain[s]=g;pts[s]+=g;ok.push(nm(d,s));}
       else{stk[s]=0;if(dbl){const g=-Math.min(t,pts[s]);gain[s]=g;pts[s]+=g;}}});
     const res=`الجواب: ${String(Q.o[Q.a]).replace(/<[^>]+>/g,'')} • ${ok.length?'✓ '+ok.join('، '):'محد جابها'}`;
-    const rd=d.rd+1;return {...d,pts,rd,res,...(deep?{x2,stk,gain,dx}:{}),win:rd>=ROUNDS?mostPts(pts):null};}
+    const rd=d.rd+1;return {...d,pts,rd,res,...(deep?{x2,stk,gain,dx}:{}),win:rd>=ROUNDS?mostPts(pts,d):null};}
 };}
 function withOptions(R,right,wrongs){const opts=[right,...wrongs];for(let i=opts.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]];}return {o:opts,a:opts.indexOf(right)};}
 

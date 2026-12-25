@@ -305,7 +305,7 @@ GAMES.camel={name:'سباق الهجن',cat:'cards',lbc:'#B8860B',
       last:a==='whip'?`${nm(d,t)} ساق ${CML[c][1]} بالعصا 🪃: مشى ${r}`:`${nm(d,t)} هز الهرم: ${CML[c][1]} مشى ${r}`};
     const fin=[0,1,2,3,4].some(k=>cam[k][0]>=CTRACK);
     if(fin||!x.dl.includes('0')){const sc=cLegScore(x,cam);x={...x,co:sc.co,last:x.last+' • '+sc.msg};
-      if(fin){act({...x,win:mostPts(x.co),last:x.last+` • ${CML[cRank(cam)[0]][1]} فاز بالسباق 🏁`});return;}x={...x,...cNewLeg(x)};}
+      if(fin){act({...x,win:mostPts(x.co,x),last:x.last+` • ${CML[cRank(cam)[0]][1]} فاز بالسباق 🏁`});return;}x={...x,...cNewLeg(x)};}
     act({...x,turn:nextSeat(d,t)});},
   // the moved camels (with the ones riding on them) slide from where they stood (look only; light mode skips it)
   after(d){const k=d.gid+':'+(d.mvn||0),P=S.cmP;S.cmP={k,gid:d.gid,cam:d.cam};if(!P||P.gid!==d.gid||P.k===k||!d.ld)return;
@@ -322,7 +322,7 @@ GAMES.camel={name:'سباق الهجن',cat:'cards',lbc:'#B8860B',
 // so the shared state never holds where the bombs are
 const luckLeft=d=>{let cl=0;for(let i=0;i<d.op.length;i++)if(d.op[i]==='.')cl++;const bomb=Math.min(cl,d.nb||0);return {safe:cl-bomb,bomb};};
 // only bombs are left: the closed boxes show them and the richest player wins
-function luckEnd(d){const {safe}=luckLeft(d);return safe?d:{...d,box:[...d.box].map((v,i)=>d.op[i]==='.'?'b':v).join(''),win:mostPts(d.pts)};}
+function luckEnd(d){const {safe}=luckLeft(d);return safe?d:{...d,box:[...d.box].map((v,i)=>d.op[i]==='.'?'b':v).join(''),win:mostPts(d.pts,d)};}
 function luckBank(d){const t=d.turn,pts=[...d.pts];pts[t]+=d.bag;return luckEnd({...d,pts,bag:0,turn:nextSeat(d,t),last:`${nm(d,t)} أخذ غنيمته ${d.bag} 💰`});}
 GAMES.luck={name:'صناديق الحظ',cat:'cards',lbc:'#A5373F',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#C9464F"/>${[[14,20],[54,20],[14,58],[54,58]].map(([x,y],k)=>`<rect x="${x}" y="${y}" width="32" height="26" rx="4" fill="${k===3?'#2D4763':'#F2C14E'}"/><rect x="${x+13}" y="${y}" width="6" height="26" fill="${k===3?'#1d2f44':'#D9A441'}"/>`).join('')}<text x="70" y="78" font-size="16" text-anchor="middle">💣</text></svg>`,

@@ -15,7 +15,7 @@ function spdResolve(d,picks,rank,exact){
   if(rank)ok.forEach(x=>{if(x.s!==w)sg[x.s]=1;});sg.forEach((g,s)=>pts[s]+=g);
   const fmt=p=>!p?'—':p.ok?(p.ms/1000).toFixed(2)+' ث':'✗';
   const res=d.pl.map((r,s)=>picks[s]===null&&d.out[s]==='1'?'':`${nm(d,s)} ${fmt(picks[s])}`).filter(Boolean).join('، ')+(w>=0?`. الأسرع: ${nm(d,w)}`:'. محد فاز بالجولة');
-  const rd=d.rd+1;return {...d,pts,rd,res,...(rank?{sg}:{}),win:rd>=SPD_ROUNDS?mostPts(pts):null};
+  const rd=d.rd+1;return {...d,pts,rd,res,...(rank?{sg}:{}),win:rd>=SPD_ROUNDS?mostPts(pts,d):null};
 }
 const spdSubmit=(d,ctx,ok)=>{const st=spdState(d,ctx.v);const ms=Math.round(performance.now()-st.t0);S.sp={...st,phase:'sent'};try{sfx(ok?'pop':'lose');}catch(e){}simulPick(d,ctx.v,{ok:!!ok,ms});};
 // last round read back from d.res ("name 1.23 ث، name ✗. الأسرع: name"): a row per seat, fastest first
@@ -281,3 +281,6 @@ GAMES.farkle.bot=(d,s,lv)=>{const me=d.sc[s]||0,foes=aliveSeats(d).filter(o=>!sa
     const t2=d.tot+pick.sc,n2=pick.left||6,hold=lv===2?(n2<=2?300:n2<=3?400:550):250+rnd(700);
     bank=pick.left>0&&(t2>=hold||need===0&&me+t2>=d.goal)&&!(need>0&&t2<need);}
   S.sel=pick.sel;return botDo(d,s,bank?'keepbank':'keep',0);};
+
+// the least time a round needs, whatever the room's turn time (core.js turnTime)
+GAMES.sudo.minTime=60;GAMES.typing.minTime=45;
