@@ -206,6 +206,8 @@ function fkPass(d,x,t){const n=d.pl.length,nx=nextSeat(x,t);let endAt=d.endAt;if
 GAMES.farkle={name:'عشرة آلاف',cat:'cards',lbc:'#7B241C',icon:iconE('#A93226','🎲'),
   init:n=>({dice:'',used:'000000',tot:0,sc:Array(n).fill(0),goal:10000,endAt:null,rolled:false,last:''}),
   points:d=>d.sc,
+  // online the dice are thrown on the host's phone
+  net:{host:['roll']},redeal:d=>d,
   onTimeout:d=>fkPass(d,{...d,dice:'',used:'000000',tot:0,rolled:false,lb:null},d.turn),
   onSkip(nd,d){if(nd.out[d.turn]!=='1')return nd;const x={...nd,dice:'',used:'000000',tot:0,rolled:false,lb:null,last:nm(d,d.turn)+' طلع'+(d.tot>0?' وراح جمع دوره':'')};return x.win!=null?x:fkPass(x,x,d.turn);},
   // the turn total and the goal are on the board
