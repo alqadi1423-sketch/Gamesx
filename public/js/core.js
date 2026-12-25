@@ -371,7 +371,7 @@ function cleanSt(pr){try{const g=pr.g==null?null:pr.g;if(g!==null&&!(typeof g===
 // onPeers (reading the room) is in net.js
 
 /* ================= helpers ================= */
-function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;document.body.appendChild(el);setTimeout(()=>el.remove(),2000);}
+function toast(t){const el=document.createElement('div');el.className='toast';el.textContent=t;ICON.draw(el);document.body.appendChild(el);setTimeout(()=>el.remove(),2000);}
 function mySeat(d){d=d||S.st.d;return S.mode==='local'||!d?null:d.pl.indexOf(S.me);}
 // d and priv are what this phone may see (online: its own view, net.js dView/privView)
 function mkCtx(d=dView(),priv=privView()){
@@ -495,7 +495,7 @@ function morphKids(a,b){
   }
   while(a.childNodes.length>want.length)a.removeChild(a.lastChild);
 }
-function morph(el,html){TPL.innerHTML=html;morphKids(el,TPL.content);}
+function morph(el,html){TPL.innerHTML=html;if(ICON.has(html))ICON.draw(TPL.content);morphKids(el,TPL.content);}
 
 /* ================= screens ================= */
 // a score in the players strip is never cut: it takes the size that fits its place (again when the strip stops moving)
@@ -727,7 +727,7 @@ function renderGrid(){
   const cnt={};for(const k of all){const c=catOf(k);cnt[c]=(cnt[c]||0)+1;}
 
   OUT=`${topBar('اختر لعبة',S.mode==='online'?'leave':'home',S.mode==='local'?'<button class="ib" data-a="m-settings" aria-label="الإعدادات">⚙️</button>':'')}${roomBar(true)}${mid}${standings()}
-  <div class="gsent"></div><div class="gtools"><div class="gsrow"><input class="field search" type="search" data-draft="q" value="${escH(S.draft.q||'')}" placeholder="🔍 دوّر على لعبة" autocomplete="off" enterkeyhint="search" aria-label="دوّر على لعبة"><button class="grnd" data-a="rand" aria-label="لعبة عشوائية">${ICO_DICE}<span>عشوائية</span></button></div>
+  <div class="gsent"></div><div class="gtools"><div class="gsrow"><input class="field search" type="search" data-draft="q" value="${escH(S.draft.q||'')}" placeholder="دوّر على لعبة" autocomplete="off" enterkeyhint="search" aria-label="دوّر على لعبة"><button class="grnd" data-a="rand" aria-label="لعبة عشوائية">${ICO_DICE}<span>عشوائية</span></button></div>
   <div class="cats">${[['','الكل',all.length],...CATS.filter(([c])=>cnt[c]).map(([c,t])=>[c,t,cnt[c]])].map(([c,t,k])=>`<button class="cchip ${cat===c?'on':''}" data-a="gcat" data-v="${c}" aria-pressed="${cat===c}">${t}<small>${k}</small></button>`).join('')}</div></div>
   ${S.mode==='online'?fabs():''}
   ${fav.length?`<h2 class="cat">⭐ المفضلة</h2>${recRow(fav,'rpick')}`:''}
@@ -774,7 +774,7 @@ function renderGame(){
   if(!body){try{body=G.render(d,ctx);}catch(e){console.error(e);body='<p class="err">صار خطأ في عرض اللعبة.</p><button class="sm go" data-a="again">جولة جديدة</button>';}}
   // alerts: your turn, results
   const myNow=!cover&&S.mode==='online'&&ctx.my;
-  if(myNow&&!S.wasMy){sfx('turn');buzz();if(!isSimul(G,d)&&d.win==null){const b=document.createElement('div');b.className='ytb';b.style.setProperty('--c',col(d,ctx.v));b.innerHTML=(typeof CASTX!=='undefined'?CASTX.turn(g,d,ctx.v):'')+'<span>دورك! 🎯</span>';document.body.appendChild(b);setTimeout(()=>b.remove(),1700);}}S.wasMy=myNow;
+  if(myNow&&!S.wasMy){sfx('turn');buzz();if(!isSimul(G,d)&&d.win==null){const b=document.createElement('div');b.className='ytb';b.style.setProperty('--c',col(d,ctx.v));b.innerHTML=(typeof CASTX!=='undefined'?CASTX.turn(g,d,ctx.v):'')+'<span>دورك! 🎯</span>';ICON.draw(b);document.body.appendChild(b);setTimeout(()=>b.remove(),1700);}}S.wasMy=myNow;
   const enter=S.enterKey!==g+d.gid;S.enterKey=g+d.gid;
   if(d.win!=null&&S.winKey!==d.gid){S.winKey=d.gid;S.showResult=true;const mine=S.mode==='local'||d.win===ctx.v||(Array.isArray(d.wins)&&d.wins.includes(ctx.v));sfx(mine||d.win==='d'?'win':'lose');if(mine&&d.win!=='d')setTimeout(confetti,50);
     // this phone's stats: a win counts against bots (a person won) and online (this player won)

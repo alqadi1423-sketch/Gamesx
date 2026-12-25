@@ -148,7 +148,7 @@
 .gm-c31 .cstep:active:not(:disabled){transform:translateY(4px);box-shadow:inset 0 2px 0 rgba(255,255,255,.25),0 1px 0 rgba(0,0,0,.2)}
 .gm-c31 .cstep:disabled{opacity:.4;box-shadow:none}
 .gm-c31 .cstep.lose small{background:#fff;color:var(--bad)}
-.gm-c31 .cstep.lose small::before{content:'💀 '}
+.gm-c31 .cstep.lose small::before{content:'';display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;background:var(--ic-skull) center/contain no-repeat;margin-inline-end:4px}
 
 /* ================= shared bits for the games in more.js ================= */
 .gm-root .lbl{margin:2px 0;text-align:center}

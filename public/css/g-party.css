@@ -454,7 +454,7 @@ button.pv-tile.can:active{transform:scale(.94)}
 .pqlr span .pqav{width:22px;height:22px}.pqlr span .pqav svg{width:11px;height:11px}
 .pqlr span small{font-size:11px}
 .pqlr span.win{background:rgba(240,180,41,.2);box-shadow:inset 0 0 0 2px var(--gold)}
-.pqlr span.win::after{content:'🏆';font-size:12px}
+.pqlr span.win::after{content:'';display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;background:var(--ic-trophy) center/contain no-repeat;font-size:12px}
 .pql.maj{display:flex;flex-direction:column;align-items:center;gap:5px}
 .pqlab{display:flex;justify-content:space-between;gap:10px;width:100%;font-size:14px}
 .pqlab span{display:flex;align-items:center;gap:6px;min-width:0}
@@ -462,7 +462,7 @@ button.pv-tile.can:active{transform:scale(.94)}
 .pqlab .a b{color:#D6453C}.pqlab .b b{color:#2F8FCB}
 .pqlab em{font-style:normal;font-weight:800;font-size:12px;min-width:22px;text-align:center;padding:0 6px;border-radius:99px;color:#fff}
 .pqlab .a em{background:#E5574A}.pqlab .b em{background:#3596D0}
-.pqlab .win b::after{content:' 👑';font-size:12px}
+.pqlab .win b::after{content:'';display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;background:var(--ic-crown) center/contain no-repeat;margin-inline-start:4px;font-size:12px}
 .pqbar{display:flex;width:100%;height:10px;border-radius:99px;overflow:hidden;background:#3596D0}
 .pqbar i{display:block;height:100%}
 .pqbar .a{background:linear-gradient(90deg,#F0756C,#D9483F);transform-origin:right;animation:pa-grow .4s var(--ease) both}
