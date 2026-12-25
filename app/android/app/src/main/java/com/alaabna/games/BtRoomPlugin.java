@@ -47,7 +47,10 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Rooms between phones close to each other over plain Bluetooth: no internet, no Wi-Fi, no Google services.
@@ -76,7 +79,19 @@ public class BtRoomPlugin extends Plugin {
     private static final UUID SERVICE = UUID.fromString("5f3c2a8e-9d41-4b7a-a3c6-0e8b1d27f4a1");
     private static final String SDP_NAME = "alaabna-room";
     private static final String ROOM_PREFIX = "A1|";
-    private static final int MAX_FRAME = 4 * 1024 * 1024;
+    // The biggest frame a phone of ours sends is 30,000 bytes: public/js/transport-near.js (LIM) sends a message whole only
+    // when its UTF-8 size is at most 30,000, and cuts a bigger one into pieces of at most 29,960 bytes of text plus an
+    // envelope of under 40. That size is counted on the final JSON text as UTF-8, so JSON escaping and Arabic letters
+    // (2 bytes each) are already in it, and nothing after it adds a byte: the bridge hands the text over as a string
+    // (no base64 on the way) and send() writes its UTF-8 bytes as they are. Twice that is 60,000; 64 KB (65,536) is the
+    // next round size. A length above it is not a phone of ours, and its link is closed before anything is read.
+    private static final int MAX_FRAME = 64 * 1024;
+    // The most frames that may wait for one phone. In the fastest test play with 8 phones the room's phone sent one phone
+    // 200 to 280 frames in 10 s (tools/test/online/near.js prints it), so 512 is about 20 s of that with nothing getting
+    // through: a link that stops for some seconds catches up. A phone that takes nothing for longer fills the queue and
+    // its link is closed (send), instead of the frames piling up until the app runs out of memory.
+    // At most 512 x 64 KB = 32 MB can wait for one phone.
+    private static final int MAX_QUEUE = 512;
     // how long the hub asks to stay findable (Android may give less; "visible" says when it ends)
     private static final int SHOW_SECONDS = 3600;
     private static final String PREFS = "btroom", KEY_NAME = "origName";
@@ -85,7 +100,8 @@ public class BtRoomPlugin extends Plugin {
         final String id;
         final BluetoothSocket sock;
         final DataOutputStream out;
-        final ExecutorService writer = Executors.newSingleThreadExecutor();
+        // one thread writes this link's frames in order; at most MAX_QUEUE wait behind the one being written
+        final ExecutorService writer = new ThreadPoolExecutor(1, 1, 0L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<Runnable>(MAX_QUEUE));
         volatile boolean open = true;
 
         Conn(String id, BluetoothSocket sock) throws IOException {
@@ -675,6 +691,11 @@ public class BtRoomPlugin extends Plugin {
                         close(c, true);
                     }
                 });
+            } catch (RejectedExecutionException full) {
+                // MAX_QUEUE frames already wait for this phone: it is not taking them. Closing the link drops them; the
+                // phone connects again by itself and gets the room as it is now. (A link closed a moment ago ends here
+                // too, and close() does nothing the second time.)
+                close(c, true);
             } catch (Throwable t) {}
         }
         call.resolve();
