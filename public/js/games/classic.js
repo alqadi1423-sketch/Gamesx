@@ -1,8 +1,9 @@
 'use strict';
 /* ================= game: tic tac toe ================= */
-const TTS={2:[3,3],3:[5,4],4:[6,4],5:[7,4],6:[7,4],7:[8,4],8:[8,4]};
-function lineWin(b,sz,k){for(let r=0;r<sz;r++)for(let c=0;c<sz;c++){const v=b[r*sz+c];if(v==='.')continue;
-  for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){const cells=[];for(let j=0;j<k;j++){const rr=r+dr*j,cc=c+dc*j;if(rr<0||rr>=sz||cc<0||cc>=sz||b[rr*sz+cc]!==v)break;cells.push(rr*sz+cc);}
+// [columns, how many in a row, rows]
+const TTS={2:[3,3,3],3:[5,4,6],4:[5,4,7],5:[6,4,8],6:[6,4,8],7:[7,4,9],8:[7,4,9]};
+function lineWin(b,sz,k){const R=b.length/sz;for(let r=0;r<R;r++)for(let c=0;c<sz;c++){const v=b[r*sz+c];if(v==='.')continue;
+  for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){const cells=[];for(let j=0;j<k;j++){const rr=r+dr*j,cc=c+dc*j;if(rr<0||rr>=R||cc<0||cc>=sz||b[rr*sz+cc]!==v)break;cells.push(rr*sz+cc);}
     if(cells.length===k)return {w:+v,ln:cells};}}return null;}
 // look only: the one cell a move changed, found by comparing with the board this phone saw before (kept in S, never in d); -1 when unknown
 function bdLast(key,d,b){const L=S.bdL||(S.bdL={});const o=L[key];
@@ -19,7 +20,7 @@ function bdFly(el,via,ms){if(!el||!el.animate||!via.length||bdStill())return;con
 GAMES.ttt={name:'إكس أو',cat:'board',lbc:'#B9483F',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#E36A5E"/><path d="M38 12V72M62 12V72M14 30H86M14 54H86" stroke="#2D4763" stroke-width="5" stroke-linecap="round"/><path d="M19 37L32 49M32 37L19 49" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="42" r="7" stroke="#4AB1E8" stroke-width="5" fill="none"/><circle cx="74" cy="19" r="6" stroke="#4AB1E8" stroke-width="5" fill="none"/></svg>`,
   // vr 1 (two players): each keeps only three marks, and a fourth one wipes the oldest, so nobody can just block to a draw
-  init:n=>{const [sz,k]=TTS[n]||[8,4];const vr=n===2?TTTV:0;return {sz,k,b:'.'.repeat(sz*sz),ln:null,vr,q:vr?Array(n).fill(0).map(()=>[]):null,nmv:0};},
+  init:n=>{const [sz,k,R]=TTS[n]||[7,4,9];const vr=n===2?TTTV:0;return {sz,R,k,b:'.'.repeat(sz*R),ln:null,vr,q:vr?Array(n).fill(0).map(()=>[]):null,nmv:0};},
   status:(d,ctx)=>turnTxt(d,ctx)+(d.vr?'<br><small>كل واحد له 3 علامات بس، والرابعة تمسح أقدمها</small>':''),
   render(d,ctx){const g=d.sz>5?4:d.sz>3?5:8,lm=d.ln?-1:bdLast('ttt',d,d.b);
     // the mark that goes with the next move of whoever plays now
@@ -27,8 +28,8 @@ GAMES.ttt={name:'إكس أو',cat:'board',lbc:'#B9483F',
     const fresh=d.pl.length===2&&!/[0-9]/.test(d.b)&&d.win==null;
     let h=fresh?`<div class="segs tttv">${[['0','كلاسيكية'],['1','تختفي القديمة']].map(([v,t])=>`<button class="seg ${+v===(d.vr||0)?'on':''}" data-ga="vr" data-i="${v}" ${ctx.my?'':'disabled'}>${t}</button>`).join('')}</div>`:'';
     let ln='';if(d.ln){const [x0,y0]=[d.ln[0]%d.sz,Math.floor(d.ln[0]/d.sz)],[x1,y1]=[d.ln[d.ln.length-1]%d.sz,Math.floor(d.ln[d.ln.length-1]/d.sz)];
-      ln=`<svg class="tln" viewBox="0 0 ${d.sz} ${d.sz}" preserveAspectRatio="none" aria-hidden="true"><line x1="${x0+.5}" y1="${y0+.5}" x2="${x1+.5}" y2="${y1+.5}" pathLength="1" stroke="${col(d,d.win)}" stroke-width="${.16}" stroke-linecap="round"/></svg>`;}
-    return h+`<div class="ttt bd-ttt ${ctx.my?'my':''}" style="grid-template-columns:repeat(${d.sz},minmax(0,1fr));gap:${g}px;--c:${col(d,d.turn)}">${[...d.b].map((c,i)=>`<button class="tc ${d.ln&&d.ln.includes(i)?'hl':''} ${i===lm?'lm':''} ${i===old?'old':''}" ${c!=='.'?`style="--c:${col(d,+c)}"`:''} data-ga="m" data-i="${i}" ${c!=='.'||!ctx.my?'disabled':''}>${c!=='.'?shape(d.pl[+c]):''}</button>`).join('')}${ln}</div>`;},
+      ln=`<svg class="tln" viewBox="0 0 ${d.sz} ${d.b.length/d.sz}" preserveAspectRatio="none" aria-hidden="true"><line x1="${x0+.5}" y1="${y0+.5}" x2="${x1+.5}" y2="${y1+.5}" pathLength="1" stroke="${col(d,d.win)}" stroke-width="${.16}" stroke-linecap="round"/></svg>`;}
+    return h+`<div class="ttt bd-ttt ${ctx.my?'my':''}" style="--ar:${(d.sz*d.sz/d.b.length).toFixed(3)};grid-template-columns:repeat(${d.sz},minmax(0,1fr));gap:${g}px;--c:${col(d,d.turn)}">${[...d.b].map((c,i)=>`<button class="tc ${d.ln&&d.ln.includes(i)?'hl':''} ${i===lm?'lm':''} ${i===old?'old':''}" ${c!=='.'?`style="--c:${col(d,+c)}"`:''} data-ga="m" data-i="${i}" ${c!=='.'||!ctx.my?'disabled':''}>${c!=='.'?shape(d.pl[+c]):''}</button>`).join('')}${ln}</div>`;},
   click(a,i,d,ctx){
     if(!ctx.my)return;
     if(a==='vr'){if(/[0-9]/.test(d.b)||d.pl.length!==2)return;TTTV=i?1:0;act({...d,vr:TTTV,q:TTTV?d.pl.map(()=>[]):null});return;}
@@ -48,7 +49,9 @@ let TTTV=0;// the last choice on this phone, kept for the next rounds
 /* ================= game: dots and boxes ================= */
 const cntSeat=(s,n)=>{const a=Array(n).fill(0);for(const c of s)if(c!=='.')a[+c]++;return a;};
 let DTV=1;// the last size chosen on this phone, kept for the next rounds
-function dtBoard(n,sz){const B0=n===2?4:n<=4?5:6,B=sz===0?B0-1:sz===2?Math.min(7,B0+2):B0;return {B,sz,h:'.'.repeat((B+1)*B),v:'.'.repeat(B*(B+1)),bx:'.'.repeat(B*B)};}
+// [boxes across, boxes down] from the smallest to the biggest
+const DTS=[[3,3],[3,5],[4,6],[5,7],[6,8]];
+function dtBoard(n,sz){const k=(n===2?1:n<=4?2:3)+(sz===0?-1:sz===2?(n>4?1:2):0),[B,R]=DTS[k];return {B,R,sz,h:'.'.repeat((R+1)*B),v:'.'.repeat(R*(B+1)),bx:'.'.repeat(B*R)};}
 GAMES.dots={name:'نقاط ومربعات',cat:'board',lbc:'#8F86C9',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#D8D2F6"/><rect x="22" y="22" width="28" height="28" fill="#F6B3AC"/><path d="M22 22H50V50H22Z" stroke="#EC6158" stroke-width="4" fill="none"/><path d="M50 50H78M78 22V50" stroke="#4AB1E8" stroke-width="4"/>${[22,50,78].map(y=>[22,50,78].map(x=>`<circle cx="${x}" cy="${y}" r="5" fill="#2D4763"/>`).join('')).join('')}</svg>`,
   // sz: the board size chosen before the first line (0 small, 1 normal, 2 big: longer chains, a longer fight for control)
@@ -56,26 +59,26 @@ GAMES.dots={name:'نقاط ومربعات',cat:'board',lbc:'#8F86C9',
   points:d=>cntSeat(d.bx,d.pl.length),status:(d,ctx)=>turnTxt(d,ctx),
   winExtra(d){const c=cntSeat(d.bx,d.pl.length);return 'المربعات: '+c.map((x,s)=>`${nm(d,s)} ${x}`).join('، ');},
   render(d,ctx){
-    const B=d.B,st=80/B,P=k=>10+k*st,sw=B>4?2.6:3.2,hw=B>4?7:9;let bx='',segs='',dots='';
+    const B=d.B,R=d.R||B,st=80/B,P=k=>10+k*st,sw=B>4?2.6:3.2,hw=B>4?7:9;let bx='',segs='',dots='';
     // every box and every line keeps its own slot, so only what was just drawn is new and plays its animation
-    for(let r=0;r<B;r++)for(let c=0;c<B;c++){const o=d.bx[r*B+c];
+    for(let r=0;r<R;r++)for(let c=0;c<B;c++){const o=d.bx[r*B+c];
       bx+=o==='.'?'<g></g>':`<g><rect class="bx" x="${P(c)+.6}" y="${P(r)+.6}" width="${st-1.2}" height="${st-1.2}" rx="1.6" fill="${lit(d,+o)}"/><g class="bxs"><g transform="translate(${P(c)+st*.3} ${P(r)+st*.3}) scale(${st*.4/40})">${SHP[d.pl[+o]](col(d,+o))}</g></g></g>`;}
     const seg=(x1,y1,x2,y2,val,a,i)=>{const xy=`x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"`;
       if(val!=='.')return `<g><line ${xy} class="ln" pathLength="1" stroke="${col(d,+val)}" stroke-width="${sw}" stroke-linecap="round"/></g>`;
       return `<g><line ${xy} class="ghost" stroke-width="1.4"/>${ctx.my?`<line ${xy} class="hit" stroke-width="${hw}" stroke-linecap="round" data-ga="${a}" data-i="${i}"/>`:''}</g>`;};
-    for(let r=0;r<=B;r++)for(let c=0;c<B;c++){const k=r*B+c;segs+=seg(P(c),P(r),P(c+1),P(r),d.h[k],'h',k);}
-    for(let r=0;r<B;r++)for(let c=0;c<=B;c++){const k=r*(B+1)+c;segs+=seg(P(c),P(r),P(c),P(r+1),d.v[k],'v',k);}
-    for(let r=0;r<=B;r++)for(let c=0;c<=B;c++)dots+=`<circle cx="${P(c)}" cy="${P(r)}" r="${B>4?1.9:2.3}" class="dt" pointer-events="none"/>`;
+    for(let r=0;r<=R;r++)for(let c=0;c<B;c++){const k=r*B+c;segs+=seg(P(c),P(r),P(c+1),P(r),d.h[k],'h',k);}
+    for(let r=0;r<R;r++)for(let c=0;c<=B;c++){const k=r*(B+1)+c;segs+=seg(P(c),P(r),P(c),P(r+1),d.v[k],'v',k);}
+    for(let r=0;r<=R;r++)for(let c=0;c<=B;c++)dots+=`<circle cx="${P(c)}" cy="${P(r)}" r="${B>4?1.9:2.3}" class="dt" pointer-events="none"/>`;
     const fresh=!ctx.bot&&!/[0-9]/.test(d.h+d.v)&&d.win==null;
-    return `${fresh?`<div class="segs tttv">${[['0','صغيرة'],['1','عادية'],['2','كبيرة']].map(([k,t])=>`<button class="seg ${+k===(d.sz??1)?'on':''}" data-ga="sz" data-i="${k}" ${ctx.my?'':'disabled'}>${t}</button>`).join('')}</div>`:''}<svg class="dots bd-dots" viewBox="0 0 100 100" style="--c:${col(d,d.turn)}">${bx}${segs}${dots}</svg>`;
+    return `${fresh?`<div class="segs tttv">${[['0','صغيرة'],['1','عادية'],['2','كبيرة']].map(([k,t])=>`<button class="seg ${+k===(d.sz??1)?'on':''}" data-ga="sz" data-i="${k}" ${ctx.my?'':'disabled'}>${t}</button>`).join('')}</div>`:''}<svg class="dots bd-dots" viewBox="0 0 100 ${+(20+st*R).toFixed(2)}" style="--ar:${+(100/(20+st*R)).toFixed(4)};--c:${col(d,d.turn)}">${bx}${segs}${dots}</svg>`;
   },
   click(a,i,d,ctx){
     if(!ctx.my)return;
     if(a==='sz'){if(/[0-9]/.test(d.h+d.v)||![0,1,2].includes(i))return;DTV=i;act({...d,...dtBoard(d.pl.length,i)});return;}
-    let {h,v,bx}=d;const B=d.B,t=String(d.turn);
+    let {h,v,bx}=d;const B=d.B,R=d.R||B,t=String(d.turn);
     if(a==='h'){if(h[i]!=='.')return;h=setAt(h,i,t);}else{if(v[i]!=='.')return;v=setAt(v,i,t);}
     let got=false;
-    for(let r=0;r<B;r++)for(let c=0;c<B;c++){const k=r*B+c;if(bx[k]!=='.')continue;
+    for(let r=0;r<R;r++)for(let c=0;c<B;c++){const k=r*B+c;if(bx[k]!=='.')continue;
       if(h[r*B+c]!=='.'&&h[(r+1)*B+c]!=='.'&&v[r*(B+1)+c]!=='.'&&v[r*(B+1)+c+1]!=='.'){bx=setAt(bx,k,t);got=true;}}
     let win=null;if(!bx.includes('.')){// with teams the team's boxes count together (mostPts)
       win=mostPts(cntSeat(bx,d.pl.length).map((x,s)=>d.out[s]==='1'?-1:x));}
@@ -174,27 +177,27 @@ GAMES.snakes.bot=(d,s,lv)=>{
   return snGo({...d,rn},r);};
 
 /* ================= game: color wars ================= */
-const CWS={2:5,3:6,4:6,5:7,6:7,7:8,8:8};
-const NB=(i,Z)=>{const r=Math.floor(i/Z),c=i%Z,o=[];if(r>0)o.push(i-Z);if(r<Z-1)o.push(i+Z);if(c>0)o.push(i-1);if(c<Z-1)o.push(i+1);return o;};
+const CWS={2:[5,6],3:[5,7],4:[5,7],5:[6,8],6:[6,8],7:[7,9],8:[7,9]};// columns, rows
+const NB=(i,Z,R)=>{const r=Math.floor(i/Z),c=i%Z,o=[];if(r>0)o.push(i-Z);if(r<R-1)o.push(i+Z);if(c>0)o.push(i-1);if(c<Z-1)o.push(i+1);return o;};
 const CP={1:[[50,50]],2:[[34,34],[66,66]],3:[[50,30],[31,64],[69,64]]};
 function cwCell(c,n){const pts=CP[n]||[];
   return `<svg viewBox="0 0 100 100" class="blob"><circle cx="50" cy="53" r="44" fill="${shade(c,-.3)}"/><circle cx="50" cy="49" r="44" fill="${c}"/><ellipse cx="40" cy="27" rx="22" ry="11" fill="#fff" opacity=".28"/>${pts.map(([x,y])=>`<g class="pip"><circle cx="${x}" cy="${y+2}" r="9.5" fill="rgba(0,0,0,.18)"/><circle cx="${x}" cy="${y}" r="9.5" fill="#fff"/></g>`).join('')}${n>3?`<text x="50" y="62" text-anchor="middle" font-size="36" fill="#fff" font-weight="800">${n}</text>`:''}</svg>`;}
 let CWV=0;// the last choice on this phone, kept for the next rounds
 // how many dots make cell i burst: always 4 in the classic game, the number of its neighbours in the chain reaction
-const cwCap=(i,d)=>d.vr?NB(i,d.Z).length:4;
+const cwCap=(i,d)=>d.vr?NB(i,d.Z,d.o.length/d.Z).length:4;
 GAMES.cw={name:'حرب الألوان',cat:'board',lbc:'#4B3A62',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#4B3A62"/>${[0,1,2].map(r=>[0,1,2].map(c=>{const x=6+c*31,y=6+r*31;const k=(r*3+c)%4;const bg=k===0?'#FAD2CE':k===1?'#CDEAFA':'#EFE8DD';const dot=k===0?'#EC6158':k===1?'#4AB1E8':'';return `<rect x="${x}" y="${y}" width="27" height="27" rx="7" fill="${bg}"/>`+(dot?`<circle cx="${x+13.5}" cy="${y+13.5}" r="10" fill="${dot}"/><circle cx="${x+10}" cy="${y+10}" r="2.6" fill="#fff"/><circle cx="${x+17}" cy="${y+17}" r="2.6" fill="#fff"/>`:'');}).join('')).join('')}</svg>`,
   // vr 1 (chain reaction): one dot at a time on an empty cell or your own, and a cell bursts when its dots reach its neighbours
   // (two in a corner, three on an edge, four inside), so corners are quick and the middle is slow
-  init:n=>{const Z=CWS[n]||8;return {Z,o:'.'.repeat(Z*Z),n:'0'.repeat(Z*Z),mv:Array(n).fill(0),vr:CWV};},
+  init:n=>{const [Z,R]=CWS[n]||[7,9];return {Z,o:'.'.repeat(Z*R),n:'0'.repeat(Z*R),mv:Array(n).fill(0),vr:CWV};},
   status(d,ctx){return turnTxt(d,ctx)+(d.vr&&d.win==null?'<br><small>نقطة بكل دور • الخانة تنفجر لما تمتلي</small>':'');},
   render(d,ctx){
     const t=String(d.turn),first=d.mv[d.turn]===0,Z=d.Z,ex=new Set(d.ex||[]),fresh=!ctx.bot&&d.mv.every(m=>!m)&&d.win==null;
     // the dots a cell sends to its neighbours when it bursts (the first few bursts only, so a long chain stays light)
     const fly=new Set((d.ex||[]).slice(0,10)),dir={[-Z]:[0,-1],[Z]:[0,1],[-1]:[-1,0],[1]:[1,0]},by=d.xb!=null?d.xb:d.turn;
     const h=fresh?`<div class="segs tttv">${[['0','كلاسيكية'],['1','تفاعل متسلسل']].map(([v,tx])=>`<button class="seg ${+v===(d.vr||0)?'on':''}" data-ga="vr" data-i="${v}" ${ctx.my?'':'disabled'}>${tx}</button>`).join('')}</div>`:'';
-    return h+`<div class="cw bd-cw ${d.vr?'cr':''}" style="grid-template-columns:repeat(${Z},minmax(0,1fr));gap:${Z>6?4:6}px;--c:${col(d,d.turn)}">${[...d.o].map((o,i)=>{const can=ctx.my&&(d.vr?o==='.'||o===t:first?o==='.':o===t);
-      const sp=fly.has(i)?NB(i,Z).map((b,k)=>{const [x,y]=dir[b-i]||[0,0];return `<i class="cwo" data-k="o${d.xn}_${k}" style="--x:${x*100}%;--y:${y*100}%;--c:${col(d,by)}"></i>`;}).join(''):'';
+    return h+`<div class="cw bd-cw ${d.vr?'cr':''}" style="--ar:${(Z*Z/d.o.length).toFixed(3)};grid-template-columns:repeat(${Z},minmax(0,1fr));gap:${Z>6?4:6}px;--c:${col(d,d.turn)}">${[...d.o].map((o,i)=>{const can=ctx.my&&(d.vr?o==='.'||o===t:first?o==='.':o===t);
+      const sp=fly.has(i)?NB(i,Z,d.o.length/Z).map((b,k)=>{const [x,y]=dir[b-i]||[0,0];return `<i class="cwo" data-k="o${d.xn}_${k}" style="--x:${x*100}%;--y:${y*100}%;--c:${col(d,by)}"></i>`;}).join(''):'';
       return `<button class="cc ${can?'can':''} ${o!=='.'?'own':''} ${d.vr&&o!=='.'&&+d.n[i]===cwCap(i,d)-1?'hot':''}" style="${o!=='.'?`background:${lit(d,+o)}`:''}" data-ga="m" data-i="${i}" ${can?'':'disabled'}>${o!=='.'?cwCell(col(d,+o),+d.n[i]):''}${ex.has(i)?`<i class="cwx" data-k="x${d.xn}"></i>`:''}${sp}</button>`;}).join('')}</div>`;
   },
   click(a,i,d,ctx){
@@ -208,7 +211,7 @@ GAMES.cw={name:'حرب الألوان',cat:'board',lbc:'#4B3A62',
     for(let g=0;g<5000;g++){
       const k=n.findIndex((x,j)=>x>=cap(j));if(k<0)break;
       n[k]-=cap(k);if(n[k]===0)o[k]='.';if(!ex.includes(k))ex.push(k);
-      for(const b of NB(k,Z)){o[b]=ts;n[b]++;}
+      for(const b of NB(k,Z,o.length/Z)){o[b]=ts;n[b]++;}
       if(othersMoved&&o.every(c=>c==='.'||c===ts))break;
     }
     const mv=[...d.mv];mv[t]++;let out=d.out;
