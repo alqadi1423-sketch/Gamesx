@@ -223,6 +223,8 @@ function p2GtGo(d){const now=Date.now();return p2GtWord({...d,ph:'act',t0:now,go
 function p2GtDone(d,r,more){const P=[...d.pts];const also=(more||[]).filter(s=>s>=0&&s!==r);if(r>=0){P[r]++;P[d.ac]++;also.forEach(s=>P[s]++);}else if(r===-2)P[d.ac]=Math.max(0,P[d.ac]-1);
   const x={...d,pts:P,got:[...d.got,also.length?[d.w,r,...also]:[d.w,r]],used:[...d.used,d.w].slice(-90),feed:[]};delete x.fq;
   return Date.now()-d.t0>=P2GTT*1000?p2GtSum(x):p2GtWord(x,Date.now());}
+// how many words were right, as Arabic counts: كلمة، كلمتين، 3 كلمات، 11 كلمة
+const p2Ws=n=>n===0?'ولا كلمة صح':n===1?'كلمة وحدة صح':n===2?'كلمتين صح':`${n} ${n<=10?'كلمات':'كلمة'} صح`;
 function p2GtSum(d){const x={...d,ph:'sum',ts:Date.now(),w:-1,turn:d.ac};delete x.bt;return x;}
 function p2GtNext(d){const k=d.k+1;if(k>=d.K)return {...d,k,ph:'end',win:mostPts(d.pts,d)};const ac=p2GtTurnSeat(d,k);const x={...d,k,ac,turn:ac,ph:'ready',w:-1,got:[],feed:[],last:''};delete x.bt;return x;}
 const p2GtKey=d=>d.gid+':'+d.k+':'+d.wn;
@@ -252,7 +254,7 @@ function p2GtMake(kd,def){return {name:def.name,cat:'party',lbc:def.lbc,noTimer:
   status(d,ctx){const who=ctx.v===d.ac&&!ctx.local?'<b class="yt">أنت</b>':nameTag(d,d.ac);const verb=p2GtF(d)?'يوصف':'يمثّل';const turn=`<small>الدور ${d.k+1} من ${d.K}${d.last?' • '+d.last:''}</small><br>`;
     if(d.ph==='ready')return turn+`${who} ${verb} الحين${d.tm?` لـ${teamName(d.tm[d.ac])}`:''}`;
     if(d.ph==='act')return turn+`${who} ${verb}`;
-    return turn+`خلص دور ${nameTag(d,d.ac)}: ${d.got.filter(g=>g[1]>=0).length} كلمات صح`;},
+    return turn+`خلص دور ${nameTag(d,d.ac)}: ${p2Ws(d.got.filter(g=>g[1]>=0).length)}`;},
   render(d,ctx){return `<div class="p2-root p2-gt ${kd==='f'?'forbid':'mime'}">${GAMES['p_'+(kd==='f'?'forbid':'mime')].view(d,ctx)}</div>`;},
   view(d,ctx){const v=ctx.v,E=p2WbOf(d.w),ac=d.ac,iAc=v===ac&&!isBot(d,ac);const gs=p2GtGuessers(d),js=p2GtJudges(d);const verb=p2GtF(d)?'توصف':'تمثّل';
     if(d.ph==='ready'){const ppl=`<div class="p2-row">${gs.map(s=>`<span class="p2-tag" style="--c:${col(d,s)}">${nm(d,s)}</span>`).join('')}</div>`;
@@ -281,7 +283,7 @@ function p2GtMake(kd,def){return {name:def.name,cat:'party',lbc:def.lbc,noTimer:
     // the turn's words, then the next actor
     const rows=d.got.map(([w,r,...rest])=>`<li class="${r>=0?'ok':r===-2?'bz':r===-3?'to':''}"><span>${P2W[w]?P2W[w].em:''}</span><b>${P2W[w]?P2W[w].w:''}</b><em>${r>=0?'✓ '+[r,...rest].map(s=>nm(d,s)).join('، '):r===-2?'🚨 ممنوعة':r===-3?'⏱ انتهى الوقت':'⏭ تخطاها'}</em></li>`).join('');
     const can=ctx.local||ctx.v===d.turn;
-    return `<div class="p2-sum"><h3>${nm(d,ac)}: ${d.got.filter(g=>g[1]>=0).length} كلمات صح</h3><ul>${rows||'<li>ما لحق كلمة</li>'}</ul>${d.win==null?(can?`<button class="big" data-ga="next">${d.k+1>=d.K?'النتيجة 🏆':'الدور اللي بعده ←'}</button>`:'<p class="note">الدور الجاي يبدأ بعد شوي</p>'):''}</div>`;},
+    return `<div class="p2-sum"><h3>${nm(d,ac)}: ${p2Ws(d.got.filter(g=>g[1]>=0).length)}</h3><ul>${rows||'<li>ما لحق كلمة</li>'}</ul>${d.win==null?(can?`<button class="big" data-ga="next">${d.k+1>=d.K?'النتيجة 🏆':'الدور اللي بعده ←'}</button>`:'<p class="note">الدور الجاي يبدأ بعد شوي</p>'):''}</div>`;},
   click(a,i,d,ctx){const v=ctx.v,ac=d.ac;const iAc=(ctx.local||v===ac)&&!isBot(d,ac);
     if(a==='go'&&d.ph==='ready'&&iAc){act(p2GtGo(d));return;}
     if(a==='next'&&d.ph==='sum'&&(ctx.local||v===d.turn)){act(p2GtNext(d));return;}
