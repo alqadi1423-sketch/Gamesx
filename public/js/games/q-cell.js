@@ -63,8 +63,8 @@ function qcTeams(d,hn){const card=side=>{const on=d.win==null&&(d.ph==='pick'?d.
     const who=QC.sideSeats(d,side).map(s=>nm(d,s)).join('، ');
     const dots=[...Array(QC.ROUNDS).keys()].map(j=>`<u class="${j<d.rw[side]?'on':''}"></u>`).join('');
     const ss=QC.sideSeats(d,side),fc=ss.slice(0,3).map(s=>`<i class="qc-fc">${kface(d.pl[s])}</i>`).join('')+(ss.length>3?`<b class="qc-more">+${ss.length-3}</b>`:'');
-    return `<div class="qc-tm${on?' qc-on':''}" style="--c:${QCU.col(d,side)}" title="${escH(who)}" aria-label="${escH(QCU.tn(d,side)+': '+who)}"><span class="qc-fcs">${fc}</span><i class="qc-dir" role="img" aria-label="${side===0?'يوصّل فوق بتحت':'يوصّل يمين بيسار'}">${side===0?QCI.ud:QCI.lr}</i><span class="qc-rw" aria-label="كسب ${d.rw[side]} من ${QC.ROUNDS}">${dots}</span></div>`;};
-  return `<div class="qc-teams">${card(0)}<div class="qc-mid"><b>خلية ${escH(hn)}</b><small>الجولة ${d.rn}</small></div>${card(1)}</div>`;}
+    return `<div class="qc-tm${on?' qc-on':''}" style="--c:${QCU.col(d,side)}" title="${who}" aria-label="${escH(QCU.tn(d,side))}: ${who}"><span class="qc-fcs">${fc}</span><i class="qc-dir" role="img" aria-label="${side===0?'يوصّل فوق بتحت':'يوصّل يمين بيسار'}">${side===0?QCI.ud:QCI.lr}</i><span class="qc-rw" aria-label="كسب ${d.rw[side]} من ${QC.ROUNDS}">${dots}</span></div>`;};
+  return `<div class="qc-teams">${card(0)}<div class="qc-mid"><b>خلية ${hn}</b><small>الجولة ${d.rn}</small></div>${card(1)}</div>`;}
 // the question card: letter, question, clock
 function qcQ(d,extra){const q=d.q,left=q.dl?q.dl-Date.now():0;
   return `<div class="qc-q"><div class="qc-ql"><span class="qc-lt">${escH(QC.disp(q.L))}</span><small>الجواب يبدأ بحرف ${escH(QC.NAME[q.L]||'')}</small>${q.dl?`<b class="qc-tk" data-until="${q.dl}">${QCU.sec(left)}</b>`:''}</div><p class="qc-qt">${escH(q.t)}</p>${extra||''}</div>`;}
@@ -75,9 +75,11 @@ function qcAns(d,can){const q=d.q;
     // the question keep their room (the owner: «سوي لوحة مفاتيح خاصه باللعبه ما تفتح لوحة مفاتيح أجهزه اللاعبين»)
     return `<div class="qc-type">${gkBox('qct',{ph:'اكتب الجواب',max:30,cls:'qc-in'})}<button class="qc-send" data-ga="ty">جاوب</button></div>${gkb({ok:'ty',space:true})}`;}
   return `<div class="qc-opts">${q.o.map((o,j)=>{const x=q.x.includes(j);return `<button class="qc-op${x?' qc-x':''}" data-ga="a" data-i="${j}" ${can&&!x?'':'disabled'}>${escH(o)}</button>`;}).join('')}</div>`;}
+// a player's name; not a colour word nobody changed («الأخضر» plays for the red team, so it would read as another team)
+const qcWho=(d,s)=>s>=0&&pnameText(d.pl[s])!==NAMES[d.pl[s]]?nm(d,s):'';
 // what happened to the last question
-function qcLast(d){const g=d.lg;if(!g)return '';const who=g.by>=0?nm(d,g.by):'';
-  const t=g.w>=0?`${who?escH(who)+' جابها':'جابوها'}: <b>${escH(g.a)}</b>`:`${g.how==='time'?'خلص الوقت':'ما أحد جابها'}، الجواب: <b>${escH(g.a)}</b>`;
+function qcLast(d){const g=d.lg;if(!g)return '';const who=qcWho(d,g.by);
+  const t=g.w>=0?`${who?who+' جابها':'جابوها'}: <b>${escH(g.a)}</b>`:`${g.how==='time'?'خلص الوقت':'ما أحد جابها'}، الجواب: <b>${escH(g.a)}</b>`;
   return `<p class="qc-last${g.w>=0?' qc-ok':''}" style="--c:${g.w>=0?QCU.col(d,g.w):'var(--mut)'}">${t}</p>`;}
 // the dock under the board, by phase
 function qcDock(d,me,ctx){const fin=d.win!=null,local=S.mode==='local',seat=QCU.seat(d,ctx);
@@ -100,7 +102,7 @@ function qcDock(d,me,ctx){const fin=d.win!=null,local=S.mode==='local',seat=QCU.
     return qcQ(d)+(can?`<button class="qc-bz" style="--c:${QCU.col(d,QCU.side(d,me))}" data-ga="bz">${QCI.bell}أعرفها!</button><p class="qc-note">أسرع واحد يضغط يجاوب، وإذا غلط تروح الفرصة للفريق الثاني</p>`:`<p class="qc-note">أسرع واحد يضغط «أعرفها!» يجاوب</p>`);}
   // ph 'ans'
   const can=!QCU.bot(d,seat)&&QC.canAnswer(d,seat);const at=q.at;
-  const mi=q.miss?`<p class="qc-miss">${q.miss.how==='time'?'خلص الوقت':'غلط'}${q.miss.by>=0?` (${escH(nm(d,q.miss.by))})`:''}، الفرصة الحين لـ ${escH(QCU.tn(d,at))}</p>`:'';
+  const mi=q.miss?`<p class="qc-miss">${q.miss.how==='time'?'خلص الوقت':'غلط'}${qcWho(d,q.miss.by)?` (${qcWho(d,q.miss.by)})`:''}، الفرصة الحين للفريق ${escH(QCU.team(d,at).n)}</p>`:'';
   const who=q.by>=0?`<p class="qc-who" style="--c:${QCU.col(d,at)}">${can?'<b class="yt">جاوب!</b>':`${nameTag(d,q.by)} يجاوب…`}</p>`:`<p class="qc-who" style="--c:${QCU.col(d,at)}">${can?`<b class="yt">${local?escH(QCU.tn(d,at))+': ':''}جاوبوا!</b>`:`${escH(QCU.tn(d,at))} يجاوبون…`}</p>`;
   return qcQ(d,mi+who+qcAns(d,can));}
 
