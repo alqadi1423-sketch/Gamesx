@@ -333,7 +333,7 @@ GAMES.g_knight={name:'حصار الفارس',cat:'board',lbc:'#5B3A8C',
   // a player who leaves: the knight goes and its square falls; whoever is due next may already be shut in
   onSkip(nd){if(nd.win!=null)return nd;let b=nd.b;const kn=[...nd.kn];nd.pl.forEach((_,s)=>{if(nd.out[s]==='1'&&kn[s]>=0){b=setAt(b,kn[s],'#');kn[s]=-1;}});
     const x={...nd,b,kn};if(pnnJumps(b,kn,kn[x.turn],x.z).length)return x;const p=(x.turn+x.pl.length-1)%x.pl.length;return pnnNext(x,p,{b,kn,out:x.out});},
-  points:d=>d.pl.map((_,s)=>d.out[s]==='1'?'محاصر':`${pnnMob(d.b,d.kn,s,d.z)} نطّة`),
+  points:d=>d.pl.map((_,s)=>d.out[s]==='1'?(d.pl.length>2?'—':'محاصر'):`${pnnMob(d.b,d.kn,s,d.z)} نطّة`),
   status:(d,ctx)=>(d.last?`<small>${d.last}</small><br>`:'')+turnTxt(d,ctx),
   render(d,ctx){const z=d.z,t=d.turn,my=ctx.my;const to=my?new Set(pnnJumps(d.b,d.kn,d.kn[t],z)):new Set();const lm=d.lm||[];
     const at={};d.kn.forEach((k,s)=>{if(k>=0)at[k]=s;});let h=`<div class="pnnb ${my?'my':''}" style="grid-template-columns:repeat(${z},minmax(0,1fr));grid-auto-rows:minmax(0,1fr);--c:${col(d,t)}">`;
