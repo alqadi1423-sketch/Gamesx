@@ -7,6 +7,11 @@
 //   5. failed joins from one source are counted across every code (one shared counter), and past the limit that source is
 //      refused; joining an open room is untouched; the source's address is never stored
 //   6. a request that says neither ?c=1 nor ?j=1 is refused
+//   7. opening rooms is guessing too: one source opens 20 at most, and past its limit ?c=1 answers the same for a code
+//      in use and a free one, and opens nothing; ?c=1&j=1 does not dodge the count
+//   8. rooms an address opened never put its players out: it still joins a room that is open
+//   9. a gate that cannot answer lets nobody through, and its answer is not one that makes an app leave its room
+//  10. an IPv6 source is its /64
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -22,9 +27,9 @@ globalThis.WebSocketRequestResponsePair = function (q, r) { this.q = q; this.r =
 globalThis.Response = class { constructor(body, init = {}) { this.status = init.status || 200; this.webSocket = init.webSocket; this.body = body;
   const h = new Map(Object.entries(init.headers || {}).map(([k, v]) => [k.toLowerCase(), v])); this.headers = { get: k => h.get(String(k).toLowerCase()) ?? null }; }
   async json() { return JSON.parse(this.body); } };
-function makeCtx() {
-  const socks = [], store = new Map(); let alarm = null;
-  return { socks, getWebSockets: () => socks.filter(w => !w.closed), acceptWebSocket: w => socks.push(w), setWebSocketAutoResponse() {}, getWebSocketAutoResponseTimestamp: () => null,
+function makeCtx(store = new Map()) {
+  const socks = []; let alarm = null;
+  return { socks, store, getWebSockets: () => socks.filter(w => !w.closed), acceptWebSocket: w => socks.push(w), setWebSocketAutoResponse() {}, getWebSocketAutoResponseTimestamp: () => null,
     storageDump: () => store.entries(),
     storage: { get: async k => store.get(k), put: async (k, v) => { store.set(k, v); }, deleteAll: async () => store.clear(), getAlarm: async () => alarm, setAlarm: async t => { alarm = t; } } };
 }
@@ -85,6 +90,43 @@ const check = (name, ok, why) => { if (!ok) fails.push(`${name}: ${why}`); say(`
 // 6. a request that says neither ?c=1 nor ?j=1
 { const j = await join('noflag'); const told = j.client && j.client.peerSide.out.concat(j.client.out).some(s => s.includes('noroom'));
   check('a request with neither ?c=1 nor ?j=1 is refused', told && !(j.room.ctx.socks.length), `told=${told}`); }
+
+// --- for the cases below: is this socket in the room, what was it told, is this code open ---
+const inn = j => !!(j.server && !j.server.closed && j.server.out.some(s => s.includes('"hello"')));
+const said = j => (j.client ? j.client.peerSide.out.join('') : ''), closeCode = j => (j.client && j.client.peerSide.closed ? j.client.peerSide.closed.code : null);
+const answer = j => JSON.stringify(j.client ? [j.client.peerSide.out, j.client.peerSide.closed] : [j.r.status]);
+const isOpen = code => !!rooms.get('g-' + code) && rooms.get('g-' + code).ctx.store.has('open');
+const n3 = i => String(i).padStart(3, '0');
+
+// 7. opening rooms is guessing too
+{ await join('g7live', '?c=1', '203.0.113.70'); const IP = '192.0.2.70'; let made = 0;
+  for (let i = 0; i < 40; i++) if (inn(await join('g7' + n3(i), '?c=1', IP))) made++;
+  const onLive = await join('g7live', '?c=1', IP), onFree = await join('g7free', '?c=1', IP);
+  check('one source opens 20 rooms at most', made === 20, `opened ${made} of 40`);
+  check('past its limit ?c=1 answers the same for a code in use and a free one, and opens nothing', answer(onLive) === answer(onFree) && said(onFree).includes('taken') && !isOpen('g7free'), `${answer(onLive)} / ${answer(onFree)} opened=${isOpen('g7free')}`);
+  // a source that used its guesses on joins gets nothing from ?c=1 either
+  await join('g7liv2', '?c=1', '203.0.113.71'); const IP2 = '192.0.2.71'; for (let i = 0; i < 20; i++) await join('g7b' + n3(i), '?j=1', IP2);
+  const cLive = await join('g7liv2', '?c=1', IP2), cFree = await join('g7fre2', '?c=1', IP2), jLive = await join('g7liv2', '?j=1', IP2), jFree = await join('g7non2', '?j=1', IP2);
+  check('a source past its failed joins learns nothing from ?c=1 or from ?j=1', answer(cLive) === answer(cFree) && !isOpen('g7fre2') && answer(jLive) === answer(jFree) && !inn(jLive), `c: ${answer(cLive)} / ${answer(cFree)} j: ${answer(jLive)} / ${answer(jFree)}`);
+  const IP3 = '192.0.2.72'; let both = 0; for (let i = 0; i < 40; i++) if (inn(await join('g7c' + n3(i), '?c=1&j=1', IP3))) both++;
+  check('?c=1&j=1 is counted as opening a room', both === 20, `opened ${both} of 40`); }
+// 8. rooms an address opened never put its players out; an ordinary evening is untouched
+{ const IP = '192.0.2.80'; await join('g8mine', '?c=1', IP); for (let i = 0; i < 25; i++) await join('g8' + n3(i), '?c=1', IP);
+  const back = await join('g8mine', '?j=1', IP);
+  check('an address that opened 20 rooms still joins a room that is open', inn(back), answer(back));
+  const IP2 = '192.0.2.81'; let ok = true; for (let i = 0; i < 3; i++) { ok = ok && inn(await join('g8h' + i, '?c=1', IP2)); for (let k = 0; k < 3; k++) ok = ok && inn(await join('g8h' + i, '?j=1', IP2)); }
+  check('opening 3 rooms and joining each 3 times from one address is untouched', ok, 'one of them was refused'); }
+// 9. a gate that cannot answer
+{ const live = await join('g9live', '?c=1', '203.0.113.90'); const gate = rooms.get('gate'); gate.fetch = async () => { throw new Error('overloaded'); };
+  const j = await join('g9live', '?j=1', '192.0.2.90'), c = await join('g9free', '?c=1', '192.0.2.91'); delete gate.fetch;
+  const inRoom = live.room.ctx.socks.length, after = await join('g9live', '?j=1', '192.0.2.90');
+  check('when the gate cannot answer no request reaches a room', !inn(j) && !inn(c) && !isOpen('g9free') && inRoom === 1, `join in=${inn(j)} opened=${isOpen('g9free')} sockets in the room=${inRoom}`);
+  check('and its answer is not one that makes an app leave its room', [j, c].every(x => closeCode(x) && ![4004, 4009].includes(closeCode(x)) && !/noroom|taken|hello/.test(said(x))), `${answer(j)} / ${answer(c)}`);
+  check('when the gate answers again the same join gets in', inn(after), answer(after)); }
+// 10. an IPv6 source is its /64
+{ await join('g10liv', '?c=1', '203.0.113.100'); for (let i = 0; i < 20; i++) await join('g10' + n3(i), '?j=1', '2001:db8:1:2::' + (i + 1).toString(16));
+  const same = await join('g10liv', '?j=1', '2001:0DB8:0001:0002:aaaa:bbbb:cccc:dddd'), next = await join('g10liv', '?j=1', '2001:db8:1:3::1');
+  check('failed joins from the addresses of one IPv6 /64 are one source, and the next /64 is another', !inn(same) && said(same).includes('noroom') && inn(next), `same /64: ${answer(same)} next /64 in=${inn(next)}`); }
 
 fs.rmSync(tmp, { recursive: true, force: true });
 if (fails.length) { say(`${fails.length} failed`); for (const f of fails) say('  ' + f); process.exit(1); }
