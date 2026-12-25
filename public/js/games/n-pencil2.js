@@ -21,7 +21,8 @@ const PNTEAM={teams:'native',teamsOk:z=>z.length===2&&Math.abs(z[0]-z[1])<=1,onS
   // the starter's seat goes round all the players, so with an odd number of them its side alone does not alternate: the round
   // before (still in the room here) says which side opened last
   start:d=>{const p=S.st&&S.st.d,g=S.st&&GAMES[S.st.g];const s0=p&&g&&g.start===PNTEAM.start&&p.s0!=null?1-p.s0:(d.st||0)%2;return {...d,sd:s0,s0,turn:tmNow(d,s0)};}};
-const pnChip=(s,names)=>`<span class="pnchip c${s}">${names[s]}</span>`;
+// the black and white sides wear their own colours, the others red and blue
+const pnChip=(s,names)=>`<span class="pnchip ${{'الأسود':'bk','الأبيض':'wh'}[names[s]]||'c'+s}">${names[s]}</span>`;
 // a side word that is the player's own name («الأحمر» playing الأحمر) says nothing new: the strip already colours him
 const pnWord=n=>String(n).replace(/^[^\u0600-\u06FF]+/,'');
 const pnSame=(d,s,n)=>d.pl[s]!=null&&pnameText(d.pl[s])===pnWord(n);
@@ -510,7 +511,7 @@ GAMES.g_conn6={...PNTEAM,name:'ستة في صف',cat:'board',lbc:'#3B5B46',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#D9B479"/>${[1,2,3,4,5,6,7,8].map(k=>`<path d="M${k*11} 4V96M4 ${k*11}H96" stroke="#8C6838" stroke-width="1.4"/>`).join('')}${[1,2,3,4,5,6].map(k=>`<circle cx="${k*11+5.5-5.5}" cy="${(7-k)*11+5.5-5.5+11}" r="4.8" fill="#23272E"/>`).join('')}<path d="M11 77L66 22" stroke="#F0B429" stroke-width="2.5" stroke-linecap="round" opacity=".9"/>${[[3,5],[4,6],[6,3],[5,7],[2,3]].map(([x,y])=>`<circle cx="${x*11}" cy="${y*11}" r="4.8" fill="#FBF7EE" stroke="#8C6838" stroke-width="1"/>`).join('')}</svg>`,
   init:()=>{const z=PN6Z;return {z,b:'.'.repeat(z*z),sd:0,tr:[0,0],left:1,lm:[],ln:null,nmv:0,mvn:0,last:''};},
   onTimeout(d){let x=d;const s=d.sd;for(let k=0;k<2&&x.sd===s&&x.win==null;k++)x=pn6Do(x,pn6Bot(x,s,1));return x;},
-  points:d=>d.pl.map((_,s)=>(s%2)===(d.s0||0)?'⚫ الأسود':'⚪ الأبيض'),
+  points:d=>pnPts(d.s0?['⚪ الأبيض','⚫ الأسود']:['⚫ الأسود','⚪ الأبيض'])(d),
   winText:d=>d.end==='full'?'تعادل: امتلت اللوحة':pnWinTxt(d,pn6Names(d),{six:'ستة على خط'}),
   status:(d,ctx)=>pnStat(d,ctx,pn6Names(d),d.nmv?`• ${d.left===2?'حط حجرين':'حط الحجر الثاني'}`:'• أول حجر بس'),
   render(d,ctx){const z=d.z,my=ctx.my,lm=new Set(d.lm||[]),ln=new Set(d.ln||[]),bk=d.s0||0;const e=z>13?3:3,m=z-4,h=(z-1)/2;const star=new Set([[e,e],[e,m],[m,e],[m,m],[h,h]].map(([r,c])=>r*z+c));
@@ -819,7 +820,7 @@ GAMES.g_hacken={...PNTEAM,name:'الشبكة الذهبية',cat:'mind',lbc:'#B8
       const k=pnRnd(ks);G={N:G.N,E:G.E.map((e,j)=>j===k?[e[0],e[1],1-lean]:e)};}
     return {N:G.N,E:G.E,m:((1<<G.E.length)-1).toString(36),sd:0,tr:[0,0],lm:-1,fell:[],mvn:0,last:''};},
   onTimeout(d){return pngDo(d,pngBot(d,1));},
-  points:d=>{const m=parseInt(d.m,36);const n=[0,1].map(s=>d.E.filter((e,k)=>(m>>k&1)&&e[2]===s).length);return d.pl.map((_,s)=>`${s%2?'🔵':'🔴'} ${n[s%2]} عود`);},
+  points:d=>{const m=parseInt(d.m,36);const n=[0,1].map(s=>d.E.filter((e,k)=>(m>>k&1)&&e[2]===s).length);return d.pl.map((_,s)=>`${s%2?'🔵':'🔴'} ${n[s%2]}${d.pl.length>2?'':' عود'}`);},
   winText:d=>pnWinTxt(d,PNKN2,{none:'الخصم ما بقى له عود يقطعه'}),
   status:(d,ctx)=>pnStat(d,ctx,PNKN2,`• اقطع عود ${d.sd?'أزرق':'أحمر'}`),
   render(d,ctx){const my=ctx.my,s=d.sd,m=parseInt(d.m,36),N=d.N;const P=k=>N[k].join(' ');let g='<rect x="0" y="62" width="100" height="12" class="pngg"/><path d="M0 62H100" class="pnggl"/>';
