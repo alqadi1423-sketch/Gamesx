@@ -5,6 +5,8 @@
 const fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..', '..');
 const N = +((process.argv.find(a => a.startsWith('--repeat=')) || '=1').split('=')[1]);
+// the doc check opens the real page; the scratch clone has no node_modules, so it uses the browser tools installed here
+process.env.NODE_PATH = [path.join(ROOT, 'tools', 'node_modules'), process.env.NODE_PATH].filter(Boolean).join(path.delimiter);
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'guards-'));
 const sh = (cmd, a, cwd = tmp) => execFileSync(cmd, a, { cwd, encoding: 'utf8', stdio: 'pipe' });
 sh('git', ['clone', '-q', '--shared', ROOT, tmp], ROOT);
