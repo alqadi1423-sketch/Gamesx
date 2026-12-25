@@ -234,13 +234,13 @@ GAMES.mafia={teams:'none',name:'المافيا',cat:'quiz',lbc:'#2B2F45',minP:4,
         <div class="mfopts">${MFO.map(([k,t,x,mn],i)=>{const ok=n>=mn,on=mfOn(d,k);return `<button class="mfopt ${on?'on':''}" data-ga="opt" data-i="${i}" ${my&&ok?'':'disabled'}><b>${t}</b><small>${ok?x:`من ${mn} لاعبين`}</small><i>${on?'✓':''}</i></button>`;}).join('')}</div>
         ${my?'<button class="big green" data-ga="go">وزّع الأدوار 🃏</button>':'<p class="note">ننتظر يختار الأدوار…</p>'}</div>`);}
     const ev=d.ph==='day'||d.ph==='night'?mfEvent(d):'';
-    if(v==null||v<0)return wrap(ev+mfRoster(d,-1,()=>false)+'<p class="note">ننتظر الباقين…</p>'+mfLog(d));
+    if(v==null||v<0)return wrap(ev+mfRoster(d,-1,()=>false)+(d.win==null?'<p class="note">ننتظر الباقين…</p>':'')+mfLog(d));
     const r=d.roles[v];const mates=d.pl.map((_,s)=>s).filter(s=>s!==v&&d.roles[s]==='m');
     const desc=({m:`تقتلون واحد كل ليلة${v===d.gf?'، وأنت الزعيم: المحقق يشوفك بريء':''}${mates.length?` • معك: ${mates.map(s=>nm(d,s)+(s===d.gf?' 👑':'')).join('، ')}`:''}`,d:'كل ليلة تنقذ واحد من القتل، وما تنقذ نفس الشخص ليلتين ورا بعض',t:'كل ليلة تسأل عن واحد وتعرف هل هو مافيا',
       s:'معك رصاصة وحدة: بالليل تقدر تقنص واحد. لو طلع مو مافيا تموت معه',j:'تبيهم يطلّعونك بالتصويت! لو صار تفوز لحالك',c:'نام بالليل، وبالنهار اكشف المافيا بالتصويت'})[r]||'';
     const card=`<div class="mfcard r-${r}"><div class="mfin"><div class="mfback">${MF_MOON}</div><div class="mffront"><small>دورك</small>${mfEmb(r)}<b>${mfRN(d,v)}</b><p>${desc}</p></div></div></div>`;
     if(!mfAlive(d,v))return wrap(ev+`<div class="mfgone">${mfEmb(r)}<p>أنت طلعت من اللعبة، تابع بصمت 🤐</p></div>`+mfRoster(d,v,()=>false)+mfAccList(d)+mfLog(d));
-    if(!ctx.my)return wrap(ev+card+'<p class="note">ننتظر الباقين…</p>'+mfLog(d));
+    if(!ctx.my)return wrap(ev+card+(d.win==null?'<p class="note">ننتظر الباقين…</p>':'')+mfLog(d));
     if(d.ph==='role')return wrap(card+'<button class="big green" data-ga="ok">فهمت دوري</button>');
     const al=aliveSeats(d);let h=ev+`<details class="mfme r-${r}"><summary>${mfEmb(r)}<span>دوري: <b>${mfRN(d,v)}</b></span></summary>${card}</details>`;
     const pick=(lbl,list,extra,cnt)=>`<p class="mfq">${lbl}</p>`+mfRoster(d,v,s=>list.includes(s),cnt)+(extra||'');
