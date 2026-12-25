@@ -187,7 +187,7 @@ GAMES.liar.bot=(d,s,lv)=>{const p0=S.priv[d.pl[s]];const mine=p0&&p0.r===d.r?[..
 function canMake(open,sum){const a=[];for(let k=1;k<=9;k++)if(open[k-1]==='1')a.push(k);const f=(i,s)=>s===0||(i<a.length&&s>0&&(f(i+1,s-a[i])||f(i+1,s)));return f(0,sum);}
 const boxScore=b=>[...b].reduce((x,c,k)=>x+(c==='1'?k+1:0),0);
 // everyone has finished: lowest box wins, seats that left count as 99
-const shutWin=d=>{const sc=d.boxes.map((bb,s)=>d.out[s]==='1'?99:boxScore(bb));const mn=Math.min(...sc);const top=sc.map((x,s)=>x===mn?s:-1).filter(s=>s>=0);return top.length===1?top[0]:'d';};
+const shutWin=d=>{const sc=d.boxes.map((bb,s)=>d.out[s]==='1'?99:boxScore(bb));const mn=Math.min(...sc);const top=sc.map((x,s)=>x===mn?s:-1).filter(s=>s>=0);return top.length===1||(d.tm&&new Set(top.map(s=>d.tm[s])).size===1)?top[0]:'d';};
 const shutOut=(d,done)=>d.out.split('').map((c,s)=>c==='1'||done[s]==='1'?'1':'0').join('');
 GAMES.shut={name:'أغلق الصندوق',cat:'cards',lbc:'#6B4226',
   // online the dice are thrown on the host's phone
