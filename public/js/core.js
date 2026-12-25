@@ -430,7 +430,7 @@ function winTitle(d,G,ctx){if(d.tm&&typeof d.win==='number'&&TEAMS[d.tm[d.win]]&
 function statusHTML(d,G,ctx){try{
   if(d.win!=null){
     const c=typeof d.win==='number'?col(d,d.win):'var(--ink)';
-    return `<span class="w" style="color:${c}">${winTitle(d,G,ctx)}</span> ${againBtn('sm go')}`+(G.winExtra?`<br><small>${String(G.winExtra(d,ctx)).replace(/<br\s*\/?>/g,' • ')}</small>`:'');
+    return `<span class="w" style="color:${c}">${winTitle(d,G,ctx)}</span> ${againBtn('sm go')}`+(x=>x?`<br><small>${x}</small>`:'')(G.winExtra?endExtra(d,G,ctx):'');
   }
   let s=G.status?G.status(d,ctx):turnTxt(d,ctx);
   if(!ctx.local&&ctx.v<0)s+='<br><small>تتفرج الحين، وتدخل معهم في الجولة الجاية</small>';
@@ -449,6 +449,12 @@ function statusHTML(d,G,ctx){try{
    starts with «دور <name>» or «دورك» keeps only what comes after it: what to do now. A side the player plays (الأبيض, اللي تحت)
    stays as a small chip. A line where the rest only reads right after the name (it starts with «و») is kept whole */
 const ST_SIDE=/^(الأبيض|الأسود|الأحمر|الأزرق|الأصفر|الأخضر|الطول ↕|العرض ↔|اللي تحت|اللي فوق|اللي يمين|اللي يسار)(?=$|\s*[•:،(])/;
+// the points under every name in the strip (null: none), and with teams whether the strip counts them per team
+const stripPts=(d,G)=>{try{return G.points?G.points(d):Array.isArray(d.pts)?d.pts:null;}catch(e){return null;}};
+const stripTeams=(d,pts)=>Array.isArray(d.tm)&&!!pts&&pts.every(x=>typeof x==='number'||/^-?\d+$/.test(String(x)));
+// is the side of the one who plays (word or mark) already on his place in the strip? Then the status line does not say it again
+const SIDE_IC={'الأبيض':/[⚪♕]/u,'الأسود':/[⚫♛]/u,'الأحمر':/🔴|🟤|🟥/u,'الأزرق':/🔵|🟦/u};
+function sideInStrip(w,d,G){const p=(stripPts(d,G)||[])[d.turn];if(p==null)return false;w=w.replace(/^اللي /,'').replace(/ [↕↔]$/,'');return String(p).includes(w)||!!SIDE_IC[w]&&SIDE_IC[w].test(p);}
 function dropTurn(h,d,G){
   if(d.win!=null||isSimul(G,d)||(typeof G.noTurn==='function'?G.noTurn(d):G.noTurn)||d.turn==null||d.pl[d.turn]==null)return h;
   const me=nameTag(d,d.turn),heads0=['دور '+me,'<b class="yt">دورك</b>','دورك'];
@@ -460,9 +466,17 @@ function dropTurn(h,d,G){
     const team=/^دور (?:<b style="color:[^"]*">[^<]*<\/b>\s*(?:و|،\s*)?)+/.exec(t),heads=team&&team[0].includes(me)?[team[0].trim(),...heads0]:heads0;const hd=heads.find(x=>t.startsWith(x)&&!/^[^\s•:،.(]/.test(t.slice(x.length)));if(!hd)return t;
     let r=t.slice(hd.length).replace(/^\s*(<i [^>]*><\/i>\s*)?[•:،.]?\s*/,'').trim();if(/^و/.test(r))return t;
     r=r.replace(/^\(فريق [^)]*\)\s*[•:،]?\s*/,'');if(/^(يختار|يحل|تختار)$/.test(r))r='';
-    const m=ST_SIDE.exec(r);if(m)r=`<span class="st-side">${m[1]}</span> `+r.slice(m[1].length).replace(/^\s*[•:،]\s*/,'');
-    else r=r.replace(/^(<span class="chside[^"]*">[^<]*<\/span>)\s*[•:،]\s*/,'$1 ');
+    const m=ST_SIDE.exec(r);if(m)r=(sideInStrip(m[1],d,G)?'':`<span class="st-side">${m[1]}</span> `)+r.slice(m[1].length).replace(/^\s*[•:،]\s*/,'');
+    else r=r.replace(/^(<span class="(?:chside|pnchip)[^"]*">([^<]*)<\/span>)\s*[•:،]?\s*/,(x,c,w)=>sideInStrip(w,d,G)?'':c+' ');
     return r.trim();}).join('');}
+/* the bar at the end: a part of G.winExtra that only lists every player's points («النقاط: الأحمر 3، الأزرق 5») is left out when
+   the strip right above it shows the same numbers. The result sheet keeps the whole text (the strip is behind it) */
+function endExtra(d,G,ctx){const t=String(G.winExtra(d,ctx)||'').replace(/<br\s*\/?>/g,' • '),pts=G.fit?null:stripPts(d,G);if(!pts||stripTeams(d,pts))return t;
+  const num=x=>{const m=/[-−]?\d+(?:\.\d+)?/.exec(String(x??'').replace(/<[^>]*>/g,''));return m?+m[0].replace('−','-'):0;};
+  const ss=d.pl.map((_,s)=>s).sort((a,b)=>nm(d,b).length-nm(d,a).length);
+  const listed=p=>{let r=p.replace(/^[^:،\d]*:(?=\s)/,'');for(const s of ss){const n=nm(d,s),i=r.indexOf(n+' ');if(i<0)return false;const m=/^ \+?([-−]?\d+)(?![\d.])/.exec(r.slice(i+n.length));if(!m||num(m[1])!==num(pts[s]))return false;r=r.slice(0,i)+r.slice(i+n.length+m[0].length);}
+    return !/[\p{L}\d]/u.test(r.replace(/<[^>]*>/g,''));};
+  return t.split(' • ').filter(p=>!listed(p)).join(' • ');}
 /* the status of a game split into its places (renderGame): now (what to do, without the turn the strip shows), news (what
    just happened), note (someone gone, the bot playing for someone, watching), win (the result and «again») */
 function gameParts(d,G,ctx){const o={now:'',news:'',note:'',win:''};
@@ -755,10 +769,10 @@ const GQ_CACHE=new Map();
 function gMatch(k,q){if(!q)return true;let h=GQ_CACHE.get(k);if(h==null){const G=GAMES[k];h=' '+normQ(G.name+' '+(CATN[catOf(k)]||'')+' '+k)+' ';GQ_CACHE.set(k,h);}
   return q.split(' ').every(w=>h.includes(w)||(w.startsWith('ال')&&w.length>3&&h.includes(w.slice(2)))||h.includes(' ال'+w));}
 function scoreBar(sc,d){try{
-  const G=GAMES[S.st.g];let pts=null;try{pts=G.points?G.points(d):(Array.isArray(d.pts)?d.pts:null);}catch(e){}
+  const G=GAMES[S.st.g],pts=stripPts(d,G);
   const simul=isSimul(G,d),n=d.pl.length,tm=Array.isArray(d.tm)&&d.tm.length===n&&d.tm.every(t=>TEAMS[t])?d.tm:null;
   const isOn=s=>d.win==null&&!simul&&!(typeof G.noTurn==='function'?G.noTurn(d):G.noTurn)&&d.turn===s;
-  const tnum=!!tm&&!!pts&&pts.every(x=>typeof x==='number'||/^-?\d+$/.test(String(x)));
+  const tnum=!!tm&&stripTeams(d,pts);
   const pill=s=>{const r=d.pl[s],me=S.mode==='online'&&r===S.me,label=me?'أنت':pname(r),on=isOn(s);
     // in a team a player's own colour word («الأخضر» on the red team) would fight the team's colour: the kid says who it is
     const quiet=!!tm&&!me&&pnameText(r)===NAMES[r];
