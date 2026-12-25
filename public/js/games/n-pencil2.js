@@ -18,7 +18,9 @@ const pnWon=(d,s,end,x)=>({...d,...x,...tmWin(d,s),end,mvn:(d.mvn||0)+1});
 const pnFresh=d=>!d.mvn&&d.win==null;
 // the two sides open in turn, round after round
 const PNTEAM={teams:'native',teamsOk:z=>z.length===2&&Math.abs(z[0]-z[1])<=1,onSkip:tmSkip,
-  start:d=>{const s0=(d.st||0)%2;return {...d,sd:s0,s0,turn:tmNow(d,s0)};}};
+  // the starter's seat goes round all the players, so with an odd number of them its side alone does not alternate: the round
+  // before (still in the room here) says which side opened last
+  start:d=>{const p=S.st&&S.st.d,g=S.st&&GAMES[S.st.g];const s0=p&&g&&g.start===PNTEAM.start&&p.s0!=null?1-p.s0:(d.st||0)%2;return {...d,sd:s0,s0,turn:tmNow(d,s0)};}};
 const pnChip=(s,names)=>`<span class="pnchip c${s}">${names[s]}</span>`;
 // a side word that is the player's own name («الأحمر» playing الأحمر) says nothing new: the strip already colours him
 const pnWord=n=>String(n).replace(/^[^\u0600-\u06FF]+/,'');
