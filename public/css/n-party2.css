@@ -264,14 +264,18 @@ button.p2-st:active{transform:translateY(2px)}
 .p2-bar em{font-style:normal;text-align:center}
 
 /* المزاد */
-.p2-boxes{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
-.p2-boxes i{width:34px;height:30px;border-radius:7px;background:#A0522D;box-shadow:inset 0 -4px 0 rgba(0,0,0,.2);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:900;color:#fff}
+/* the boxes stay one row: ten of them are wider than a phone, so each gives a little of its width
+   (3px stay free at the ends for the gold ring of the box on sale: the play area cuts what passes its sides) */
+.p2-boxes{display:flex;gap:5px;justify-content:center;padding-inline:3px}
+.p2-boxes i{flex:0 1 34px;min-width:0;height:30px;border-radius:7px;background:#A0522D;box-shadow:inset 0 -4px 0 rgba(0,0,0,.2);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:900;color:#fff}
 .p2-boxes i.now{box-shadow:0 0 0 3px var(--gold);font-size:16px}
 .p2-boxes i.open{background:#B9C4D0;color:#2D4763}
 .p2-boxes i.v-gold{background:#F0B429} .p2-boxes i.v-good{background:#7DCEA0} .p2-boxes i.v-ok{background:#D5F0DC} .p2-boxes i.v-empty{background:#D6DBE1} .p2-boxes i.v-bad{background:#F1948A}
 .p2-left{text-align:center}
 .p2-left small{display:block;color:var(--mut);font-weight:700}
 .p2-left>span{display:flex;flex-wrap:wrap;gap:3px;justify-content:center}
+/* eleven values or more do not fit one row: two even rows of six, not ten and a tail of two */
+.p2-left>span:has(>:nth-child(11)){display:grid;grid-template-columns:repeat(6,auto)}
 .p2-left b{padding:0 6px;border-radius:6px;font-size:13px;font-weight:800;background:var(--surface-2);color:var(--ink)}
 .p2-left b.v-bad{color:var(--bad)} .p2-left b.v-gold{color:#B9770E}
 .p2-bigbox{display:flex;flex-direction:column;align-items:center;padding:12px;border-radius:var(--r-l);background:linear-gradient(180deg,#A0522D,#7E3E1E);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.25);animation:p2pop .3s var(--spring) both}
@@ -394,10 +398,24 @@ button.p2-st:active{transform:translateY(2px)}
 #app.gframe>.board>.p2-qa>.p2-ansl{flex:0 1 auto;min-height:0;overflow-y:auto;padding:2px}
 #app.gframe>.board>.p2-qa>.note:last-child{margin-bottom:auto}
 /* المزاد: the row of boxes on top, the box on the block in the middle, the bids at the bottom */
+#app.gframe>.board>.p2-auc{padding-bottom:4px}
 #app.gframe>.board>.p2-auc>*{flex:none}
-#app.gframe>.board>.p2-auc>.p2-bigbox{margin-block:auto;padding-block:clamp(12px,5cqh,34px)}
-#app.gframe>.board>.p2-auc>.p2-bigbox>span{font-size:clamp(52px,14cqh,96px)}
+/* the box on the block takes the room the rows around it leave, up to its full size, and its picture follows that height:
+   the words under it are one line of 23px, or two of 64px when the box is open or peeked into, a picture's line is 1.34 of
+   its size, and 16px stay free around them. The bids grow a little with the room too */
+#app.gframe>.board>.p2-auc>.p2-bigbox{flex:1 1 0;min-height:96px;max-height:232px;margin-block:auto;padding-block:8px;justify-content:center;container-type:size}
+#app.gframe>.board>.p2-auc>.p2-bigbox:has(>b){min-height:136px;max-height:272px}
+#app.gframe>.board>.p2-auc>.p2-bigbox.peek{margin-inline:3px}
+#app.gframe>.board>.p2-auc>.p2-bigbox>span{font-size:clamp(40px,(100cqh - 39px) / 1.34,96px)}
+#app.gframe>.board>.p2-auc>.p2-bigbox:has(>b)>span{font-size:clamp(40px,(100cqh - 80px) / 1.34,96px)}
+#app.gframe>.board>.p2-auc>.p2-bids button{padding-block:clamp(10px,3cqh - 6px,16px)}
+/* thirteen bids (a player richer than 100, or twelve and «كل اللي معي») go five a row, so the bids never take a fourth row;
+   «كل اللي معي» is then two buttons wide with its words beside the number, as tall as the others */
+#app.gframe>.board>.p2-auc>.p2-bids:is(:has(>:nth-child(13)),:has(>:nth-child(12)>small)){grid-template-columns:repeat(5,minmax(0,1fr))}
+#app.gframe>.board>.p2-auc>.p2-bids:is(:has(>:nth-child(13)),:has(>:nth-child(12)>small)) button:has(>small){grid-column:span 2;flex-direction:row;justify-content:center;gap:6px}
+/* more than four bids: two columns, so the list is whole on the screen */
 #app.gframe>.board>.p2-auc>.p2-votes{flex:0 1 auto;min-height:0;overflow-y:auto}
+#app.gframe>.board>.p2-auc>.p2-votes:has(>:nth-child(5)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
 #app.gframe>.board>.p2-fake>.p2-easel{margin-bottom:auto}
 #app.gframe>.board>.p2-fake>.p2-card .p2-em{font-size:clamp(42px,15cqh,96px)}
 #app.gframe>.board>.p2-maj>.p2-votes{flex:0 1 auto;min-height:0;overflow-y:auto}
