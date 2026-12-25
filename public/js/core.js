@@ -622,7 +622,7 @@ function renderHome(){
   const l=loadLocal(),rec=recentGames().filter(g=>!l||g!==l.st.g).slice(0,5),n=GREADY?Object.keys(GAMES).length:GMETA.n,st=statsAll();
   const near=!!(window.NEARROOM&&NEARROOM.available());
   OUT=`<div class="hx-hero">${LOGO}<div class="hx-tt"><h1>ألعابنا</h1><p>${n?`${n} لعبة • `:''}من 2 إلى ${MAXP} لاعبين</p></div></div>
-  ${S.update?`<a class="upd" href="${S.update.apk}" target="_blank" rel="noopener"><i>⬇️</i><span>فيه تحديث للتطبيق<small>اضغط وحمّله</small></span></a>`:''}
+  ${S.update&&apkOk(S.update.apk)?`<a class="upd" href="${escH(S.update.apk)}" target="_blank" rel="noopener"><i>⬇️</i><span>فيه تحديث للتطبيق<small>اضغط وحمّله</small></span></a>`:''}
   ${l?`<button class="hx-cont" data-a="lresume"><span class="gi">${gInfo(l.st.g).icon}</span><span class="mode-tx"><small>كمّل اللعبة</small><b>${gInfo(l.st.g).name}</b></span><i class="hx-play">${ICO_PLAY}</i></button>`:''}
   ${typeof KH!=='undefined'?KH.homeScene():''}<div class="hx-tiles">${modeTile('local','red','على نفس الجهاز','جوال واحد للكل')}${modeTile('lobby','blue','أونلاين','كل واحد بجواله')}${modeTile('vsbot','navy','ضد البوت','العب لحالك')}${modeTile('near','green','قريب بدون نت',near?'بلوتوث':'متوفر في التطبيق',!near)}</div>
   ${rec.length||st.n?`<div class="hx-foot">${rec.length?`<div class="hx-rec" role="group" aria-label="لعبت مؤخرًا">${rec.map(g=>{const G=gInfo(g);return `<button class="hr" data-a="quick" data-v="${g}" aria-label="${G.name}"><span class="gi">${G.icon}</span></button>`;}).join('')}</div>`:''}${st.n?`<button class="hx-st" data-a="stats" aria-label="إحصائياتي"><b>${st.w}</b><small>فوز</small></button>`:''}</div>`:''}`;
@@ -1155,11 +1155,16 @@ const kface=(r,o)=>typeof KH!=='undefined'&&isRole(r)?KH.pface(r,o):shapeW(r);
 // the server, for the Android app (its pages come from the phone). The account's workers.dev name moved from alqadi1423 to alaabna
 // (docs/decisions.md, 2026-11-18). An answer counts only if it points to our own release page
 const SERVERS=['https://gamesx.alaabna.workers.dev'];
+/* the app's release page: the WHOLE text must be this project's releases address on GitHub (the list, the latest release, a
+   tag's page, or a file of a release), in letters, digits, dot, dash and underscore only, so no quote, space or markup can
+   ride in on it. Where it is written into the page it is escaped all the same (renderHome) */
+const APK_RE=/^(?!.*\.\.)https:\/\/github\.com\/alqadi1423-sketch\/gamesx\/releases(?:\/(?:latest|tag\/[\w.-]{1,64}|download\/[\w.-]{1,64}\/[\w.-]{1,96}))?$/i;
+const apkOk=u=>typeof u==='string'&&APK_RE.test(u);
 let SERVER=SERVERS[0],serverAsk=null;
 function findServer(){if(serverAsk)return serverAsk;let i=0;
   const next=()=>i>=SERVERS.length?Promise.resolve(null):fetch(SERVERS[i]+'/version.json',{cache:'no-store'})
     .then(r=>{if(!r.ok)throw 0;return r.json();})
-    .then(j=>{if(!j||!/^https:\/\/github\.com\/alqadi1423-sketch\/gamesx\//i.test(String(j.apk||'')))throw 0;SERVER=SERVERS[i];return j;})
+    .then(j=>{if(!j||typeof j!=='object'||!apkOk(j.apk))throw 0;SERVER=SERVERS[i];return j;})
     .catch(()=>{i++;return next();});
   return serverAsk=next().finally(()=>{serverAsk=null;});}
 const isApp=()=>!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
@@ -1168,10 +1173,11 @@ function appSetup(){
   // back from the phone settings: look again for nearby rooms
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.mode==='near'&&(S.nearDiag||[]).length&&!S.joining)startNear();});
   if(A)A.addListener('backButton',()=>backAction(()=>A.exitApp()));
-  // tell the player when a newer app build is out
-  const el=document.querySelector('script[src*="core.js"]');const mine=+((el&&/v=(\d+)/.exec(el.src)||[])[1]||0);
-  findServer().then(j=>{if(j&&+j.v>mine&&j.apk){S.update=j;if(S.mode===null)render();}}).catch(()=>{});
+  checkUpdate();
 }
+// tell the player when a newer app build is out: only the build number and the checked link are kept from the answer
+function checkUpdate(){const el=document.querySelector('script[src*="core.js"]');const mine=+((el&&/v=(\d+)/.exec(el.src)||[])[1]||0);
+  return findServer().then(j=>{const v=j?+j.v:NaN;if(Number.isSafeInteger(v)&&v>mine&&apkOk(j.apk)){S.update={v,apk:j.apk};if(S.mode===null)render();}}).catch(()=>{});}
 function infoScreen(){
   const mq=q=>{try{return matchMedia(q).matches?'نعم':'لا';}catch(e){return '?';}};
   const sup=p=>{try{return CSS.supports(p)?'نعم':'لا';}catch(e){return '?';}};
