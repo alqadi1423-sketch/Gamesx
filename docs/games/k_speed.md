@@ -67,8 +67,11 @@
 | 2026-12-04 | بدون أفضلية: الورقتين بنفس الوقت بالقرعة مو للمقعد الأصغر، وأقل وقت 0.12 | `ac8822e` |
 | 2026-11-28 | شاشة وحدة ثابتة بدون تمرير: الطاولة أصغر، وأوراق اليد تصغر على قد المكان، وأزرار «على …» في سطر اسم اللاعب | `1579a34` |
 | 2026-11-15 | إصلاحات مراجعة نوفمبر (المجموعة ب): المنسحب، وأوكي 12-13-1، والأحمق بستة، وحجم الهكس | `77cead3` |
+| 2026-11-15 | **انضافت اللعبة.** (ما له ملخص عربي بعد) Online freezes: a phone going to sleep re-sends its last message with the away mark at once (no sealing needed), and the others read the mark from that connection | `d01786b` |
+| 2026-11-15 | **انضافت اللعبة.** (ما له ملخص عربي بعد) Merge Jakaro: the approved real board for 4, 6 and 8 players, cards style A, full turn flow and motion, three rule levels | `7120be2` |
+| 2026-11-14 | **انضافت اللعبة.** (ما له ملخص عربي بعد) The kids of the neighbourhood are the players everywhere, and every game dresses them its own way | `ced1338` |
+| 2026-11-14 | **انضافت اللعبة.** (ما له ملخص عربي بعد) Docs: the checklist every game passes before it joins a section | `57fe1e4` |
 | 2026-11-14 | حركات البوت في سوليتير السباق تنعرض كحركات، و«السرعة» تقول لك إذا ما عندك لعب | `76f91a9` |
-| 2026-11-14 | **انضافت اللعبة.** ثلاث ألعاب سرعة بالورق: السرعة، واللقطة، والحرب الكبرى | `516f7e1` |
 <!-- auto:end history -->
 
 ## القرارات

@@ -63,9 +63,11 @@
 | التاريخ | وش تغيّر | الكومت |
 |---|---|---|
 | 2026-11-28 | شاشة وحدة ثابتة بدون تمرير: الملعب يصغر على قد المكان، وأزرار تدوير التصويب على جنبيه | `1579a34` |
+| 2026-11-15 | **انضافت اللعبة.** (ما له ملخص عربي بعد) Online freezes: a phone going to sleep re-sends its last message with the away mark at once (no sealing needed), and the others read the mark from that connection | `d01786b` |
+| 2026-11-15 | **انضافت اللعبة.** (ما له ملخص عربي بعد) Merge Jakaro: the approved real board for 4, 6 and 8 players, cards style A, full turn flow and motion, three rule levels | `7120be2` |
+| 2026-11-14 | **انضافت اللعبة.** (ما له ملخص عربي بعد) The kids of the neighbourhood are the players everywhere, and every game dresses them its own way | `ced1338` |
+| 2026-11-14 | **انضافت اللعبة.** (ما له ملخص عربي بعد) Docs: the checklist every game passes before it joins a section | `57fe1e4` |
 | 2026-11-14 | أزرار الرمي صارت فوق ورقة النتائج، فما تحتاج تنزل عشان ترمي | `a3efc16` |
-| 2026-11-14 | الغولف يحسم التعادل بآخر الحفر، وإيقاع الحجلة | `97116f2` |
-| 2026-11-14 | **انضافت اللعبة.** عشر ألعاب رياضة ومهارة: ركلات الترجيح، والسهام، والبولينج، والغولف المصغر، والسلة، والرماية، والبلياردو، وسباق الخيل، والصقور، والحداق | `9afeb28` |
 <!-- auto:end history -->
 
 ## القرارات

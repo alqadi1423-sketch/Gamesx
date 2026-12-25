@@ -64,8 +64,11 @@
 
 | التاريخ | وش تغيّر | الكومت |
 |---|---|---|
+| 2026-11-15 | **انضافت اللعبة.** (ما له ملخص عربي بعد) Online freezes: a phone going to sleep re-sends its last message with the away mark at once (no sealing needed), and the others read the mark from that connection | `d01786b` |
+| 2026-11-15 | **انضافت اللعبة.** (ما له ملخص عربي بعد) Merge Jakaro: the approved real board for 4, 6 and 8 players, cards style A, full turn flow and motion, three rule levels | `7120be2` |
+| 2026-11-14 | **انضافت اللعبة.** (ما له ملخص عربي بعد) The kids of the neighbourhood are the players everywhere, and every game dresses them its own way | `ced1338` |
+| 2026-11-14 | **انضافت اللعبة.** (ما له ملخص عربي بعد) Docs: the checklist every game passes before it joins a section | `57fe1e4` |
 | 2026-11-14 | البوت الصعب انحط له حد بحث عشان ما يعلّق الجوال الضعيف (أبطأ نقلة نزلت تحت 0.4 ثانية تقريبًا) | `b09723f` |
-| 2026-11-14 | **انضافت اللعبة.** سبع ألعاب قلم وورقة: ستة في صف، وابتلع المربعات، والبرج، والخطوط، وصندوق الألوان، والعلامات، والشبكة الذهبية | `48bc20d` |
 <!-- auto:end history -->
 
 ## القرارات

@@ -56,11 +56,11 @@
 
 | التاريخ | وش تغيّر | الكومت |
 |---|---|---|
-| 2026-11-14 | ست ألوان، ووضع عكسي | `14bfc12` |
-| 2026-11-14 | ألعاب الورق: بوتات أذكى، وأوراق تطير للطاولة، وآخر لعبة واضحة | `9d94b8c` |
+| 2026-11-15 | **انضافت اللعبة.** (ما له ملخص عربي بعد) Online freezes: a phone going to sleep re-sends its last message with the away mark at once (no sealing needed), and the others read the mark from that connection | `d01786b` |
+| 2026-11-15 | **انضافت اللعبة.** (ما له ملخص عربي بعد) Merge Jakaro: the approved real board for 4, 6 and 8 players, cards style A, full turn flow and motion, three rule levels | `7120be2` |
+| 2026-11-14 | **انضافت اللعبة.** (ما له ملخص عربي بعد) The kids of the neighbourhood are the players everywhere, and every game dresses them its own way | `ced1338` |
+| 2026-11-14 | **انضافت اللعبة.** (ما له ملخص عربي بعد) Docs: the checklist every game passes before it joins a section | `57fe1e4` |
 | 2026-11-13 | تصليحات الشطرنج والداما والطاولة والبلوت والشايب وعطيل وتحدي الألوان (منها إن الأبيض يبدأ دايم في الجولة الجديدة) | `7e65e46` |
-| 2026-11-13 | نص القوانين انتقل لملف `help.js`، مع إعدادات الغرفة وحفظ النقاط وعشر ألعاب جديدة | `8796558` |
-| 2026-11-13 | **انضافت اللعبة.** 14 لعبة جديدة، والمجموع صار 40 | `6dca82c` |
 <!-- auto:end history -->
 
 ## القرارات
