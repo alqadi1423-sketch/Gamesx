@@ -80,7 +80,7 @@ function c2fsHand(d,v,can,sel){const hc=cardsOf(d.hands[v]||'');const ids=handId
 const c2fsInit=(n,extra)=>({pairs:n===4,dl:n-1,hands:Array(n).fill(''),sc:[],carry:0,last:'',...extra});
 const c2fsStart=deal=>(d,base)=>{const x={...d,pairs:!d.tm&&d.pl.length===4};const k=c2fsSides(x).length;return deal({...x,sc:Array(k).fill(0)});};
 const c2fsPoints=d=>d.pl.map((_,s)=>d.sc[c2fsSides(d).indexOf(c2fsSide(d,s))]??0);
-GAMES.c_basra={name:'باصرة',cat:'cards',lbc:'#1F7A4D',
+GAMES.c_basra={maxP:4,name:'باصرة',cat:'cards',lbc:'#1F7A4D',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#1F7A4D"/><ellipse cx="50" cy="56" rx="42" ry="32" fill="#27925D"/><g transform="rotate(-10 30 56)"><rect x="14" y="34" width="30" height="42" rx="4" fill="#fff"/><text direction="ltr" x="29" y="61" font-size="17" font-weight="800" text-anchor="middle" fill="#D43C33">7♦</text></g><g transform="rotate(8 70 56)"><rect x="56" y="34" width="30" height="42" rx="4" fill="#fff"/><text direction="ltr" x="71" y="61" font-size="17" font-weight="800" text-anchor="middle" fill="#2D4763">J♣</text></g><rect x="30" y="10" width="40" height="18" rx="9" fill="#F0B429"/><text direction="ltr" x="50" y="24" font-size="12" font-weight="900" text-anchor="middle" fill="#1F5E3C">+10</text></svg>`,
   init:n=>c2fsInit(n,{dk:'',fl:'',caps:[],bas:[],lm:null,lc:-1,ph:'play'}),
   start:c2fsStart(c2bsNewDeal),
@@ -99,7 +99,7 @@ GAMES.c_basra={name:'باصرة',cat:'cards',lbc:'#1F7A4D',
     if(v>=0&&d.hands[v]!=null)h+=c2fsHand(d,v,ctx.my&&d.turn===v);return h+'</div>';},
   click(a,i,d,ctx){if(!ctx.my)return;if(a==='next'&&d.ph==='sum'){act(c2bsNext(d));return;}
     if(a==='card'&&d.ph==='play'){const c=cardsOf(d.hands[d.turn])[i];if(c)act(c2bsPlay(d,c));}}};
-HELP.c_basra='الباصرة المصرية. كل لاعب ياخذ 4 أوراق وتنحط 4 مكشوفة في الأرض (ما يكون فيها ولد ولا سبعة ديمن)، ولما تخلص الأوراق يتوزع 4 ثانية لين تخلص الكوتشينة. في دورك تنزل ورقة: الرقم ياكل من الأرض كل ورقة بنفس رقمه وكل مجموعة مجموعها رقمه (الإكة بواحد)، والبنت تاكل البنات بس، والشايب ياكل الشياب بس. الولد ياكل كل الأرض، والسبعة ديمن (الكومي) بعد تاكل كل الأرض. إذا كنست الأرض كلها بورقة تصير «باصرة» وتاخذ 10، إلا بالولد، وبالكومي إذا كان في الأرض صورة أو المجموع فوق 10، وبآخر ورقة بالجولة. اللي يبقى في الأرض بالآخر ياخذه آخر واحد أكل. النقاط: أكثر ورق 30 (ولو تعادل تنتقل للجولة الجاية)، كل ولد وكل إكة نقطة، الاثنين شريا 2، العشرة ديمن 3، وكل باصرة 10. أول من يوصل 101 يفوز. مع 4 لاعبين: كل اثنين متقابلين فريق. ومع 5 لاعبين وأكثر: آخر توزيعة تنقسم واحدة واحدة لين تخلص.';
+HELP.c_basra='الباصرة المصرية. كل لاعب ياخذ 4 أوراق وتنحط 4 مكشوفة في الأرض (ما يكون فيها ولد ولا سبعة ديمن)، ولما تخلص الأوراق يتوزع 4 ثانية لين تخلص الكوتشينة. في دورك تنزل ورقة: الرقم ياكل من الأرض كل ورقة بنفس رقمه وكل مجموعة مجموعها رقمه (الإكة بواحد)، والبنت تاكل البنات بس، والشايب ياكل الشياب بس. الولد ياكل كل الأرض، والسبعة ديمن (الكومي) بعد تاكل كل الأرض. إذا كنست الأرض كلها بورقة تصير «باصرة» وتاخذ 10، إلا بالولد، وبالكومي إذا كان في الأرض صورة أو المجموع فوق 10، وبآخر ورقة بالجولة. اللي يبقى في الأرض بالآخر ياخذه آخر واحد أكل. النقاط: أكثر ورق 30 (ولو تعادل تنتقل للجولة الجاية)، كل ولد وكل إكة نقطة، الاثنين شريا 2، العشرة ديمن 3، وكل باصرة 10. أول من يوصل 101 يفوز. مع 4 لاعبين: كل اثنين متقابلين فريق.';
 // the bot: takes the most (and the richest) it can, aims at basras, keeps the jack and the 7♦ for a full floor, and never leaves
 // a floor the next player can sweep with one card when it can help it
 GAMES.c_basra.bot=(d,s,lv)=>{if(d.ph==='sum')return c2bsNext(d);const H=cardsOf(d.hands[s]),fl=cardsOf(d.fl);
@@ -149,7 +149,7 @@ function c2skScore(d){const sides=c2fsSides(d),caps=[...d.caps];if(d.fl&&d.lc>=0
   return nd;}
 const c2skNext=d=>({...c2skNewDeal({...d,dl:nextSeat(d,d.dl)}),last:''});
 const c2skSelKey=d=>'sk:'+d.gid+':'+d.dk.length+':'+d.fl+':'+d.turn;
-GAMES.c_shakba={name:'شكبة',cat:'cards',lbc:'#A0522D',
+GAMES.c_shakba={maxP:4,name:'شكبة',cat:'cards',lbc:'#A0522D',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#A0522D"/><ellipse cx="50" cy="56" rx="42" ry="32" fill="#B5643A"/><g transform="rotate(-12 34 56)"><rect x="18" y="34" width="30" height="42" rx="4" fill="#fff"/><text direction="ltr" x="33" y="61" font-size="17" font-weight="800" text-anchor="middle" fill="#D43C33">7♦</text></g><g transform="rotate(10 66 56)"><rect x="52" y="34" width="30" height="42" rx="4" fill="#fff"/><text direction="ltr" x="67" y="61" font-size="17" font-weight="800" text-anchor="middle" fill="#2D4763">K♠</text></g><path d="M22 22h56" stroke="#F0B429" stroke-width="6" stroke-linecap="round"/><path d="M30 14l-8 8 8 8M70 14l8 8-8 8" stroke="#F0B429" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
   init:n=>c2fsInit(n,{dk:'',fl:'',caps:[],bas:[],lm:null,lc:-1,ph:'play'}),
   start:c2fsStart(c2skNewDeal),
@@ -175,7 +175,7 @@ GAMES.c_shakba={name:'شكبة',cat:'cards',lbc:'#A0522D',
   click(a,i,d,ctx){if(!ctx.my)return;if(a==='next'&&d.ph==='sum'){act(c2skNext(d));return;}if(d.ph!=='play')return;
     if(a==='card'){const c=cardsOf(d.hands[d.turn])[i];if(!c)return;const o=c2skOpts(cardsOf(d.fl),c);if(o.length>1){S.sel=[c2skSelKey(d),c];render();return;}S.sel=[];act(c2skPlay(d,c,o[0]||null));return;}
     if(a==='take'){const c=Array.isArray(S.sel)&&S.sel[0]===c2skSelKey(d)?S.sel[1]:null;S.sel=[];if(!c||i<0||!cardsOf(d.hands[d.turn]).includes(c)){render();return;}const o=c2skOpts(cardsOf(d.fl),c)[i];if(!o){render();return;}act(c2skPlay(d,c,o));}}};
-HELP.c_shakba='الشكبة لعبة صيد مثل السكوبا، بـ40 ورقة (بدون 8 و9 و10): الشايب بـ10، الولد بـ9، البنت بـ8، والإكة بواحد. كل لاعب ياخذ 3 أوراق وتنحط 4 مكشوفة في الأرض، ولما تخلص يتوزع 3 ثانية لين تخلص الكوتشينة. في دورك تنزل ورقة: إذا في الأرض ورقة بنفس قيمتها لازم تاكلها (وتختار أي وحدة لو فيه أكثر)، وإذا ما فيه وفيه مجموعة مجموعها نفس قيمتها لازم تاكلها (وتختار المجموعة)، وإذا لا تبقى ورقتك في الأرض. إذا كنست الأرض كلها تصير «شكبة» ونقطة، إلا بآخر ورقة في الجولة. اللي يبقى في الأرض بالآخر ياخذه آخر واحد أكل. النقاط بآخر كل جولة: الكارطة (أكثر ورق) نقطة، الديمن (أكثر ديمن) نقطة، البرميلة (أكثر سبعات، ولو تعادلتوا أكثر ستات) نقطة، السبعة الحية (7 ديمن) نقطة، وكل شكبة نقطة. أول من يوصل 21 يفوز. مع 4 لاعبين: كل اثنين متقابلين فريق. ومع 5 لاعبين وأكثر: آخر توزيعة تنقسم واحدة واحدة لين تخلص.';
+HELP.c_shakba='الشكبة لعبة صيد مثل السكوبا، بـ40 ورقة (بدون 8 و9 و10): الشايب بـ10، الولد بـ9، البنت بـ8، والإكة بواحد. كل لاعب ياخذ 3 أوراق وتنحط 4 مكشوفة في الأرض، ولما تخلص يتوزع 3 ثانية لين تخلص الكوتشينة. في دورك تنزل ورقة: إذا في الأرض ورقة بنفس قيمتها لازم تاكلها (وتختار أي وحدة لو فيه أكثر)، وإذا ما فيه وفيه مجموعة مجموعها نفس قيمتها لازم تاكلها (وتختار المجموعة)، وإذا لا تبقى ورقتك في الأرض. إذا كنست الأرض كلها تصير «شكبة» ونقطة، إلا بآخر ورقة في الجولة. اللي يبقى في الأرض بالآخر ياخذه آخر واحد أكل. النقاط بآخر كل جولة: الكارطة (أكثر ورق) نقطة، الديمن (أكثر ديمن) نقطة، البرميلة (أكثر سبعات، ولو تعادلتوا أكثر ستات) نقطة، السبعة الحية (7 ديمن) نقطة، وكل شكبة نقطة. أول من يوصل 21 يفوز. مع 4 لاعبين: كل اثنين متقابلين فريق.';
 GAMES.c_shakba.bot=(d,s,lv)=>{if(d.ph==='sum')return c2skNext(d);const H=cardsOf(d.hands[s]),fl=cardsOf(d.fl);
   const val=c=>1+(c[1]==='d'?1.2:0)+(c[0]==='7'?2:c[0]==='6'?1:0)+(c==='7d'?5:0);
   let best=null,bv=-1e9;const last=!d.dk.length&&d.hands.every((h,k)=>k===s||!h.length)&&H.length===1;
@@ -284,7 +284,7 @@ function c2chCall(d){const s=d.turn,lp=d.lp,cs=cardsOf(d.pile).slice(-lp.n),lie=
   if(!lie&&d.fin===lp.s)return {...nd,win:lp.s};return nd;}
 const c2chBelieve=d=>d.fin>=0?{...d,win:d.fin,last:`${nameTag(d,d.turn)} صدّق، و${nameTag(d,d.fin)} خلّص ورقه`}:d;
 const c2chKeyT='ch';
-GAMES.c_cheat={name:'الكذاب',cat:'cards',lbc:'#7A3E9D',
+GAMES.c_cheat={minP:3,name:'الكذاب',cat:'cards',lbc:'#7A3E9D',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#7A3E9D"/><circle cx="50" cy="50" r="40" fill="#8C4FB0"/>${[0,1,2].map(k=>`<g transform="rotate(${-14+k*14} 50 80)"><rect x="34" y="28" width="32" height="46" rx="5" fill="#fff" stroke="#5B2C78" stroke-width="1.5"/><rect x="38" y="32" width="24" height="38" rx="3" fill="#2D4763"/><circle cx="50" cy="51" r="5" fill="#EC6158"/></g>`).join('')}<circle cx="74" cy="26" r="15" fill="#F0B429"/><text direction="ltr" x="74" y="33" font-size="20" font-weight="900" text-anchor="middle" fill="#5B2C78">?</text></svg>`,
   init:n=>({dl:n-1,hands:Array(n).fill(''),pile:'',rk:0,lp:null,fin:-1,rv:null,ph:'play',last:''}),
   start:(d,base)=>c2chDeal(d),
@@ -441,7 +441,7 @@ function c2prEnd(d){const n=d.pl.length,ord=d.fin.split('').map(Number),sc=[...d
   return nd;}
 const c2prNextR=d=>({...c2prDeal(d),last:d.last});
 const c2prKeyT='pr';
-GAMES.c_pres={name:'الرئيس والوزير',cat:'cards',lbc:'#9C7A1E',
+GAMES.c_pres={minP:3,name:'الرئيس والوزير',cat:'cards',lbc:'#9C7A1E',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#9C7A1E"/><circle cx="50" cy="54" r="38" fill="#B38F2A"/><g transform="rotate(-12 38 60)"><rect x="22" y="38" width="30" height="42" rx="4" fill="#fff"/><text direction="ltr" x="37" y="65" font-size="17" font-weight="800" text-anchor="middle" fill="#2D4763">2♠</text></g><g transform="rotate(10 62 60)"><rect x="48" y="38" width="30" height="42" rx="4" fill="#fff"/><text direction="ltr" x="63" y="65" font-size="17" font-weight="800" text-anchor="middle" fill="#D43C33">2♥</text></g><path d="M30 30l7-14 13 10 13-10 7 14z" fill="#F7CF5A" stroke="#7A5C10" stroke-width="2" stroke-linejoin="round"/><rect x="30" y="29" width="40" height="7" rx="2" fill="#E5A81F"/></svg>`,
   init:n=>({dl:n-1,hands:Array(n).fill(''),tp:'',tc:0,tr:-1,lead:-1,pa:'0'.repeat(n),fin:'',order:'',ph:'play',sw:null,sc:Array(n).fill(0),rd:0,last:''}),
   start:(d,base)=>c2prDeal(d),
@@ -536,7 +536,7 @@ function c2kkLay(d,groups){const t=d.turn;let hc=cardsOf(d.hands[t]);const melds
   return {d:{...d,hands,melds,op:setAt(d.op,t,'1'),tc:(d.tc||0)+1,op0:d.op0<0?(opening?0:1):d.op0,kk:opening&&hc.length===1&&c2kkIsKonkan(groups),
     took:d.took&&groups.some(g=>g.includes(d.took))?'':d.took,last:`${nm(d,t)} نزّل ${groups.length===1?'مجموعة':groups.length+' مجموعات'}${opening?` بـ ${val}`:''}`}};}
 const c2kkKey=d=>d.gid+':'+d.r+':'+d.turn+':'+d.hands[d.turn]+d.melds.length;
-GAMES.c_konkan={name:'كونكان',cat:'cards',lbc:'#7B2D4F',
+GAMES.c_konkan={maxP:6,name:'كونكان',cat:'cards',lbc:'#7B2D4F',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#7B2D4F"/><circle cx="50" cy="50" r="40" fill="#8E3A5E"/>${[0,1,2,3].map(k=>`<rect x="${14+k*18}" y="${30+k*3}" width="22" height="32" rx="3" fill="#fff" stroke="#5A1F39" stroke-width="1.2"/><text direction="ltr" x="${25+k*18}" y="${51+k*3}" font-size="13" font-weight="800" text-anchor="middle" fill="${k%2?'#D43C33':'#2D4763'}">${['9','10','J','Q'][k]}</text>`).join('')}<rect x="28" y="74" width="44" height="14" rx="7" fill="#F0B429"/><text direction="ltr" x="50" y="85" font-size="11" font-weight="900" text-anchor="middle" fill="#5A1F39">51</text></svg>`,
   init:n=>({dl:n-1,...c2kkDealCore(n),tot:Array(n).fill(0),r:1,last:'الجولة 1 من 5'}),
   start:d=>c2kkRound({...d,dl:((d.turn||0)+d.pl.length-1)%d.pl.length}),
@@ -600,7 +600,7 @@ GAMES.c_konkan={name:'كونكان',cat:'cards',lbc:'#7B2D4F',
       S.kk=null;act({...d,hands,melds,tc:(d.tc||0)+1,lo:d.lo||m.o!==t,last:gain.length?`${nm(d,t)} أخذ الجوكر`:`${nm(d,t)} أضاف ورقة`});return;}
     if(a==='disc'){if(U.pend.length){toast('ثبّت النزول أو تراجع عنه أول');return;}if(d.took){toast('لازم تنزّل ورقة الأرض اللي أخذتها');return;}
       const c=all[U.sel[0]];if(!c)return;const nd=c2kkDiscard(d,c);if(nd){S.kk=null;act(nd);}}}};
-HELP.c_konkan='كونكان بقوانين الخليج: كوتشينتين مع جوكرين (ومن 6 لاعبين ثلاث كوتشينات وثلاث جواكر)، وكل لاعب ياخذ 14 ورقة، واللي يبدأ يسحب أول. في دورك تسحب من الكومة أو تاخذ آخر ورقة مرمية (بس إذا بتنزلها على طول في مجموعة). المجموعات: تسلسل من نفس النوع (3 أوراق أو أكثر، والإكة تجي قبل 2 أو بعد الشايب) أو نفس الرقم من أنواع مختلفة (3 أو 4)، والجوكر يعوّض ورقة وحدة بالمجموعة. أول نزول لازم مجموعه 51 أو أكثر (الإكة 11 والصور 10) ولازم يكون فيه تسلسل واحد على الأقل. بعد ما تنزل تقدر تنزّل أي مجموعة، وتضيف على مجموعاتك ومجموعات غيرك، وتبدّل الجوكر بالورقة اللي يمثلها. كل دور تخلصه برمي ورقة، وأول من يخلص ورقه يفوز بالجولة. الحساب: الفايز ‎-30، اللي ما نزّل +100، والباقين مجموع ورقهم (الإكة 11، الصور 10، الجوكر 15). الهند (تنزل كل ورقك مرة وحدة بدون ما نزّلت قبل) يضاعف الحساب، والكونكان (تسلسل 10 أوراق مع أربع متشابهة، أو تسلسل 11 مع ثلاث متشابهة) بعد يضاعفه، وإذا جبت الكونكان في الجولة الخامسة تفوز باللعبة على طول. بعد 5 جولات يفوز صاحب أقل مجموع.';
+HELP.c_konkan='كونكان بقوانين الخليج: كوتشينتين مع جوكرين (ومع 6 لاعبين ثلاث كوتشينات وثلاث جواكر)، وكل لاعب ياخذ 14 ورقة، واللي يبدأ يسحب أول. في دورك تسحب من الكومة أو تاخذ آخر ورقة مرمية (بس إذا بتنزلها على طول في مجموعة). المجموعات: تسلسل من نفس النوع (3 أوراق أو أكثر، والإكة تجي قبل 2 أو بعد الشايب) أو نفس الرقم من أنواع مختلفة (3 أو 4)، والجوكر يعوّض ورقة وحدة بالمجموعة. أول نزول لازم مجموعه 51 أو أكثر (الإكة 11 والصور 10) ولازم يكون فيه تسلسل واحد على الأقل. بعد ما تنزل تقدر تنزّل أي مجموعة، وتضيف على مجموعاتك ومجموعات غيرك، وتبدّل الجوكر بالورقة اللي يمثلها. كل دور تخلصه برمي ورقة، وأول من يخلص ورقه يفوز بالجولة. الحساب: الفايز ‎-30، اللي ما نزّل +100، والباقين مجموع ورقهم (الإكة 11، الصور 10، الجوكر 15). الهند (تنزل كل ورقك مرة وحدة بدون ما نزّلت قبل) يضاعف الحساب، والكونكان (تسلسل 10 أوراق مع أربع متشابهة، أو تسلسل 11 مع ثلاث متشابهة) بعد يضاعفه، وإذا جبت الكونكان في الجولة الخامسة تفوز باللعبة على طول. بعد 5 جولات يفوز صاحب أقل مجموع.';
 // the bot: hand.js's meld finder, with the opening bar of 51 and a run in it
 function c2kkBest(cs,must,needRun){const b=hBest(cs,must);if(!needRun||b.sets.some(z=>hMeld(z.g).t==='r'))return b;
   // the richest split that keeps a run: try each run candidate first

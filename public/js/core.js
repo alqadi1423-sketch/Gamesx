@@ -129,15 +129,15 @@ function newD(g,starter,pl){const n=pl.length;starter=starter%n;const G=GAMES[g]
 // teams seated A B A B… stay in turn when every seat moves round (every team the same size)
 const seatRotOk=tm=>{const c={};tm.forEach(t=>c[t]=(c[t]||0)+1);const v=Object.values(c);return v.every(x=>x===v[0]);};
 function setGame(g){if(netDown())return;
+  if(g&&players().length>1&&!fitN(g,players().length)){toast(limMsg(g));return;}
   if(S.mode==='online'&&!amHost()){if(g&&cfg().pick==='all'&&S.me!=null)queueIntent({t:'game',g});return;}
   if(g){const pl=players();if(pl.length<2){toast('تحتاجون لاعبين اثنين على الأقل');return;}
-    if(GAMES[g].minP&&pl.length<GAMES[g].minP){toast(`${GAMES[g].name} تحتاج ${GAMES[g].minP} لاعبين أو أكثر`);return;}
     S.st={...S.st,g,s:S.st.s+1,d:newD(g,rnd(pl.length),pl),sc:matchSc()};noteRecent(g);}
   else S.st={...S.st,g:null,s:S.st.s+1,d:null,sc:matchSc()};
   S.seen=null;S.browse=false;S.showResult=false;resetUI();afterChange();
 }
-function newRound(){if(netDown())return;if(S.mode==='online'&&!amHost()){queueIntent({t:'new'});return;}const d=S.st.d;const pl=players();if(pl.length<2){toast('تحتاجون لاعبين اثنين على الأقل');return;}
-  const G0=GAMES[S.st.g];if(G0&&G0.minP&&pl.length<G0.minP){toast(`${G0.name} تحتاج ${G0.minP} لاعبين أو أكثر`);return;}
+function newRound(){if(netDown())return;const d=S.st.d,pl=players();if(GAMES[S.st.g]&&pl.length>1&&!fitN(S.st.g,pl.length)){toast(limMsg(S.st.g));return;}
+  if(S.mode==='online'&&!amHost()){queueIntent({t:'new'});return;}if(pl.length<2){toast('تحتاجون لاعبين اثنين على الأقل');return;}
   if(d&&d.mw!=null)toast('مباراة جديدة! النقاط رجعت صفر');
   const st=d?(d.st||0)+1:0;S.st={...S.st,s:S.st.s+1,d:newD(S.st.g,st,pl),sc:matchSc()};S.seen=null;S.showResult=false;resetUI();afterChange();}
 function resetUI(){S.gw=false;S.tgt=null;S.wild=null;S.dside=null;S.mm=[];S.draft={...(S.draft.q!=null?{q:S.draft.q}:{})};S.sel=[];S.simon=null;S.lq=null;S.lf=null;S.sp=null;S.mcell=null;S.mprops=false;S.jk=null;S.arA=null;S.dwSel=null;S.rolling=false;}
@@ -562,6 +562,9 @@ function render(){
   fitPts();clearTimeout(S.fitT);S.fitT=setTimeout(fitPts,320);
   const strip=app.querySelector('.players');if(strip&&strip.scrollWidth>strip.clientWidth+2){const on=strip.querySelector('.pt.on');const k=S.st.g+':'+(S.st.d&&S.st.d.turn);if(on&&S.stripKey!==k){S.stripKey=k;const c=strip.getBoundingClientRect(),e=on.getBoundingClientRect();strip.scrollBy({left:(e.left+e.width/2)-(c.left+c.width/2),behavior:'smooth'});}}
   const G=GAMES[S.st.g];if(G&&G.after&&S.st.d&&!S.browse&&(S.mode==='online'||S.mode==='local'))try{G.after(dView(),mkCtx());}catch(e){console.error(e);}
+  // the sheet between rounds (.bsum) is what matters then: when it would not fit beside the table (its last rows end up under
+  // its own button), the table gives it the room
+  const sum=app.querySelector('.gframe .bsum,.board .bsum');if(sum&&sum.scrollHeight>sum.clientHeight+1)sum.parentElement.classList.add('sum-only');
   // a first-tap-wins window on screen now: this phone times its player's tap from here (fair.js)
   if(G&&G.fair&&S.st.d&&!S.browse&&S.mode==='online'&&typeof FAIR!=='undefined')try{FAIR.seen(G.fair(dView()));}catch(e){console.error(e);}
   noteHere();
@@ -705,7 +708,11 @@ function localSetup(){const n=S.localN,nb=[...Array(n).keys()].filter(r=>S.bots[
     <div class="names">${[...Array(n).keys()].map(r=>{const b=S.bots[r];return `<div class="lrow ${b?'bot':''}" style="--c:${COLS[r]}"><button class="lav" data-a="lkid" data-i="${r}" aria-label="غيّر الشخصية">${kface(r)}</button>${b?`<div class="lvl">${[1,2,3].map(l=>`<button class="${b===l?'on':''}" data-a="botL" data-i="${r}" data-v="${l}">${BOTL[l]}</button>`).join('')}</div>`:`<input class="field nm" data-draft="ln${r}" value="${escH(S.localNames[r]||'')}" placeholder="${b?BOTN[r]:NAMES[r]}" maxlength="14">`}${teamChip(r)}<button class="lbt ${b?'on':''}" data-a="botT" data-i="${r}" aria-label="لاعب أو بوت"><span>👤</span><span>🤖</span></button></div>`;}).join('')}</div>${teamSegs()}</div>`;}
 // how many play now: a game that needs more players (or fewer, G.maxP) is dimmed in the list
 const hereN=()=>S.mode==='local'?S.localN:players().length;
-const fitN=(k,n)=>{const G=GAMES[k];return !(G.minP&&n<G.minP)&&!(G.maxP&&n>G.maxP);};
+const fitN=(k,n)=>{const G=GAMES[k];return G.nP?G.nP.includes(n):!(G.minP&&n<G.minP)&&!(G.maxP&&n>G.maxP);};
+// the players a game takes, on its tile ("2", "2–4", "3+"; nothing when it takes any room) and in a sentence (docs/players.md)
+const limOf=k=>[GAMES[k].minP||2,GAMES[k].maxP||MAXP];
+const limTxt=k=>{const [a,b]=limOf(k),l=GAMES[k].nP;return l?l.join('/'):a<=2&&b>=MAXP?'':a===b?String(a):b>=MAXP?a+'+':a+'–'+b;};
+const limMsg=k=>{const [a,b]=limOf(k),l=GAMES[k].nP,N=n=>n===2?'لاعبين اثنين':n+' لاعبين';return `${GAMES[k].name}: ${l?l.join(' أو ')+' لاعبين':a===b?N(a)+' فقط':b>=MAXP?`من ${N(a)} وفوق`:`من ${a} إلى ${b} لاعبين`}`;};
 const ICO_STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.4l-5.8 3 1.1-6.4-4.7-4.6 6.5-.9z"/></svg>';
 const ICO_DICE='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="currentColor"/><g fill="var(--surface)"><circle cx="8" cy="8" r="1.9"/><circle cx="16" cy="8" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="8" cy="16" r="1.9"/><circle cx="16" cy="16" r="1.9"/></g></svg>';
 const ICO_PPL='<svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><circle cx="12" cy="7" r="5" fill="currentColor"/><path d="M2 23c0-6 4.5-9 10-9s10 3 10 9z" fill="currentColor"/></svg>';
@@ -728,7 +735,7 @@ const modeGames=()=>Object.keys(GAMES).filter(modeOk);
 // a tile is few nodes (its star and the players badge are drawn by CSS): 200 of them stay light
 function tileHTML(k,fav,n){const G=GAMES[k],dim=!fitN(k,n);
   const b=NEWG.includes(k)?'<i class="newb">جديد</i>':UPG.includes(k)?'<i class="newb upg">مطوّرة</i>':'';
-  return `<div class="gcard${dim?' dim':''}" data-k="t-${k}"><button class="gp" data-a="pick" data-g="${k}"><span class="gi">${G.icon}${b}${G.minP?`<i class="minb">${G.minP}+</i>`:''}</span><span class="lb">${G.name}</span></button><button class="fv${fav?' on':''}" data-a="fav" data-g="${k}" aria-label="${fav?'شيلها من المفضلة':'أضفها للمفضلة'}" aria-pressed="${fav}"></button></div>`;}
+  return `<div class="gcard${dim?' dim':''}" data-k="t-${k}"><button class="gp" data-a="pick" data-g="${k}"><span class="gi">${G.icon}${b}${limTxt(k)?`<i class="minb" dir="ltr">${limTxt(k)}</i>`:''}</span><span class="lb">${G.name}</span></button><button class="fv${fav?' on':''}" data-a="fav" data-g="${k}" aria-label="${fav?'شيلها من المفضلة':'أضفها للمفضلة'}" aria-pressed="${fav}"></button></div>`;}
 // the sections of tiles; kept between renders (a heartbeat online, a typed letter elsewhere) while nothing in them changed.
 // Each section is skipped by the browser while it is off screen (style.css .gsec content-visibility)
 function gridBody(q,cat,n){

@@ -1,9 +1,10 @@
 // Usage: node tools/test/online/tfull.js <port> <game,game,...> [players=3] [maxSteps=250] [teams=0]
+//   A game that takes fewer or more players (minP / maxP) is played by the nearest number it takes, in a room of its own.
 //   Prints one line per game and ends with TFULL OK or TFULL FAILURES n. Starts its own relay.mjs on <port>, with 20-60 ms latency.
 //   BOT=1 (env): bot-driven run instead of random taps (see botStep): maxSteps is then the number of moves allowed.
 // Full online play: NP pages, each game to its end with random taps (host sometimes plays bot moves), checks views and convergence.
 const L = require('./lib');
-const port = +process.argv[2]; const TEAMS = +(process.argv[6] || 0); const GAMES_ = process.argv[3].split(','); const NP = +(process.argv[4] || 3); const MAXS = +(process.argv[5] || 250);
+const port = +process.argv[2]; const TEAMS = +(process.argv[6] || 0); const GAMES_ = process.argv[3].split(','); const NP0 = +(process.argv[4] || 3); const MAXS = +(process.argv[5] || 250);
 const BOT = process.env.BOT === '1';
 const fails = []; const fail = (...a) => { fails.push(a.join(' ')); console.log('FAIL', ...a); };
 const step = (p, opts) => p.evaluate((opts) => {
@@ -181,8 +182,9 @@ const frameCheck = async (P, A, g) => { let n = 0;
         if (g === 'cats' && d.ph === 'write' && x.ca && x.ca.a.some(w => w && w !== '·')) fail(g, 'host frame pp shows answers', r);
         if (g === 'sea' && x.f) { const s = d.pl.indexOf(+r); if (s >= 0 && d.out[s] !== '1') for (let i = 0; i < 64; i++) if (x.f[i] !== '.' && d.sh[s][i] !== 'o') { fail(g, 'host frame pp shows ship', r); break; } } } } }
   return n; };
-(async () => {
-  const srv = await L.startServer(port, { LAT_MIN: 20, LAT_MAX: 60 }); const b = await L.newBrowser(); const summary = {};
+const summary = {};
+async function room(NP, GAMES_) {
+  const srv = await L.startServer(port, { LAT_MIN: 20, LAT_MAX: 60 }); const b = await L.newBrowser();
   try {
     const A = await L.newPlayer(b, port, 'Ali', 'A'); const code = await L.createRoom(A); const P = [A];
     for (let i = 1; i < NP; i++) { const p = await L.newPlayer(b, port, 'P' + i, String.fromCharCode(65 + i)); await L.joinRoom(p, code); P.push(p); }
@@ -192,7 +194,7 @@ const frameCheck = async (P, A, g) => { let n = 0;
     for (const g of GAMES_) {
       const t0 = Date.now();
       await L.pickGame(A, g); await L.sleep(700);
-      const gmin = await A.evaluate(() => S.st.g); if (gmin !== g) { summary[g] = 'not started (minP?)'; console.log(g, 'not started'); continue; }
+      const gmin = await A.evaluate(() => S.st.g); if (gmin !== g) { summary[g] = 'not started'; fail(g, 'not started'); continue; }
       let moves = 0, end = null, checks = 0, idle = 0, errsIn = [], leaks = 0, botInfo = null;
       for (const p of P) await p.evaluate(() => { window.__sent.length = 0; });
       if (BOT) { const st = { k: 0, taps: 0, host: 0, nobot: 0, botErr: [], why: {} }; let k = 0;
@@ -247,12 +249,18 @@ const frameCheck = async (P, A, g) => { let n = 0;
     await A.evaluate(() => setCfg({ pick: 'all' })); await L.sleep(800);
     // a game in play is protected (docs/design.md, «قواعد الغرفة»): a non-host's pick waits for the round to end
     const running = await A.evaluate(() => !!(S.st.d && S.st.d.win == null));
-    if (running) { await P[1].evaluate(() => setGame('c4')); await L.sleep(1500);
+    if (running) { await P[1].evaluate(() => setGame('uno')); await L.sleep(1500);
       if (await A.evaluate(() => S.st.g) !== g0) fail('non-host pick replaced a game in play'); else console.log('nonhost pick refused while playing OK');
       await A.evaluate(() => act({ ...S.st.d, win: 0 })); await L.sleep(800); }
-    await P[1].evaluate(() => setGame('c4')); await L.sleep(1500);
-    if (await A.evaluate(() => S.st.g) !== 'c4') fail('non-host pick game not applied'); else console.log('nonhost pick OK');
-  } catch (e) { fail('ERR', String(e).slice(0, 400)); } finally { await b.close(); srv.kill(); }
+    await P[1].evaluate(() => setGame('uno')); await L.sleep(1500);
+    if (await A.evaluate(() => S.st.g) !== 'uno') fail('non-host pick game not applied'); else console.log('nonhost pick OK');
+  } catch (e) { fail('ERR', String(e).slice(0, 400)); } finally { await b.close(); srv.kill(); await L.sleep(300); }
+}
+(async () => {
+  const G = require('../../guards/load.js').load().__G.GAMES, rooms = {};
+  for (const g of GAMES_) { const x = G[g] || {}, ok = n => x.nP ? x.nP.includes(n) : n >= (x.minP || 2) && n <= (x.maxP || 8);
+    let n = NP0; for (let k = 0; k < 8; k++) { const f = [NP0 + k, NP0 - k].find(v => v > 1 && ok(v)); if (f) { n = f; break; } } (rooms[n] = rooms[n] || []).push(g); }
+  for (const n in rooms) { console.log('room of', n, rooms[n].join(',')); await room(+n, rooms[n]); }
   console.log('SUMMARY', JSON.stringify(summary));
   console.log(fails.length ? 'TFULL FAILURES ' + fails.length : 'TFULL OK'); if (fails.length) process.exitCode = 1;
 })();

@@ -153,7 +153,7 @@ function pageStep(o) {
 }
 
 async function runOne(browser, base, game, cfgName, seed) {
-  const C = CONFIGS[cfgName];
+  let C = CONFIGS[cfgName];
   const res = { game, cfg: cfgName, seed, errors: [], stuck: [], weird: [], inv: [], wins: 0, rounds: 1, steps: 0, help: null, back: null, resultSeen: null, log: [], notes: [] };
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: C.dark ? 'dark' : 'light', hasTouch: false });
   const page = await ctx.newPage();
@@ -175,6 +175,9 @@ async function runOne(browser, base, game, cfgName, seed) {
     await page.goto(base + '/index.html', { waitUntil: 'load' });
     await page.clock.runFor(200);
     await ev(instrument);
+    // a game is played by the number of players it takes (minP / maxP): the configuration's number moves to the nearest one
+    const n = await ev(([id, n]) => { for (let k = 0; k < 8; k++) for (const x of [n + k, n - k]) if (x >= 2 && x <= 8 && fitN(id, x)) return x; }, [game, C.n]);
+    if (n !== C.n) { res.notes.push(`players ${C.n} -> ${n}`); C = { ...C, n, bots: Object.fromEntries(Object.entries(C.bots).filter(([s]) => +s < n)) }; }
     // enter local mode via real clicks
     await page.click('[data-a=local]');
     for (let k = 2; k < C.n; k++) await page.click('[data-a=inc]');
@@ -195,8 +198,6 @@ async function runOne(browser, base, game, cfgName, seed) {
     if (C.teams) { const tm = await ev(() => S.st.d && S.st.d.tm ? S.st.d.tm.join('') : null); res.notes.push('teams ' + tm); }
     const g = await ev(() => S.st.g);
     if (g !== game) {
-      const minP = await ev(id => GAMES[id].minP || 0, game);
-      if (minP > C.n) { res.skipped = 'minP ' + minP; await drainErrs('pick'); return res; }
       res.notes.push('game did not start: S.st.g=' + g);
       await drainErrs('pick'); return res;
     }

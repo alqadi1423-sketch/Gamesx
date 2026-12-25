@@ -341,7 +341,7 @@ function k2piScore(d){const caps=[...d.caps];if(d.pot&&d.lc>=0)caps[k2Si(d,d.lc)
   const nd={...d,caps,pot:'',sc,ph:'sum',sum:{add,cnt,top},turn:nextSeat(d,d.dl),last:'انتهت الجولة'};
   const S0=k2Sides(d),L=k2fLive(d),of=t=>sc[S0.indexOf(t)],hi=Math.max(...L.map(of)),ws=L.filter(t=>of(t)===hi);if(hi>=K2PV&&ws.length===1)return k2SideWin(nd,ws[0]);return nd;}
 const k2piNext=d=>({...k2piDeal({...d,dl:nextSeat(d,d.dl)}),last:''});
-GAMES.k_pishti={name:'بشتي',cat:'cards',lbc:'#B03A48',
+GAMES.k_pishti={maxP:4,name:'بشتي',cat:'cards',lbc:'#B03A48',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#C24A57"/><circle cx="50" cy="52" r="38" fill="#2E9A62"/><g transform="rotate(-14 42 52)"><rect x="26" y="30" width="30" height="42" rx="5" fill="#fff"/><text x="41" y="58" font-size="20" font-weight="900" text-anchor="middle" fill="#2D4763">9</text></g><g transform="rotate(12 60 50)"><rect x="46" y="28" width="30" height="42" rx="5" fill="#fff" stroke="#F0B429" stroke-width="2.5"/><text x="61" y="56" font-size="20" font-weight="900" text-anchor="middle" fill="#D43C33">9</text></g><rect x="30" y="76" width="40" height="14" rx="7" fill="#F0B429"/><text x="50" y="87" font-size="11" font-weight="900" text-anchor="middle" fill="#5A3B00">+10</text></svg>`,
   init:n=>({pairs:n===4,dl:n-1,hands:Array(n).fill(''),dk:'',pot:'',hid:3,caps:[],pis:[],sc:[],lc:-1,lm:null,ph:'play',sum:null,last:''}),
   start:d=>{const x={...d,pairs:!d.tm&&d.pl.length===4};return k2piDeal({...x,sc:k2Sides(x).map(()=>0)});},
@@ -361,7 +361,7 @@ GAMES.k_pishti={name:'بشتي',cat:'cards',lbc:'#B03A48',
     if(d.ph==='sum'){const r=d.sum;h+=`<div class="panel k2sum"><h3>نتيجة الجولة</h3>${k2Sides(d).map((t,i)=>{const ss=d.pl.map((_,s)=>s).filter(s=>k2Side(d,s)===t);return `<div class="bsr"><span>${ss.map(s=>nameTag(d,s)).join(' و')}</span><em>${r.cnt[i]} ورقة${r.top===i?' (الأكثر +3)':''}</em><b>+${r.add[i]}</b></div>`;}).join('')}${ctx.my?k2Next(d):''}</div>`;return h+'</div>';}
     if(v<0)return h+'</div>';const H=cardsOf(d.hands[v]);return h+k2Hand(d,v,H.map((_,i)=>i),my)+'</div>';},
   click(a,i,d,ctx){if(!ctx.my)return;if(a==='next'){if(d.ph==='sum')act(k2piNext(d));return;}if(d.ph!=='play'||a!=='card')return;const c=cardsOf(d.hands[d.turn])[i];if(c)act(k2piPlay(d,c));}};
-HELP.k_pishti='بشتي لعبة صيد تركية. كل واحد ياخذ 4 أوراق، وبالوسط 4 أوراق: 3 مقلوبة وفوقها وحدة مكشوفة. بالدور نزّل ورقة على الكومة: لو نفس رقم اللي فوق تاخذ الكومة كلها، والولد ياخذ الكومة مهما كان اللي فوق، وغير كذا ورقتك تقعد فوق. لو أخذت ورقة وحدة لحالها بنفس رقمها هذي «بشتي» بـ10 نقاط، وولد على ولد لحاله 20 (إلا آخر ورقة باللعب). كل ما تخلص الأيادي تتوزع 4 ثانية، وبالأخير اللي بقى بالوسط ياخذه آخر واحد أخذ. النقاط: كل ولد وإكة 1، الاثنين شريا 2، العشرة ديمن 3، والأكثر أوراق 3. الأربعة يلعبون فريقين: كل اثنين متقابلين (أو حسب الفرق). أول من يوصل 151 يفوز. لو كنتوا 5 وفوق نلعب بكوتشينتين.';
+HELP.k_pishti='بشتي لعبة صيد تركية. كل واحد ياخذ 4 أوراق، وبالوسط 4 أوراق: 3 مقلوبة وفوقها وحدة مكشوفة. بالدور نزّل ورقة على الكومة: لو نفس رقم اللي فوق تاخذ الكومة كلها، والولد ياخذ الكومة مهما كان اللي فوق، وغير كذا ورقتك تقعد فوق. لو أخذت ورقة وحدة لحالها بنفس رقمها هذي «بشتي» بـ10 نقاط، وولد على ولد لحاله 20 (إلا آخر ورقة باللعب). كل ما تخلص الأيادي تتوزع 4 ثانية، وبالأخير اللي بقى بالوسط ياخذه آخر واحد أخذ. النقاط: كل ولد وإكة 1، الاثنين شريا 2، العشرة ديمن 3، والأكثر أوراق 3. الأربعة يلعبون فريقين: كل اثنين متقابلين (أو حسب الفرق). أول من يوصل 151 يفوز.';
 // the bot: counts the ranks gone; takes whenever it can (with a jack only for a pile worth it), and when it must lay a card
 // it picks one whose rank is mostly gone, so the next player cannot make a pişti of it
 GAMES.k_pishti.bot=(d,s,lv)=>{if(d.ph==='sum')return k2piNext(d);const H=cardsOf(d.hands[s]),P=cardsOf(d.pot),top=P[P.length-1];
@@ -432,7 +432,7 @@ const k2rmFree=(d,s)=>!d.must||!k2rmCanUse(d,cardsOf(d.hands[s]),d.must);
 const k2rmThrow=(d,s,c)=>(c!==d.tk||cardsOf(d.hands[s]).length===1)&&k2rmFree(d,s);
 const k2rmMini=(f,j)=>j==='1'?`<div class="card mini jk k2rmj"><b>★</b><i>${f[0]==='T'?'10':f[0]}</i></div>`:miniCard(f);
 const k2rmCard=c=>k2rmJ(c)?(typeof hCard==='function'?hCard(c):'<div class="card jk"></div>'):cardHTML(c);
-GAMES.k_r500={name:'رمي ٥٠٠',cat:'cards',lbc:'#5A3E8E',teams:'none',
+GAMES.k_r500={maxP:6,name:'رمي ٥٠٠',cat:'cards',lbc:'#5A3E8E',teams:'none',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#6B4CA6"/>${[0,1,2].map(k=>`<g transform="translate(${12+k*15} ${18+k*8})"><rect width="26" height="36" rx="4" fill="#fff" stroke="#DCE3EC"/><text x="13" y="24" font-size="15" font-weight="900" text-anchor="middle" fill="#2D4763">${5+k}</text></g>`).join('')}<path d="M66 64l14-24 8 5" stroke="#FFE07A" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="18" y="74" width="64" height="16" rx="8" fill="#F0B429"/><text x="50" y="86.5" font-size="12" font-weight="900" text-anchor="middle" fill="#3D2A63">500</text></svg>`,
   init:n=>({dl:n-1,hands:Array(n).fill(''),dk:'',disc:'',mel:[],mp:Array(n).fill(0),sc:Array(n).fill(0),ph:'draw',must:'',tk:'',lm:-1,sum:null,last:''}),
   start:d=>k2rmDeal(d),

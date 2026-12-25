@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Game guards for docs/rules.md: loads every game the way the page does (tools/guards/load.js, no browser) and checks
 //   1. each game has its rules in HELP and its log docs/games/<id>.md
-//   2. player limits: minP between 2 and 8 (absent = 2), maxP absent or at most 8
+//   2. player limits: minP between 2 and 8 (absent = 2), maxP absent or at most 8; nP (exact numbers, as 4 or 6) runs from minP to maxP
 //   3. a game with something hidden from other seats uses one of the engine's secrecy hooks, and every field it names in
 //      `hide` is in its first state (a name the state does not have hides nothing)
 //   4. core.js names no game id outside the lists written below
@@ -50,6 +50,7 @@ for (const [id, g] of Object.entries(G)) { if (STOPPED.has(id)) continue;
   const minP = g.minP == null ? 2 : g.minP;
   if (!(Number.isInteger(minP) && minP >= 2 && minP <= 8)) out.push(`${id}: minP ${g.minP} is not between 2 and 8`);
   if (g.maxP != null && !(Number.isInteger(g.maxP) && g.maxP >= minP && g.maxP <= 8)) out.push(`${id}: maxP ${g.maxP} is above 8 or below minP`);
+  if (g.nP && !(Array.isArray(g.nP) && g.nP.length > 1 && g.nP[0] === minP && g.nP[g.nP.length - 1] === g.maxP)) out.push(`${id}: nP (the exact numbers of players) does not start at minP and end at maxP`);
   if (SECRET_SIGNS.some(k => g[k] != null) && !SECRET_HOOKS.some(k => g[k] != null)) out.push(`${id}: has a secret (${SECRET_SIGNS.filter(k => g[k] != null).join(', ')}) but no secrecy hook`);
   if (g.hide) for (const x of hideGaps(ctx, id, g)) out.push(`${id}: hide ${x}`);
 }

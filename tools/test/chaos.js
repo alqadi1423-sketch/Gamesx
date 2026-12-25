@@ -414,9 +414,9 @@ async function chaosGame(browser, base, g, nAct, seed, where) {
   await R.open(meta0);
   REP.runs++;
   try {
-    const gm = await R.ev(g => { const G = GAMES[g]; return G ? { minP: G.minP || 2, maxP: G.maxP || 8 } : null; }, g);
+    const gm = await R.ev(g => { const G = GAMES[g]; return G ? { minP: G.minP || 2, maxP: G.maxP || 8, nP: G.nP } : null; }, g);
     if (!gm) { finding('missing-game', where, g + ' not in GAMES'); return; }
-    let n = gm.minP + Math.floor(R.r() * (Math.min(gm.maxP, 6) - gm.minP + 1)); n = Math.max(2, Math.min(8, n));
+    let n = gm.minP + Math.floor(R.r() * (Math.min(gm.maxP, 6) - gm.minP + 1)); n = Math.max(2, Math.min(8, n)); if (gm.nP && !gm.nP.includes(n)) n = gm.nP[0];
     const bots = {}; const mode = R.r();
     if (mode < .45) { for (let s = 1; s < n; s++) bots[s] = 1 + Math.floor(R.r() * 3); }
     else if (mode < .7) { const s = 1 + Math.floor(R.r() * (n - 1)); bots[s] = 3; }
@@ -642,7 +642,7 @@ async function scenarios(browser, base) {
     const lv = await R.liveness(200); return lv.ok ? true : 'stuck ' + JSON.stringify(lv.info).slice(0, 400); });
   // H: reload while the cover is up, and with a sheet open
   await T('reload-cover-sheet', async R => {
-    await R.enterLocal(3, {}); await R.pickGame('baloot').catch(() => { }); const g = await R.ev(() => S.st.g);
+    await R.enterLocal(4, {}); await R.pickGame('baloot').catch(() => { }); const g = await R.ev(() => S.st.g);
     if (!g) { await R.pickGame('tarneeb'); }
     await R.ev(() => app.querySelector('.top [data-a=m-help]').click()); await R.page.reload({ waitUntil: 'load' }); await R.settle(400);
     const o = await R.ev(() => ({ inGame: !!(S.st.g && S.st.d && !S.browse), cover: !!app.querySelector('.cover'), modal: S.modal }));
