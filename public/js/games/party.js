@@ -252,7 +252,9 @@ GAMES.odd=makeQuiz({name:'مين المختلف',lbc:'#C0507A',icon:`<svg viewBo
       const la=BARA[A][1],lb=BARA[B][1].filter(w=>!la.includes(w)&&w!=='روبيان');const g=[];while(g.length<3){const w=la[Math.floor(R()*la.length)];if(!g.includes(w))g.push(w);}
       const x=lb[Math.floor(R()*lb.length)];const o=withOptions(R,x,g);return {q:'أي كلمة ما تنتمي للبقية؟',o:o.o,a:o.a};}
     const a=Math.floor(R()*ODD.length);let b=Math.floor(R()*(ODD.length-1));if(b>=a)b++;
-    const g=[...ODD[a]];for(let i=g.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[g[i],g[j]]=[g[j],g[i]];}const x=ODD[b][Math.floor(R()*ODD[b].length)];
+    const g=[...ODD[a]];for(let i=g.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[g[i],g[j]]=[g[j],g[i]];}let x=ODD[b][Math.floor(R()*ODD[b].length)];
+    // one that also fits the three is no answer: the sun among the moon and stars, the tomato among fruits, a hand among parts of the body
+    if(x==='☀️'&&g.includes('🌍')||x==='🍅'&&g.includes('🍎'))x=ODD[b].find(y=>y!==x);else if([[a,b],[b,a]].some(([p,q])=>ODD[p].includes('👋')&&ODD[q].includes('👂')))x='🚕';
     const o=withOptions(R,x,g.slice(0,3));return {q:'أي واحد مختلف عن الباقين؟',o:o.o,a:o.a,big:true};}});
 
 /* ---------- look: the last round shown on the board (worked out from d.res, which the round's resolve wrote) ---------- */
