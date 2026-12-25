@@ -35,7 +35,7 @@ available:()=>WSROOM.app()||/(\.workers\.dev|^games\.example\.com|^localhost|^12
 4. `applicationId` في `app/android/app/build.gradle` و`appId` في `app/capacitor.config.json`: اسم خاص فيك (مثلًا `com.yourname.games`)، عشان تطبيقك ما يتعارض مع التطبيق الأصلي على نفس الجوال
 5. مفتاح توقيع خاص فيك وأسراره: الخطوات في القسم اللي تحت
 
-بعدها فعّل Actions في مستودعك، وأي رفع لـ `main` يغيّر `public/` أو `app/` يبني التطبيق وينشره في إصدار `app-latest` عندك (أو شغّله بنفسك: Actions ← Android app ← Run workflow).
+بعدها فعّل Actions في مستودعك، وأي رفع لـ `main` يغيّر `public/` أو `app/` يبني التطبيق وينشره في إصدار `app-latest` عندك (أو شغّله بنفسك على فرع `main`: Actions ← Android app ← Run workflow).
 
 # مفتاح توقيع تطبيق أندرويد
 
@@ -55,13 +55,21 @@ keytool -genkeypair -v -keystore alaabna-release.jks -alias alaabna -keyalg EC -
 3. ويندوز (PowerShell): `[Convert]::ToBase64String([IO.File]::ReadAllBytes("alaabna-release.jks")) | Out-File key.txt -Encoding ascii`
 
 ## 3. أضف 4 أسرار في GitHub
-من صفحة المستودع: Settings ← Secrets and variables ← Actions ← New repository secret
-1. `ANDROID_KEYSTORE_B64`: كل محتوى `key.txt`
-2. `ANDROID_KEYSTORE_PASSWORD`: كلمة السر
-3. `ANDROID_KEY_ALIAS`: `alaabna` (الاسم اللي بعد `-alias`)
-4. `ANDROID_KEY_PASSWORD`: كلمة السر نفسها
+الأفضل تحطها في **بيئة** مقصورة على فرع `main`، عشان ما يقراها إلا بناء `main`:
+1. من صفحة المستودع: Settings ← Environments ← New environment، وسمّها `release` (نفس الاسم المكتوب في `.github/workflows/android.yml`)
+2. في **Deployment branches and tags** اختر **Selected branches and tags** وأضف `main`
+3. في **Environment secrets** أضف الأربعة:
+   1. `ANDROID_KEYSTORE_B64`: كل محتوى `key.txt`
+   2. `ANDROID_KEYSTORE_PASSWORD`: كلمة السر
+   3. `ANDROID_KEY_ALIAS`: `alaabna` (الاسم اللي بعد `-alias`)
+   4. `ANDROID_KEY_PASSWORD`: كلمة السر نفسها
+4. إذا كانت الأربعة موجودة من قبل في أسرار المستودع (Settings ← Secrets and variables ← Actions)، احذفها من هناك بعد ما ينجح بناء `main` من البيئة
 
-بعدها احذف `key.txt`، وشغّل البناء من جديد: Actions ← Android app ← Run workflow.
+**ليش البيئة:** سر المستودع يقدر يقراه أي تشغيل من أي فرع، يكفي إن أحد يعدّل ملف الـ workflow في فرعه. سر البيئة المقصورة على `main` ما يوصله إلا اللي اندمج في `main`. والبناء يشتغل في الحالتين.
+
+بعدها احذف `key.txt`، وشغّل البناء من جديد على فرع `main`: Actions ← Android app ← Run workflow.
+
+**نسخة التجربة ما تستخدم مفتاحك:** طلب الدمج اللي يغيّر التطبيق ينبني له «ألعابنا تجربة» بمفتاح مؤقت ينسوى وقت البناء، وما يوصله ولا سر. يعني كل نسخة تجربة لها توقيع جديد: احذف نسخة التجربة القديمة من الجوال قبل ما تثبّت الجديدة. التطبيق الأصلي ما يتأثر.
 
 ## 4. كل جوال عليه التطبيق: احذفه وثبّته من جديد (مرة وحدة بس)
 التوقيع تغيّر، فأندرويد يرفض يثبّت النسخة الجديدة فوق القديمة. احذف التطبيق القديم، وبعدين نزّل `alaabna.apk` من إصدار `app-latest` وثبّته. الحذف يمسح المحفوظ في التطبيق (الاسم وآخر غرفة). بعدها التحديثات ترجع تنثبّت فوق بعض عادي.
