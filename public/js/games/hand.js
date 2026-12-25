@@ -61,10 +61,16 @@ function hDealCore(n){const dk=hDeck(n);const hands=[];let k=0;for(let s=0;s<n;s
   return {hands,stock:dk.slice(k).join(''),disc:'',melds:[],op:'0'.repeat(n),req:51,ph:'draw',took:null,ld:-1,tc:0,lo:false,op0:null,sum:null};}
 function hNewRound(d){const n=d.pl.length;let st=(d.st+d.r-1)%n;if(d.out[st]==='1')st=nextSeat(d,st);
   return {...d,...hDealCore(n),turn:st,last:`الجولة ${d.r} من 5: ${nm(d,st)} يبدأ`};}
+// the end of the rummy games (hand, konkan): the lowest total wins, ties share. With teams a team's points are added up, per player when
+// the teams are not the same size (so a bigger team is not at a loss), and two level teams draw
+function lowWins(d,tot){const al=d.pl.map((_,s)=>s).filter(s=>d.out[s]!=='1');
+  if(d.tm){const ts=[...new Set(al.map(s=>d.tm[s]))],av=ts.map(t=>{const m=al.filter(s=>d.tm[s]===t);return m.reduce((a,s)=>a+tot[s],0)/m.length;});
+    const mn=Math.min(...av),top=ts.filter((_,i)=>av[i]===mn);if(top.length>1)return {win:'d'};const ws=al.filter(s=>d.tm[s]===top[0]);return {win:ws[0],wins:ws};}
+  const mn=Math.min(...al.map(s=>tot[s])),ws=al.filter(s=>tot[s]===mn);return {win:ws[0],wins:ws};}
 function hEndRound(d,w,full){const n=d.pl.length;const pts=d.pl.map((_,s)=>{if(s===w)return full?-60:-30;
     if(d.op[s]!=='1')return full?200:100;const v=cardsOf(d.hands[s]).reduce((x,c)=>x+hPen(c),0);return full?v*2:v;});
   const tot=d.tot.map((x,s)=>x+pts[s]);const nd={...d,tot,ph:'sum',sum:{w,full,pts},turn:w,last:`${nm(d,w)} خلّص${full?' هند كامل! 🔥':''}`};
-  if(d.r>=5){const mn=Math.min(...tot.filter((_,s)=>d.out[s]!=='1'));const ws=tot.map((x,s)=>x===mn&&d.out[s]!=='1'?s:-1).filter(s=>s>=0);return {...nd,win:ws[0],wins:ws};}
+  if(d.r>=5)return {...nd,...lowWins(d,tot)};
   return nd;}
 function hDraw(d,fromDisc){const t=d.turn;let stock=d.stock,disc=d.disc,last;
   if(fromDisc){const c=disc.slice(-2);disc=disc.slice(0,-2);const hands=[...d.hands];hands[t]=hSortHand(hands[t]+c);return {...d,hands,disc,ph:'play',took:c,last:`${nm(d,t)} أخذ ${hJ(c)?'الجوكر':'ورقة الأرض'}`};}
@@ -98,7 +104,7 @@ GAMES.hand={name:'هند',cat:'cards',lbc:'#5A2D82',
   viewer:d=>d.win!=null?null:d.turn,
   coverMsg:d=>d.last||'',
   points:d=>d.pl.map((_,s)=>`${cardsOf(d.hands[s]).length} ورقة${d.tot[s]?` • ‎${d.tot[s]}`:''}`),
-  winText:d=>d.win!=null?`فاز ${(d.wins||[d.win]).map(s=>nm(d,s)).join(' و')} بأقل مجموع`:null,
+  winText:d=>d.win==='d'?'تعادل بين الفرق':d.win!=null?`فاز ${(d.wins||[d.win]).map(s=>nm(d,s)).join(' و')} بأقل مجموع`:null,
   winExtra:d=>d.pl.map((_,s)=>`${nm(d,s)} ${d.tot[s]}`).join('، '),
   onTimeout(d){
     if(d.ph==='sum')return {...hNewRound({...d,r:d.r+1})};

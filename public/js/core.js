@@ -760,7 +760,7 @@ function scoreBar(sc,d){try{
   if(!tm)return `<div class="${cls}" style="--n:${Math.min(n,4)}">${d.pl.map((_,s)=>pill(s)).join('')}</div>`;
   // teams: the players of a team sit together on a band of its colour, with the team's total at its end when the game counts
   // (then a player's own points are not repeated on him)
-  return `<div class="${cls}" style="--n:${Math.min(n,4)}">${[...new Set(tm)].map(t=>{const ss=teamSeats(d,t),tot=tnum?ss.reduce((a,s)=>a+Math.max(0,+pts[s]||0),0):null;
+  return `<div class="${cls}" style="--n:${Math.min(n,4)}">${[...new Set(tm)].map(t=>{const ss=teamSeats(d,t),tot=tnum?ss.reduce((a,s)=>a+(d.out[s]==='1'?Math.max(0,+pts[s]||0):+pts[s]||0),0):null;
     return `<div class="ptg ${d.win!=null&&d.wt===t?'won':''} ${ss.some(isOn)?'now':''}" style="--tc:${TEAMS[t].c};--k:${ss.length}" role="group" aria-label="الفريق ${TEAMS[t].n}">${ss.map(pill).join('')}${tot!=null?`<b class="ptg-t">${tot}</b>`:''}</div>`;}).join('')}</div>`;}catch(e){console.error(e);return '';}
 }
 // pass the phone: the next player's colour, kid and name, and nothing of the game under it

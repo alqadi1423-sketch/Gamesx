@@ -513,8 +513,7 @@ function c2kkEnd(d,w,full,konkan){const n=d.pl.length,mul=full||konkan?2:1;
   const tot=d.tot.map((x,s)=>x+pts[s]);
   const nd={...d,tot,ph:'sum',sum:{w,full:!!full,konkan:!!konkan,pts},turn:w,last:`${nm(d,w)} خلّص${konkan?' بكونكان! 👑':full?' هند كامل! 🔥':''}`};
   if(konkan&&d.r>=5)return {...nd,win:w,wins:[w]};
-  if(d.r>=5){const al=d.pl.map((_,s)=>s).filter(s=>d.out[s]!=='1');if(d.tm){const ts=[...new Set(al.map(s=>d.tm[s]))],tt=ts.map(t=>al.filter(s=>d.tm[s]===t).reduce((a,s)=>a+tot[s],0)),mn=Math.min(...tt);const t=ts[tt.indexOf(mn)];const ws=al.filter(s=>d.tm[s]===t);return {...nd,win:ws[0],wins:ws};}
-    const mn=Math.min(...al.map(s=>tot[s])),ws=al.filter(s=>tot[s]===mn);return {...nd,win:ws[0],wins:ws};}
+  if(d.r>=5)return {...nd,...lowWins(d,tot)};
   return nd;}
 function c2kkDraw(d,fromDisc){const t=d.turn;let dk=d.dk,disc=d.disc,last;const hands=[...d.hands];
   if(fromDisc){const c=disc.slice(-2);hands[t]=hSortHand(hands[t]+c);return {...d,hands,disc:disc.slice(0,-2),ph:'play',took:c,last:`${nm(d,t)} أخذ ${hJ(c)?'الجوكر':'ورقة الأرض'}`};}
@@ -545,7 +544,7 @@ GAMES.c_konkan={name:'كونكان',cat:'cards',lbc:'#7B2D4F',
   redeal:d=>d.win!=null||d.ph==='sum'?d:{...c2kkRound(d),last:`انعادت الجولة ${d.r} من جديد`},
   viewer:d=>d.win!=null?null:d.turn,coverMsg:d=>d.last||'',
   points:d=>d.pl.map((_,s)=>`${cardsOf(d.hands[s]).length} ورقة${d.tot[s]?` • ‎${d.tot[s]}`:''}`),
-  winText:d=>d.win!=null?`فاز ${(d.wins||[d.win]).map(s=>nm(d,s)).join(' و')}${d.sum&&d.sum.konkan&&d.r>=5?' بالكونكان 👑':' بأقل مجموع'}`:null,
+  winText:d=>d.win==='d'?'تعادل بين الفرق':d.win!=null?`فاز ${(d.wins||[d.win]).map(s=>nm(d,s)).join(' و')}${d.sum&&d.sum.konkan&&d.r>=5?' بالكونكان 👑':' بأقل مجموع'}`:null,
   winExtra:d=>d.pl.map((_,s)=>`${nm(d,s)} ${d.tot[s]}`).join('، '),
   onTimeout(d){if(d.ph==='sum')return c2kkRound({...d,r:d.r+1,dl:nextSeat(d,d.dl)});let x=d;if(x.ph==='draw')x=c2kkDraw(x,false);
     if(x.took){const back=[...x.hands];const hc=cardsOf(back[x.turn]);const i=hc.indexOf(x.took);if(i>=0){hc.splice(i,1);back[x.turn]=hc.join('');x=c2kkDraw({...x,hands:back,disc:x.disc+x.took,took:''},false);}}
