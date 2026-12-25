@@ -17,15 +17,15 @@ const changed = () => BASE ? git('diff', '--name-only', BASE, 'HEAD').split('\n'
 const fileAt = (ref, f) => { try { return git('show', `${ref}:${f}`); } catch (e) { return null; } };
 const node = (...a) => { try { execFileSync(process.execPath, a, { cwd: ROOT, stdio: 'pipe' }); return null; } catch (e) { return String(e.stdout || '') + String(e.stderr || ''); } };
 
-// The external sources the CSP may name (rules: only fonts). Adding one needs a written reason and the owner's decision.
-const CSP_ALLOWED = new Set(["'self'", "'none'", "'unsafe-inline'", 'data:', 'blob:', 'wss:', 'https:',
-  'https://fonts.googleapis.com', 'https://fonts.gstatic.com']);
+// The sources the CSP may name: the site itself, and its own address once more for the rooms socket (older browsers do not
+// count wss: under 'self'). No other site: the font is in public/fonts. Adding one needs a written reason and the owner's decision.
+const CSP_ALLOWED = new Set(["'self'", "'none'", "'unsafe-inline'", 'data:', 'blob:', 'wss://gamesx.alaabna.workers.dev']);
 // The CSP directives and the exact sources each may carry today; a new source anywhere fails.
 const CSP_EXPECTED = {
   'default-src': ["'self'"], 'script-src': ["'self'"], 'object-src': ["'none'"], 'base-uri': ["'none'"], 'form-action': ["'none'"],
-  'frame-ancestors': ["'self'"], 'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
-  'font-src': ["'self'", 'https://fonts.gstatic.com', 'data:'], 'img-src': ["'self'", 'data:', 'blob:'],
-  'connect-src': ["'self'", 'wss:', 'https:'], 'media-src': ["'self'", 'data:', 'blob:'] };
+  'frame-ancestors': ["'self'"], 'style-src': ["'self'", "'unsafe-inline'"],
+  'font-src': ["'self'", 'data:'], 'img-src': ["'self'", 'data:', 'blob:'],
+  'connect-src': ["'self'", 'wss://gamesx.alaabna.workers.dev'], 'media-src': ["'self'", 'data:', 'blob:'] };
 
 // Secret patterns: key material and well-known token shapes. Files that may legitimately hold such words are not exempt;
 // a test fixture must be built at run time instead.

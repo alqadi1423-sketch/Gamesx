@@ -22,7 +22,7 @@ const cases = [
   ['inline', () => edit('public/js/core.js', s => s + '\neval("1");\n')],
   ['inline', () => edit('public/index.html', s => s.replace('</body>', '<script>alert(1)</script></body>'))],
   ['csp', () => edit('public/_headers', s => s.replace("script-src 'self'", "script-src 'self' https://cdn.example.com"))],
-  ['csp', () => edit('public/_headers', s => s.replace('https://fonts.gstatic.com', 'https://fonts.gstatic.com https://evil.example'))],
+  ['csp', () => edit('public/_headers', s => s.replace("font-src 'self'", "font-src 'self' https://evil.example"))],
   ['version', () => { edit('public/css/perf.css', s => s + '\n'); commit('chore(test): touch public'); }, 'origin/HEAD'],
   ['migrations', () => { edit('wrangler.jsonc', s => s.replace('"tag": "v1"', '"tag": "v1b"')); commit('chore(test): edit migration'); }, 'origin/HEAD'],
   ['secrets', () => fs.writeFileSync(path.join(tmp, 'tools/leak.txt'), K)],
