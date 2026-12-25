@@ -399,7 +399,15 @@ function handleIntent(fp,r,m){
     // a private part (an answer, a pick, typing, a drawing). One for a round that is over is let go quietly
     case 'pv':{if(!d||!m.p||typeof m.p!=='object'||jsonLen(m.p)>16384)return {x:'pv'};if(!d.pl.includes(r))return {x:'seat'};let p;try{p=cleanVal(m.p,0);}catch(e){return {x:'pv'};}
       if(p.gid!==d.gid)return {x:'over'};const o=S.priv[r];if(o&&jsEq(o,p))return {};
-      if(o&&o.gid===d.gid&&o.rd===d.rd&&o.pick!=null&&p.rd===d.rd&&!jsEq(o.pick,p.pick))return {x:'pick'};
+      /* a pick counts for the round it names. One made for the round being played is final: a later part cannot change it
+         (turned down), nor drop it or move it to another round (it stays, the rest of the part is taken). And a pick that
+         names another round is no pick here: it stays only when it is the one already held (carried along with a part's
+         other fields); otherwise it is left out, so nothing can wait in a part for a round that has not come */
+      const made=!!o&&o.gid===d.gid&&o.rd===d.rd&&o.pick!=null;
+      if(made&&p.rd===d.rd&&!jsEq(o.pick,p.pick))return {x:'pick'};
+      if(made&&p.rd!==d.rd)p={...p,rd:o.rd,pick:o.pick};
+      else if(p.pick!=null&&p.rd!==d.rd&&!(o&&o.gid===d.gid&&o.rd===p.rd&&jsEq(o.pick,p.pick))){p={...p};delete p.pick;}
+      if(o&&jsEq(o,p))return {};
       if(G&&G.privOk&&!G.privOk(d,r,o,p))return {x:'pv'};
       setPriv(r,p);return {};}
     case 'ck':{if(!G||!d||m.gid!==d.gid)return {x:'over'};if(!isSecretG(G))return {x:'over'};const seat=d.pl.indexOf(r);if(seat<0)return {x:'seat'};
