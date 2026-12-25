@@ -127,11 +127,12 @@ function hiOk(n,sh){for(let i=0;i<n*n;i++)if(sh[i]){const r=Math.floor(i/n),c=i%
   const st=[sh.indexOf(0)],seen=new Uint8Array(n*n);if(st[0]<0)return false;seen[st[0]]=1;let k=1;
   while(st.length){const i=st.pop(),r=Math.floor(i/n),c=i%n;for(const j of [r>0?i-n:-1,r<n-1?i+n:-1,c>0?i-1:-1,c<n-1?i+1:-1])if(j>=0&&!sh[j]&&!seen[j]){seen[j]=1;k++;st.push(j);}}
   return k===sh.filter(x=>!x).length;}
-// solutions (shade strings) up to lim: only cells that repeat in their row or column may be shaded
+// solutions (shade strings) up to lim. Any cell may be shaded, a number that does not repeat too: hiCheck takes that answer,
+// so the puzzle has one solution only when no such extra cell fits
 function hiCount(pz,lim,cap){const n=pz.n,g=[...pz.g].map(x=>parseInt(x,36));const N=n*n;let nodes=0;const sols=[];
   const peers=u2Rng(N,i=>{const r=Math.floor(i/n),c=i%n,o=[];for(let k=0;k<n;k++){if(k!==c&&g[r*n+k]===g[i])o.push(r*n+k);if(k!==r&&g[k*n+c]===g[i])o.push(k*n+c);}return o;});
   const nb=u2Rng(N,i=>{const r=Math.floor(i/n),c=i%n;return [r>0?i-n:-1,r<n-1?i+n:-1,c>0?i-1:-1,c<n-1?i+1:-1].filter(j=>j>=0);});
-  const s0=Array(N).fill(-1);peers.forEach((p,i)=>{if(!p.length)s0[i]=0;});
+  const s0=Array(N).fill(-1);
   // -1 open, 0 kept, 1 shaded
   function prop(s){let ch=true;while(ch){ch=false;for(let i=0;i<N;i++){
       if(s[i]===1){for(const j of nb[i]){if(s[j]===1)return false;if(s[j]<0){s[j]=0;ch=true;}}}
