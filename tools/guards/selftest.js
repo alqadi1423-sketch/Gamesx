@@ -22,6 +22,8 @@ const cases = [
   ['syntax', () => fs.writeFileSync(path.join(tmp, 'public/js/zz-broken.js'), 'let = ;')],
   ['docs', () => edit('docs/games.md', s => s + '\nhand edit\n')],
   ['css', () => fs.appendFileSync(path.join(tmp, 'public/css/n-hide.css'), '\n.card{width:100%}\n')],
+  // a frame rule on a bare class that a game uses as a state of its own element (the minefield's flag mode)
+  ['css', () => fs.appendFileSync(path.join(tmp, 'public/css/style.css'), '\n.flag{position:absolute;top:5px}\n')],
   ['perfLast', () => edit('public/index.html', s => s.replace(/(<link[^>]+perf\.css[^>]*>)/, '$1\n<link rel="stylesheet" href="css/zz.css">'))],
   ['inline', () => edit('public/js/core.js', s => s + '\neval("1");\n')],
   ['inline', () => edit('public/index.html', s => s.replace('</body>', '<script>alert(1)</script></body>'))],
