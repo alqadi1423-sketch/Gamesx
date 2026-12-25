@@ -494,7 +494,7 @@ button.cd.can:active{transform:translateY(1px) scale(.95)}
 #app.gframe>.board>.ctrack:has(>.crow)+.cpyr{margin-top:auto;padding-top:10px}
 #app.gframe>.board>.ctrack>.crow{flex:1 1 0;min-height:0;grid-template-rows:minmax(0,1fr)}
 #app.gframe>.board>.ctrack>.crow>.ct{min-height:0;--ch:clamp(15px,calc((100cqh - 48px)/2/5.2),30px)}
-#app.gframe>.board>.ctrack>.crow>.ct .cm{width:calc(var(--ch)*2);height:var(--ch);border-radius:calc(var(--ch)*.45);font-size:12px}
+#app.gframe>.board>.ctrack>.crow>.ct .cm{width:min(calc(var(--ch)*2),calc((100cqw - 21px)/8 - 2px));height:var(--ch);border-radius:calc(var(--ch)*.45);font-size:12px}
 #app.gframe>.board>.ctrack>.cfin{flex:none}
 #app.gframe>.board>.ctrack:has(>.crow)~.cbets{margin-bottom:6px}
 /* lucky boxes: up to 24 boxes go five in a row when the room allows, so each box is bigger; the grid in the middle,
