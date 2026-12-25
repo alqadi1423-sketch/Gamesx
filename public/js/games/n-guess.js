@@ -53,9 +53,9 @@ function gsFinish(d,fin){const n=d.pl.length,pt=[...d.pt];if(fin!=null)pt[fin]+=
   if(d.tm){const tot={};al.forEach(s=>tot[d.tm[s]]=(tot[d.tm[s]]||0)+pt[s]);const tb=Math.max(...Object.values(tot));
     // teams level on points: the finisher's team wins, else they share it (never the team of the lower seat)
     const ts=al.filter(s=>tot[d.tm[s]]===tb);best=fin!=null&&ts.includes(fin)?fin:ts[0];const tie=new Set(ts.map(s=>d.tm[s])).size>1&&!(fin!=null&&ts.includes(fin));
-    return {...d,pt,ph:0,win:best,dsc:pt,...(tie?{wins:ts}:{})};}
+    return {...d,pt,ph:0,win:best,...(tie?{wins:ts}:{})};}
   const top=Math.max(...al.map(s=>pt[s]));const ws=al.filter(s=>pt[s]===top);best=fin!=null&&ws.includes(fin)?fin:ws[0];
-  const nd={...d,pt,ph:0,win:best,dsc:pt};if(ws.length>1&&!(fin!=null&&ws.includes(fin)))nd.wins=ws;return nd;}
+  const nd={...d,pt,ph:0,win:best};if(ws.length>1&&!(fin!=null&&ws.includes(fin)))nd.wins=ws;return nd;}
 /* ---------- «كل واحد سره» ---------- */
 function gsAsk(D,d,s,i,priv){const n=d.pl.length,f=gsQ(D,i)[1];let ans='';
   for(let t=0;t<n;t++){if(sameTeam(d,s,t)||d.out[t]==='1'||d.sv[s][t]==='1'){ans+='-';continue;}const k=gsSecret(d,priv,t);if(k==null)return null;ans+=f(gsItem(D,d,k))?'y':'n';}

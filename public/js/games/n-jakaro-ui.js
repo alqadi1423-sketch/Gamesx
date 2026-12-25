@@ -7,23 +7,25 @@ const X=window.JKX;const {JK_RULES,LVS,EVK,POWERS,LUCK,RANKS,SU,isRed,SP,HR,MR,D
 const f=r1;const ENG='#D7B68A';
 // glass marbles in the players' own colours (engine COLS)
 const mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
-const glassC=c=>mix(c,'#000000',.12);
+const glassC=c=>{const [r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),dl=mx-mn||1;
+  let h=mx===r?((g-b)/dl+6)%6:mx===g?(b-r)/dl+2:(r-g)/dl+4;const s=.86,l=mx===r&&g>.6?.52:mx===r&&g>.5?.5:.46,a=s*Math.min(l,1-l);
+  const ch=n=>{const k=(n+h*2)%12;return Math.round((l-a*Math.max(-1,Math.min(k-3,9-k,1)))*255).toString(16).padStart(2,'0');};return '#'+ch(0)+ch(8)+ch(4);};
 
 /* ================= the static art: injected once into the page, used by <use> ================= */
 let DEF=null;const DB={};
 function defsEl(){if(DEF&&document.body.contains(DEF))return DEF;DEF=document.createElement('div');DEF.setAttribute('aria-hidden','true');DEF.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
   let g='';for(let i=0;i<64;i++){const x=-470+i*15+(i*37%11),w=.6+((i*53)%10)/9;let d=`M${x} -480`;for(let y=-480;y<480;y+=120){const dx=((i*17+y)%23)-11;d+=`q${f(dx*.6)} 60 ${f(dx*.2)} 120`;}
     g+=`<path d="${d}" stroke="${i%3?'#3E2212':'#A0683F'}" stroke-opacity="${i%3?.22:.18}" stroke-width="${f(w*(i%5?1.4:3.2))}" fill="none"/>`;}
-  const ms=COLS.map((c0,i)=>{const c=glassC(c0);return `<radialGradient id="jkgm${i}" cx=".38" cy=".34" r=".72"><stop offset="0" stop-color="${mix(c,'#ffffff',.55)}"/><stop offset=".45" stop-color="${c}"/><stop offset=".9" stop-color="${mix(c,'#000000',.45)}"/><stop offset="1" stop-color="${mix(c,'#000000',.6)}"/></radialGradient><radialGradient id="jkgi${i}" cx=".68" cy=".72" r=".45"><stop offset="0" stop-color="${mix(c,'#ffffff',.6)}" stop-opacity=".85"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>
-    <g id="jkm${i}"><ellipse cx="4.3" cy="5.7" rx="15" ry="12.8" fill="url(#jkmsh)"/><circle r="13.5" fill="url(#jkgm${i})"/><circle r="13.5" fill="url(#jkgi${i})"/><path d="M-7.4 2q6.8-9.5 14.2-2.7" fill="none" stroke="${mix(c,'#ffffff',.7)}" stroke-opacity=".7" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="-4.9" cy="-5.4" rx="4" ry="2.7" fill="#fff" opacity=".9" transform="rotate(-35 -4.9 -5.4)"/><circle cx="5.7" cy="6.8" r="1.35" fill="#fff" opacity=".55"/><circle r="13.5" fill="none" stroke="#000" stroke-opacity=".25" stroke-width=".8"/></g>`;}).join('');
+  const ms=COLS.map((c0,i)=>{const c=glassC(c0);return `<radialGradient id="jkgm${i}" cx=".38" cy=".34" r=".72"><stop offset="0" stop-color="${mix(c,'#ffffff',.55)}"/><stop offset=".45" stop-color="${c}"/><stop offset=".9" stop-color="${mix(c,'#000000',.45)}"/><stop offset="1" stop-color="${mix(c,'#000000',.6)}"/></radialGradient><radialGradient id="jkgi${i}" cx=".68" cy=".72" r=".45"><stop offset="0" stop-color="${mix(c,'#ffffff',.35)}" stop-opacity=".7"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>
+    <g id="jkm${i}"><ellipse cx="4.3" cy="5.7" rx="15" ry="12.8" fill="url(#jkmsh)"/><circle r="13.5" fill="url(#jkgm${i})"/><circle r="13.5" fill="url(#jkgi${i})"/><path d="M-7.4 2q6.8-9.5 14.2-2.7" fill="none" stroke="${mix(c,'#ffffff',.7)}" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/><ellipse cx="-4.9" cy="-5.4" rx="4" ry="2.7" fill="#fff" opacity=".9" transform="rotate(-35 -4.9 -5.4)"/><circle cx="5.7" cy="6.8" r="1.35" fill="#fff" opacity=".55"/><circle r="13.5" fill="none" stroke="#000" stroke-opacity=".25" stroke-width=".8"/></g>`;}).join('');
   DEF.innerHTML=`<svg width="0" height="0"><defs>
 <linearGradient id="jkwal" x1="0" y1="0" x2="1" y2=".25"><stop offset="0" stop-color="#7B4A2A"/><stop offset=".35" stop-color="#5E361D"/><stop offset=".6" stop-color="#734427"/><stop offset="1" stop-color="#55301A"/></linearGradient>
 <linearGradient id="jksheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".3" stop-color="#fff" stop-opacity=".02"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".75" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <radialGradient id="jkhole" cx=".58" cy=".62" r=".62"><stop offset="0" stop-color="#DEC193"/><stop offset=".65" stop-color="#C9A673"/><stop offset="1" stop-color="#8E6A40"/></radialGradient>
 <radialGradient id="jkrec" cx=".55" cy=".58" r=".6"><stop offset="0" stop-color="#DDBF90"/><stop offset=".85" stop-color="#CFAE7C"/><stop offset="1" stop-color="#A9844F"/></radialGradient>
 <radialGradient id="jkmsh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1A0E06" stop-opacity=".55"/><stop offset="1" stop-color="#1A0E06" stop-opacity="0"/></radialGradient>
-<g id="jkgrain">${g}</g><g id="jkh"><circle r="11.5" fill="url(#jkhole)"/><path d="M-9.2 -5.2a11.5 11.5 0 0 1 16.1 -5.7" fill="none" stroke="#3B2311" stroke-opacity=".45" stroke-width="1.6"/></g>
-<g id="jkhp"><circle r="10" fill="url(#jkhole)"/><path d="M-8 -4.5a10 10 0 0 1 14 -5" fill="none" stroke="#3B2311" stroke-opacity=".45" stroke-width="1.6"/></g>${ms}</defs></svg>`;
+<g id="jkgrain">${g}</g><g id="jkh" transform="scale(1.18)"><circle r="11.5" fill="url(#jkhole)"/><path d="M-9.2 -5.2a11.5 11.5 0 0 1 16.1 -5.7" fill="none" stroke="#3B2311" stroke-opacity=".45" stroke-width="1.6"/></g>
+<g id="jkhp" transform="scale(1.35)"><circle r="10" fill="url(#jkhole)"/><path d="M-8 -4.5a10 10 0 0 1 14 -5" fill="none" stroke="#3B2311" stroke-opacity=".45" stroke-width="1.6"/></g>${ms}</defs></svg>`;
   document.body.appendChild(DEF);return DEF;}
 const SUIT={h:'M0 .38C-.06 .3-.5 .04-.5-.17C-.5-.42-.12-.47 0-.24C.12-.47 .5-.42 .5-.17C.5 .04 .06 .3 0 .38Z',d:'M0-.5L.36 0L0 .5L-.36 0Z',
  s:'M0-.5C.12-.3 .5-.1 .5 .12C.5 .33 .22 .38 .07 .22C.09 .34 .15 .43 .23 .5H-.23C-.15 .43-.09 .34-.07 .22C-.22 .38-.5 .33-.5 .12C-.5-.1-.12-.3 0-.5Z',
@@ -38,15 +40,16 @@ function boardDef(B){if(DB[B]&&document.getElementById('jkb'+B))return;const hos
     const pts=[];for(let i=0;i<ls.length;i++){const [ux,uy,d1]=ls[i],[vx,vy,d2]=ls[(i+1)%ls.length],det=ux*vy-uy*vx;pts.push([(d1*vy-d2*uy)/det,(ux*d2-vx*d1)/det]);}return pts;})();
   if(N>4){const rr=pa*1.5;let d='';const m=2*N;for(let i=0;i<m*2;i++){const t=i*Math.PI/m,r=i%2?rr*.86:rr;d+=(i?'L':'M')+f(r*Math.cos(t))+' '+f(r*Math.sin(t));}v+=`<path d="${d}Z" fill="none" stroke="${ENG}" stroke-width="2.4" opacity=".8"/>`;}
   v+=`<path d="${ptsD(rec)}" fill="url(#jkrec)"/><path d="${ptsD(rec)}" fill="none" stroke="#7A5530" stroke-opacity=".55" stroke-width="3" transform="translate(-1.5 -1.5)"/>`;
-  for(const k of [1,1+N/2]){const c=rot({x:G.A.x-202,y:G.A.y+55},k*th);v+=`<g transform="translate(${f(c.x)} ${f(c.y)}) rotate(${f(k*th/D2R)})"><rect x="-66" y="-13" width="132" height="26" rx="13" fill="#E9E1D3" stroke="#C9A673" stroke-width="4"/></g>`;}
+  for(const k of [1,1+N/2]){const c=rot({x:G.A.x-214,y:G.A.y+55},k*th);v+=`<g transform="translate(${f(c.x)} ${f(c.y)}) rotate(${f(k*th/D2R)})"><rect x="-66" y="-13" width="132" height="26" rx="13" fill="#E9E1D3" stroke="#C9A673" stroke-width="4"/></g>`;}
   const sts=['h','c','d','s','h','c','d','s'];for(let k=0;k<N;k++){const p=rot({x:G.A.x-216,y:G.A.y-4},k*th);v+=`<path d="${SUIT[sts[k]]}" transform="translate(${f(p.x)} ${f(p.y)}) rotate(${f(k*th/D2R)}) scale(84)" fill="none" stroke="${ENG}" stroke-width=".032"/>`;}
-  for(const pn of G.pens){v+=`<rect x="-31" y="-31" width="62" height="62" rx="12" fill="none" stroke="${ENG}" stroke-width="2.6" transform="translate(${f(pn.c.x)} ${f(pn.c.y)}) rotate(${f(pn.a)})"/>`;pn.holes.forEach(h=>v+=`<use href="#jkhp" x="${f(h.x)}" y="${f(h.y)}"/>`);}
+  for(const pn of G.pens){v+=`<rect x="-37" y="-37" width="74" height="74" rx="14" fill="none" stroke="${ENG}" stroke-width="2.6" transform="translate(${f(pn.c.x)} ${f(pn.c.y)}) rotate(${f(pn.a)})"/>`;pn.holes.forEach(h=>v+=`<use href="#jkhp" x="${f(h.x)}" y="${f(h.y)}"/>`);}
   G.track.forEach((p,i)=>{if(p.no===0){let d='';for(let j=0;j<16;j++){const a=j*Math.PI/8,r=j%2?17:23;d+=(j?'L':'M')+f(p.x+r*Math.cos(a))+' '+f(p.y+r*Math.sin(a));}v+=`<path d="${d}Z" fill="none" stroke="${ENG}" stroke-width="2.2"/>`;}
     v+=`<use href="#jkh" x="${f(p.x)}" y="${f(p.y)}"/>`;
     if(p.no>0){const nx=G.track[(i+1)%G.L],pv=G.track[(i-1+G.L)%G.L],d=unit({x:nx.x-pv.x,y:nx.y-pv.y}),o=lft(d),q=add(p,o,22);
       v+=`<text x="${f(q.x)}" y="${f(q.y+5)}" font-size="14" text-anchor="middle" fill="${ENG}" font-family="Arial,Helvetica,sans-serif" transform="rotate(${f(Math.atan2(d.y,d.x)/D2R+180)} ${f(q.x)} ${f(q.y)})">${p.no}</text>`;}});
   G.lanes.forEach(l=>l.forEach(p=>v+=`<use href="#jkh" x="${f(p.x)}" y="${f(p.y)}"/>`));
-  const el=document.createElementNS('http://www.w3.org/2000/svg','g');el.id='jkb'+B;el.innerHTML=v;host.appendChild(el);DB[B]=1;}
+  const el=document.createElementNS('http://www.w3.org/2000/svg','g');el.id='jkb'+B;el.innerHTML=v;host.appendChild(el);
+  DB[B]=1;}
 
 /* ================= cards, direction A «كلاسيكي بلمسة» ================= */
 const PIPS={A:[[.5,.5]],2:[[.5,.2],[.5,.8]],3:[[.5,.2],[.5,.5],[.5,.8]],4:[[.3,.2],[.7,.2],[.3,.8],[.7,.8]],5:[[.3,.2],[.7,.2],[.5,.5],[.3,.8],[.7,.8]],
@@ -65,7 +68,7 @@ function kindOf(lv,c){const r=c[0],Rl=JK_RULES[lv]||JK_RULES.c;if(r==='X')return
   if(r==='T')return 'burn';if(r==='J')return Rl.redJack11&&isRed(c)?null:'swap';if(r==='Q')return Rl.redQueenBurn&&isRed(c)?'burn':null;return null;}
 function powerWords(d,c){const r=c[0],Rl=R(d),red=isRed(c);
   if(r==='X')return 'جوكر: يصير أي ورقة تبيها';if(r==='A')return 'طلّع حبة، أو امشِ ١ أو ١١';if(r==='K')return Rl.kTramples?'طلّع حبة، أو امشِ ١٣ وتدعس اللي بطريقك':'طلّع حبة، أو امشِ ١٣';
-  if(r==='4')return d.luck==='fourIsEight'?'ارجع ٨ لورا (ورقة الحظ)':'ارجع ٤ لورا';if(r==='5')return Rl.fiveAny?'امشِ ٥ بأي حبة على الطريق، حتى حبة خصمك':'امشِ ٥';
+  if(r==='4')return d.luck==='fourIsEight'?'ارجع ٨ لورا (ورقة الحظ)':'ارجع ٤ لورا';if(r==='5')return Rl.fiveAny?'امشِ ٥ بأي حبة، حتى حبة خصمك':'امشِ ٥';
   if(r==='7')return 'قسّم ٧ بين حبتين، أو كاملة لحبة';if(r==='T')return Rl.tenBurn?'امشِ ١٠، أو احرق على اللي بعدك':'امشِ ١٠';
   if(r==='J')return Rl.redJack11&&red?'الولد الأحمر: امشِ ١١':'بدّل حبتك بأي حبة على الطريق';if(r==='Q')return Rl.redQueenBurn&&red?'البنت الحمرا: تحرق ورقة من اللي بعدك':`امشِ ${d.luck==='longQueen'?'١٥':'١٢'}`;
   return `امشِ ${({2:'٢',3:'٣',6:'٦',8:'٨',9:'٩'})[r]||r}`;}
@@ -103,36 +106,48 @@ function pickOpt(d,s,sel,opts){if(sel.opt)return sel.opt;return null;}
 const sameO=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 
 /* ================= render ================= */
-const VB=d=>geo(sidesOf(MS(d))).vb;
-function board(d,ctx,sel,opts,live){const n=MS(d),B=sidesOf(n),G=geo(B);boardDef(B);const [vx,vy,vw,vh]=G.vb,Rl=R(d),L=G.L;
-  const occ=occOf(d),cs=ctl(d,d.turn);
+// the board is turned so the viewer's own corner is always the bottom one (as at a real table); TH is that turn, in degrees
+let TH=0,TU=2.6;
+const turnOf=(d,v)=>-armOf(MS(d),v>=0?v:0)*360/sidesOf(MS(d));
+const W=q=>rot(q,TH*D2R);
+const down=(q,k)=>add(q,rot({x:0,y:1},-TH*D2R),k);
+const up=TH=>TH?` rotate(${f(-TH)})`:'';
+const EVI={boost:c=>`<path d="M-5 2l5-6 5 6M-5 8l5-6 5 6" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,trap:c=>`<path d="M-5-4l5 6 5-6M-5 2l5 6 5-6" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,shield:c=>`<path d="M0-7l7 2.5v4c0 4.5-3 7-7 9c-4-2-7-4.5-7-9v-4z" fill="${c}"/>`};
+const EVC={boost:'#4DB6FF',trap:'#FF6B48',shield:'#66C46B'};
+function board(d,ctx,sel,opts,live,vs,tv,over){const n=MS(d),B=sidesOf(n),G=geo(B);boardDef(B);const [vx,vy,vw,vh]=G.vb,Rl=R(d);TH=turnOf(d,tv);
+  TU=vw/360;const cs=ctl(d,d.turn);
   // what can be tapped, and the preview of the chosen move
-  const tap=new Set(),pv=[];let focus=[],tags='';const opt=sel&&sel.opt;
-  if(live&&opts.length&&!opt){const want=pickWant(d,sel,opts);for(const g of want)tap.add(g);for(const g of want){const s=Math.floor(g/4),k=g%4;focus.push(xy(d,s,k,d.mb[g]));}}
-  if(live&&opt){const pr=previewOf(d,opt);pv.push(...pr.items);focus.push(...pr.pts);}
-  if(live&&!opt&&sel&&sel.k!=null){const g=cs*4+sel.k;focus=[xy(d,cs,sel.k,d.mb[g])];for(const x of tap){const s=Math.floor(x/4),k=x%4;focus.push(xy(d,s,k,d.mb[x]));}}
-  // zoom on the move (the real board stays the same; the camera moves)
-  const full=S.jkFull||!live||(!opts.length&&!opt);let tf='';let z=1,fx=0,fy=0;
-  if(!full&&focus.length){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const p of focus){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y);}
-    const zMax=Math.max(1.5,(n<=4?2.5:n<=6?3.3:4.1)),pad=90;z=Math.min(zMax,vw/Math.max(x1-x0+pad*2,1),vh/Math.max(y1-y0+pad*2,1));z=Math.max(1,z);fx=(x0+x1)/2;fy=(y0+y1)/2;if(z<1.35)z=1;
-    const cx=vx+vw/2,cy=vy+vh/2;let tx=cx-fx*z,ty=cy-fy*z;if(z>1)tf=`transform:translate(${f(tx)}px,${f(ty)}px) scale(${f(z)})`;}
-  let v=`<svg class="jkb" viewBox="${f(vx)} ${f(vy)} ${f(vw)} ${f(vh)}" role="img" aria-label="لوح الجكارو"><g class="jkz" style="${tf||'transform:none'}"><use href="#jkb${B}"/>`;
+  const tap=new Set(),pv=[];const opt=sel&&sel.opt;let want=new Set();
+  // a picked marble can still be changed by tapping another one, until «حرّك»
+  if(live&&opts.length){want=pickWant(d,opt&&!'7j'.includes(opt.t)?{...sel,k:null}:sel,opts);if(!opt)for(const g of want)tap.add(g);}
+  if(live&&opt)pv.push(...previewOf(d,opt).items);
+  // the whole board, always the same size and place: no camera (owner, 2026-12-25)
+  const U=vw/360;
+  let v=`<div class="jkst"><svg class="jkb" viewBox="${f(vx)} ${f(vy)} ${f(vw)} ${f(vh)}" role="img" aria-label="لوح الجكارو"><g><g transform="rotate(${f(TH)})"><use href="#jkb${B}"/>`;
   // الحريف: the event holes, marked from the start
-  if(Rl.events)for(let k=0;k<B;k++)for(const [no,t] of EVK){const p=G.track[k*19+no];v+=`<g transform="translate(${f(p.x)} ${f(p.y)})"><circle r="${HR+5}" fill="none" stroke="${{boost:'#2EA3F2',trap:'#FF5A36',shield:'#4CAF50'}[t]}" stroke-width="3"/><text x="16" y="-12" font-size="15">${{boost:'🌀',trap:'🪤',shield:'🛡'}[t]}</text></g>`;}
+  if(Rl.events)for(let k=0;k<B;k++)for(const [no,t] of EVK){const p=G.track[k*19+no],q=add(p,unit(p),-30);v+=`<circle cx="${f(p.x)}" cy="${f(p.y)}" r="${HR+5}" fill="none" stroke="${EVC[t]}" stroke-width="3.5"/><g transform="translate(${f(q.x)} ${f(q.y)})${up(TH)}">${EVI[t](EVC[t])}</g>`;}
   // the pile in the pocket: the last cards played
-  (d.pile||[]).forEach(([c,s],i,aa)=>{v+=`<g${i===aa.length-1?` class="jkpl"`:''} transform="translate(${[-14,10,-2][i]||0} ${[-6,4,-2][i]||0}) rotate(${[-12,8,-3][i]||0}) scale(.9)">${cardG(c,d.lv,{x:0,y:61,w:86,h:122})}</g>`;});
+  v+=`<g transform="rotate(${f(-TH)})">`+(d.pile||[]).map(([c],i,aa)=>`<g${i===aa.length-1?` class="jkpl"`:''} transform="translate(${[-14,10,-2][i]||0} ${[-6,4,-2][i]||0}) rotate(${[-12,8,-3][i]||0}) scale(1.15)">${cardG(c,d.lv,{x:0,y:61,w:86,h:122})}</g>`).join('')+'</g>';
   // the last move: a soft ring where each marble landed
   if(d.mv&&d.win==null)for(const m of d.mv.moves||[]){if(m.to==null||m.to<0)continue;const q=xy(d,m.s,m.k,m.to);v+=`<circle cx="${f(q.x)}" cy="${f(q.y)}" r="${MR+5}" fill="${COLS[d.pl[m.s]]}" fill-opacity=".22" stroke="#FFE7B8" stroke-width="2" stroke-opacity=".8"/>`;}
   v+=pv.filter(x=>x.under).map(x=>x.svg).join('');
   // the marbles: one <use> each
   for(let s=0;s<n;s++)for(let k=0;k<4;k++){const g=gIdx(s,k),p=d.mb[g],q=xy(d,s,k,p),can=tap.has(g),isSel=sel&&((sel.k!=null&&s===cs&&k===sel.k)||(sel.o!=null&&s===sel.o&&k===sel.ok&&sel.ok!=null));
-    v+=`<g id="jkm-${s}-${k}" class="jkmb ${can?'can':''}" style="transform:translate(${f(q.x)}px,${f(q.y)}px)"${can?` data-ga="mb" data-i="${g}"`:''}>${can?`<circle r="${MR+16}" fill="transparent"/><circle r="${MR+9}" fill="#FFD54A" opacity=".28"/><circle r="${MR+5}" fill="none" stroke="#FFD54A" stroke-width="3.4"/>`:''}${isSel?`<circle r="${MR+8}" fill="none" stroke="#FFB300" stroke-width="4"/>`:''}${d.sh&&d.sh[g]==='1'?`<circle r="${MR+6}" fill="none" stroke="#4CAF50" stroke-width="3" stroke-dasharray="4 3"/>`:''}<use href="#jkm${d.pl[s]}"/></g>`;}
+    v+=`<g id="jkm-${s}-${k}" class="jkmb ${can?'can':''}" style="transform:translate(${f(q.x)}px,${f(q.y)}px)">${can?`<circle r="${MR+14}" fill="#FFD54A" opacity=".45"/><circle r="${MR+8}" fill="none" stroke="#FFE27A" stroke-width="5"/>`:''}${isSel?`<circle r="${MR+10}" fill="none" stroke="#FFB300" stroke-width="7"/>`:''}${d.sh&&d.sh[g]==='1'?`<circle r="${MR+6}" fill="none" stroke="#4CAF50" stroke-width="3" stroke-dasharray="4 3"/>`:''}<use href="#jkm${d.pl[s]}" transform="rotate(${f(-TH)}) scale(1.2)"/></g>`;}
   v+=pv.filter(x=>!x.under).map(x=>x.svg).join('');
-  v+=`</g>`;
-  // the mini map while zoomed
-  if(tf){const u=vw/360,ms=86*u/Math.max(vw,vh),mw=vw*ms,mh=vh*ms,ox=vx+8*u,oy=vy+8*u;const cx=vx+vw/2,cy=vy+vh/2,rx=fx-(vw/2)/z,ry=fy-(vh/2)/z;
-    v+=`<g class="jkmini" transform="translate(${f(ox+mw/2)} ${f(oy+mh/2)})"><circle r="${f(Math.max(mw,mh)/2+5*u)}" fill="#F6F1E8" stroke="#D8CBB4" stroke-width="${f(2*u)}"/><g transform="scale(${f(ms)})"><use href="#jkb${B}"/><rect x="${f(rx)}" y="${f(ry)}" width="${f(vw/z)}" height="${f(vh/z)}" fill="none" stroke="#FF8A00" stroke-width="${f(2.5*u/ms)}" rx="6"/></g></g>`;}
-  return v+'</svg>';}
+  // teams: which corner is the partner's
+  if(d.team&&d.win==null&&vs>=0&&vs===tv){const pc=G.pens[armOf(n,partner(d,vs))].c,q=add(pc,unit(pc),-(38+10*U));v+=tagS(q.x,q.y,'شريكك','#F6F1E8',1);}
+  v+=hitAreas(d,want,34*U);
+  v+=`</g></g></svg>`;
+  if(d.np>0||(d.pp||[]).some(Boolean))v+=`<span class="jklvt">${Rl.name}</span>`;
+  return v+(over||'')+'</div>';}
+// where a tap picks each marble: everything nearer to it than to the others, up to a finger's width around it
+function hitAreas(d,want,Rr){const c=[...want].map(g=>({g,p:xy(d,Math.floor(g/4),g%4,d.mb[g])}));let v='';
+  for(const a of c){let po=[...Array(12).keys()].map(i=>({x:a.p.x+Rr*Math.cos(i*Math.PI/6),y:a.p.y+Rr*Math.sin(i*Math.PI/6)}));
+    for(const b of c){if(a===b)continue;const nx=b.p.x-a.p.x,ny=b.p.y-a.p.y,m=(nx*(a.p.x+b.p.x)+ny*(a.p.y+b.p.y))/2,sd=q=>q.x*nx+q.y*ny-m,out=[];if(!nx&&!ny)continue;
+      po.forEach((q,i)=>{const w=po[(i+1)%po.length],s=sd(q),e=sd(w);if(s<=0)out.push(q);if((s<0&&e>0)||(s>0&&e<0)){const k=s/(s-e);out.push({x:q.x+(w.x-q.x)*k,y:q.y+(w.y-q.y)*k});}});po=out;}
+    if(po.length>2)v+=`<path class="jkhit" d="${ptsD(po.map(q=>[q.x,q.y]))}" fill="#000" fill-opacity="0" data-ga="mb" data-i="${a.g}"/>`;}
+  return v;}
 // which marbles the next tap may pick, given the selection so far
 function pickWant(d,sel,opts){const cs=ctl(d,d.turn),out=new Set();
   if(sel.g){for(let k=0;k<4;k++){const p=d.mb[cs*4+k];if(p>=0&&p<Lg(d))out.add(cs*4+k);}return out;}
@@ -145,84 +160,82 @@ function pickWant(d,sel,opts){const cs=ctl(d,d.turn),out=new Set();
   return out;}
 // the dotted path, the ghost marble where it lands, a target on a marble it captures
 function previewOf(d,opt){const items=[],pts=[];const cs=ctl(d,d.turn);
-  const dots=(s,k,from,to,bk,c)=>{const L=Lg(d);let p=from;const n=bk?((from-to+L)%L):(to-from+(to<from?L:0));for(let i=1;i<n;i++){p=bk?((from-i)%L+L)%L:from+i;let pp=p;if(!bk&&from<L&&pp>=L&&to<L)pp-=L;const q=xy(d,s,k,pp);pts.push(q);items.push({svg:`<circle cx="${f(q.x)}" cy="${f(q.y)}" r="4.2" fill="#FFF6D8" stroke="${c||'#E0A800'}" stroke-width="1.6"/>`});}};
-  const ghost=(s,k,p,lab,c)=>{const q=xy(d,s,k,p);pts.push(q);items.push({svg:`<g transform="translate(${f(q.x)} ${f(q.y)})" opacity=".6"><use href="#jkm${d.pl[s]}"/></g><circle cx="${f(q.x)}" cy="${f(q.y)}" r="${MR+4}" fill="none" stroke="#fff" stroke-width="2.4" stroke-dasharray="4 3"/>`});if(lab)items.push({svg:tagS(q.x,q.y+44,lab,c)});};
-  const target=m=>{const q=xy(d,m.s,m.k,m.p!=null?m.p:d.mb[m.s*4+m.k]);items.push({svg:`<g transform="translate(${f(q.x)} ${f(q.y)})"><circle r="${MR+6}" fill="none" stroke="#FF3347" stroke-width="3" stroke-dasharray="7 4"/><path d="M0 ${-MR-13}v8M0 ${MR+13}v-8M${-MR-13} 0h8M${MR+13} 0h-8" stroke="#FF3347" stroke-width="3" stroke-linecap="round"/></g>`});};
+  const dots=(s,k,from,to,bk,c)=>{const L=Lg(d);let p=from;const n=bk?((from-to+L)%L):(to-from+(to<from?L:0));for(let i=1;i<n;i++){p=bk?((from-i)%L+L)%L:from+i;let pp=p;if(!bk&&from<L&&pp>=L&&to<L)pp-=L;const q=xy(d,s,k,pp);pts.push(q);items.push({svg:`<circle cx="${f(q.x)}" cy="${f(q.y)}" r="7.5" fill="#FFF6D8" stroke="${c||'#E0A800'}" stroke-width="3"/>`});}};
+  const ghost=(s,k,p,lab,c)=>{const q=xy(d,s,k,p);pts.push(q);items.push({svg:`<g transform="translate(${f(q.x)} ${f(q.y)})${up(TH)}" opacity=".75"><use href="#jkm${d.pl[s]}" transform="scale(1.2)"/></g><circle cx="${f(q.x)}" cy="${f(q.y)}" r="${MR+7}" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="7 5"/>`});if(lab){const g=down(q,20+TU*11);items.push({svg:tagS(g.x,g.y,lab,c)});}};
+  const target=m=>{const q=xy(d,m.s,m.k,m.p!=null?m.p:d.mb[m.s*4+m.k]);items.push({svg:`<g transform="translate(${f(q.x)} ${f(q.y)})"><circle r="${MR+9}" fill="none" stroke="#FF3347" stroke-width="6"/><path d="M0 ${-MR-13}v8M0 ${MR+13}v-8M${-MR-13} 0h8M${MR+13} 0h-8" stroke="#FF3347" stroke-width="6" stroke-linecap="round"/></g>`});};
   const one=(m,c,lab)=>{if(!m)return;pts.push(xy(d,m.s,m.k,m.from));dots(m.s,m.k,m.from,m.to,m.back,c);m.kills.forEach(target);ghost(m.s,m.k,m.to,lab,m.kills.length?'#FF3347':c);};
   const occ=occOf(d);
   if(opt.t==='o')one(X.outMove(d,cs,occ),null,'طلعة');
-  else if(opt.t==='f')one(fwd(d,cs,opt.k,opt.n,occ,opt.tr?{tr:1}:null),null,(opt.n)+(opt.tr?' 💥':''));
+  else if(opt.t==='f')one(fwd(d,cs,opt.k,opt.n,occ,opt.tr?{tr:1}:null),null,String(opt.n));
   else if(opt.t==='b')one(back(d,cs,opt.k,opt.n,occ),null,'↶ '+opt.n);
   else if(opt.t==='f5')one(fwd(d,opt.o,opt.k,5,occ,{wrap:!teamOf(d,cs).includes(opt.o)}),null,'5');
   else if(opt.t==='7'){const tr=d.luck==='sevenTramples'?{tr:1}:null;const m1=fwd(d,cs,opt.k,opt.a,occ,tr);one(m1,'#E0A800',String(opt.a));if(opt.k2!=null&&m1){const d2=X.doMove(d,m1);one(fwd(d2,cs,opt.k2,7-opt.a,occOf(d2),tr),'#2E9E5B',String(7-opt.a));}}
   else if(opt.t==='j'){const a=xy(d,cs,opt.k,d.mb[cs*4+opt.k]),b=xy(d,opt.o,opt.ok,d.mb[opt.o*4+opt.ok]);pts.push(a,b);const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y,cx=mx-dy*.35,cy=my+dx*.35;
-    items.push({svg:`<path d="M${f(a.x)} ${f(a.y)}Q${f(cx)} ${f(cy)} ${f(b.x)} ${f(b.y)}" fill="none" stroke="#FFD54A" stroke-width="7" opacity=".45" stroke-linecap="round"/><path d="M${f(a.x)} ${f(a.y)}Q${f(cx)} ${f(cy)} ${f(b.x)} ${f(b.y)}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round"/>`,under:1});
+    items.push({svg:`<path d="M${f(a.x)} ${f(a.y)}Q${f(cx)} ${f(cy)} ${f(b.x)} ${f(b.y)}" fill="none" stroke="#FFD54A" stroke-width="13" opacity=".5" stroke-linecap="round"/><path d="M${f(a.x)} ${f(a.y)}Q${f(cx)} ${f(cy)} ${f(b.x)} ${f(b.y)}" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="11 9" stroke-linecap="round"/>`,under:1});
     const L=Lg(d),pa=d.mb[cs*4+opt.k],gain=((cellOf(d,opt.o,d.mb[opt.o*4+opt.ok])-cellOf(d,cs,pa))%L+L)%L;items.push({svg:tagS((a.x+b.x)/2,(a.y+b.y)/2,'⇄ '+(gain<=L/2?'تكسب '+gain:'ترجع '+(L-gain)),'#FFD54A',1)});}
   else if(opt.t==='tb'||opt.t==='rq'){}
   return {items,pts};}
-function tagS(x,y,t,c,dark){const fs=15,w=t.length*fs*.56+20,h=fs+12;return `<g transform="translate(${f(x)} ${f(y)})"><rect x="${f(-w/2)}" y="${-h/2}" width="${f(w)}" height="${h}" rx="${h/2}" fill="${c||'#fff'}"/><text y="${f(fs*.36)}" font-size="${fs}" font-weight="800" text-anchor="middle" fill="${c&&!dark?'#fff':'#2A1A0E'}">${t}</text></g>`;}
+function tagS(x,y,t,c,dark){const fs=TU*12.5,w=t.length*fs*.56+20,h=fs+12;return `<g transform="translate(${f(x)} ${f(y)})${up(TH)}"><rect x="${f(-w/2)}" y="${-h/2}" width="${f(w)}" height="${h}" rx="${h/2}" fill="${c||'#fff'}"/><text y="${f(fs*.36)}" font-size="${fs}" font-weight="800" text-anchor="middle" fill="${c&&!dark?'#fff':'#2A1A0E'}">${t}</text></g>`;}
 // the hand, fanned like real cards (RTL: the first card on the right)
-function handSVG(d,s,sel,ok,mode,lv,small){const hd=d.hd[s]||[],n=hd.length;if(!n)return '';const w=small?50:n>5?58:64,h=Math.round(w*1.42),gap=Math.min(small?46:58,300/Math.max(1,n-1));
+function handSVG(d,s,sel,ok,mode,lv){const hd=d.hd[s]||[],n=hd.length;const w=74,h=105,gap=Math.min(62,300/Math.max(1,n-1));
   const order=[...hd.keys()].reverse().sort((a,b)=>(a===sel.ci)-(b===sel.ci));let v='';
-  for(const i of order){const t=(n-1)/2-i,x=195+t*gap,a=-t*5,y=h+22+t*t*2.4-(sel.ci===i?18:0);v+=cardG(hd[i],lv,{x,y,rot:a,w,h,sel:sel.ci===i,dis:mode==='play'&&!ok[i],ga:'card',i});}
-  return `<svg class="jkhand" viewBox="0 0 390 ${h+34}" role="group" aria-label="ورقك">${v}</svg>`;}
+  for(const i of order){const t=(n-1)/2-i,x=195+t*gap,a=-t*5,y=h+22+t*t*2.4-(sel.ci===i?18:0);v+=cardG(hd[i],lv,{x,y,rot:a,w,h,sel:sel.ci===i,dis:mode==='wait'||(mode==='play'&&!ok[i]),ga:'card',i});}
+  return `<svg class="jkhand" viewBox="0 0 390 ${h+38}" role="group" aria-label="ورقك">${v}</svg>`;}
+// a card that needs a second choice (split, 1 or 11, the joker's rank, a burn) takes the hand's place, at the same height
+const pickHTML=(c,lv,body)=>`<div class="jkpick"><button class="jkone" data-ga="undo" aria-label="رجّع الورقة"><svg viewBox="-6 -6 86 117">${face(c,lv,74,105)}</svg></button><div class="jkpb">${body}</div></div>`;
 
-function jkRender(d,ctx){if(!validD(d))return `<div class="jkwrap"><p class="hint">هذي جولة من نسخة قديمة من جكارو</p><button class="btn red wide" data-a="again">ابدأ جولة جديدة</button></div>`;
-  const n=MS(d),s0=d.turn,my=ctx.my&&d.win==null,v0=ctx.local?s0:ctx.v,Rl=R(d);const sel=my?jkSel(d):{};
+function jkRender(d,ctx){if(!validD(d))return `<div class="jkwrap bleed"><p class="hint">هذي جولة من نسخة قديمة من جكارو</p><button class="btn red wide" data-a="again">ابدأ جولة جديدة</button></div>`;
+  const s0=d.turn,my=ctx.my&&d.win==null,v0=ctx.local?s0:ctx.v;
+  // your corner is at the bottom; when several people pass one phone around, the board stays as it is for all of them
+  const hum=d.pl.map((r,s)=>s).filter(s=>!isBot(d,s)),tv=S.mode!=='local'?ctx.v:hum.length===1?hum[0]:0;const Rl=R(d);const sel=my?jkSel(d):{};
   const fresh=!(d.np>0)&&!(d.pp||[]).some(Boolean)&&d.win==null;
-  let h=`<div class="jkwrap">`;
+  let h=`<div class="jkwrap bleed">`;
   // the rule level: picked before the first card by the host (or on one phone), shown to all
   const canLv=fresh&&(S.mode!=='online'||(ctx.v>=0&&d.pl[ctx.v]===S.me&&amHost()));
-  if(fresh)h+=`<div class="jklv">${fresh?LVS.map(k=>`<button class="seg ${d.lv===k?'on':''}" data-ga="lv" data-i="${LVS.indexOf(k)}" ${canLv?'':'disabled'}>${JK_RULES[k].ic} ${JK_RULES[k].name}</button>`).join(''):`<span class="lvb">${Rl.ic} ${Rl.name}</span>${d.luck?`<span class="lvb luck">🍀 ${LUCK[d.luck]}</span>`:''}`}</div>`;
-  if(fresh&&!canLv&&S.mode==='online')h+=`<p class="note jkc">صاحب الغرفة يختار المستوى قبل أول ورقة</p>`;
-  // a banner for the moments of الحريف and the power cards: everybody sees them
-  const ev=d.mv&&(d.mv.evs||[]).length?d.mv.evs[d.mv.evs.length-1]:null;
-  if(d.win==null&&ev)h+=`<div class="jkban ${ev.t}" data-k="jkban${d.mv.sid}">${{boost:'🌀 دفعة! الحبة تقدّمت ٣',trap:'🪤 فخ! الحبة رجعت ٤',shield:'🛡 درع لين دوره الجاي'}[ev.t]}</div>`;
-  else if(d.win==null&&d.mv&&d.mv.pw)h+=`<div class="jkban shield" data-k="jkbanp${d.mv.sid}">⚡ كرت الحريف: ترس</div>`;
-  // no seat tags around the board: the players strip above already shows each kid, name and pawns home
-  if(!fresh)h+=`<div class="jklvs"><span class="lvb">${Rl.ic} ${Rl.name}${d.luck?' 🍀':''}</span></div>`;
   const cards=v0>=0?(d.hd[v0]||[]):[];
+  const lvs=!fresh?'':`<div class="jklv">${LVS.map(k=>`<button class="seg ${d.lv===k?'on':''}" data-ga="lv" data-i="${LVS.indexOf(k)}" ${canLv?'':'disabled'}>${JK_RULES[k].name}</button>`).join('')}</div>`;
   // what this player may do now
   let opts=[],plays=[],ok=[],mode='wait';
   if(my){if(d.ph==='pass')mode='pass';else if(d.ph==='throw')mode='throw';else{mode='play';plays=allPlays(d,s0,false);ok=cards.map((c,i)=>plays.some(p=>p[0]===i)||(c[0]==='X'&&cardOpts(d,s0,c).length>0));if(!plays.length)mode='burn';
       if(mode==='play'&&sel.ci!=null)opts=selOpts(d,s0,sel);}}
-  h+=board(d,ctx,sel,opts,my&&mode==='play'&&sel.ci!=null);
+  h+=board(d,ctx,sel,opts,my&&mode==='play'&&(sel.ci!=null||!!sel.g),v0,tv,lvs);
   if(d.win==null&&v0>=0){
-    const cs=ctl(d,s0);let hint='',btns='';
-    if(!my)hint=`<span class="note">${d.ph==='throw'?`${nm(d,s0)} يرمي ورقة`:d.ph==='pass'?`${nm(d,s0)} يعطي شريكه ورقة`:`دور ${nm(d,s0)}`}${cs!==s0?' (يلعب لشريكه)':''}</span>`;
-    else if(mode==='pass'){hint=`🤝 اختر ورقة تعطيها ${nm(d,partner(d,s0))}`;btns=`<button class="btn go wide" data-ga="pass" ${sel.ci==null?'disabled':''}>أعطِ شريكك الورقة</button>`;}
-    else if(mode==='throw'){hint=`🔥 ${nm(d,d.ret)} لعب العشرة عليك: ارمِ ورقة`;btns=`<button class="btn red wide" data-ga="throw" ${sel.ci==null?'disabled':''}>ارمِ الورقة</button>`;}
-    else if(mode==='burn'){hint='ما عندك حركة 😕 اختر ورقة تحرقها';btns=`<button class="btn red wide" data-ga="burn" ${sel.ci==null?'disabled':''}>🔥 احرق${sel.ci!=null?' '+CN(cards[sel.ci]):''}</button>`;}
-    else{const c=cards[sel.ci];
-      if(cs!==s0)hint=`حباتك وصلت 🎉 تلعب الحين بحبات ${nm(d,cs)}. `;
-      if(sel.g)hint+='⚡ ترس: اختر حبتك اللي تحميها';
-      else if(c==null)hint+='دورك، اختر ورقة';
-      else if(c[0]==='X'&&!sel.as)hint+='الجوكر يصير أي ورقة: اختر وش يصير';
-      else{hint+=`<b>${CN(c[0]==='X'?sel.as+'s':c).replace(/[♠♥♦♣]/,'')}:</b> ${powerWords(d,c[0]==='X'?sel.as+'h':c)}`;
-        if(!opts.length)hint+=' (ما تمشي الحين)';
-        else if(sel.opt)hint+=' ✓';}
-      // step chips: the joker's rank, 1 or 11, the 7 split, the 10 or red queen burn
-      let chips='';
-      if(c&&c[0]==='X'&&!sel.g)chips+=`<div class="jkchips">${RANKS.split('').map((r,i)=>`<button class="chip ${sel.as===r?'on':''}" data-ga="as" data-i="${i}">${r==='T'?'10':r}</button>`).join('')}</div>`;
-      if(c&&opts.length&&!sel.opt){const amts=amtChoices(d,sel,opts);if(amts.length>1)chips+=`<div class="jkchips">${amts.map(a=>`<button class="chip" data-ga="amt" data-i="${a}">${a}</button>`).join('')}</div>`;
-        if(sel.split)chips+=splitHTML(sel);
-        for(const o of opts)if(o.t==='tb'||o.t==='rq')chips+=`<div class="jkchips"><button class="chip burn" data-ga="${o.t}">🔥 احرق على ${nm(d,o.to)}</button></div>`;}
-      // الحريف: the hidden power card
-      if(Rl.powerCard&&d.pw&&d.pw[s0]&&!d.pu[s0])chips+=`<div class="jkchips"><button class="chip pw ${sel.pw||sel.g?'on':''}" data-ga="pw">⚡ كرت الحريف: ${POWERS[d.pw[s0]]}</button></div>`;
+    const cs=ctl(d,s0),c=cards[sel.ci];let hint='',btns='',pick='';
+    // a moment of الحريف that everybody sees takes the hint's line
+    const ev=d.mv&&(d.mv.evs||[]).length?d.mv.evs[d.mv.evs.length-1]:null;
+    const news=ev?{boost:'دفعة! الحبة تقدّمت ٣',trap:'فخ! الحبة رجعت ٤',shield:'درع لين دوره الجاي'}[ev.t]:d.mv&&d.mv.pw?'كرت الحريف: ترس':'';
+    if(!my)btns=`<p class="jkwait">${d.ph==='throw'?`${nm(d,s0)} يرمي ورقة`:d.ph==='pass'?`${nm(d,s0)} يعطي شريكه ورقة`:`دور ${nm(d,s0)}`}${cs!==s0?' (يلعب لشريكه)':''}</p>`;
+    else if(mode==='pass'){hint=`اختر ورقة تعطيها ${nm(d,partner(d,s0))}`;btns=`<button class="btn jkgo" data-ga="pass" ${sel.ci==null?'disabled':''}>أعطِ شريكك الورقة</button>`;}
+    else if(mode==='throw'){hint=`${nm(d,d.ret)} لعب العشرة عليك: ارمِ ورقة`;btns=`<button class="btn jkgo burn" data-ga="throw" ${sel.ci==null?'disabled':''}>ارمِ الورقة</button>`;}
+    else if(mode==='burn'){hint='ما عندك حركة، اختر ورقة تحرقها';btns=`<button class="btn jkgo burn" data-ga="burn" ${sel.ci==null?'disabled':''}>احرق${sel.ci!=null?' '+CN(c):''}</button>`;}
+    else{const X0=c&&c[0]==='X',word=c?`<b>${CN(X0&&sel.as?sel.as+'s':c).replace(/[♠♥♦♣]/,'')}:</b> `:'';
+      const step=sel.split&&!sel.opt?(sel.a==null?'كم خطوة للحبة الأولى؟':`اختر الحبة الثانية، تمشي ${7-sel.a}`):'';
+      if(cs!==s0)hint=`حباتك وصلت، تلعب بحبات ${nm(d,cs)}. `;
+      if(sel.g)hint+='ترس: اختر حبتك اللي تحميها';
+      else if(c==null)hint+='دورك، اختر ورقة'+(d.team&&cs===s0&&tv!==s0?`، وشريكك ${nm(d,partner(d,s0))}`:'');
+      else if(X0&&!sel.as)hint+='الجوكر يصير أي ورقة: اختر وش يصير';
+      else if(!opts.length)hint+=word+'ما تمشي الحين';
+      else hint+=word+(step||powerWords(d,X0?sel.as+'h':c));
+      const amts=c&&opts.length?amtChoices(d,sel,opts):[];
+      if(X0&&!sel.as)pick=`<div class="jkrk">${RANKS.split('').map((r,i)=>`<button class="nb" data-ga="as" data-i="${i}">${r==='T'?'10':r}</button>`).join('')}</div>`;
+      else if(sel.split)pick=splitHTML(sel,opts);
+      else if(amts.length>1)pick=`<div class="jkrail">${amts.map(a=>`<button class="nb ${sel.opt&&sel.opt.n===a?'on':''}" data-ga="amt" data-i="${a}">${a}</button>`).join('')}</div>`;
+      else{const b=opts.find(o=>o.t==='tb'||o.t==='rq');if(b&&opts.length>1)pick=`<button class="btn jkbn ${sel.opt&&sel.opt.t===b.t?'on':''}" data-ga="${b.t}">احرق على ${nm(d,b.to)}</button><small>أو اضغط الحبة اللي تمشيها</small>`;}
+      if(pick)pick=pickHTML(c,d.lv,pick);
       const sub=sel.opt?optWords(d,sel.opt):'';
-      btns=chips+`<div class="jkacts"><button class="btn undo" data-ga="undo" ${sel.ci==null&&!sel.g?'disabled':''} aria-label="تراجع">↶</button><button class="btn go jkgo" data-ga="go" ${sel.opt?'':'disabled'}>${sel.opt?'حرّك':'اختر'}${sub?`<small>${sub}</small>`:''}</button>${my?`<button class="btn sm jkfull" data-ga="full">${S.jkFull?'🔍 قرّب':'⤢ اللوح كامل'}</button>`:''}</div>`;}
-    const small=my&&mode==='play'&&sel.ci!=null&&(sel.split||(cards[sel.ci]&&cards[sel.ci][0]==='X'));
-    h+=`<p class="hint jkhint">${hint}</p>`+handSVG(d,v0,my?sel:{},ok,my?mode:'wait',d.lv,small)+btns;}
+      // الحريف: the hidden power card
+      const pw=Rl.powerCard&&d.pw&&d.pw[s0]&&!d.pu[s0]?`<button class="btn jkpw ${sel.pw||sel.g?'on':''}" data-ga="pw">${POWERS[d.pw[s0]]}</button>`:'';
+      btns=`<button class="btn undo" data-ga="undo" ${sel.ci==null&&!sel.g?'disabled':''} aria-label="تراجع"><svg viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4.5 9H14a5 5 0 0 1 0 10H9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="btn jkgo" data-ga="go" ${sel.opt?'':'disabled'}>${sel.opt?'حرّك':c==null?'اختر ورقة':'اختر الحبة'}${sub?`<small>${sub}</small>`:''}</button>${pw}`;}
+    h+=`<div class="jkbot"><p class="jkhint">${hint||(news?`<b>${news}</b>`:'')}</p><div class="jkhz">${pick||handSVG(d,v0,my?sel:{},ok,my?mode:'wait',d.lv)}</div><div class="jkacts">${btns}</div></div>`;}
   return h+'</div>';}
 function amtChoices(d,sel,opts){if(sel.k==null)return [];const c=[];for(const o of opts){if(o.t==='f'&&o.k===sel.k&&!c.includes(o.n))c.push(o.n);}return c.length>1?c:[];}
-function splitHTML(sel){let v='<div class="jksplit"><small>كم خطوة للحبة الأولى؟ والباقي للثانية</small><div class="jkrail">';for(let a=1;a<=7;a++)v+=`<button class="nb ${sel.a===a?'on':''}" data-ga="amt" data-i="${a}">${a}<i>${a<7?7-a:'كاملة'}</i></button>`;return v+'</div></div>';}
+function splitHTML(sel,opts){let v='<div class="jkrail">';for(let a=1;a<=7;a++)v+=`<button class="nb ${sel.a===a||(sel.opt&&sel.opt.a===a)?'on':''}" data-ga="amt" data-i="${a}" ${opts.some(o=>o.t==='7'&&o.k===sel.k&&o.a===a&&(a===7||o.k2!=null))?'':'disabled'}>${a}<i>${a<7?'+'+(7-a):'كاملة'}</i></button>`;return v+'</div>';}
 function optWords(d,o){const L=Lg(d);if(o.t==='o')return 'تطلّع حبة';if(o.t==='tb'||o.t==='rq')return `تحرق على ${nm(d,o.to)}`;if(o.t==='j')return `تبدّل مع حبة ${nm(d,o.o)}`;
   if(o.t==='7')return o.k2!=null?`${o.a} + ${7-o.a}`:'٧ لحبة وحدة';if(o.t==='b')return `ترجع ${o.n}`;if(o.t==='f5')return `تمشّي حبة ${nm(d,o.o)} ٥`;
   const m=fwd(d,ctl(d,d.turn),o.k,o.n,occOf(d),o.tr?{tr:1}:null);return `تمشي ${o.n}`+(m&&m.kills.length?`، تقتل ${m.kills.map(x=>'حبة '+nm(d,x.s)).join(' و')}`:'')+(m&&m.to>=L?'، تدخل الحارة':'');}
 
 /* ================= clicks ================= */
 function click(a,i,d,ctx){if(!validD(d))return;
-  if(a==='full'){S.jkFull=!S.jkFull;window.render();return;}
   if(a==='lv'){const fresh=!(d.np>0)&&!(d.pp||[]).some(Boolean);if(!fresh||!LVS[i])return;if(S.mode==='online'&&!(amHost()&&ctx.v>=0&&d.pl[ctx.v]===S.me))return;
     const lv=LVS[i];setPref(lv);try{if(typeof setCfg==='function'&&isHost())setCfg({jklv:lv});}catch(e){}
     const base=jkInit(d.pl.length,lv);act(jkStart({...d,...base,lv,gid:d.gid,st:d.st,turn:d.st,pl:d.pl,out:d.out,win:null}));return;}
@@ -240,7 +253,7 @@ function click(a,i,d,ctx){if(!validD(d))return;
   const opts=sel.g?[]:selOpts(d,s,sel),cs=ctl(d,s);
   if(a==='as'){sel.as=RANKS[i]||null;sel.k=null;sel.opt=null;autoPick(d,sel,selOpts(d,s,sel));window.render();return;}
   if(a==='tb'||a==='rq'){const o=opts.find(x=>x.t===a);if(o){sel.opt=o;sel.k=null;}window.render();return;}
-  if(a==='amt'){if(sel.split){if(i===7){const o=opts.find(x=>x.t==='7'&&x.k===sel.k&&x.a===7);if(o)sel.opt=o;}else{sel.a=i;sel.opt=null;}}
+  if(a==='amt'){if(sel.split){if(i===7){const o=opts.find(x=>x.t==='7'&&x.k===sel.k&&x.a===7);if(o)sel.opt=o;}else{sel.a=i;const two=opts.filter(x=>x.t==='7'&&x.k===sel.k&&x.a===i&&x.k2!=null);sel.opt=two.length===1?two[0]:null;}}
     else{const o=opts.find(x=>x.t==='f'&&x.k===sel.k&&x.n===i);if(o)sel.opt=o;}window.render();return;}
   if(a==='mb'){const ms=Math.floor(i/4),mk=i%4;
     if(sel.g){if(ms===cs&&d.mb[i]>=0&&d.mb[i]<Lg(d))act(guard(d,mk));return;}
@@ -277,7 +290,7 @@ function after(d){if(!validD(d))return;const m=d.mv;if(!m||!once('jk'+d.gid+'_'+
       for(let i=0;i<steps;i++){kf.push({transform:Tf(pts[i]),offset:i/steps},{transform:Tf({x:(pts[i].x+pts[i+1].x)/2,y:(pts[i].y+pts[i+1].y)/2-6},1.16),offset:(i+.5)/steps});}kf.push({transform:Tf(pts[steps]),offset:1});
       ani(e,kf,{duration:st*steps,delay:t0,easing:'linear'});t0+=st*steps;}
   // captures: the victim knocked, then its arc back to the pen
-  for(const k of m.kills||[]){const e=el(`jkm-${k.s}-${k.k}`);if(!e)continue;const a=xy(d,k.s,k.k,k.from),b=xy(d,k.s,k.k,-1),mid={x:(a.x+b.x)/2,y:Math.min(a.y,b.y)-80};
+  for(const k of m.kills||[]){const e=el(`jkm-${k.s}-${k.k}`);if(!e)continue;const a=xy(d,k.s,k.k,k.from),b=xy(d,k.s,k.k,-1),mid=down({x:(a.x+b.x)/2,y:(a.y+b.y)/2},-90);
     ani(e,[{transform:Tf(a)},{transform:Tf(a,1.35),offset:.2},{transform:Tf(mid,1.3),offset:.6},{transform:Tf(b)}],{duration:Math.min(420,1150-t0),delay:Math.min(t0,700)});}
   if((m.kills||[]).length)setTimeout(()=>sfx('lose'),Math.min(t0,700));
   const total=Math.min(1180,t0+((m.kills||[]).length?440:0)+60);setTimeout(()=>sfx('pop'),Math.min(t0,1100));
@@ -320,7 +333,7 @@ GAMES.jakaro={name:'جكارو',cat:'board',lbc:'#7B4A2A',icon:JKICON,
   hide:{seat:['hd','pp','pw'],all:['deck']},
   viewer:d=>d.win!=null?null:d.turn,
   coverMsg:d=>(d&&d.last)||'',
-  points:d=>validD(d)?d.pl.map((r,s)=>{const L=Lg(d);let f=0;for(let k=0;k<4;k++)if(d.mb[s*4+k]>=L)f++;return f+'/4'+(d.team?' 🤝'+(s%(d.pl.length/2)+1):'');}):d.pl.map(()=>''),
+  points:d=>validD(d)?d.pl.map((r,s)=>{const L=Lg(d);let f=0;for(let k=0;k<4;k++)if(d.mb[s*4+k]>=L)f++;return f+'/4';}):d.pl.map(()=>''),
   status(d,ctx){if(!validD(d))return turnTxt(d,ctx);return (d.last?`<small>${d.last}</small><br>`:'')+turnTxt(d,ctx);},
   render:jkRender,click,after,bot,
   botDelay:(d,s,lv)=>validD(d)&&!(d.np>0)&&!(d.pp||[]).some(Boolean)?3200:900+rnd(500),
@@ -333,12 +346,12 @@ GAMES.jakaro={name:'جكارو',cat:'board',lbc:'#7B4A2A',icon:JKICON,
     return nextTurn(nd,nd.out[t]==='1'?nextSeat(nd,t):t,nd.last);},
   // the room's host left while hands were hidden: the marbles stay, everybody still in gets a new hand
   redeal(d){if(!validD(d)||d.win!=null)return d;let nd={...d,hd:d.hd.map(()=>[]),deck:[],di:0,ph:'play',pp:d.pl.map(()=>''),tb:-1};nd=X.deal(nd);if(nd.ph==='pass')nd={...nd,ph:'play'};
-    return {...nd,turn:d.out[d.turn]==='1'?nextSeat(nd,d.turn):d.turn,last:'وزّعنا ورق جديد 🃏'};}};
+    return {...nd,turn:d.out[d.turn]==='1'?nextSeat(nd,d.turn):d.turn,last:'وزّعنا ورق جديد'};}};
 
 /* ================= the rules text, for the level in play ================= */
 const HELPC='كل لاعب عنده ٤ حبات زجاج في مربع بيته، و١٩ خانة على لوح الخشب، والهدف تدخّل حباتك الأربع الحارة (٤ خانات من زاويتك للنص). الورق يحرك الحبات: ٤ ثم ٤ ثم ٥ ورقات من شدّة وحدة (٦ لاعبين: شدّتين ناقص ٨ و٥-٥-٦، و٨ لاعبين: شدّتين). الإكة والشايب يطلّعون حبة على البيس ✹. الإكة ١ أو ١١، والشايب ١٣، والبنت ١٢. الولد يبدّل حبتك بأي حبة على الطريق، مو على بيسها. العشرة ١٠، أو تحرق على اللي بعدك: يرمي ورقة ويروح دوره. السبعة تقسمها على حبتين. الخمسة تمشّي أي حبة على الطريق ٥ حتى حبة خصمك. الأربعة ٤ لورا، ومن البيس تختصر عليك اللفة. توقف على حبة أحد ترجع بيتها، حتى حبة شريكك. حبتك على بيسها محمية وتسد على الكل. ما تنقز على حبّك، وحبتين ورا بعض سد. تدخل الحارة بالعدد بالضبط. لازم تلعب إذا تقدر، وإلا تحرق ورقة. مع ٤ أو ٦ أو ٨ تلعبون فرق كل اثنين متقابلين، وإذا وصلت حباتك تكمل بحبات شريكك. مع ٢ أو ٣ أو ٥ أو ٧ كل واحد لحاله. اختار الورقة، بعدها الحبة، وشوف وين تنزل، بعدين «حرّك»، وتقدر ترجع بـ ↶ قبل ما تأكد.';
 const HELPM='مخمخة: كل قوانين الكلاسيكي، وفوقها: الشايب يدعس كل حبة في طريقه الـ١٣ ويرجّعها بيتها حتى حبّك، وما يتعدى حبة على بيسها. البنت الحمرا تحرق ورقة عشوائية من اللي بعدك ويروح دوره، والسودا ١٢. الولد الأحمر يمشي ١١، والأسود يبدّل. أول كل توزيعة كل واحد يعطي شريكه ورقة مقلوبة. وفيه جوكرين بكل شدّة، كل واحد يلعب كأنه أي ورقة تبيها.';
-const HELPH='الحريف: كل قوانين المخمخة، وفوقها مفاجآت من عندنا تنكشف للكل: ٣ خانات بكل ضلع معلّمة: 🌀 دفعة +٣، 🪤 فخ يرجّعك ٤، 🛡 درع يحميك لين دورك الجاي، تشتغل إذا وقفت عليها بالضبط. كل لاعب ياخذ كرت حريف مخفي يلعبه مرة باللعبة: «دفعة +٢» أو «عكس» مع ورقة، أو «ترس» يحمي حبة. أول كل توزيعة تنقلب ورقة حظ للجولة كلها، مثل «السبعة تدعس». وإذا قتلت خصم تلعب ورقة زيادة، مرة وحدة بالدور.';
+const HELPH='الحريف: كل قوانين المخمخة، وفوقها مفاجآت من عندنا تنكشف للكل: ٣ خانات بكل ضلع معلّمة: دفعة +٣، فخ يرجّعك ٤، درع يحميك لين دورك الجاي، تشتغل إذا وقفت عليها بالضبط. كل لاعب ياخذ كرت حريف مخفي يلعبه مرة باللعبة: «دفعة +٢» أو «عكس» مع ورقة، أو «ترس» يحمي حبة. أول كل توزيعة تنقلب ورقة حظ للجولة كلها، مثل «السبعة تدعس». وإذا قتلت خصم تلعب ورقة زيادة، مرة وحدة بالدور.';
 try{Object.defineProperty(HELP,'jakaro',{configurable:true,enumerable:true,get(){const d=S&&S.st&&S.st.g==='jakaro'?S.st.d:null;const lv=d&&d.lv||levelPref();return HELPC+(lv==='m'?' '+HELPM:lv==='h'?' '+HELPM+' '+HELPH:'')+(lv==='c'?' (المستوى: كلاسيكي. فيه بعد «مخمخة» و«الحريف» تختارونها قبل أول ورقة)':'');}});}catch(e){HELP.jakaro=HELPC;}
 window.JKUI={evalD,botPlay,bot,face,cardG,kindOf,powerWords};
 })();

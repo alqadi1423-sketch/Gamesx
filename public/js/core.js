@@ -142,7 +142,7 @@ function teamFix(nd){const G=GAMES[S.st.g];if(!nd||!nd.tm||!G||G.teams==='native
 function act(nd){if(ACT_CAP){ACT_CAP.v=nd;return;}nd=teamFix(nd);if(NET_CAP){NET_CAP.v=nd;return;}if(netDown())return;
   // online, only the acting host changes the game: a player's move goes to it (net.js)
   if(S.mode==='online'&&!amHost()){propose(nd);return;}
-  if(hasBots()){const G=GAMES[S.st.g];if(G&&G.botSee)try{G.botSee(nd);}catch(e){}}if(!S.inIntent){S.wild=null;S.dside=null;}const was=S.st.d&&S.st.d.win!=null;const sc=[...S.st.sc];if(!was&&typeof nd.win==='number'){if(Array.isArray(nd.dsc))nd.dsc.forEach((x,w)=>{const r=nd.pl[w];if(r!=null&&Number.isFinite(x))sc[r]=Math.max(0,sc[r]+x);});else(nd.wins||[nd.win]).forEach(w=>sc[nd.pl[w]]+=(nd.wpts||1));nd=matchEnd(nd,sc);}S.st={...S.st,s:S.st.s+1,d:nd,sc};if(!S.inIntent)sfx('tap');afterChange();}
+  if(hasBots()){const G=GAMES[S.st.g];if(G&&G.botSee)try{G.botSee(nd);}catch(e){}}if(!S.inIntent){S.wild=null;S.dside=null;}const was=S.st.d&&S.st.d.win!=null;const sc=[...S.st.sc];if(!was&&typeof nd.win==='number'){/* a win is worth one point in every game, whatever points the game counts inside its round (owner's rule) */new Set(nd.wins||[nd.win]).forEach(w=>{if(nd.pl[w]!=null)sc[nd.pl[w]]+=1;});nd=matchEnd(nd,sc);}S.st={...S.st,s:S.st.s+1,d:nd,sc};if(!S.inIntent)sfx('tap');afterChange();}
 function setCfg(patch){if(netDown())return;if(S.mode==='online'&&!amHost())return;S.st={...S.st,cfg:{...cfg(),...patch},s:S.st.s+1};afterChange();}
 function setPriv(role,p){if(NET_CAP){NET_CAP.pv={role,p};return;}if(netDown())return;
   if(S.mode==='online'&&!amHost()){if(role!==S.me||S.me==null)return;S.priv[role]=p;queueIntent({t:'pv',p});render();return;}
@@ -362,7 +362,7 @@ function cleanD(d){
   if(!(d.turn==null||seat(d.turn))||!(d.win==null||d.win==='d'||seat(d.win))||!(d.mw==null||isRole(d.mw))||!(d.wins==null||Array.isArray(d.wins)&&d.wins.every(seat)))throw 0;
   // teams: one team number (0..3) for every seat, and the winning team
   if(!(d.tm==null||Array.isArray(d.tm)&&d.tm.length===n&&d.tm.every(t=>Number.isInteger(t)&&t>=0&&t<4))||!(d.wt==null||Number.isInteger(d.wt)&&d.wt>=0&&d.wt<4))throw 0;
-  // dsc: a game that moves session points itself (one whole number per seat, applied once at the round's end, never below 0)
+  // dsc and wpts: older versions gave some games more session points; still accepted from them, no longer counted
   if(!(d.dsc==null||Array.isArray(d.dsc)&&d.dsc.length===n&&d.dsc.every(x=>Number.isInteger(x)&&x>=-1000&&x<=1000)))throw 0;
   if(!(d.wpts==null||typeof d.wpts==='number'&&d.wpts>=0&&d.wpts<=1000)||!(d.st==null||Number.isInteger(d.st)&&d.st>=0)||typeof d.gid!=='string'||!/^\w{0,16}$/.test(d.gid))throw 0;
   return cleanVal(d,0);}
@@ -464,8 +464,7 @@ function gameParts(d,G,ctx){const o={now:'',news:'',note:'',win:''};
 /* the match ends on the round that leaves one player alone at the top with the target or more (a tie at the top plays on).
    The winner is kept in that round's state (d.mw), so every device shows it on that result only, and the next round starts a new match */
 // with teams the players of the winning team share the lead, so a lead held only by them ends the match too
-// a game that moves session points itself (d.dsc, tens of points a round) is not ended by a target counted in wins
-function matchEnd(nd,sc){const t=cfg().target;if(!t||Array.isArray(nd.dsc))return nd;const mx=Math.max(...sc),top=sc.map((x,r)=>x===mx?r:-1).filter(r=>r>=0);
+function matchEnd(nd,sc){const t=cfg().target;if(!t)return nd;const mx=Math.max(...sc),top=sc.map((x,r)=>x===mx?r:-1).filter(r=>r>=0);
   const team=!!nd.tm&&Array.isArray(nd.wins)&&top.every(r=>nd.wins.includes(nd.pl.indexOf(r)));return mx>=t&&(top.length===1||team)?{...nd,mw:top[0]}:nd;}
 const matchOver=()=>{const d=S.st.d;return !!(d&&d.win!=null&&d.mw!=null);};
 const matchSc=()=>S.st.d&&S.st.d.mw!=null?Array(MAXP).fill(0):S.st.sc;
@@ -499,6 +498,9 @@ function morphKids(a,b){
 function morph(el,html){TPL.innerHTML=html;morphKids(el,TPL.content);}
 
 /* ================= screens ================= */
+// a score in the players strip is never cut: it takes the size that fits its place (again when the strip stops moving)
+function fitPts(){for(const e of app.querySelectorAll('#app.gframe .players .pt em')){if(e.style.fontSize)e.style.fontSize='';const w=e.clientWidth,s=e.scrollWidth;
+  if(w&&s>w+1){const z=parseFloat(getComputedStyle(e).fontSize)||14;e.style.fontSize=Math.max(8.5,Math.floor(z*w/s*2)/2)+'px';}}}
 function render(){
   const vk=S.mode+'|'+S.st.g+'|'+(S.st.d&&S.st.d.gid)+'|'+!!S.browse+'|'+(S.modal||'');
   if(S.holdRender){if(S.holdVK==null)S.holdVK=S.lastVK;if(vk===S.holdVK){S.renderPending=true;return;}S.holdRender=false;}
@@ -530,6 +532,7 @@ function render(){
       else if(!S.chatJump){S.chatJump=true;if(j)j.classList.add('on');}}}}
   navSync();
   if(fid&&document.activeElement!==app.querySelector(`[data-draft="${fid}"]`)){const el=app.querySelector(`[data-draft="${fid}"]`);if(el){el.focus({preventScroll:true});try{el.setSelectionRange(cs,cs);}catch(e){}}}
+  fitPts();clearTimeout(S.fitT);S.fitT=setTimeout(fitPts,320);
   const strip=app.querySelector('.players');if(strip&&strip.scrollWidth>strip.clientWidth+2){const on=strip.querySelector('.pt.on');const k=S.st.g+':'+(S.st.d&&S.st.d.turn);if(on&&S.stripKey!==k){S.stripKey=k;const c=strip.getBoundingClientRect(),e=on.getBoundingClientRect();strip.scrollBy({left:(e.left+e.width/2)-(c.left+c.width/2),behavior:'smooth'});}}
   const G=GAMES[S.st.g];if(G&&G.after&&S.st.d&&!S.browse&&(S.mode==='online'||S.mode==='local'))try{G.after(dView(),mkCtx());}catch(e){console.error(e);}
   // a first-tap-wins window on screen now: this phone times its player's tap from here (fair.js)
@@ -749,7 +752,9 @@ function scoreBar(sc,d){try{
     const won=typeof d.win==='number'&&(d.win===s||(Array.isArray(d.wins)&&d.wins.includes(s)));
     // with teams every player takes the team's colour: the colour is the team, no name and no emblem
     return `<div class="pt ${on?'on':''} ${me?'me':''} ${won?'won':''} ${d.out[s]==='1'?(G.outDone?'done':'out'):''}" data-r="${r}" style="--c:${tm?TEAMS[tm[s]].c:COLS[r]}"${quiet?` aria-label="${label}"`:''}><i>${kface(r,{mood:won?'g':d.out[s]==='1'&&!G.outDone?'sad':on?'g':null})}${sc[r]?`<b>${escH(sc[r])}</b>`:''}</i><div class="tx">${quiet?'':`<span>${label}</span>`}${pts&&!tnum?`<em>${escH(pts[s]).replace(/^(\S+) (\D.*)$/,'$1<small> $2</small>')}</em>`:''}</div>${pk}</div>`;};
-  const cls=`players ${n>4?'many':n>3?'four':''} ${tm?'teams':''}`;
+  // four players with long scores («5 عود», «1500»): the score sits under the kid, as with five or more
+  const long=n===4&&pts&&pts.some(x=>[...String(x==null?'':x).replace(/<[^>]*>/g,'').replace(/\uFE0F/g,'').replace(/\p{Extended_Pictographic}/gu,'xx')].length>4);
+  const cls=`players ${n>4||long?'many':n>3?'four':''} ${tm?'teams':''}`;
   if(!tm)return `<div class="${cls}" style="--n:${Math.min(n,4)}">${d.pl.map((_,s)=>pill(s)).join('')}</div>`;
   // teams: the players of a team sit together on a band of its colour, with the team's total at its end when the game counts
   // (then a player's own points are not repeated on him)
