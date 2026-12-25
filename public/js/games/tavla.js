@@ -169,7 +169,7 @@ function tvBoard(d,flip,srcs,sel,dests,my){
     for(const p of dests){if(p===25){g+=`<rect x="${offX}" y="${TOP}" width="${OFF-6}" height="${H-2*TOP}" rx="5" fill="#4CB97F" opacity=".55" class="tvhit tvto" data-ga="pt" data-i="25"/>`;continue;}
       const q=view(p),x=xOf(q),bottom=q<=12,v=d.pts[p-1],j=tvOwn(v,d.sd)?Math.min(tvCnt(v),4):0;
       g+=`<rect x="${x}" y="${bottom?H/2:TOP}" width="${PW}" height="${H/2-TOP}" fill="#4CB97F" opacity=".16" class="tvhit" data-ga="pt" data-i="${p}"/><circle cx="${x+PW/2}" cy="${sy(bottom,j)}" r="${CR-.5}" fill="#4CB97F" fill-opacity=".45" stroke="#fff" stroke-width="1.6" stroke-dasharray="3.2 2.2" class="tvgh" data-ga="pt" data-i="${p}"/>`;}}
-  return g+'</svg>';}
+  return standUp(g+'</svg>');}
 
 /* ---------- backgammon bot: it plans the whole roll (every order of the dice), then judges where the checkers end up:
    the race, made points and primes, blots by how many of the 36 rolls hit them, and checkers on the bar.

@@ -454,13 +454,14 @@ HELP.g_kings='سباق الملوك (لعبة من تصميمنا): كل لاع�
 
 /* ================= ستة في صف: Connect6 ================= */
 // the side that opens plays black and lays one stone; from then on every turn lays two. Six (or more) in a line wins
-let PN6Z=15;// the last size chosen on this phone
-const pn6Win=(z)=>{const o=[];for(let r=0;r<z;r++)for(let c=0;c<z;c++)for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){const rr=r+dr*5,cc=c+dc*5;if(rr<0||rr>=z||cc<0||cc>=z)continue;o.push([0,1,2,3,4,5].map(k=>(r+dr*k)*z+c+dc*k));}return o;};
+let PN6Z=13;// the last size chosen on this phone (columns)
+const PN6R={11:15,13:17};// columns: rows
+const pn6Win=(z,R)=>{const o=[];for(let r=0;r<R;r++)for(let c=0;c<z;c++)for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){const rr=r+dr*5,cc=c+dc*5;if(rr<0||rr>=R||cc<0||cc>=z)continue;o.push([0,1,2,3,4,5].map(k=>(r+dr*k)*z+c+dc*k));}return o;};
 const PN6W={};
 // the windows of six and, for every square, the windows through it
-function pn6Tab(z){if(PN6W[z])return PN6W[z];const w=pn6Win(z),by=[...Array(z*z)].map(()=>[]);w.forEach((x,k)=>x.forEach(i=>by[i].push(k)));return PN6W[z]={w,by};}
-function pn6Line(b,z,i){const c=b[i],r=i/z|0,k=i%z;for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){const o=[i];
-    for(const sg of [1,-1]){let rr=r+dr*sg,cc=k+dc*sg;while(rr>=0&&rr<z&&cc>=0&&cc<z&&b[rr*z+cc]===c){o.push(rr*z+cc);rr+=dr*sg;cc+=dc*sg;}}if(o.length>=6)return o;}return null;}
+function pn6Tab(z,b){const N=b.length,key=z+'/'+N;if(PN6W[key])return PN6W[key];const w=pn6Win(z,N/z),by=[...Array(N)].map(()=>[]);w.forEach((x,k)=>x.forEach(i=>by[i].push(k)));return PN6W[key]={w,by};}
+function pn6Line(b,z,i){const R=b.length/z,c=b[i],r=i/z|0,k=i%z;for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){const o=[i];
+    for(const sg of [1,-1]){let rr=r+dr*sg,cc=k+dc*sg;while(rr>=0&&rr<R&&cc>=0&&cc<z&&b[rr*z+cc]===c){o.push(rr*z+cc);rr+=dr*sg;cc+=dc*sg;}}if(o.length>=6)return o;}return null;}
 const pn6Names=d=>d.s0?['الأبيض','الأسود']:['الأسود','الأبيض'];
 function pn6Do(d,i){const s=d.sd,z=d.z,b=setAt(d.b,i,String(s));const lm=d.left===2||d.mvn===0?[i]:[...(d.lm||[]),i];const nmv=(d.nmv||0)+1;
   const ln=pn6Line(b,z,i);const x={b,lm,nmv,ln,last:`${pnTm(d,s)} حط حجر`};
@@ -469,13 +470,13 @@ function pn6Do(d,i){const s=d.sd,z=d.z,b=setAt(d.b,i,String(s));const lm=d.left=
 // how much a square is worth to side s: the open windows through it (with none of the other side), by how full they are
 const PN6A=[1,6,30,160,900,5000],PN6D=[1,5,26,180,1200,6000];
 function pn6Score(b,T,i,s){const c=String(s),e=String(1-s);let v=0;for(const k of T.by[i]){let m=0,o=0;for(const x of T.w[k]){if(b[x]===c)m++;else if(b[x]===e)o++;}if(!o)v+=PN6A[m];if(!m)v+=PN6D[o];}return v;}
-function pn6Cands(b,z){const o=[];let any=false;for(let i=0;i<z*z;i++){if(b[i]!=='.'){any=true;continue;}const r=i/z|0,c=i%z;let near=false;
-    for(let dr=-2;dr<=2&&!near;dr++)for(let dc=-2;dc<=2;dc++){const rr=r+dr,cc=c+dc;if(rr>=0&&rr<z&&cc>=0&&cc<z&&b[rr*z+cc]!=='.'){near=true;break;}}if(near)o.push(i);}
-  if(!any)o.push((z>>1)*z+(z>>1));return o;}
+function pn6Cands(b,z){const R=b.length/z,o=[];let any=false;for(let i=0;i<b.length;i++){if(b[i]!=='.'){any=true;continue;}const r=i/z|0,c=i%z;let near=false;
+    for(let dr=-2;dr<=2&&!near;dr++)for(let dc=-2;dc<=2;dc++){const rr=r+dr,cc=c+dc;if(rr>=0&&rr<R&&cc>=0&&cc<z&&b[rr*z+cc]!=='.'){near=true;break;}}if(near)o.push(i);}
+  if(!any)o.push((R>>1)*z+(z>>1));return o;}
 // a window side s can finish with k stones now (k = stones left this turn): those squares
 function pn6Finish(b,T,s,k){const c=String(s);for(const w of T.w){let m=0,emp=[];for(const x of w){if(b[x]===c)m++;else if(b[x]==='.')emp.push(x);else{m=-9;break;}}if(m>=6-k&&m+emp.length===6)return emp;}return null;}
 // the best square for side s; the hard one also weighs the strongest square left for the other side after it
-function pn6Best(b,z,s,lv){const T=pn6Tab(z);const cs=pn6Cands(b,z);let sc=cs.map(i=>[pn6Score(b,T,i,s)*(lv===1?.6+Math.random()*.8:1)+Math.random(),i]).sort((x,y)=>y[0]-x[0]);
+function pn6Best(b,z,s,lv){const T=pn6Tab(z,b);const cs=pn6Cands(b,z);let sc=cs.map(i=>[pn6Score(b,T,i,s)*(lv===1?.6+Math.random()*.8:1)+Math.random(),i]).sort((x,y)=>y[0]-x[0]);
   if(lv<3)return sc[0][1];let best=sc[0][1],bv=-Infinity;
   for(const [v,i] of sc.slice(0,8)){const nb=setAt(b,i,String(s));let opp=0;for(const j of pn6Cands(nb,z)){const x=pn6Score(nb,T,j,1-s);if(x>opp)opp=x;}const t=v-opp*.45;if(t>bv){bv=t;best=i;}}
   return best;}
@@ -488,7 +489,7 @@ function pn6Need(b,T,s){const c=String(s);const ws=[];for(const w of T.w){let m=
 // the hard player plans the whole turn: first never leave the other side a finish, then make as many threats as it can
 // (three that need three stones to cut cannot all be answered), then the strongest shape
 let PN6K=250;
-function pn6Hard(d,s){const z=d.z,b=d.b,T=pn6Tab(z),c=String(s);const opp=pn6Need(b,T,1-s);
+function pn6Hard(d,s){const z=d.z,b=d.b,T=pn6Tab(z,b),c=String(s);const opp=pn6Need(b,T,1-s);
   const sc=pn6Cands(b,z).map(i=>[pn6Score(b,T,i,s),i]).sort((x,y)=>y[0]-x[0]);const top=sc.slice(0,opp.n?6:12).map(x=>x[1]);
   const pool=[...new Set([...opp.sq,...top])].slice(0,18);const S1={};sc.forEach(([v,i])=>{S1[i]=v;});
   // live threes: windows with three of mine and none of the other's, the stuff of next turn's threats
@@ -499,7 +500,7 @@ function pn6Hard(d,s){const z=d.z,b=d.b,T=pn6Tab(z),c=String(s);const opp=pn6Nee
   for(let a=0;a<pool.length;a++)for(let k=a+1;k<pool.length;k++){const i=pool[a],j=pool[k];const nb=setAt(setAt(b,i,c),j,c);
     const v=val(nb)+(S1[i]||0)+(S1[j]||0)+Math.random();if(v>bv){bv=v;best=(S1[i]||0)>=(S1[j]||0)?i:j;}}
   return best;}
-function pn6Bot(d,s,lv){const z=d.z,b=d.b,T=pn6Tab(z);if(!/[01]/.test(b))return (z>>1)*z+(z>>1)+(lv===1?rnd(3)-1:0);
+function pn6Bot(d,s,lv){const z=d.z,b=d.b,T=pn6Tab(z,b);if(!/[01]/.test(b))return (b.length/z>>1)*z+(z>>1)+(lv===1?rnd(3)-1:0);
   if(lv===1&&Math.random()<.18||lv===2&&Math.random()<.08)return pnRnd(pn6Cands(b,z));
   const f=pn6Finish(b,T,s,d.left);if(f&&(lv>1||Math.random()<.7))return f[0];
   if(lv===3)return pn6Hard(d,s);
@@ -509,19 +510,19 @@ function pn6Bot(d,s,lv){const z=d.z,b=d.b,T=pn6Tab(z);if(!/[01]/.test(b))return 
   return pn6Best(b,z,s,lv);}
 GAMES.g_conn6={...PNTEAM,name:'ستة في صف',cat:'board',lbc:'#3B5B46',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#D9B479"/>${[1,2,3,4,5,6,7,8].map(k=>`<path d="M${k*11} 4V96M4 ${k*11}H96" stroke="#8C6838" stroke-width="1.4"/>`).join('')}${[1,2,3,4,5,6].map(k=>`<circle cx="${k*11+5.5-5.5}" cy="${(7-k)*11+5.5-5.5+11}" r="4.8" fill="#23272E"/>`).join('')}<path d="M11 77L66 22" stroke="#F0B429" stroke-width="2.5" stroke-linecap="round" opacity=".9"/>${[[3,5],[4,6],[6,3],[5,7],[2,3]].map(([x,y])=>`<circle cx="${x*11}" cy="${y*11}" r="4.8" fill="#FBF7EE" stroke="#8C6838" stroke-width="1"/>`).join('')}</svg>`,
-  init:()=>{const z=PN6Z;return {z,b:'.'.repeat(z*z),sd:0,tr:[0,0],left:1,lm:[],ln:null,nmv:0,mvn:0,last:''};},
+  init:()=>{const z=PN6Z,R=PN6R[z];return {z,R,b:'.'.repeat(z*R),sd:0,tr:[0,0],left:1,lm:[],ln:null,nmv:0,mvn:0,last:''};},
   onTimeout(d){let x=d;const s=d.sd;for(let k=0;k<2&&x.sd===s&&x.win==null;k++)x=pn6Do(x,pn6Bot(x,s,1));return x;},
   points:d=>pnPts(d.s0?['⚪ الأبيض','⚫ الأسود']:['⚫ الأسود','⚪ الأبيض'])(d),
   winText:d=>d.end==='full'?'تعادل: امتلت اللوحة':pnWinTxt(d,pn6Names(d),{six:'ستة على خط'}),
   status:(d,ctx)=>pnStat(d,ctx,pn6Names(d),d.nmv?`• ${d.left===2?'حط حجرين':'حط الحجر الثاني'}`:'• أول حجر بس'),
-  render(d,ctx){const z=d.z,my=ctx.my,lm=new Set(d.lm||[]),ln=new Set(d.ln||[]),bk=d.s0||0;const e=z>13?3:3,m=z-4,h=(z-1)/2;const star=new Set([[e,e],[e,m],[m,e],[m,m],[h,h]].map(([r,c])=>r*z+c));
-    let s=pnOpts(d,ctx,'sz',[[13,'13×13'],[15,'15×15']],z);
-    s+=`<div class="pn6 ${my?'my':''} ${d.sd===bk?'tb':'tw'}" style="--z:${z}"><div class="pn6g" style="grid-template-columns:repeat(${z},minmax(0,1fr))">`;
-    for(let i=0;i<z*z;i++){const v=d.b[i],free=v==='.';
+  render(d,ctx){const z=d.z,my=ctx.my,lm=new Set(d.lm||[]),ln=new Set(d.ln||[]),bk=d.s0||0;const R=rowsOf(d),e=3,m=z-4,n=R-4;const star=new Set([[e,e],[e,m],[n,e],[n,m],[(R-1)/2,(z-1)/2]].map(([r,c])=>r*z+c));
+    let s=pnOpts(d,ctx,'sz',[[11,'صغيرة'],[13,'كبيرة']],z);
+    s+=`<div class="pn6 ${my?'my':''} ${d.sd===bk?'tb':'tw'}" style="--ar:${(z/R).toFixed(3)}"><div class="pn6g" style="grid-template-columns:repeat(${z},minmax(0,1fr))">`;
+    for(let i=0;i<d.b.length;i++){const v=d.b[i],free=v==='.';
       s+=`<button class="pn6c ${star.has(i)?'hs':''}" ${free&&my?`data-ga="m" data-i="${i}"`:'disabled'}>${free?'':`<i class="pn6s ${+v===bk?'bk':'wh'} ${lm.has(i)?'lm':''} ${ln.has(i)?'won':''}"></i>`}</button>`;}
     return s+'</div></div>';},
   click(a,i,d,ctx){if(!ctx.my)return;
-    if(a==='sz'){if(!pnFresh(d)||![13,15].includes(i))return;PN6Z=i;act({...d,z:i,b:'.'.repeat(i*i)});return;}
+    if(a==='sz'){if(!pnFresh(d)||!PN6R[i])return;PN6Z=i;act({...d,z:i,R:PN6R[i],b:'.'.repeat(i*PN6R[i])});return;}
     if(a==='m'&&d.b[i]==='.')act(pn6Do(d,i));},
   bot:(d,s,lv)=>pn6Do(d,pn6Bot(d,d.sd,lv)),
   botDelay:()=>450+rnd(350)};
@@ -632,7 +633,7 @@ HELP.g_tower='البرج (لعبة من تصميمنا): على الطاولة �
 // dots on a grid; a move draws one short line between two neighbouring dots (across, up and down, or slanting). Every dot
 // takes three lines at most, two slanting lines may not cross, and two dots are joined once. Whoever draws the last line wins
 let PNLZ=1;// the last size chosen on this phone
-const PNLS=[[3,4],[4,4],[4,5]];
+const PNLS=[[4,3],[4,4],[5,4]];// rows, columns
 const PNLT={};
 function pnlTab(R,C){const k=R+'x'+C;if(PNLT[k])return PNLT[k];const E=[],id=(r,c)=>r*C+c;
   for(let r=0;r<R;r++)for(let c=0;c<C;c++){if(c<C-1)E.push([id(r,c),id(r,c+1),-1]);if(r<R-1)E.push([id(r,c),id(r+1,c),-1]);
@@ -670,7 +671,7 @@ GAMES.g_lines={...PNTEAM,name:'الخطوط',cat:'mind',lbc:'#2E7D6B',
     sv+='</svg>';
     let pts='';for(let i=0;i<T.N;i++){const [x,y]=xy(i),lf=3-g[i];const tap=my&&(P?to.has(i)||i===P.a:can.has(i));
       pts+=`<${tap?'button':'div'} class="pnld l${lf} ${P&&P.a===i?'sel':''} ${to.has(i)?'to':''}" style="left:${(x/W*100).toFixed(2)}%;top:${(y/H*100).toFixed(2)}%"${tap?` data-ga="d" data-i="${i}"`:''}>${lf}</${tap?'button':'div'}>`;}
-    h+=`<div class="pnlb ${my?'my':''}" style="aspect-ratio:${W}/${H}">${sv}${pts}</div>`;
+    h+=`<div class="pnlb ${my?'my':''}" style="--ar:${(W/H).toFixed(3)};aspect-ratio:${W}/${H}">${sv}${pts}</div>`;
     return h;},
   click(a,i,d,ctx){if(!ctx.my)return;
     if(a==='sz'){if(!pnFresh(d)||!PNLS[i])return;PNLZ=i;const [R,C]=PNLS[i];act({...d,R,C,e:'.'.repeat(pnlTab(R,C).E.length)});return;}
@@ -685,7 +686,7 @@ HELP.g_lines='الخطوط (لعبة من تصميمنا على فكرة «ال�
 // a box of sweets; a turn eats one sweet and every sweet above it and to its right. The chilli sweet in the bottom corner
 // is eaten last, and whoever has to eat it loses
 let PNHZ=1;// the last size chosen on this phone
-const PNHS=[[4,5],[5,6],[6,7]];
+const PNHS=[[5,4],[6,5],[7,6]];// rows, columns: it stands up like the phone
 const PNHM=new Map();
 // h: the height of every column (left to right, never growing); true when the side to move can win
 function pnhWin(h){const k=h.join(',');const m=PNHM.get(k);if(m!=null)return m;let w=false;
@@ -708,7 +709,7 @@ GAMES.g_chomp={...PNTEAM,name:'صندوق الألوان',cat:'mind',lbc:'#B5462
   winText:d=>pnWinTxt(d,PNKN2,{chili:'الخصم أكل الحبة الحارّة'}),
   status:(d,ctx)=>pnStat(d,ctx,PNKN2,'',1),
   render(d,ctx){const R=d.R,C=d.C,my=ctx.my,P=pnSel(d);const ate=d.ate||d.h;let h=pnOpts(d,ctx,'sz',PNHS.map(([r,c],k)=>[k,`${r}×${c}`]),PNHS.findIndex(([r,c])=>r===R&&c===C));
-    h+=`<div class="pnhb ${my?'my':''}"><div class="pnhg" style="grid-template-columns:repeat(${C},minmax(0,1fr))">`;
+    h+=`<div class="pnhb ${my?'my':''}" style="--ar:${(C/R).toFixed(3)}"><div class="pnhg" style="grid-template-columns:repeat(${C},minmax(0,1fr))">`;
     for(let r=R-1;r>=0;r--)for(let c=0;c<C;c++){const here=r<d.h[c],was=r<ate[c];const chili=!c&&!r;const pre=P&&here&&c>=P.c&&r>=P.r;
       if(!here){h+=`<div class="pnhc e">${was&&d.mvn?`<i class="pnhs gone" data-k="g${d.mvn}" style="--k:${PNHC[(r*3+c)%7]}"></i>`:''}</div>`;continue;}
       h+=`<${my?'button':'div'} class="pnhc ${pre?'pre':''} ${P&&P.c===c&&P.r===r?'sel':''}"${my?` data-ga="e" data-i="${c*10+r}"`:''}>${chili?'<i class="pnhs chili">🌶️</i>':`<i class="pnhs" style="--k:${PNHC[(r*3+c)%7]}"></i>`}</${my?'button':'div'}>`;}

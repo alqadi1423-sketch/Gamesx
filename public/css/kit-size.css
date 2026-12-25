@@ -1,0 +1,79 @@
+/* ---------- sizes: how much of the screen the thing you play with takes, in one place for every game of its kind.
+   Cells for a finger (44 to 48px when the board allows it), pieces in the proportions of the real ones (docs/research/sizes.md):
+   the text never grows. :not(#_) lets this sheet win over a game's own older size ---------- */
+
+/* 1. boards: as big as the room allows both ways. --ar is the board's width / height, --low what stays free under it */
+#app.gframe>.board:has(>:is(.bd-ttt,.bd-cw,.bd-c4,.bd-gm,.bd-tr,.bd-mn,svg.bd-dots,svg.bd-tv)){container-type:size}
+#app.gframe>.board>:is(.bd-ttt,.bd-cw,.bd-c4,.bd-gm,.bd-tr,.bd-mn,svg.bd-dots,svg.bd-tv):not(#_){--low:72px;--fw:100cqw;--fh:calc(100cqh - var(--low));width:min(var(--fw),var(--fh)*var(--ar,1),620px);max-width:none}
+#app.gframe>.board>:is(.bd-c4,.bd-gm,.bd-tr,.bd-mn):not(#_){margin-inline:auto}
+/* the switch under a board goes after the first move: its place stays, so the board does not jump */
+#app.gframe>.board:has(>:is(.bd-ttt,.bd-cw,.bd-c4,.bd-gm,svg.bd-dots)):not(:has(>.segs)):not(#_){padding-bottom:66px}
+#app.gframe .pnz>.pn6:not(#_){width:min(100cqw - 6px,(100cqh - 72px)*var(--ar),600px)}
+#app.gframe .pnz>.pn6:not(#_)>.pn6g{aspect-ratio:var(--ar)}
+#app.gframe .pnz>.pnhb:not(#_){width:min(100cqw - 6px,(100cqh - 100px)*var(--ar),520px)}
+#app.gframe .pnz>.pnlb:not(#_){width:min(100cqw,(100cqh - 110px)*var(--ar),560px)}
+/* a go stone nearly fills its place (22.5 of 23mm) */
+#app.gframe .bd-gm .st:not(#_){width:92%}
+
+/* 2. wide tables stand up on an upright phone (core.js standUp): their numbers stay level */
+svg[data-std] .std text{transform-box:fill-box;transform-origin:center;transform:rotate(-90deg)}
+#app.gframe>.board>svg.bd-tv:not(#_){--ar:1.243;--low:112px}
+#app.gframe>.board>svg.bd-tv[data-std]:not(#_){--ar:.805}
+#app.gframe>.board>svg.b2mb:not(#_){--low:176px}
+#app.gframe>.board>.bd-tr:not(#_){--low:88px}
+#app.gframe>.board>.r2pl:has(>svg[data-std]):not(#_){--ar:.5536}
+
+/* 3. questions: the question fills a panel in the game's colour, the answers are four big tiles under it */
+#app.gframe>.board :is(.qz):not(#_):not(:has(>.qz-opts.xl)){container-type:size}
+#app.gframe>.board .qz>.qz-card:not(#_){flex:1 0 auto;margin:0;display:flex;flex-direction:column;color:#fff;background:linear-gradient(170deg,color-mix(in srgb,var(--qc) 86%,#fff),color-mix(in srgb,var(--qc) 88%,#101c2c))}
+#app.gframe>.board .qz>.qz-card:not(#_)::before{display:none}
+#app.gframe>.board .qz>.qz-card:not(#_)>.qz-q{flex:1 1 auto;color:#fff}
+#app.gframe>.board .qz>.qz-card:not(#_) :is(.qz-n,.qz-n b){color:#fff}
+#app.gframe>.board .qz>.qz-opts:not(.xl):not(#_){max-width:none;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(56px,clamp(72px,17cqh,116px))}
+#app.gframe>.board .qz>.qz-opts:not(.xl,.emo):not(#_) .opt{gap:8px;padding:6px 10px}
+
+/* 4. before a round: the game's picture takes the free room (a plain sign stays small) */
+#app.gframe>.board>:is(.spx-root,.s2-root)>.spd-ready:not(:has(>.spr)):not(#_) .rdyi:not(:has(>.ie)){width:min(86cqw,48cqh,320px);height:min(86cqw,48cqh,320px);border-radius:36px}
+
+#app.gframe>.board>:is(.u2-root,.w2race):has(>:is(.u2pick,.u2ready,.w2ready):only-child):not(#_){flex:1 1 0;min-height:0;container-type:size;padding-bottom:8px}
+#app.gframe>.board>:is(.u2-root,.w2race)>:is(.u2pick,.u2ready,.w2ready):only-child:not(#_){height:100%;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+#app.gframe>.board>:is(.u2-root,.w2race)>:only-child>:is(.rdyi,.w2ri):not(:has(>.ie)):not(#_){flex:none;width:min(80cqw,38cqh,300px);height:min(80cqw,38cqh,300px);margin:auto 0 6px;border-radius:32px}
+#app.gframe>.board>:is(.u2-root,.w2race)>:only-child>:is(.rdyi,.w2ri):has(>.ie):not(#_){margin-top:auto}
+#app.gframe>.board>:is(.u2-root,.w2race)>:only-child>.btn.wide:not(#_){margin-top:auto}
+
+/* 5. cards: a hand and the cards on the table close in size, the pile you draw from a step bigger */
+#app.gframe>.board:not(#_){--k-hand:68px;--k-lay:clamp(42px,min(20cqw,22cqh),72px);--k-pile:clamp(60px,min(27cqw,34cqh),96px);--k-low:216px}
+
+/* 6. a computer (a wide, short screen): the board keeps the middle and takes the height, and what you press (dice, buttons,
+   the switch) sits beside it, so the board never moves; a question sits beside its answers; a card table gets wider */
+@media (min-width:1000px) and (orientation:landscape){
+ #app.gframe:not(#_){max-width:1120px}
+ #app.gframe>.board:not(:has(>.bleed)):not(#_){width:min(100%,592px);margin-inline:auto}
+ #app.gframe>.board:has(>:is(.bd-ttt,.bd-cw,.bd-c4,.bd-gm,.bd-tr,.bd-mn,svg.bd-dots,svg.bd-tv,.bd-sl,.bd-ch,.lboard,.b2bd,.revb)):not(#_){width:100%;padding:6px 0;container-type:size;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) repeat(6,auto) minmax(0,1fr);column-gap:28px}
+ #app.gframe>.board>:is(.bd-ttt,.bd-cw,.bd-c4,.bd-gm,.bd-tr,.bd-mn,svg.bd-dots,svg.bd-tv,.bd-sl,.bd-ch,.lboard,.b2bd,.revb):not(#_){--fw:calc(100cqw - 500px);--fh:calc(100cqh - 24px);grid-column:2;grid-row:1/-1;align-self:center;margin:0;max-width:none;width:min(var(--fw),var(--fh)*var(--ar,1))}
+ #app.gframe>.board>.bd-ch:not(#_){--ar:.87}
+ #app.gframe>.board>.bd-sl:not(#_){--ar:1.17}
+ #app.gframe>.board>.lboard:not(#_){--ar:1.136}
+ #app.gframe>.board>.b2hm:not(#_){--ar:.867}
+ #app.gframe>.board:has(>:is(.bd-ttt,.bd-cw,.bd-c4,.bd-gm,.bd-tr,.bd-mn,svg.bd-dots,svg.bd-tv,.bd-sl,.bd-ch,.lboard,.b2bd,.revb))>:not(.bd-ttt,.bd-cw,.bd-c4,.bd-gm,.bd-tr,.bd-mn,svg,.bd-sl,.bd-ch,.lboard,.b2bd,.revb):not(#_){grid-column:3;justify-self:center;align-self:center;order:0;margin:6px 0;max-width:236px;flex-wrap:wrap;justify-content:center}
+ /* pencil boards: the same, inside their own zone */
+ #app.gframe>.board:has(>.pnz>:is(.pnsim,.pndm,.pnnb,.pn6,.pnrw,.pnfb,.pnhb,.pnlb,.pncy,.pnxw)):not(#_){width:100%}
+ #app.gframe .pnz:has(>:is(.pnsim,.pndm,.pnnb,.pn6,.pnrw,.pnfb,.pnhb,.pnlb,.pncy,.pnxw)):not(#_){display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) repeat(6,auto) minmax(0,1fr);column-gap:28px}
+ #app.gframe .pnz>:is(.pnsim,.pndm,.pnnb,.pn6,.pnrw,.pnfb,.pnhb,.pnlb,.pncy,.pnxw):not(#_){grid-column:2;grid-row:1/-1;align-self:center;margin:0;width:min(100cqw - 500px,(100cqh - 24px)*var(--ar,1))}
+ #app.gframe .pnz:has(>:is(.pnsim,.pndm,.pnnb,.pn6,.pnrw,.pnfb,.pnhb,.pnlb,.pncy,.pnxw))>:not(.pnsim,.pndm,.pnnb,.pn6,.pnrw,.pnfb,.pnhb,.pnlb,.pncy,.pnxw):not(#_){grid-column:3;justify-self:center;align-self:center;order:0;margin:6px 0;max-width:236px;flex-wrap:wrap}
+ /* what sits beside the board starts from its middle */
+ #app.gframe .board:is(:has(>.bd-ttt),:has(>.bd-cw),:has(>.bd-c4),:has(>.bd-gm),:has(>.bd-tr),:has(>.bd-mn),:has(>.bd-dots),:has(>.bd-tv),:has(>.bd-sl),:has(>.bd-ch),:has(>.lboard),:has(>.b2bd),:has(>.revb))::before,
+ #app.gframe .pnz:has(>:is(.pnsim,.pndm,.pnnb,.pn6,.pnrw,.pnfb,.pnhb,.pnlb,.pncy,.pnxw))::before{content:'';grid-column:3}
+ /* questions: the panel on the right, the answers on the left */
+ #app.gframe>.board:has(.qz>.qz-card):not(#_){width:min(100%,1000px)}
+ #app.gframe>.board .qz:has(>.qz-opts):not(#_){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:14px;max-height:520px;margin-block:auto}
+ #app.gframe>.board .qz>.qz-card:not(#_){grid-column:1;grid-row:1}
+ #app.gframe>.board .qz>.qz-opts:not(._):not(#_){grid-column:2;grid-row:1;margin:0;align-content:stretch;grid-auto-rows:minmax(0,1fr)}
+ #app.gframe>.board .qz>:not(.qz-card,.qz-opts):not(#_){grid-column:1/-1;grid-row:2}
+ /* card tables */
+ #app.gframe>.board:has(.utable,.omt,.wtab,.ftab,.n9tab,.btable,.c2felt,.htable,.fs-floor,.sh-tab,.k2okt,.k2dtab,.k2dut,.k2pit,.k2rmt,.k2felt,.dhand):not(#_){width:min(100%,900px);--k-hand:80px;--k-lay:clamp(48px,20cqh,84px);--k-pile:clamp(66px,30cqh,110px);--k-low:232px}
+ #app.gframe>.board:not(#_)>:is(.c2-root,.k2-root,.blt,.gm-root):has(.wtab,.ftab,.n9tab,.btable,.c2felt,.fs-floor,.sh-tab,.k2okt,.k2dtab,.k2dut,.k2pit,.k2rmt,.k2felt):not(#_){width:100%;max-width:none}
+ #app.gframe>.board .hhand.r2:not(#_){--cols:15!important;--cw:56px!important}
+ #app.gframe>.board .k2klt:not(#_){--cw:min(84px,16cqh)}
+ #app.gframe>.board:not(#_) :is(.btable,.c2felt,.fs-floor,.sh-tab,.wtab,.ftab,.n9tab,.k2okt,.k2dtab,.k2dut,.k2pit,.k2rmt,.k2felt):not(#_){max-width:none}
+}

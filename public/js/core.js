@@ -59,6 +59,14 @@ const botLv=(d,s)=>(S.bots||{})[d.pl[s]]||1;
 const humanSeats=d=>d.pl.map((_,s)=>s).filter(s=>!isBot(d,s));
 const col=(d,s)=>COLS[d.pl[s]],lit=(d,s)=>LIGHT[d.pl[s]],nm=(d,s)=>pname(d.pl[s]);
 const nameTag=(d,s)=>`<b style="color:${col(d,s)}">${nm(d,s)}</b>`;
+/* a wide table (backgammon, billiards) stands up on an upright phone: the same drawing turned a quarter, so its points and
+   checkers get the length of the screen. Numbers on it stay level (.std in kit-size.css). A wide screen shows it as drawn */
+const upright=()=>typeof innerHeight==='number'&&innerHeight>innerWidth*1.1;
+function standUp(svg){if(!upright())return svg;const m=svg.match(/^<svg([^>]*?) viewBox="([-\d. ]+)"([^>]*)>([\s\S]*)<\/svg>$/);if(!m)return svg;
+  const [x,y,W,H]=m[2].split(' ').map(Number);
+  return `<svg${m[1]} viewBox="0 0 ${H} ${W}"${m[3]} data-std="1"><g class="std" transform="matrix(0 1 -1 0 ${H+y} ${-x})">${m[4]}</g></svg>`;}
+// the rows of a board z columns wide; a room opened before boards had rows (d.R) plays on a square
+const rowsOf=d=>d.R||d.z;
 function nextSeat(d,from,out){out=out||d.out;const n=d.pl.length;for(let k=1;k<=n;k++){const s=(from+k)%n;if(out[s]!=='1')return s;}return from;}
 const aliveSeats=(d,out)=>{out=out||d.out;return d.pl.map((_,s)=>s).filter(s=>out[s]!=='1');};
 
@@ -656,8 +664,9 @@ const CAT_OF={yatzy:'dice',liar:'dice',shut:'dice',pig:'dice',farkle:'dice',came
   sudo:'puzzle',mines:'puzzle',memory:'puzzle',seq:'puzzle',nmem:'puzzle',
   trivia:'quiz',math:'quiz',caps:'quiz',islam:'quiz',sci:'quiz',geo:'quiz',tf:'quiz'};
 const catOf=k=>{const c=CAT_OF[k]||(GAMES[k]&&GAMES[k].cat);return CATN[c]?c:'board';};
+// (class ie: a plain sign, which the start screens do not blow up)
 const iconE=(bg,e)=>{const id='ie'+bg.replace(/[^0-9a-f]/gi,'')+[...e].length;const num=/^[0-9]+$/.test(e);
-  return `<svg viewBox="0 0 100 100"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${shade(bg,.22)}"/><stop offset="1" stop-color="${shade(bg,-.12)}"/></linearGradient></defs><rect width="100" height="100" fill="url(#${id})"/><circle cx="84" cy="14" r="30" fill="#fff" opacity=".1"/><circle cx="8" cy="92" r="34" fill="#000" opacity=".06"/><circle cx="50" cy="44" r="27" fill="#fff" opacity=".16"/>${num?`<text x="50" y="57" text-anchor="middle" font-size="36" font-weight="900" fill="#fff">${e}</text>`:`<text x="50" y="61" text-anchor="middle" font-size="46">${e}</text>`}</svg>`;};
+  return `<svg class="ie" viewBox="0 0 100 100"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${shade(bg,.22)}"/><stop offset="1" stop-color="${shade(bg,-.12)}"/></linearGradient></defs><rect width="100" height="100" fill="url(#${id})"/><circle cx="84" cy="14" r="30" fill="#fff" opacity=".1"/><circle cx="8" cy="92" r="34" fill="#000" opacity=".06"/><circle cx="50" cy="44" r="27" fill="#fff" opacity=".16"/>${num?`<text x="50" y="57" text-anchor="middle" font-size="36" font-weight="900" fill="#fff">${e}</text>`:`<text x="50" y="61" text-anchor="middle" font-size="46">${e}</text>`}</svg>`;};
 function standings(){
   const rs=S.mode==='local'?players():[...new Set([...players(),...S.st.sc.map((x,r)=>x>0?r:-1).filter(r=>r>=0)])];
   if(!rs.some(r=>S.st.sc[r]>0))return '';const t=cfg().target;

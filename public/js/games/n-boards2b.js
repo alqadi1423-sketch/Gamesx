@@ -444,7 +444,7 @@ function b2mbBoard(d,flip,srcs,sel,dests,my){const {W,H,PW,L,BAR,OFF,TOP,CR}=B2M
     for(const i of dests){if(i===24){g+=`<rect x="${offX}" y="${TOP}" width="${OFF-6}" height="${H-2*TOP}" rx="5" fill="#4CB97F" opacity=".55" class="tvhit" data-ga="pt" data-i="24"/>`;continue;}
       const q=view(i+1),x=xOf(q),bottom=q<=12,cnt=d.a0[i]+d.a1[i],j=Math.min(cnt,4);
       g+=`<rect x="${x}" y="${bottom?H/2:TOP}" width="${PW}" height="${H/2-TOP}" fill="#4CB97F" opacity=".16" class="tvhit" data-ga="pt" data-i="${i}"/><circle cx="${x+PW/2}" cy="${sy(bottom,j)}" r="${CR-.5}" fill="#4CB97F" fill-opacity=".45" stroke="#fff" stroke-width="1.6" stroke-dasharray="3.2 2.2" class="tvgh" data-ga="pt" data-i="${i}"/>`;}}
-  return g+'</svg>';}
+  return standUp(g+'</svg>');}
 const B2MB0=()=>{const a0=Array(24).fill(0),a1=Array(24).fill(0);a0[23]=15;a1[0]=15;return {a0,a1,pin:Array(24).fill(-1),off:[0,0]};};
 GAMES.b_mahbusa={...B2TEAM,name:'المحبوسة',cat:'board',lbc:'#7A2B26',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#5A2E16"/><rect x="6" y="8" width="88" height="84" rx="4" fill="#EBD8AE"/><rect x="47" y="8" width="6" height="84" fill="#5A2E16"/>${[0,1,2].map(k=>`<path d="M${9+k*13} 10l6 34 6-34z" fill="${k%2?'#2F6F62':'#B5523A'}"/><path d="M${56+k*13} 90l6-34 6 34z" fill="${k%2?'#B5523A':'#2F6F62'}"/>`).join('')}<circle cx="70" cy="34" r="9" fill="#7A2B26" stroke="#3A100D" stroke-width="1.5"/><circle cx="70" cy="56" r="9" fill="#fff" stroke="#6E5A3E" stroke-width="1.5"/><circle cx="70" cy="56" r="9" fill="none"/><path d="M65 55h10v7h-10zM67 55v-3a3 3 0 0 1 6 0v3" fill="none" stroke="#E0A42A" stroke-width="2"/></svg>`,

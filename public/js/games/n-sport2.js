@@ -636,7 +636,7 @@ GAMES.r_pool={name:'البلياردو الصغير',cat:'sport',lbc:'#1F7A4A',
   winExtra:d=>d.pl.map((r,s)=>`${nm(d,s)} ${d.pts[s]}`).join('، '),
   render(d,ctx){const t=d.turn,my=ctx.my&&d.win==null,key=d.gid+':'+(d.sid||0),sv=r2Stopped(key),a=plAim(d)/10,L=d.lx,low=plLow(d.bl);
     const ball=(k,x,y,cls)=>`<g class="pl-b ${cls||''}" data-b="${k}" style="transform:translate(${x}px,${y}px)"><circle r="${PL_R}" fill="${PL_C[k]}" stroke="rgba(0,0,0,.35)" stroke-width=".3"/>${k===9?`<path d="M-4-1.7h8v3.4h-8z" fill="#fff" opacity=".9"/>`:''}${k?`<circle r="3" fill="#fff"/><text y="1.75" text-anchor="middle">${k}</text>`:'<circle cx="-1" cy="-1" r=".8" fill="#fff" opacity=".8"/>'}</g>`;
-    let s=`<div class="r2-root r2pl"><svg class="pl-svg ${my?'can':''}" viewBox="-12 -12 224 124" data-k="pls" data-key="${L?d.gid+L.id:''}"><defs><linearGradient id="plf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33A86B"/><stop offset="1" stop-color="#23854F"/></linearGradient></defs>
+    let s=`<svg class="pl-svg ${my?'can':''}" viewBox="-12 -12 224 124" data-k="pls" data-key="${L?d.gid+L.id:''}"><defs><linearGradient id="plf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33A86B"/><stop offset="1" stop-color="#23854F"/></linearGradient></defs>
       <rect x="-12" y="-12" width="224" height="124" rx="7" fill="#7A4A22"/><rect x="-10" y="-10" width="220" height="120" rx="6" fill="#94602F"/><rect x="-4" y="-4" width="208" height="108" rx="2" fill="#1C6B43"/><rect width="200" height="100" fill="url(#plf)"/>
       ${[25,50,75,125,150,175].map(x=>`<circle cx="${x}" cy="-7" r=".9" fill="#F3E6C8"/><circle cx="${x}" cy="107" r=".9" fill="#F3E6C8"/>`).join('')}${[25,50,75].map(y=>`<circle cx="-7" cy="${y}" r=".9" fill="#F3E6C8"/><circle cx="207" cy="${y}" r=".9" fill="#F3E6C8"/>`).join('')}
       <path d="M50 0V100" stroke="#fff" stroke-width=".3" opacity=".25"/><circle cx="150" cy="50" r=".7" fill="#fff" opacity=".5"/>
@@ -647,7 +647,7 @@ GAMES.r_pool={name:'البلياردو الصغير',cat:'sport',lbc:'#1F7A4A',
       s+=`<path d="M${(c[0]-ux*4).toFixed(1)} ${(c[1]-uy*4).toFixed(1)}L${(c[0]-ux*70).toFixed(1)} ${(c[1]-uy*70).toFixed(1)}" stroke="#E8C48C" stroke-width="1.6" stroke-linecap="round"/><path d="M${(c[0]-ux*4).toFixed(1)} ${(c[1]-uy*4).toFixed(1)}l${(-ux*2).toFixed(1)} ${(-uy*2).toFixed(1)}" stroke="#4AB1E8" stroke-width="1.7"/>`;}
     d.bl.forEach((b,k)=>{if(b)s+=ball(k,b[0],b[1],k===low&&d.win==null?'low':'');});
     if(L&&L.pot)for(const k of L.pot)if(!d.bl[k]){const tr=L.tr&&L.tr[k],e=tr&&tr.filter(Boolean).pop();if(e&&!d.bl[k])s+=ball(k,e[0],e[1],'gone');}
-    s+=`</svg><div class="pl-rack">${[1,2,3,4,5,6,7,8,9].map(k=>`<i class="${d.bl[k]?'':'off'} ${k===low&&d.win==null?'low':''}" style="--c:${PL_C[k]}">${k}</i>`).join('')}</div>`;
+    s=`<div class="r2-root r2pl">${standUp(s+'</svg>')}<div class="pl-rack">${[1,2,3,4,5,6,7,8,9].map(k=>`<i class="${d.bl[k]?'':'off'} ${k===low&&d.win==null?'low':''}" style="--c:${PL_C[k]}">${k}</i>`).join('')}</div>`;
     if(my){const m=r2mPar(key,1400);
       s+=`<p class="r2lbl">اضغط على الطاولة أو عدّل بالأسهم</p><div class="r2row pl-fine">${[[-50,'⟲5'],[-10,'⟲1'],[-2,'⟲.2'],[2,'.2⟳'],[10,'1⟳'],[50,'5⟳']].map(([k,tx])=>`<button class="btn soft" data-ga="pa" data-i="${(plAim(d)+k+3600)%3600}">${tx}</button>`).join('')}</div>
         ${r2Meter(key,m,[[0,1000,'zl'],[0,300,'z2'],[300,650,'z1'],[650,1000,'z0']],sv==null,sv,'قوة الضربة: وقّف المؤشر على القوة اللي تبيها')}${r2Stop(key,'cue','🎱 اضرب',sv==null)}`;}
@@ -658,7 +658,7 @@ GAMES.r_pool={name:'البلياردو الصغير',cat:'sport',lbc:'#1F7A4A',
   bot(d,s,lv){const [a,v]=plBot(d,s,lv);return plPlay(d,s,a/10,v);},
   onTimeout:d=>({...d,turn:nextSeat(d,d.turn),shots:(d.shots||0)+1,last:`${nm(d,d.turn)} ما ضرب`}),
   after(d){r2Spin();const el=app.querySelector('.pl-svg');if(!el)return;
-    if(!el._b){el._b=1;el.addEventListener('pointerdown',e=>{const d=S.st.d,c=mkCtx();if(!d||d.win!=null||!c.my||!el.classList.contains('can')||!d.bl||!d.bl[0])return;const m=el.getScreenCTM();if(!m)return;const p=el.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(m.inverse()),b=d.bl[0];
+    if(!el._b){el._b=1;el.addEventListener('pointerdown',e=>{const d=S.st.d,c=mkCtx();if(!d||d.win!=null||!c.my||!el.classList.contains('can')||!d.bl||!d.bl[0])return;const m=(el.querySelector('g.std')||el).getScreenCTM();if(!m)return;const p=el.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(m.inverse()),b=d.bl[0];
       S.draft.pa=String(((Math.round(Math.atan2(q.y-b[1],q.x-b[0])*1800/Math.PI)%3600)+3600)%3600);render();});}
     const L=d.lx;if(!L||!L.tr||!el.dataset.key||!once('pl'+el.dataset.key))return;const n=Math.max(...Object.values(L.tr).map(t=>t.length),2);
     r2Play(Math.min(1200,250+n*40),ms=>{for(const k in L.tr){const g=el.querySelector(`.pl-b[data-b="${k}"]`);if(!g)continue;const T=L.tr[k];let last=T.find(Boolean);

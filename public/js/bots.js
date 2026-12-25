@@ -42,26 +42,26 @@ GAMES.ttt.bot=(d,s,lv)=>{const cells=[...d.b].map((c,i)=>c==='.'?i:-1).filter(i=
     // easy and medium look less far, so they walk into forks a person would see
     const dep=lv===3?(d.vr?7:9):lv===2?(d.vr?3:4):2,memo=new Map();let bv=-1e9;
     for(const c of cells){const nd=tttPut(d,c);const v=(nd.win===s?40:nd.win==='d'?0:-tttSearch({...nd,turn:1-s},dep-1,-99,99,memo))+Math.random()*.5;if(v>bv){bv=v;i=c;}}}
-  else i=lineBot(d,s,lv,d.sz,d.sz,d.k,cells);return botDo(d,s,'m',i);};
-GAMES.gomoku.bot=(d,s,lv)=>{const z=d.z;let cells=[...d.b].map((c,i)=>c==='.'?i:-1).filter(i=>i>=0);
-  const near=cells.filter(i=>{const r=Math.floor(i/z),c=i%z;for(let dr=-2;dr<=2;dr++)for(let dc=-2;dc<=2;dc++){const rr=r+dr,cc=c+dc;if(rr>=0&&rr<z&&cc>=0&&cc<z&&d.b[rr*z+cc]!=='.')return true;}return false;});
-  if(near.length)cells=near;else cells=[Math.floor(z/2)*z+Math.floor(z/2)];
+  else i=lineBot(d,s,lv,d.b.length/d.sz,d.sz,d.k,cells);return botDo(d,s,'m',i);};
+GAMES.gomoku.bot=(d,s,lv)=>{const z=d.z,R=rowsOf(d);let cells=[...d.b].map((c,i)=>c==='.'?i:-1).filter(i=>i>=0);
+  const near=cells.filter(i=>{const r=Math.floor(i/z),c=i%z;for(let dr=-2;dr<=2;dr++)for(let dc=-2;dc<=2;dc++){const rr=r+dr,cc=c+dc;if(rr>=0&&rr<R&&cc>=0&&cc<z&&d.b[rr*z+cc]!=='.')return true;}return false;});
+  if(near.length)cells=near;else cells=[Math.floor(R/2)*z+Math.floor(z/2)];
   if(d.vr&&lv>1)return botDo(d,s,'m',gmCapBot(d,s,lv,cells));
   // hard also sees open fours (four in a row with both ends free cannot be stopped): it makes its own and blocks those of the others
   if(lv===3){const me=String(s),foes=d.pl.map((_,o)=>o).filter(o=>!sameTeam(d,o,s)).map(String);
     const four=(i,p)=>{const r0=Math.floor(i/z),c0=i%z;for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){let n=1,ends=0;
-        for(const k of [1,-1]){let r=r0+dr*k,c=c0+dc*k;while(r>=0&&r<z&&c>=0&&c<z&&d.b[r*z+c]===p){n++;r+=dr*k;c+=dc*k;}if(r>=0&&r<z&&c>=0&&c<z&&d.b[r*z+c]==='.')ends++;}
+        for(const k of [1,-1]){let r=r0+dr*k,c=c0+dc*k;while(r>=0&&r<R&&c>=0&&c<z&&d.b[r*z+c]===p){n++;r+=dr*k;c+=dc*k;}if(r>=0&&r<R&&c>=0&&c<z&&d.b[r*z+c]==='.')ends++;}
         if(n>=4&&ends===2)return true;}return false;};
-    const sc=cells.map(i=>({i,v:lineScore(d.b,z,z,5,i,s)}));if(!sc.some(x=>x.v>=1e6)){
+    const sc=cells.map(i=>({i,v:lineScore(d.b,R,z,5,i,s)}));if(!sc.some(x=>x.v>=1e6)){
       const mine=cells.filter(i=>four(i,me));if(mine.length)return botDo(d,s,'m',pickR(mine));
-      const blk=cells.filter(i=>foes.some(p=>four(i,p)));if(blk.length)return botDo(d,s,'m',blk.sort((a,b)=>lineScore(d.b,z,z,5,b,s)-lineScore(d.b,z,z,5,a,s))[0]);}}
-  return botDo(d,s,'m',lineBot(d,s,lv,z,z,5,cells));};
+      const blk=cells.filter(i=>foes.some(p=>four(i,p)));if(blk.length)return botDo(d,s,'m',blk.sort((a,b)=>lineScore(d.b,R,z,5,b,s)-lineScore(d.b,R,z,5,a,s))[0]);}}
+  return botDo(d,s,'m',lineBot(d,s,lv,R,z,5,cells));};
 /* five in a row with captures: medium takes pairs and blocks lines; hard also saves its own pairs, sees a capture that would
    finish someone, and does not leave a fresh pair that can be taken next move */
-function gmCapBot(d,s,lv,cells){const z=d.z,me=String(s),cp=d.cp||[],foes=d.pl.map((_,o)=>o).filter(o=>o!==s&&d.out[o]!=='1'&&!sameTeam(d,o,s));
-  const val=i=>{let v=lineScore(d.b,z,z,5,i,s);const mc=gmCaps(d.b,z,i,s,d).length/2;if(mc&&(cp[s]||0)+mc>=5)return 1e12;v+=mc*4e5;
+function gmCapBot(d,s,lv,cells){const z=d.z,R=rowsOf(d),me=String(s),cp=d.cp||[],foes=d.pl.map((_,o)=>o).filter(o=>o!==s&&d.out[o]!=='1'&&!sameTeam(d,o,s));
+  const val=i=>{let v=lineScore(d.b,R,z,5,i,s);const mc=gmCaps(d.b,z,i,s,d).length/2;if(mc&&(cp[s]||0)+mc>=5)return 1e12;v+=mc*4e5;
     if(lv===3){for(const o of foes){const oc=gmCaps(d.b,z,i,o,d).length/2;if(oc)v+=oc*((cp[o]||0)+oc>=5?9e6:3e5);}
-      const b2=setAt(d.b,i,me),r0=Math.floor(i/z),c0=i%z,at=(k,dr,dc)=>{const r=r0+dr*k,c=c0+dc*k;return r<0||r>=z||c<0||c>=z?'#':b2[r*z+c];};
+      const b2=setAt(d.b,i,me),r0=Math.floor(i/z),c0=i%z,at=(k,dr,dc)=>{const r=r0+dr*k,c=c0+dc*k;return r<0||r>=R||c<0||c>=z?'#':b2[r*z+c];};
       for(const [dr,dc] of GMD){if(at(1,dr,dc)!==me||at(2,dr,dc)===me)continue;const x=at(-1,dr,dc),y=at(2,dr,dc);
         if((x==='.'&&y!=='.'&&y!=='#'&&y!==me&&foes.includes(+y))||(y==='.'&&x!=='.'&&x!=='#'&&x!==me&&foes.includes(+x)))v-=2.5e5;}}
     return v+Math.random();};
@@ -111,13 +111,13 @@ GAMES.c4.bot=(d,s,lv)=>{const C=d.C,R=d.R;const cols=[],cells=[];for(let c=0;c<C
 /* ---------- dots and boxes ---------- */
 // lines are ['h',i] or ['v',i]; a board is {h,v}
 function dtSides(B,g,r,c){return (g.h[r*B+c]!=='.')+(g.h[(r+1)*B+c]!=='.')+(g.v[r*(B+1)+c]!=='.')+(g.v[r*(B+1)+c+1]!=='.');}
-function dtBoxes(B,[a,i]){const out=[];if(a==='h'){const r=Math.floor(i/B),c=i%B;if(r>0)out.push([r-1,c]);if(r<B)out.push([r,c]);}else{const r=Math.floor(i/(B+1)),c=i%(B+1);if(c>0)out.push([r,c-1]);if(c<B)out.push([r,c]);}return out;}
+function dtBoxes(B,[a,i],g){const out=[],R=g.h.length/B-1;if(a==='h'){const r=Math.floor(i/B),c=i%B;if(r>0)out.push([r-1,c]);if(r<R)out.push([r,c]);}else{const r=Math.floor(i/(B+1)),c=i%(B+1);if(c>0)out.push([r,c-1]);if(c<B)out.push([r,c]);}return out;}
 const dtDraw=(g,[a,i])=>a==='h'?{h:setAt(g.h,i,'x'),v:g.v}:{h:g.h,v:setAt(g.v,i,'x')};
 function dtLines(g){const L=[];for(let i=0;i<g.h.length;i++)if(g.h[i]==='.')L.push(['h',i]);for(let i=0;i<g.v.length;i++)if(g.v[i]==='.')L.push(['v',i]);return L;}
-const dtTakes=(B,g,l)=>dtBoxes(B,l).some(([r,c])=>dtSides(B,g,r,c)===3);
+const dtTakes=(B,g,l)=>dtBoxes(B,l,g).some(([r,c])=>dtSides(B,g,r,c)===3);
 // the boxes a player takes in a row from here by closing every box he can, and the board he leaves
-function dtGreedy(B,g){let n=0;for(let k=0;k<200;k++){const l=dtLines(g).find(x=>dtTakes(B,g,x));if(!l)break;n+=dtBoxes(B,l).filter(([r,c])=>dtSides(B,g,r,c)===3).length;g=dtDraw(g,l);}return {n,g};}
-const dtSafe=(B,g)=>dtLines(g).filter(l=>dtBoxes(B,l).every(([r,c])=>dtSides(B,g,r,c)<2));
+function dtGreedy(B,g){let n=0;for(let k=0;k<200;k++){const l=dtLines(g).find(x=>dtTakes(B,g,x));if(!l)break;n+=dtBoxes(B,l,g).filter(([r,c])=>dtSides(B,g,r,c)===3).length;g=dtDraw(g,l);}return {n,g};}
+const dtSafe=(B,g)=>dtLines(g).filter(l=>dtBoxes(B,l,g).every(([r,c])=>dtSides(B,g,r,c)<2));
 // the fewest boxes the other player can then take in a row, over the lines that close nothing
 const dtGive=(B,g,l)=>dtGreedy(B,dtDraw(g,l)).n;
 GAMES.dots.bot=(d,s,lv)=>{const B=d.B,g={h:d.h,v:d.v};const lines=dtLines(g);
@@ -133,7 +133,7 @@ GAMES.dots.bot=(d,s,lv)=>{const B=d.B,g={h:d.h,v:d.v};const lines=dtLines(g);
   else if(safe.length&&(lv>1||Math.random()<.5))l=pickR(safe);
   // no safe line left: open the shortest chain (medium and hard count it out, easy only looks at the next box)
   else if(lv>1)l=lines.map(x=>({x,c:dtGive(B,g,x)+Math.random()*.5})).sort((a,b)=>a.c-b.c)[0].x;
-  else l=lines.map(x=>({x,c:dtBoxes(B,x).filter(([r,c])=>dtSides(B,g,r,c)===2).length+Math.random()})).sort((a,b)=>a.c-b.c)[0].x;
+  else l=lines.map(x=>({x,c:dtBoxes(B,x,g).filter(([r,c])=>dtSides(B,g,r,c)===2).length+Math.random()})).sort((a,b)=>a.c-b.c)[0].x;
   return botDo(d,s,l[0],l[1]);};
 
 /* ---------- reversi: its bot is in games/extra.js ---------- */
@@ -318,9 +318,9 @@ GAMES.ludo.botDelay=(d,s,lv)=>d.roll==null?700+rnd(400):900+rnd(500);
 // jakaro: its bots live in n-jakaro-ui.js (they read the rule flags of JK_RULES)
 
 /* ---------- minefield ---------- */
-GAMES.mines.bot=(d,s,lv)=>{const z=d.z,N=z*z;const unk=[];for(let i=0;i<N;i++)if(d.rv[i]==='.')unk.push(i);
+GAMES.mines.bot=(d,s,lv)=>{const z=d.z,R=rowsOf(d),N=z*R;const unk=[];for(let i=0;i<N;i++)if(d.rv[i]==='.')unk.push(i);
   if(lvRand(lv))return botDo(d,s,'m',pickR(unk));
-  const nb=i=>{const r=Math.floor(i/z),c=i%z,o=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const rr=r+dr,cc=c+dc;if((dr||dc)&&rr>=0&&rr<z&&cc>=0&&cc<z)o.push(rr*z+cc);}return o;};
+  const nb=i=>{const r=Math.floor(i/z),c=i%z,o=[];for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){const rr=r+dr,cc=c+dc;if((dr||dc)&&rr>=0&&rr<R&&cc>=0&&cc<z)o.push(rr*z+cc);}return o;};
   const open=[];for(let i=0;i<N;i++)if(d.rv[i]!=='.'&&d.m[i]==='0')open.push(i);
   const mine=new Set(),safe=new Set();for(let i=0;i<N;i++)if(d.rv[i]!=='.'&&d.m[i]==='1')mine.add(i);
   for(let ch=true,g=0;ch&&g<50;g++){ch=false;for(const i of open){const k=mineCount(d.m,z,i),ns=nb(i);const u=ns.filter(j=>d.rv[j]==='.'&&!mine.has(j)&&!safe.has(j));if(!u.length)continue;
@@ -328,7 +328,7 @@ GAMES.mines.bot=(d,s,lv)=>{const z=d.z,N=z*z;const unk=[];for(let i=0;i<N;i++)if
   // a mine it is sure of is worth a flag (+3): hard always takes it, medium half the time
   const km=unk.filter(j=>mine.has(j));if(km.length&&(lv===3||lv===2&&Math.random()<.5))return botDo(d,s,'f',pickR(km));
   const sf=unk.filter(j=>safe.has(j));if(sf.length&&(lv===3||Math.random()<.75))return botDo(d,s,'m',pickR(sf));
-  const total=(MNS[d.pl.length]||[10,20])[1];const rest=Math.max(0,total-[...mine].length),cand=unk.filter(j=>!mine.has(j));
+  const total=(MNS[d.pl.length]||[9,20])[1];const rest=Math.max(0,total-[...mine].length),cand=unk.filter(j=>!mine.has(j));
   const p=j=>{let x=-1;for(const i of nb(j)){if(d.rv[i]==='.'||d.m[i]==='1')continue;const ns=nb(i);const u=ns.filter(q=>d.rv[q]==='.'&&!mine.has(q)).length;const km=ns.filter(q=>mine.has(q)).length;if(u)x=Math.max(x,(mineCount(d.m,z,i)-km)/u);}
     return x<0?rest/Math.max(1,cand.length):x;};
   if(!cand.length)return botDo(d,s,'m',pickR(unk));
@@ -339,7 +339,7 @@ GAMES.mines.bot=(d,s,lv)=>{const z=d.z,N=z*z;const unk=[];for(let i=0;i<N;i++)if
 // foe's cell that is also about to burst is a cell the foe takes first
 GAMES.cw.botEval=(nd,s)=>{const ts=String(s);let v=0;const Z=nd.Z;
   for(let i=0;i<nd.o.length;i++){const o=nd.o[i];if(o===ts){v+=3+ +nd.n[i]*.3;
-      if(nd.vr){const hot=+nd.n[i]===cwCap(i,nd)-1;for(const b of NB(i,Z)){const q=nd.o[b];if(q!=='.'&&q!==ts&&+nd.n[b]===cwCap(b,nd)-1){v-=hot?1.5:2.5;break;}}
+      if(nd.vr){const hot=+nd.n[i]===cwCap(i,nd)-1;for(const b of NB(i,Z,nd.o.length/Z)){const q=nd.o[b];if(q!=='.'&&q!==ts&&+nd.n[b]===cwCap(b,nd)-1){v-=hot?1.5:2.5;break;}}
         if(cwCap(i,nd)<4)v+=.6;}}
     else if(o!=='.')v-=1;}return v;};
 // every move a seat can make (classic: first move an empty cell, later one of its own cells; chain reaction: empty or own)
