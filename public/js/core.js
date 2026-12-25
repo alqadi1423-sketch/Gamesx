@@ -363,11 +363,26 @@ const fpList=a=>Array.isArray(a)&&a.length<=16&&a.every(x=>typeof x==='string'&&
 const tmOk=v=>!!v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length<=MAXP&&Object.keys(v).every(k=>/^[0-7]$/.test(k)&&Number.isInteger(v[k])&&v[k]>=0&&v[k]<4);
 const CFGOK={pick:v=>v==='host'||v==='all',timer:v=>[0,15,30,60].includes(v),target:v=>[0,3,5,10].includes(v),lock:v=>typeof v==='boolean',kick:fpList,members:fpList,teams:v=>[0,2,3,4].includes(v),tm:tmOk,chat:v=>typeof v==='boolean'};
 function cleanCfg(c,base){const o={...CFG0,...base};if(c&&typeof c==='object')for(const k in CFGOK)if(CFGOK[k](c[k]))o[k]=Array.isArray(c[k])?[...new Set(c[k])]:c[k]&&typeof c[k]==='object'?{...c[k]}:c[k];return o;}
-const cleanSc=sc=>Array.isArray(sc)&&sc.length===MAXP&&sc.every(x=>typeof x==='number'&&isFinite(x))?sc.slice():null;
+// session scores are whole numbers from 0 up: a win is one point, and the older versions that gave more never went below 0
+// (anything else is not a score a host of any version makes, and the scores this phone has stay)
+const SC_MAX=1000000;
+const cleanSc=sc=>Array.isArray(sc)&&sc.length===MAXP&&sc.every(x=>Number.isInteger(x)&&x>=0&&x<=SC_MAX)?sc.slice():null;
 const TAGOK=/^<(?:\/(?:b|small|span|em|i|u|strong|bdi)|br\s*\/?|(?:b|small|span|em|i|u|strong|bdi)(?:\s+(?:class="[\w -]{0,40}"|dir="(?:ltr|rtl|auto)"|style="(?:(?:color|background|font-size|font-weight|--c):(?:#[0-9A-Fa-f]{3,8}|var\(--[\w-]+\)|\d{1,3}(?:px|%)?|bold);?)+"))*)\s*>$/;
 function cleanStr(t){return t.split(/(<[^<>]*>)/).map((x,i)=>i%2&&TAGOK.test(x)?x:x.replace(/<(?=[A-Za-z\/!?])/g,'&lt;').replace(/"/g,'”')).join('');}
-function cleanVal(v,k){if(typeof v==='string')return cleanStr(v);if(v==null||typeof v==='number'||typeof v==='boolean')return v;if(k>12||typeof v!=='object')throw 0;
-  if(Array.isArray(v))return v.map(x=>cleanVal(x,k+1));const o={};for(const n of Object.keys(v))if(n!=='__proto__')o[cleanStr(n)]=cleanVal(v[n],k+1);return o;}
+/* how much one state, private part or patch may hold. Measured on every live game, played by its own bots with its fewest and
+   its most players and by random taps with typed words (2026-12-25): a state has at most 809 values, 3,416 characters as JSON,
+   a string of 256, a list of 132, an object of 48 keys (names up to 7 letters), 4 levels; a private part 34 values and a
+   string of 106. By the games' own limits a string reaches 7,000 (the moves of a sliding puzzle) and a list 120 (a chess
+   history). The caps are ten times that or more, so nothing a game of this or an older version makes is ever turned down;
+   what is over them is not a state this app could have made (the callers keep what they had, as for any such state) */
+const CLEAN_MAX={str:100000,arr:5000,keys:1000,key:100,nodes:50000,chars:1000000};
+let cleanN=0,cleanC=0;
+function cleanVal(v,k){if(!k){cleanN=0;cleanC=0;}if(++cleanN>CLEAN_MAX.nodes)throw 0;
+  if(typeof v==='string'){if(v.length>CLEAN_MAX.str||(cleanC+=v.length)>CLEAN_MAX.chars)throw 0;return cleanStr(v);}
+  if(v==null||typeof v==='number'||typeof v==='boolean')return v;if(k>12||typeof v!=='object')throw 0;
+  if(Array.isArray(v)){if(v.length>CLEAN_MAX.arr)throw 0;return v.map(x=>cleanVal(x,k+1));}
+  const ks=Object.keys(v);if(ks.length>CLEAN_MAX.keys)throw 0;const o={};
+  for(const n of ks){if(n.length>CLEAN_MAX.key)throw 0;if(n!=='__proto__')o[cleanStr(n)]=cleanVal(v[n],k+1);}return o;}
 function cleanD(d){
   if(d==null)return null;if(typeof d!=='object'||Array.isArray(d))throw 0;
   const pl=d.pl,n=Array.isArray(pl)?pl.length:0,seat=x=>Number.isInteger(x)&&x>=0&&x<n;
