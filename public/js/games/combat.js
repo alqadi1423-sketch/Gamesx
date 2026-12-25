@@ -24,7 +24,7 @@ function fighterSVG(c,pose){
 }
 
 /* ---------- arena brawl (everyone picks an action at once) ---------- */
-const ARA={atk:['⚔️','هجوم'],def:['🛡️','دفاع'],heal:['💚','علاج'],spc:['💥','خاصة ⚡3']};
+const ARA={atk:['⚔️','هجوم'],def:['🛡️','دفاع'],heal:['❤️','علاج'],spc:['💥','خاصة ⚡3']};
 GAMES.arena={name:'حلبة القتال',cat:'fight',lbc:'#922B21',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#B03A2E"/><circle cx="50" cy="50" r="38" fill="#E6B0AA"/><circle cx="50" cy="50" r="30" fill="#F5B7B1"/><path d="M28 72L62 30M38 72L72 30" stroke="#2D4763" stroke-width="6" stroke-linecap="round"/><path d="M26 68l10 6M60 26l10 6" stroke="#F0B429" stroke-width="6" stroke-linecap="round"/></svg>`,
   init:n=>({rd:0,hp:Array(n).fill(100),en:Array(n).fill(1),anim:null,res:'',maxRd:20}),
@@ -101,7 +101,7 @@ GAMES.tanks={name:'معركة الدبابات',cat:'fight',lbc:'#4D5656',
   icon:`<svg viewBox="0 0 100 100"><defs><linearGradient id="tks" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#85C1E9"/><stop offset="1" stop-color="#D6EAF8"/></linearGradient></defs><rect width="100" height="100" fill="url(#tks)"/><path d="M0 76Q25 60 50 72T100 66V100H0Z" fill="#58D68D"/><path d="M0 84Q30 76 60 84T100 80V100H0Z" fill="#45B39D"/><rect x="18" y="60" width="20" height="9" rx="3" fill="#EC6158"/><path d="M28 62L40 52" stroke="#2D4763" stroke-width="3"/><path d="M42 50Q60 20 74 52" stroke="#2D4763" stroke-width="2" stroke-dasharray="3 3" fill="none"/><circle cx="76" cy="58" r="6" fill="#F5B041"/></svg>`,
   init:n=>{const ph=[Math.random()*6,Math.random()*6,Math.random()*6];const h=[];for(let x=0;x<=100;x++)h.push(+Math.max(6,Math.min(36,20+7*Math.sin(x/9+ph[0])+5*Math.sin(x/4.3+ph[1])+3*Math.sin(x/2.1+ph[2]))).toFixed(1));
     const slots=shuffle(Array(n).fill(0).map((_,i)=>n===1?50:8+i*(84/(n-1))));return {h,tx:slots,hp:Array(n).fill(100),ang:slots.map(x=>x<50?50:130),wind:rnd(9)-4,shot:null,sid:0,turns:0,hv:Array(n).fill(2),fu:Array(n).fill(2),mvd:null};},
-  points:d=>d.hp.map(h=>h+'❤'),
+  points:d=>d.hp.map(h=>h+' ❤'),
   status:(d,ctx)=>(d.shot&&d.shot.msg?`<small>${d.shot.msg}</small><br>`:'')+turnTxt(d,ctx),
   // a turn that passed by (time) counts in the 12 turns each too
   onTimeout:d=>tkEnd({...d,turns:d.turns+1,turn:nextSeat(d,d.turn),wind:rnd(9)-4}),
@@ -174,7 +174,7 @@ GAMES.dwars={name:'حرب الزهر',cat:'fight',lbc:'#1A5276',
     cells.slice(0,per*n).forEach((c,k)=>own[c]=String(k%n));const dice=Array(N).fill(0);
     for(let s=0;s<n;s++){const mine=own.map((o,i)=>o===String(s)?i:-1).filter(i=>i>=0);mine.forEach(i=>dice[i]=1);let extra=Math.round(per*1.6);while(extra>0){const i=mine[rnd(mine.length)];if(dice[i]<8){dice[i]++;extra--;}}}
     return {own:own.join(''),dice:dice.join(''),last:null,sid:0,stk:Array(n).fill(0)};},
-  points:d=>d.pl.map((r,s)=>[...d.own].filter(o=>o===String(s)).length+'⬢'+((d.stk||[])[s]?` 📦${d.stk[s]}`:'')),
+  points:d=>d.pl.map((r,s)=>[...d.own].filter(o=>o===String(s)).length+' ⬢'+((d.stk||[])[s]?` 📦${d.stk[s]}`:'')),
   onTimeout:d=>dwEnd(d),
   status:(d,ctx)=>(d.last&&d.last.msg?`<small>${d.last.msg}</small><br>`:'')+turnTxt(d,ctx),
   render(d,ctx){const my=ctx.my,t=d.turn,ts=String(t);let sel=my?S.dwSel:null;if(sel!=null&&(d.own[sel]!==ts||+d.dice[sel]<2))sel=null;const targets=sel!=null?new Set(dwNb(sel).filter(b=>d.own[b]!=='.'&&d.own[b]!==ts&&!sameTeam(d,+d.own[b],t))):new Set();
