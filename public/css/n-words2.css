@@ -253,5 +253,6 @@ html.lite .w2-root *{animation:none!important;transition:none!important}
 #app.gframe .w2lg .w2rows:has(.w2row:nth-child(5)) .w2row{grid-template-columns:10px minmax(0,1fr) auto;gap:0 6px}
 #app.gframe .w2lg .w2rows:has(.w2row:nth-child(5)) .w2row>span{grid-column:2;grid-row:2;line-height:1.4}
 #app.gframe .w2lg .w2rows:has(.w2row:nth-child(5)) .w2row>:is(i,em){grid-row:1/3}
+@media (max-height:700px){#app.gframe .w2lg .w2rows:has(.w2row:nth-child(5)){gap:3px}#app.gframe .w2lg .w2rows:has(.w2row:nth-child(5)) .w2row{padding:1px 8px;line-height:1.35}#app.gframe .w2lg .w2rows:has(.w2row:nth-child(5)) .w2row>span{line-height:1.25}}
 #app.gframe .w2lg>.w2typed{margin-block:auto}
 #app.gframe .w2lg>.w2ready{margin-bottom:auto}
