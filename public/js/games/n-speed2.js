@@ -49,7 +49,7 @@ function s2Base(o){const RN=o.rounds||5,box=h=>`<div class="s2-root ${o.cls}">${
     viewer:d=>simulViewer(d),coverMsg:d=>s2Res(o,d),
     status:(d,ctx)=>simulStatus(d,ctx,`<small>جولة ${Math.min(d.rd+1,RN)} من ${RN}</small><br>`,true),
     winExtra:d=>s2Res(o,d),noTimer:false,
-    resolve(d,p){if(o.score)return s2ScRes(d,p,RN);const x=spdResolve(d,p,o.rank!==false);return {...x,win:x.rd>=RN?mostPts(x.pts):null};},
+    resolve(d,p){if(o.score)return s2ScRes(d,p,RN);const x=spdResolve(d,p,o.rank!==false,!!o.best);return {...x,win:x.rd>=RN?mostPts(x.pts):null};},
     render(d,ctx){if(d.win!=null)return box(`<div class="spd">${s2Board(o,d)}</div>`);
       if(!ctx.my)return ctx.v>=0&&hasPicked(d,ctx.v)?box(s2Wait(o,d,ctx)):'';
       const st=spdState(d,ctx.v);if(st.phase==='ready')return box(s2Ready(o,d,RN));if(st.phase==='sent')return box(s2Wait(o,d,ctx));return box(o.view(d,ctx,st));},
