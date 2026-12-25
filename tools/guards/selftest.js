@@ -8,10 +8,11 @@ const N = +((process.argv.find(a => a.startsWith('--repeat=')) || '=1').split('=
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'guards-'));
 const sh = (cmd, a, cwd = tmp) => execFileSync(cmd, a, { cwd, encoding: 'utf8', stdio: 'pipe' });
 sh('git', ['clone', '-q', '--shared', ROOT, tmp], ROOT);
+const START = sh('git', ['rev-parse', 'HEAD']).trim(); // the commit under test (origin/HEAD does not exist when ROOT is on a bare commit, as on a pull request's machine)
 sh('git', ['config', 'user.email', 'guards@example.invalid']); sh('git', ['config', 'user.name', 'guards']);
 const run = (only, base) => { try { sh(process.execPath, ['tools/guards/check-repo.js', `--only=${only}`, ...(base ? [`--base=${base}`] : [])]); return 0; } catch (e) { return e.status || 1; } };
 const edit = (f, fn) => { const p = path.join(tmp, f), s = fs.readFileSync(p, 'utf8'); fs.writeFileSync(p, fn(s)); };
-const reset = () => { sh('git', ['reset', '-q', '--hard', 'origin/HEAD']); sh('git', ['clean', '-qfd']); };
+const reset = () => { sh('git', ['reset', '-q', '--hard', START]); sh('git', ['clean', '-qfd']); };
 const commit = msg => { sh('git', ['add', '-A']); sh('git', ['commit', '-q', '-m', msg]); };
 const K = 'gh' + 'p_' + 'x'.repeat(36); // built at run time so this file never holds a token-shaped string
 // the same for the other secret shapes: each is put together here from harmless pieces
@@ -29,8 +30,8 @@ const cases = [
   ['inline', () => edit('public/index.html', s => s.replace('</body>', '<script>alert(1)</script></body>'))],
   ['csp', () => edit('public/_headers', s => s.replace("script-src 'self'", "script-src 'self' https://cdn.example.com"))],
   ['csp', () => edit('public/_headers', s => s.replace("font-src 'self'", "font-src 'self' https://evil.example"))],
-  ['version', () => { edit('public/css/perf.css', s => s + '\n'); commit('chore(test): touch public'); }, 'origin/HEAD'],
-  ['migrations', () => { edit('wrangler.jsonc', s => s.replace('"tag": "v1"', '"tag": "v1b"')); commit('chore(test): edit migration'); }, 'origin/HEAD'],
+  ['version', () => { edit('public/css/perf.css', s => s + '\n'); commit('chore(test): touch public'); }, START],
+  ['migrations', () => { edit('wrangler.jsonc', s => s.replace('"tag": "v1"', '"tag": "v1b"')); commit('chore(test): edit migration'); }, START],
   ['secrets', () => fs.writeFileSync(path.join(tmp, 'tools/leak.txt'), K)],
   ['secrets', () => fs.writeFileSync(path.join(tmp, 'app/release.p12'), 'x')],
   // the forms the first version of the guard let through
@@ -42,9 +43,9 @@ const cases = [
   ['secrets', () => tracked('.dev.vars', 'x')],
   ['secrets', () => write('app/zz-release.jks.bak', 'x')],                                                        // a copy of a key file
   // added by one commit and taken out by the next: gone from the files, still in the history
-  ['secrets', () => { write('tools/leak.txt', K); commit('chore(test): add a token'); fs.rmSync(path.join(tmp, 'tools/leak.txt')); commit('chore(test): take it out'); }, 'origin/HEAD'],
-  ['commits', () => { fs.writeFileSync(path.join(tmp, 'x.txt'), '1'); commit('Fixed stuff'); }, 'origin/HEAD'],
-  ['commits', () => { fs.writeFileSync(path.join(tmp, 'x.txt'), '2'); commit('fix(core): ' + 'a'.repeat(70)); }, 'origin/HEAD'],
+  ['secrets', () => { write('tools/leak.txt', K); commit('chore(test): add a token'); fs.rmSync(path.join(tmp, 'tools/leak.txt')); commit('chore(test): take it out'); }, START],
+  ['commits', () => { fs.writeFileSync(path.join(tmp, 'x.txt'), '1'); commit('Fixed stuff'); }, START],
+  ['commits', () => { fs.writeFileSync(path.join(tmp, 'x.txt'), '2'); commit('fix(core): ' + 'a'.repeat(70)); }, START],
   ['links', () => { fs.symlinkSync(os.tmpdir(), path.join(tmp, 'zz-link')); sh('git', ['add', 'zz-link']); }],
   ['links', () => fs.symlinkSync(os.tmpdir(), path.join(tmp, 'zz-link'))],
   // the pull request build is handed a secret
