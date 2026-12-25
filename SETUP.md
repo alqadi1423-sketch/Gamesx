@@ -47,7 +47,7 @@ keytool -genkeypair -v -keystore alaabna-release.jks -alias alaabna -keyalg EC -
 ```
 1. يسألك عن كلمة سر: اختر وحدة قوية. keytool يستخدم نفسها للملف وللمفتاح
 2. احفظ الملف وكلمة السر برّا المستودع (مثلًا في مدير كلمات السر). لو ضاع المفتاح ما تقدر تحدّث التطبيق فوق النسخ المثبّتة أبد
-3. لا ترفعه للمستودع: ملفات `*.jks` و`*.keystore` متجاهلة في `.gitignore`
+3. لا ترفعه للمستودع: ملفات `*.jks` و`*.keystore` و`key.txt` متجاهلة في `.gitignore`، والحارس يرفضها لو انرفعت
 
 ## 2. حوّل الملف لنص base64
 1. لينكس: `base64 -w0 alaabna-release.jks > key.txt`
