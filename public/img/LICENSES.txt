@@ -1,0 +1,10 @@
+Artwork from open sources used in this folder
+
+pic/    Fluent Emoji, Microsoft Corporation, MIT (pic/LICENSE.txt), drawn to WebP
+        https://github.com/microsoft/fluentui-emoji
+cards/  court figures from Adrian Kennard's SVG playing cards, CC0
+        https://www.me.uk/cards/
+chess/  "papercut" by Nikolay Anzarov, CC BY 4.0 (licence read from the lichess-org/lila COPYING.md)
+        https://github.com/lichess-org/lila/blob/master/COPYING.md
+tex/    felt grain made from an ambientCG fabric, CC0
+        https://ambientcg.com

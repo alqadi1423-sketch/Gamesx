@@ -1,4 +1,4 @@
-:root{--ic-target:url(../img/pic/bullseye.webp);--ic-boom:url(../img/pic/collision.webp);--ic-skull:url(../img/pic/skull.webp);--ic-trophy:url(../img/pic/trophy.webp);--ic-crown:url(../img/pic/crown.webp);--ic-nope:url(../img/pic/prohibited.webp)}
+:root{--felt-tx:url(../img/tex/felt.webp);--ic-target:url(../img/pic/bullseye.webp);--ic-boom:url(../img/pic/collision.webp);--ic-skull:url(../img/pic/skull.webp);--ic-trophy:url(../img/pic/trophy.webp);--ic-crown:url(../img/pic/crown.webp);--ic-nope:url(../img/pic/prohibited.webp)}
 /* viewport units go through these, so a phone in «desktop site» mode (js/zfit.js zooms the app) still gets its real height and width */
 :root{--uvh:1vh;--udvh:1dvh;--usvh:1svh;--ulvh:1lvh;--uvw:1vw}
 :root{--navy:#2D4763;--card:#fff;--txt:#2D4763;--red:#EC6158;--blue:#4AB1E8;--ink:#2D4763;--bg:#E9F1FA;--mut:#5F7590;--line:#d3e0ee}
