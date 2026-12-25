@@ -18,8 +18,11 @@ const pnWon=(d,s,end,x)=>({...d,...x,...tmWin(d,s),end,mvn:(d.mvn||0)+1});
 const pnFresh=d=>!d.mvn&&d.win==null;
 // the two sides open in turn, round after round
 const PNTEAM={teams:'native',teamsOk:z=>z.length===2&&Math.abs(z[0]-z[1])<=1,onSkip:tmSkip,
-  start:d=>{const s0=(d.st||0)%2;return {...d,sd:s0,s0,turn:tmNow(d,s0)};}};
-const pnChip=(s,names)=>`<span class="pnchip c${s}">${names[s]}</span>`;
+  // the starter's seat goes round all the players, so with an odd number of them its side alone does not alternate: the round
+  // before (still in the room here) says which side opened last
+  start:d=>{const p=S.st&&S.st.d,g=S.st&&GAMES[S.st.g];const s0=p&&g&&g.start===PNTEAM.start&&p.s0!=null?1-p.s0:(d.st||0)%2;return {...d,sd:s0,s0,turn:tmNow(d,s0)};}};
+// the black and white sides wear their own colours, the others red and blue
+const pnChip=(s,names)=>`<span class="pnchip ${{'الأسود':'bk','الأبيض':'wh'}[names[s]]||'c'+s}">${names[s]}</span>`;
 // a side word that is the player's own name («الأحمر» playing الأحمر) says nothing new: the strip already colours him
 const pnWord=n=>String(n).replace(/^[^\u0600-\u06FF]+/,'');
 const pnSame=(d,s,n)=>d.pl[s]!=null&&pnameText(d.pl[s])===pnWord(n);
@@ -330,10 +333,10 @@ GAMES.g_knight={name:'حصار الفارس',cat:'board',lbc:'#5B3A8C',
   // a player who leaves: the knight goes and its square falls; whoever is due next may already be shut in
   onSkip(nd){if(nd.win!=null)return nd;let b=nd.b;const kn=[...nd.kn];nd.pl.forEach((_,s)=>{if(nd.out[s]==='1'&&kn[s]>=0){b=setAt(b,kn[s],'#');kn[s]=-1;}});
     const x={...nd,b,kn};if(pnnJumps(b,kn,kn[x.turn],x.z).length)return x;const p=(x.turn+x.pl.length-1)%x.pl.length;return pnnNext(x,p,{b,kn,out:x.out});},
-  points:d=>d.pl.map((_,s)=>d.out[s]==='1'?'محاصر':`${pnnMob(d.b,d.kn,s,d.z)} نطّة`),
+  points:d=>d.pl.map((_,s)=>d.out[s]==='1'?(d.pl.length>2?'—':'محاصر'):`${pnnMob(d.b,d.kn,s,d.z)} نطّة`),
   status:(d,ctx)=>(d.last?`<small>${d.last}</small><br>`:'')+turnTxt(d,ctx),
   render(d,ctx){const z=d.z,t=d.turn,my=ctx.my;const to=my?new Set(pnnJumps(d.b,d.kn,d.kn[t],z)):new Set();const lm=d.lm||[];
-    const at={};d.kn.forEach((k,s)=>{if(k>=0)at[k]=s;});let h=`<div class="pnnb ${my?'my':''}" style="grid-template-columns:repeat(${z},minmax(0,1fr));--c:${col(d,t)}">`;
+    const at={};d.kn.forEach((k,s)=>{if(k>=0)at[k]=s;});let h=`<div class="pnnb ${my?'my':''}" style="grid-template-columns:repeat(${z},minmax(0,1fr));grid-auto-rows:minmax(0,1fr);--c:${col(d,t)}">`;
     for(let i=0;i<z*z;i++){const r=i/z|0,c=i%z,dk=(r+c)%2,gone=d.b[i]==='#',tap=to.has(i),s=at[i];
       h+=`<${tap?'button':'div'} class="pnnc ${dk?'dk':''} ${gone?'gone':''} ${tap?'to':''} ${lm[0]===i?'lmf':''} ${lm[1]===i?'lmt':''}"${tap?` data-ga="j" data-i="${i}"`:''}>${s!=null?`<svg class="pnnk ${s===t&&d.win==null?'on':''}" data-k="k${s}" viewBox="0 0 36 38" style="--c:${col(d,s)}">${PNNK}</svg>`:''}</${tap?'button':'div'}>`;}
     return h+'</div>';},
@@ -430,7 +433,7 @@ GAMES.g_kings={name:'سباق الملوك',cat:'board',lbc:'#A8541E',
     // the goal sides: a strip in the colour of every king that runs to it
     const goals=[[],[],[],[]];d.pl.forEach((_,s)=>{if(d.out[s]!=='1')goals[[1,0,3,2][s%4]].push(col(d,s));});
     const strip=(k,cls)=>`<div class="pnrg ${cls}">${goals[k].map(c=>`<i style="background:${c}"></i>`).join('')}</div>`;
-    h+=`<div class="pnrw">${strip(1,'gt')}${strip(0,'gb')}${strip(2,'gl')}${strip(3,'gr')}<div class="pnrb ${my?'my':''} m${mode}" style="--z:${z}"><div class="pnrgd" style="grid-template-columns:repeat(${z},minmax(0,1fr))">`;
+    h+=`<div class="pnrw">${strip(1,'gt')}${strip(0,'gb')}${strip(2,'gl')}${strip(3,'gr')}<div class="pnrb ${my?'my':''} m${mode}" style="--z:${z}"><div class="pnrgd" style="grid-template-columns:repeat(${z},minmax(0,1fr));grid-auto-rows:minmax(0,1fr)">`;
     for(let i=0;i<z*z;i++){const tap=to.has(i)||anc.has(i),s=at[i];
       h+=`<${tap?'button':'div'} class="pnrc ${to.has(i)?'to':''} ${anc.has(i)?'an':''} ${ghost.includes(i)?'gh':''} ${lm.has(i)&&d.b[i]==='.'?'lm':''}"${tap?` data-ga="c" data-i="${i}"`:''}>${s!=null?`<svg class="pnrk ${s===t&&d.win==null?'on':''}" data-k="k${s}" viewBox="0 0 40 36" style="--c:${col(d,s)}">${PNRCR}</svg>`:''}</${tap?'button':'div'}>`;}
     h+='</div>';d.br.forEach(([i,o,s],k)=>{const r=i/z|0,c=i%z;h+=`<i class="pnrs ${k===d.br.length-1&&d.lm&&d.lm[0]===i?'nw':''}" data-k="s${k}" style="left:${(c/z*100).toFixed(3)}%;top:${(r/z*100).toFixed(3)}%;width:${((o?1:2)/z*100).toFixed(3)}%;height:${((o?2:1)/z*100).toFixed(3)}%;--c:${col(d,s)}"></i>`;});
@@ -508,7 +511,7 @@ GAMES.g_conn6={...PNTEAM,name:'ستة في صف',cat:'board',lbc:'#3B5B46',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#D9B479"/>${[1,2,3,4,5,6,7,8].map(k=>`<path d="M${k*11} 4V96M4 ${k*11}H96" stroke="#8C6838" stroke-width="1.4"/>`).join('')}${[1,2,3,4,5,6].map(k=>`<circle cx="${k*11+5.5-5.5}" cy="${(7-k)*11+5.5-5.5+11}" r="4.8" fill="#23272E"/>`).join('')}<path d="M11 77L66 22" stroke="#F0B429" stroke-width="2.5" stroke-linecap="round" opacity=".9"/>${[[3,5],[4,6],[6,3],[5,7],[2,3]].map(([x,y])=>`<circle cx="${x*11}" cy="${y*11}" r="4.8" fill="#FBF7EE" stroke="#8C6838" stroke-width="1"/>`).join('')}</svg>`,
   init:()=>{const z=PN6Z;return {z,b:'.'.repeat(z*z),sd:0,tr:[0,0],left:1,lm:[],ln:null,nmv:0,mvn:0,last:''};},
   onTimeout(d){let x=d;const s=d.sd;for(let k=0;k<2&&x.sd===s&&x.win==null;k++)x=pn6Do(x,pn6Bot(x,s,1));return x;},
-  points:d=>d.pl.map((_,s)=>(s%2)===(d.s0||0)?'⚫ الأسود':'⚪ الأبيض'),
+  points:d=>pnPts(d.s0?['⚪ الأبيض','⚫ الأسود']:['⚫ الأسود','⚪ الأبيض'])(d),
   winText:d=>d.end==='full'?'تعادل: امتلت اللوحة':pnWinTxt(d,pn6Names(d),{six:'ستة على خط'}),
   status:(d,ctx)=>pnStat(d,ctx,pn6Names(d),d.nmv?`• ${d.left===2?'حط حجرين':'حط الحجر الثاني'}`:'• أول حجر بس'),
   render(d,ctx){const z=d.z,my=ctx.my,lm=new Set(d.lm||[]),ln=new Set(d.ln||[]),bk=d.s0||0;const e=z>13?3:3,m=z-4,h=(z-1)/2;const star=new Set([[e,e],[e,m],[m,e],[m,m],[h,h]].map(([r,c])=>r*z+c));
@@ -817,7 +820,7 @@ GAMES.g_hacken={...PNTEAM,name:'الشبكة الذهبية',cat:'mind',lbc:'#B8
       const k=pnRnd(ks);G={N:G.N,E:G.E.map((e,j)=>j===k?[e[0],e[1],1-lean]:e)};}
     return {N:G.N,E:G.E,m:((1<<G.E.length)-1).toString(36),sd:0,tr:[0,0],lm:-1,fell:[],mvn:0,last:''};},
   onTimeout(d){return pngDo(d,pngBot(d,1));},
-  points:d=>{const m=parseInt(d.m,36);const n=[0,1].map(s=>d.E.filter((e,k)=>(m>>k&1)&&e[2]===s).length);return d.pl.map((_,s)=>`${s%2?'🔵':'🔴'} ${n[s%2]} عود`);},
+  points:d=>{const m=parseInt(d.m,36);const n=[0,1].map(s=>d.E.filter((e,k)=>(m>>k&1)&&e[2]===s).length);return d.pl.map((_,s)=>`${s%2?'🔵':'🔴'} ${n[s%2]}${d.pl.length>2?'':' عود'}`);},
   winText:d=>pnWinTxt(d,PNKN2,{none:'الخصم ما بقى له عود يقطعه'}),
   status:(d,ctx)=>pnStat(d,ctx,PNKN2,`• اقطع عود ${d.sd?'أزرق':'أحمر'}`),
   render(d,ctx){const my=ctx.my,s=d.sd,m=parseInt(d.m,36),N=d.N;const P=k=>N[k].join(' ');let g='<rect x="0" y="62" width="100" height="12" class="pngg"/><path d="M0 62H100" class="pnggl"/>';

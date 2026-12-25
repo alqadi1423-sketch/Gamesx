@@ -53,6 +53,9 @@ const WORDS={
   'من الطبيعة':['جبل','نهر','بحر','وادي','شلال','بركان','كهف','رمل','نخل','غيم','مطر','برق','رعد','ثلج','قمر','شمس','نجم','ضباب','زلزال','كثبان','سهل','نبع','محيط','خليج','مرجان','صخر','غبار','نسيم','شروق','غروب','سراب','نيزك','كوكب']
 };
 const ALPHA='ابتثجحخدذرزسشصضطظعغفقكلمنهوي';
+// true once when the turn moved to someone else: a half-made try left by a player whose time ran out is dropped, so the next one
+// on the same phone neither sees it nor sends it
+function mdTurn(d){const k=d.gid+':'+d.turn;if(S.mdT===k)return false;S.mdT=k;return true;}
 GAMES.word={name:'خمّن الكلمة',cat:'mind',lbc:'#3E7C59',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#58A777"/>${[0,1,2,3].map(k=>`<rect x="${10+k*21}" y="34" width="17" height="24" rx="4" fill="#fff"/><rect x="${10+k*21}" y="58" width="17" height="4" fill="#2D4763"/>`).join('')}<text x="39" y="53" font-size="17" font-weight="800" fill="#2D4763" text-anchor="middle">م</text><text x="81" y="53" font-size="17" font-weight="800" fill="#2D4763" text-anchor="middle">ج</text></svg>`,
   init:n=>{const cats=Object.keys(WORDS);const cat=cats[rnd(cats.length)];const list=WORDS[cat];return {cat,w:list[rnd(list.length)],g:'',pts:Array(n).fill(0),last:''};},
@@ -73,7 +76,7 @@ GAMES.word={name:'خمّن الكلمة',cat:'mind',lbc:'#3E7C59',
   winExtra:d=>`الكلمة: ${d.w}`,
   // a tile turns over when its letter is found (a new node, so the flip plays once); at the end the missed letters show greyed,
   // or gold when someone solved the whole word
-  render(d,ctx){const end=d.win!=null,W=[...d.w],sol=d.sol!=null&&d.sol>=0;
+  render(d,ctx){if(mdTurn(d)){if(S.draft)delete S.draft.wsol;if(S.gkOn==='wsol')S.gkOn=null;}const end=d.win!=null,W=[...d.w],sol=d.sol!=null&&d.sol>=0;
     const hid=W.filter(ch=>!d.g.includes(ch)).length;
     let s=`<div class="gm-root gm-word"><p class="wcat"><span>التصنيف</span><b>${d.cat}</b></p><div class="wordbox" style="--n:${W.length}">${W.map(ch=>{const o=d.g.includes(ch),sh=o||end;return `<div class="wl ${o?'on':sh?(sol?'sol':'miss'):''}" data-k="${sh?'o':''}">${sh?ch:''}</div>`;}).join('')}</div>`;
     const solve=ctx.my&&!end&&hid>1,typing=solve&&S.gkOn==='wsol';
@@ -210,7 +213,7 @@ GAMES.mm={name:'كسر الشفرة',cat:'mind',lbc:'#2D4763',
   winExtra:()=>'الشفرة ظاهرة تحت',
   // one board: the hidden code on top, then every try with its pins, the row being filled, and empty rows to come.
   // rows carry data-k so a new try is a new node (it pops in) and an empty hole turning into a peg pops too
-  render(d,ctx){S.mm=S.mm||[];const end=d.win!=null,hole='<i class="hole"></i>';
+  render(d,ctx){if(mdTurn(d)||!S.mm)S.mm=[];const end=d.win!=null,hole='<i class="hole"></i>';
     const fb=(b,w)=>`<span class="fb">${Array(4).fill(0).map((_,k)=>`<i class="${k<b?'b':k<b+w?'w':''}"></i>`).join('')}</span>`;
     let s=`<div class="gm-root gm-mm"><div class="mmb">`;
     s+=`<div class="mmr code ${end?'open':''}"><span class="fbl">الشفرة</span><span class="pegs">${end?pegs(d.code):'<i class="hole q">؟</i>'.repeat(4)}</span><span class="lock">${end?'🔓':'🔒'}</span></div><div class="mmh" id="mmh">`;
