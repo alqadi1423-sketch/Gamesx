@@ -93,6 +93,8 @@ function tankSVG(d,i,ang,on){const x=d.tx[i],y=60-tkY(d,i),c=col(d,i),a=ang*Math
     <rect x="-3.1" y="-1.3" width="6.2" height="1.4" rx=".7" fill="${dk}" stroke="#1F2A36" stroke-width=".2"/>${[-2.2,-.75,.75,2.2].map(w=>`<circle cx="${w}" cy="-.6" r=".42" fill="#B7C2CC"/>`).join('')}
     <path d="M-1.05 -2.75A1.15 1.15 0 0 1 .35 -3.8" stroke="rgba(255,255,255,.6)" stroke-width=".28" fill="none" stroke-linecap="round"/><path d="M-2.6 -1.45H2.6" stroke="rgba(0,0,0,.2)" stroke-width=".22"/>
     <rect x="-3.1" y="-5.5" width="6.2" height="1.1" rx=".55" fill="rgba(20,30,40,.55)" stroke="#fff" stroke-width=".18"/><rect x="-3" y="-5.4" width="${(6*d.hp[i]/100).toFixed(2)}" height=".9" rx=".45" fill="${d.hp[i]>50?'#2ECC71':d.hp[i]>25?'#F4D03F':'#E74C3C'}"/>${on?'<path class="tkon" d="M-1.05 -8.7H1.05L0 -7.1Z" fill="#FFD84D" stroke="#1F2A36" stroke-width=".18" stroke-linejoin="round"/>':''}</g>`;}
+// after 12 turns each the healthiest tank wins
+const tkEnd=x=>x.turns>=12*x.pl.length?{...x,win:mostPts(x.hp.map((h,s)=>x.out[s]==='1'?-1:h))}:x;
 GAMES.tanks={name:'معركة الدبابات',cat:'fight',lbc:'#4D5656',
   // online each shot (and each drive, which also brings a new wind) is made on the host's phone; the shell choice is the phone's own
   net:{host:['fire','mv'],local:['wpn']},redeal:d=>d,
@@ -101,7 +103,8 @@ GAMES.tanks={name:'معركة الدبابات',cat:'fight',lbc:'#4D5656',
     const slots=shuffle(Array(n).fill(0).map((_,i)=>n===1?50:8+i*(84/(n-1))));return {h,tx:slots,hp:Array(n).fill(100),ang:slots.map(x=>x<50?50:130),wind:rnd(9)-4,shot:null,sid:0,turns:0,hv:Array(n).fill(2),fu:Array(n).fill(2),mvd:null};},
   points:d=>d.hp.map(h=>h+'❤'),
   status:(d,ctx)=>(d.shot&&d.shot.msg?`<small>${d.shot.msg}</small><br>`:'')+turnTxt(d,ctx),
-  onTimeout:d=>({...d,turn:nextSeat(d,d.turn),wind:rnd(9)-4}),
+  // a turn that passed by (time) counts in the 12 turns each too
+  onTimeout:d=>tkEnd({...d,turns:d.turns+1,turn:nextSeat(d,d.turn),wind:rnd(9)-4}),
   // a turn can also be spent driving (fu: two drives a game): 9 steps along the ground, never onto another tank or off the field
   tkDrive(d,t,dir){const x=d.tx[t],to=Math.max(4,Math.min(96,x+dir*9));if(Math.abs(to-x)<2||d.tx.some((o,k)=>k!==t&&d.out[k]!=='1'&&Math.abs(o-to)<6&&Math.sign(o-x)===dir))return null;return to;},
   render(d,ctx){const my=ctx.my;const t=d.turn;const ang=tkAng(d,t),pow=tkPow(d,t);
@@ -122,7 +125,7 @@ GAMES.tanks={name:'معركة الدبابات',cat:'fight',lbc:'#4D5656',
   click(a,i,d,ctx){if(!ctx.my)return;const t=d.turn;
     if(a==='wpn'){S.draft.tkw=i&&((d.hv||[])[t]||0)>0?'h':'n';render();return;}
     if(a==='mv'){if(!((d.fu||[])[t]>0)||(i!==1&&i!==-1))return;const to=GAMES.tanks.tkDrive(d,t,i);if(to==null)return;const tx=[...d.tx],fu=[...d.fu];tx[t]=to;fu[t]--;
-      act({...d,tx,fu,mvd:[t,d.tx[t],(d.mvd?d.mvd[2]:0)+1],shot:{msg:`${nm(d,t)} حرّك دبابته 🚜`},turns:d.turns+1,wind:rnd(9)-4,turn:nextSeat(d,t)});return;}
+      act(tkEnd({...d,tx,fu,mvd:[t,d.tx[t],(d.mvd?d.mvd[2]:0)+1],shot:{msg:`${nm(d,t)} حرّك دبابته 🚜`},turns:d.turns+1,wind:rnd(9)-4,turn:nextSeat(d,t)}));return;}
     if(a!=='fire')return;const ang=tkAng(d,t),pow=tkPow(d,t),hv=S.draft.tkw==='h'&&((d.hv||[])[t]||0)>0;
     const r=tkFire(d,t,ang,pow,hv);let out=d.out;r.hp.forEach((h,s)=>{if(h<=0&&out[s]!=='1')out=setAt(out,s,'1');});
     const al=aliveSeats(d,out);const turns=d.turns+1;let win=null;if(al.length===1)win=al[0];else if(!al.length)win='d';else if(turns>=12*d.pl.length)win=mostPts(r.hp.map((h,s)=>out[s]==='1'?-1:h));
