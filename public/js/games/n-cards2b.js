@@ -544,7 +544,7 @@ GAMES.c_konkan={name:'كونكان',cat:'cards',lbc:'#7B2D4F',
   hide:{seat:['hands'],all:['dk']},net:{ui:['kk']},
   redeal:d=>d.win!=null||d.ph==='sum'?d:{...c2kkRound(d),last:`انعادت الجولة ${d.r} من جديد`},
   viewer:d=>d.win!=null?null:d.turn,coverMsg:d=>d.last||'',
-  points:d=>d.pl.map((_,s)=>`${cardsOf(d.hands[s]).length} ورقة${d.tot[s]?` • ${d.tot[s]}`:''}`),
+  points:d=>d.pl.map((_,s)=>`${cardsOf(d.hands[s]).length} ورقة${d.tot[s]?` • ‎${d.tot[s]}`:''}`),
   winText:d=>d.win!=null?`فاز ${(d.wins||[d.win]).map(s=>nm(d,s)).join(' و')}${d.sum&&d.sum.konkan&&d.r>=5?' بالكونكان 👑':' بأقل مجموع'}`:null,
   winExtra:d=>d.pl.map((_,s)=>`${nm(d,s)} ${d.tot[s]}`).join('، '),
   onTimeout(d){if(d.ph==='sum')return c2kkRound({...d,r:d.r+1,dl:nextSeat(d,d.dl)});let x=d;if(x.ph==='draw')x=c2kkDraw(x,false);

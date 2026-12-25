@@ -187,9 +187,11 @@ button.ustack:active{transform:translate(2px,2px)}
 /* the hand: fanned, playable cards raised with a gold edge, the rest shaded */
 .bhand.bhand{--cw:50px;padding:14px 0 4px}
 .bhand.bhand .bcard{padding:0;background:none;border-radius:6px;transform:none;filter:none;transition:none}
-.bhand button.bcard .card.card.card{transform:translateY(-10px);box-shadow:inset 0 0 0 1px rgba(34,54,77,.17),0 0 0 2.5px var(--sel),0 6px 12px rgba(14,28,46,.24)}
-.bhand button.bcard:active .card.card.card{transform:translateY(-6px) scale(.96)}
-@media (hover:hover){.bhand button.bcard:hover .card.card.card{transform:translateY(-14px)}}
+/* a round's result: a number with a sign keeps it on its left (+16, -30), a cell of words stays right to left */
+.bsr em,.bsr b{unicode-bidi:plaintext;text-align:center}
+.bhand button.bcard:not(:disabled) .card.card.card{transform:translateY(-10px);box-shadow:inset 0 0 0 1px rgba(34,54,77,.17),0 0 0 2.5px var(--sel),0 6px 12px rgba(14,28,46,.24)}
+.bhand button.bcard:not(:disabled):active .card.card.card{transform:translateY(-6px) scale(.96)}
+@media (hover:hover){.bhand button.bcard:not(:disabled):hover .card.card.card{transform:translateY(-14px)}}
 .bhand .bcard.dim .card::after{content:'';position:absolute;inset:0;border-radius:inherit;background:rgba(18,30,48,.26)}
 .bopts{gap:8px}
 @media (prefers-color-scheme:dark){.btable,.htable,.bjt,.omt,.board .table{box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),inset 0 0 38px rgba(0,0,0,.45),0 6px 16px rgba(0,0,0,.45)}}
@@ -507,7 +509,7 @@ button.ustack:active{transform:translate(2px,2px)}
 @keyframes mm-no{0%,100%{transform:none}25%{transform:translateX(-5px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
 
 /* ---------- zones (fixed screen): the table fills the middle, your hand and button at the bottom ---------- */
-#app.gframe>.board>.utable{flex:1 1 0;min-height:0;margin:0 0 8px;padding:0;container-type:size;--cwb:min(29cqw,52cqh);gap:14cqw}
+#app.gframe>.board>.utable{flex:1 1 0;min-height:0;margin:0 0 8px;padding:0;container-type:size;--cwb:min(26cqw,47cqh);gap:16cqw}
 #app.gframe .utable .upile::before{width:calc(var(--cwb)*1.95);height:calc(var(--cwb)*1.95);margin:calc(var(--cwb)*-.975) 0 0 calc(var(--cwb)*-.975)}
 #app.gframe .utable .uring{width:calc(var(--cwb)*2.1);height:calc(var(--cwb)*2.1);margin:calc(var(--cwb)*-1.05) 0 0 calc(var(--cwb)*-1.05)}
 #app.gframe>.board>.uhand{--cw:62px;min-height:0;margin:0 0 10px}
