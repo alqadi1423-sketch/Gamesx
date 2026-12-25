@@ -339,7 +339,7 @@ function k2piPlay(d,c){const s=d.turn,hands=[...d.hands];hands[s]=k2Rm(hands[s],
 function k2piScore(d){const caps=[...d.caps];if(d.pot&&d.lc>=0)caps[k2Si(d,d.lc)]+=d.pot;const cnt=caps.map(x=>x.length/2),mx=Math.max(...cnt),top=cnt.filter(x=>x===mx).length===1?cnt.indexOf(mx):-1;
   const add=caps.map((x,i)=>cardsOf(x).reduce((a,c)=>a+k2piPts(c),0)+d.pis[i]+(i===top?3:0));const sc=d.sc.map((x,i)=>x+add[i]);
   const nd={...d,caps,pot:'',sc,ph:'sum',sum:{add,cnt,top},turn:nextSeat(d,d.dl),last:'انتهت الجولة'};
-  const hi=Math.max(...sc);if(hi>=K2PV&&sc.filter(x=>x===hi).length===1)return k2SideWin(nd,k2Sides(d)[sc.indexOf(hi)]);return nd;}
+  const S0=k2Sides(d),L=k2fLive(d),of=t=>sc[S0.indexOf(t)],hi=Math.max(...L.map(of)),ws=L.filter(t=>of(t)===hi);if(hi>=K2PV&&ws.length===1)return k2SideWin(nd,ws[0]);return nd;}
 const k2piNext=d=>({...k2piDeal({...d,dl:nextSeat(d,d.dl)}),last:''});
 GAMES.k_pishti={name:'بشتي',cat:'cards',lbc:'#B03A48',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#C24A57"/><circle cx="50" cy="52" r="38" fill="#2E9A62"/><g transform="rotate(-14 42 52)"><rect x="26" y="30" width="30" height="42" rx="5" fill="#fff"/><text x="41" y="58" font-size="20" font-weight="900" text-anchor="middle" fill="#2D4763">9</text></g><g transform="rotate(12 60 50)"><rect x="46" y="28" width="30" height="42" rx="5" fill="#fff" stroke="#F0B429" stroke-width="2.5"/><text x="61" y="56" font-size="20" font-weight="900" text-anchor="middle" fill="#D43C33">9</text></g><rect x="30" y="76" width="40" height="14" rx="7" fill="#F0B429"/><text x="50" y="87" font-size="11" font-weight="900" text-anchor="middle" fill="#5A3B00">+10</text></svg>`,
@@ -348,6 +348,7 @@ GAMES.k_pishti={name:'بشتي',cat:'cards',lbc:'#B03A48',
   mask:(d,v)=>d.win!=null?d:d.ph==='sum'?{...d,dk:k2Hide(d.dk)}:{...d,hands:d.hands.map((h,s)=>s===v?h:k2Hide(h)),dk:k2Hide(d.dk),pot:'??'.repeat(Math.min(d.hid,d.pot.length/2))+d.pot.slice(d.hid*2)},
   redeal:d=>d.win!=null?d:{...k2piDeal(d),last:'انعادت الجولة من جديد'},
   viewer:d=>d.win!=null?null:d.turn,coverMsg:d=>d.last||'',
+  onSkip:k2fSkip,
   points:d=>d.pl.map((_,s)=>d.sc[k2Si(d,s)]),
   winText:d=>`فاز ${(d.wins||[d.win]).map(s=>nm(d,s)).join(' و')} بـ${d.sc[k2Si(d,d.win)]} نقطة`,
   onTimeout(d){if(d.ph==='sum')return k2piNext(d);return k2piPlay(d,cardsOf(d.hands[d.turn])[0]);},
