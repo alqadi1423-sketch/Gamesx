@@ -372,7 +372,7 @@ GAMES.k_train={name:'قطار الدومينو',cat:'cards',lbc:'#8E3B2E',teams:
     if(d.ph==='sum'){const r=d.sum;h+=`<div class="panel k2sum"><h3>${r.w>=0?nameTag(d,r.w)+' خلّص قطعه 🚂':'انقفل اللعب'}</h3>${d.pl.map((_,s)=>`<div class="bsr"><span>${nameTag(d,s)}</span><em>+${r.pips[s]}</em><b>${d.sc[s]}</b></div>`).join('')}${ctx.my?k2Next(d):''}</div>`;return h+'</div>';}
     if(v<0)return h+'</div>';const L=my?k2tLegal(d,v):[];
     if(my&&!L.length)h+=k2Btns([[0,d.bone&&!d.drew?'اسحب قطعة':'مرّر وافتح قطارك',d.bone&&!d.drew?'blue':'navy']],d.bone&&!d.drew?'draw':'pass');
-    h+=`<p class="lbl hlbl">قطعك (${cardsOf(d.hands[v]).reduce((x,t)=>x+k2dPip(t),0)} نقطة)</p>`+k2dHand(d,v,L,my,si,true);return h+'</div>';},
+    h+=`<p class="lbl hlbl">قطعك (${cardsOf(d.hands[v]).reduce((x,t)=>x+k2dPip(t),0)} نقطة)</p>`+k2dHand(d,v,L,my,si,true,'',7);return h+'</div>';},
   click(a,i,d,ctx){if(!ctx.my)return;const s=d.turn;
     if(a==='nr'){if(d.ph!=='opt'||![4,13].includes(i))return;act(k2tDeal({...d,nr:i,dl:d.turn}));return;}
     if(a==='next'){if(d.ph==='sum')act(k2tNext(d));return;}if(d.ph!=='play')return;const hs=d.hands[s];
