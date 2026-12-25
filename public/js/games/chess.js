@@ -59,7 +59,10 @@ function chApply(d,m){let b=[...d.b];const p=b[m.f],s=chSide(p),cap=b[m.t]!=='.'
   let cr=d.cr;const strip=ch=>{cr=cr.replace(ch,'');};
   if(p==='K'){strip('K');strip('Q');}if(p==='k'){strip('k');strip('q');}
   for(const [sq,ch] of [[63,'K'],[56,'Q'],[7,'k'],[0,'q']])if(m.f===sq||m.t===sq)strip(ch);
-  return {b:b.join(''),cr,ep:m.dbl?(m.f+m.t)/2:-1,hm:(p.toLowerCase()==='p'||cap)?0:d.hm+1,cap};}
+  // en passant is part of the position only when an enemy pawn stands beside the one that ran, so the same position
+  // is counted as the same (threefold) after a two-step move
+  const by=x=>x>=0&&x<64&&(x>>3)===(m.t>>3)&&b[x]===(s?'P':'p');
+  return {b:b.join(''),cr,ep:m.dbl&&(by(m.t-1)||by(m.t+1))?(m.f+m.t)/2:-1,hm:(p.toLowerCase()==='p'||cap)?0:d.hm+1,cap};}
 function chLegal(d,s){return chPseudo(d,s).filter(m=>!chCheck(chApply(d,m).b,s));}
 function chKey(b,sd,cr,ep){let h=2166136261;const t=b+sd+cr+ep;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);}
 function chNoMate(b){const p=[...b].filter(x=>x!=='.'&&x.toLowerCase()!=='k');
