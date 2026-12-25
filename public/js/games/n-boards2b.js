@@ -419,7 +419,7 @@ function b2mbPlans(d,s){const out=new Map();const rec=(t,dice,first,dep)=>{const
 function b2mbReply(t,o,lv,tEnd){let tot=0,w=0;for(let a=1;a<=6;a++)for(let b=a;b<=6;b++){if(w&&tEnd&&performance.now()>tEnd)return tot/w;const k=a===b?1:2,mv=a===b?[a,a,a,a]:[a,b];let bo=-1e9;
     for(const x of b2mbPlans({...t,mv},o).slice(0,25)){const v=x.t.off[o]===15?1e5:b2mbJudge(x.t,o,lv);if(v>bo)bo=v;}if(bo===-1e9)bo=b2mbJudge(t,o,lv);tot-=bo*k;w+=k;}return tot/w;}
 // where the j-th checker of a stack on point p (1..24 as side 0 counts, 25 borne off) sits, in board units
-const B2MB={W:340,H:280,PW:24,L:6,BAR:20,OFF:26,TOP:8,CR:10.5};
+const B2MB={W:348,H:280,PW:24,L:6,BAR:20,OFF:26,TOP:8,CR:10.5};
 function b2mbXY(flip,p,side,j){const {H,PW,L,BAR,OFF,TOP,CR}=B2MB,offX=L+12*PW+BAR+8;j=Math.max(0,j);
   if(p===25){const low=(side===0)!==flip;return [offX+(OFF-6)/2,(low?H-TOP-6-j*7:TOP+2+j*7)+2.7];}
   const q=flip?25-p:p,bottom=q<=12,k=bottom?12-q:q-13;j=Math.min(j,4);return [L+k*PW+(k<6?0:BAR)+PW/2,bottom?H-TOP-CR-.5-j*21:TOP+CR+.5+j*21];}

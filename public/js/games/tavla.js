@@ -127,7 +127,7 @@ function tvXY(flip,p,side,j){const H=280,PW=24,L=6,BAR=20,OFF=26,TOP=8,CR=10.5,f
   return [L+k*PW+(k<6?0:BAR)+PW/2,bottom?H-TOP-CR-.5-j*21:TOP+CR+.5+j*21];}
 // the board as SVG. Side 0 sees its home at the bottom right; side 1 sees the mirror so its home is there too
 function tvBoard(d,flip,srcs,sel,dests,my){
-  const W=340,H=280,PW=24,TH=112,L=6,BAR=20,OFF=26,TOP=8,CR=10.5;
+  const W=348,H=280,PW=24,TH=112,L=6,BAR=20,OFF=26,TOP=8,CR=10.5;
   const view=p=>flip?25-p:p;// displayed point number
   const xOf=q=>{// q displayed point 1..24
     const bottom=q<=12;const k=bottom?12-q:q-13;const half=k<6?0:1;return L+k*PW+half*BAR;};
