@@ -483,6 +483,8 @@ GAMES.r_hoops={name:'السلة',cat:'sport',lbc:'#D9662B',
       <rect x="84" y="9" width="32" height="3" fill="#fff"/><circle cx="100" cy="20" r="5.5" fill="none" stroke="#E8742B" stroke-width="2"/>
       ${HP_S.map(([n0,x,y],k)=>{const ok=my&&d.ph==='set'&&hpOk(d,k),on=k===sp||(d.ph==='match'&&k===d.ch);return `<g class="hp-sp ${on?'on':''} ${ok?'can':''} ${d.ph==='set'&&k===d.ls?'ban':''}" ${ok?`data-ga="hs" data-i="${k}"`:''}><circle cx="${x}" cy="${y}" r="${ok?9:6.5}" fill="${on?'#FFD84D':'rgba(255,255,255,.75)'}" stroke="#2D4763" stroke-width="1.2"/><text x="${x}" y="${y+3.4}" text-anchor="middle">${k+1}</text></g>`;}).join('')}
       ${L?`<g class="hp-ball" style="transform:translate(${L.made?100:L.rim?109:118}px,${L.made?24:L.rim?17:30}px)"><circle r="5" fill="#E8742B"/><path d="M-5 0h10M0-5v10" stroke="#5A2A0E" stroke-width=".8"/></g>`:''}</svg>`;
+    // the tools' room is kept even when they are not there, so the court never moves
+    s+='<div class="hp-tools">';
     if(my){const ok=sp>=0;
       s+=d.ph==='match'?`<p class="r2lbl">🏀 لازم تدخّلها من <b>${HP_S[d.ch][0]}</b> وإلا تاخذ حرف</p>`:`${ok?`<p class="r2lbl">🏀 الرمية من <b>${HP_S[sp][0]}</b></p>`:''}${d.ls>=0?`<small class="r2tip">ما تقدر تعيد ${HP_S[d.ls][0]} مرتين ورا بعض</small>`:''}`;
       if(ok){const c=hpC(d),w=HP_S[sp][3]/2,m=r2mPar(key,HP_S[sp][4]);

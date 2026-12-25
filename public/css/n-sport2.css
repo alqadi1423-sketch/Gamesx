@@ -111,6 +111,7 @@
 .gl-card span i{font-style:normal;color:var(--mut);font-weight:600}
 
 /* ---------- hoops ---------- */
+.hp-tools{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;min-height:154px}
 .hp-sp text{font-size:7.5px;font-weight:800;fill:#2D4763;pointer-events:none}
 .hp-sp.can{cursor:pointer}
 .hp-sp.can:active circle{opacity:.7}
