@@ -81,7 +81,7 @@ function w2Type(a,i,key,max){
 // a turn clock: the bar shrinks (transform only) and the seconds count down; one timer moves every clock on screen
 const w2Clock=(dl,T,c)=>{const f=Math.max(0,Math.min(1,(dl-Date.now())/T));return `<div class="w2clock" style="--c:${c}" data-dl="${dl}" data-t="${T}"><i style="transform:scaleX(${f.toFixed(3)})"></i><span data-until="${dl}">${Math.max(0,Math.ceil((dl-Date.now())/1000))}</span></div>`;};
 setInterval(()=>{for(const e of document.querySelectorAll('.w2clock[data-dl]')){const i=e.firstElementChild;if(!i)continue;const f=Math.max(0,Math.min(1,(+e.dataset.dl-Date.now())/(+e.dataset.t||1)));i.style.transform=`scaleX(${f.toFixed(3)})`;e.classList.toggle('low',f<.25);}},250);
-const w2TypedBox=(w,ph)=>`<div class="w2typed ${w?'':'ph'}">${w?escH(w):ph||'اكتب الكلمة'}</div>`;
+const w2TypedBox=(w,ph)=>`<div class="w2typed ${w?'':'ph'}">${escH(w||ph||'اكتب الكلمة')}</div>`;
 // a computer keyboard types on the on-screen one (letters, Backspace, Enter)
 document.addEventListener('keydown',e=>{try{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;
   const kb=app.querySelector('.w2kb');if(!kb||app.querySelector('.cover')||S.modal)return;let b=null;

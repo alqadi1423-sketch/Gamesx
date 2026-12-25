@@ -455,7 +455,7 @@ GAMES.k_r500={name:'رمي ٥٠٠',cat:'cards',lbc:'#5A3E8E',teams:'none',
     if(d.ph==='sum'){const r=d.sum;h+=`<div class="panel k2sum"><h3>${r.w>=0?nameTag(d,r.w)+' خلّص 🏆':'خلصت الكومة'}</h3>${d.pl.map((_,s)=>`<div class="bsr"><span>${nameTag(d,s)}</span><em>${r.add[s]>=0?'+':''}${r.add[s]}</em><b>${d.sc[s]}</b></div>`).join('')}${ctx.my?k2Next(d):''}</div>`;return h+'</div>';}
     if(v<0)return h+'</div>';const H=cardsOf(d.hands[v]),sel=my&&d.ph==='play'?k2Sel(d,'rm',d.hands[v]):[],cs=sel.map(i=>H[i]).filter(Boolean);
     if(my&&d.ph==='play'){const xs=[];const m=cs.length>=3?k2rmMeld(cs,d.pl.length>4):null;if(m)xs.push([0,'نزّل الملف','green']);
-      if(cs.length===1){d.mel.forEach((M,k)=>{if(k2rmAdd(M,cs[0]))xs.push([10+k,`زِد على ملف ${nm(d,M.o)} (${M.f.map(f=>f[0]==='T'?'10':f[0]).join('')})`,'blue']);});
+      if(cs.length===1){d.mel.forEach((M,k)=>{if(k2rmAdd(M,cs[0]))xs.push([10+k,`زِد على ملف ${nm(d,M.o)} (${escH(M.f.map(f=>f[0]==='T'?'10':f[0]).join(''))})`,'blue']);});
         if(k2rmThrow(d,v,cs[0]))xs.push([1,'ارمِ الورقة','navy']);}
       if(cs.length)xs.push([2,'إلغاء الاختيار','soft']);h+=k2Btns(xs,'do');if(d.must&&!k2rmFree(d,v))h+=`<p class="hint k2hint">لازم تنزّل ${k2Lab(d.must)} بملف أو تزيدها على ملف قبل ما ترمي</p>`;}
     else if(my&&d.ph==='draw'&&!d.dk)h+=k2Btns([[3,'خلصت الكومة، أنهِ الجولة','red']],'do');

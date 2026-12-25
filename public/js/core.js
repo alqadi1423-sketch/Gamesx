@@ -12,6 +12,11 @@ function shade(hex,f){const n=parseInt(hex.slice(1),16);const r=n>>16,g=n>>8&255
 const tapDie=(n,can,c,cls,ga)=>`<${can?'button':'div'} class="tapd ${can?'can':''} ${cls||''}" ${can?`data-ga="${ga||'roll'}" aria-label="ارمِ"`:''} style="--c:${c||'var(--line)'}">${diceSVG(n||6)}</${can?'button':'div'}>`;
 const onceSet=new Set();const once=k=>{if(onceSet.has(k))return false;onceSet.add(k);return true;};
 const escH=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* a value from the game state written into a style="…" attribute goes through cssV, so a state made on another device can never
+   add CSS of its own there: a number stays that number, a colour (#hex, or one of our own var(--…)) stays that colour, anything
+   else becomes the fallback. tools/guards/check-ui.js asks for it wherever a ${…} stands inside a style attribute, unless what
+   stands there can only be a number or one of our own colours (arithmetic, col(), a constant table) */
+const cssV=(v,def=0)=>typeof v==='number'?(Number.isFinite(v)?v:def):typeof v==='string'&&/^(?:-?\d+(?:\.\d+)?|#[0-9A-Fa-f]{3,8}|var\(--[\w-]+\))$/.test(v)?v:def;
 const BACK='<svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const PERSON='<svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="8" r="5" fill="#fff"/><path d="M3 23c0-6 4-9 9-9s9 3 9 9z" fill="#fff"/></svg>';
 const LSK={room:'alaabna.v4',name:'alaabna.name',mute:'alaabna.mute',local:'alaabna.local',lgame:'alaabna.lgame',recent:'alaabna.recent',lite:'alaabna.lite',
