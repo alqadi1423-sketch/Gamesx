@@ -34,10 +34,10 @@ const qzOpt=(t,k,cls,dis,extra)=>`<button class="opt ${cls||''}" data-ga="m" dat
 const RPS=['✊','✋','✌️'],RPSN=['حجرة','ورقة','مقص'];
 // hand a beats hand b when b is (a+2)%3: rock beats scissors, paper beats rock, scissors beat paper
 const rpsBeats=(a,b)=>(a+2)%3===b;
-// last round read back from d.res ("name ✊ +1، name ✌️"): the hand and the points of each seat
-function rpsLast(d){if(!d.res)return null;const es=d.res.split('، ');const out=[];
-  for(const s of seatsOf(d)){const n=nm(d,s)+' ';const e=es.find(x=>x.startsWith(n));if(!e)continue;const r=e.slice(n.length);const k=RPS.findIndex(h=>r.startsWith(h));if(k<0)continue;
-    out.push({s,k,got:+((/\+(\d+)/.exec(r)||[0,0])[1])});}
+// the last round, from the hands kept in d.hs (never from the names in d.res: two players may share a name or a first word)
+function rpsLast(d){if(!d.res)return null;const hs=(d.hs||[]).map(h=>/[012]$/.test(h||'')?+h[h.length-1]:null);const out=[];
+  for(const s of seatsOf(d)){const k=hs[s];if(k==null)continue;const beat=hs.filter(x=>x!=null&&rpsBeats(k,x)).length;
+    out.push({s,k,got:beat*(k===d.pg?2:1)});}
   return out.length?out:null;}
 function rpsDuel(d){const L=rpsLast(d);if(!L)return '';const mx=Math.max(...L.map(x=>x.got));const two=L.length===2;const pg=d.pg;
   const hand=(x,j)=>`<div class="rps-p ${mx>0?(x.got===mx?'w':'l'):'t'}" style="--c:${col(d,x.s)};--j:${j}"><span class="rps-h k${x.k} ${two&&j===1?'mir':''} ${x.k===pg?'gold':''}">${RPS[x.k]}</span><b>${nm(d,x.s)}</b>${x.got?`<em>+${x.got}</em>`:''}</div>`;
