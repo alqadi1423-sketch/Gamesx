@@ -19,6 +19,9 @@ button.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 va
 .opts.g2 .opt .ot{padding-inline-end:32px}
 .opts.emo .opt .ol{position:absolute;top:8px;inset-inline-start:8px;width:26px;height:26px;font-size:14px;border-radius:8px}
 .opts.emo .opt .ot{padding:0}
+/* a picture answer sits in <e-t> (icons.js): as a line of text its box is as tall as the font's own line (1.7 of the
+   size), far taller than the picture, and reaches out under the tile; as a block it is the picture's line and no more */
+.opts.emo .opt .ot>e-t{display:block}
 /* chosen, waiting for the others */
 .opt.sel,.opts .opt.sel{opacity:1;transform:translateY(-3px);box-shadow:var(--ring),0 6px 0 var(--line),0 10px 20px rgba(29,52,84,.14)}
 .opt.sel .ol{background:var(--sel);color:#5a4300;box-shadow:none}
