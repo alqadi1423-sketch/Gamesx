@@ -294,8 +294,8 @@ GAMES.c_cheat={name:'الكذاب',cat:'cards',lbc:'#7A3E9D',
   points:d=>d.hands.map(h=>cardsOf(h).length+' ورقة'),
   winText:d=>d.win!=null?`فاز ${nm(d,d.win)}، خلّص ورقه أول واحد`:null,
   onSkip(nd,d){if(nd.win!=null)return nd;// the cards of a player who left go under the pile; a claim waiting on him is believed
-    const s=d.turn,hands=[...nd.hands];let pile=nd.pile;if(nd.out[s]==='1'&&hands[s]){pile=hands[s]+pile;hands[s]='';}let x={...nd,hands,pile};
-    if(x.lp&&x.out[x.lp.s]==='1')x={...x,lp:null,fin:-1};if(x.fin>=0&&x.out[x.fin]!=='1'&&x.turn!==d.turn)return x;return x;},
+    const hands=[...nd.hands];let pile=nd.pile;hands.forEach((h,s)=>{if(h&&nd.out[s]==='1'){pile=h+pile;hands[s]='';}});const x={...nd,hands,pile};
+    return x.lp&&x.out[x.lp.s]==='1'?{...x,lp:null,fin:-1}:x;},
   onTimeout(d){if(d.lp&&d.fin>=0)return c2chBelieve(d);const H=cardsOf(d.hands[d.turn]);const m=H.filter(c=>c[0]===C2CH_R[d.rk]);return c2chPlay(d,m.length?m:[H[0]]);},
   status(d,ctx){let s=d.last?`<small>${d.last}</small><br>`:'';return s+c2shWho(d,ctx)+(d.lp?(d.fin>=0?`: ${nm(d,d.fin)} خلّص ورقه، تصدّقه؟`:`: تصدّق ${nm(d,d.lp.s)}؟ وإلا نزّل ${chRn(C2CH_R[d.rk])}`):`: نزّل ${chRn(C2CH_R[d.rk])}`);},
   render(d,ctx){const v=ctx.local?d.turn:ctx.v,my=ctx.my&&d.turn===v;const sel=my?c2shSel(d,c2chKeyT):[];
