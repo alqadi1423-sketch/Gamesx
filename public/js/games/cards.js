@@ -382,12 +382,23 @@ const halfV=(n,y)=>PIP[n].map(([a,b])=>`<circle cx="${a}" cy="${b+y}" r="1.95"/>
 const domV=(t,h)=>`<svg class="dsv" viewBox="0 0 20 40" height="${h||84}" aria-hidden="true"><path class="dl" d="M2.6 20H17.4"/><circle class="dp" cx="10" cy="20" r="1.15"/><g class="dpp">${halfV(+t[0],0)}${halfV(+t[1],20)}</g></svg>`;
 function domEnds(d){if(!d.ch)return null;return [d.ch[0],d.ch[d.ch.length-1]];}
 const domFits=(t,d)=>{const e=domEnds(d);if(!e)return [true,true];return [t.includes(e[0]),t.includes(e[1])];};
+const domCan=(d,s)=>(d.hands[s].match(/.{2}/g)||[]).some(t=>domFits(t,d).some(x=>x));
+// a random tile from the boneyard, so its order in the shared state tells nobody what comes next
+function domDraw(d){const t=d.turn,j=rnd(d.bone.length/2)*2,hands=[...d.hands];hands[t]+=d.bone.slice(j,j+2);
+  return {...d,hands,bone:d.bone.slice(0,j)+d.bone.slice(j+2),last:`${nm(d,t)} سحب من المخزن`};}
+// everybody passed in a row: the lightest hand wins (a tie between partners is their win, any other tie is a draw)
+function domPass(d){const t=d.turn,pass=d.pass+1;let win=null;
+  if(pass>=aliveSeats(d).length){const sums=d.hands.map((h,s)=>d.out[s]==='1'?999:[...h].reduce((x,c)=>x+ +c,0)),mn=Math.min(...sums),top=sums.map((x,s)=>x===mn?s:-1).filter(s=>s>=0);
+    win=top.length===1||d.tm&&top.every(s=>d.tm[s]===d.tm[top[0]])?top[0]:'d';}
+  return {...d,pass,turn:nextSeat(d,t),win,last:win==='d'?'اللعب انقفل، وأقل النقاط متعادلة':win!=null?'اللعب انقفل، والأقل نقاط فاز':`${nm(d,t)} مرّر`};}
 GAMES.domino={name:'دومينو',cat:'cards',lbc:'#5B4636',hide:{seat:['hands'],all:['bone']},
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#7A5C45"/><g transform="rotate(-20 50 50)"><rect x="18" y="36" width="64" height="32" rx="6" fill="#fff" stroke="#2D4763" stroke-width="3"/><line x1="50" y1="40" x2="50" y2="64" stroke="#2D4763" stroke-width="2.5"/>${[[28,44],[40,60],[34,52]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.6" fill="#2D4763"/>`).join('')}${[[60,44],[72,44],[60,60],[72,60]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.6" fill="#2D4763"/>`).join('')}</g></svg>`,
   init:n=>{const all=[];for(let a=0;a<=6;a++)for(let b=a;b<=6;b++)all.push(''+a+b);const s=shuffle(all);const k=DOMH[n]||3;const hands=[];for(let p=0;p<n;p++)hands.push(s.slice(p*k,p*k+k).join(''));
     return {hands,bone:s.slice(n*k).join(''),ch:'',pass:0,lp:-1,ls:'',last:''};},
   viewer:d=>d.win!=null?null:d.turn,
   coverMsg:d=>d.last||'',
+  // out of time: a player with nothing to play draws one tile (or passes, once the boneyard is empty) and the turn goes on
+  onTimeout(d){const t=d.turn;if(domCan(d,t))return {...d,pass:0,turn:nextSeat(d,t)};if(!d.bone.length)return domPass(d);return {...domDraw(d),turn:nextSeat(d,t)};},
   status:(d,ctx)=>(d.last?`<small>${d.last}</small><br>`:'')+turnTxt(d,ctx),
   points:d=>d.hands.map(h=>h.length/2+' قطع'),
   winExtra:d=>{const pip=s=>[...d.hands[s]].reduce((x,c)=>x+ +c,0);const w=typeof d.win==='number'?d.win:null;return (w!=null?`${nm(d,w)} حصّل ${d.pl.reduce((x,_,s)=>s===w?x:x+pip(s),0)} نقطة من قطع الباقين • `:'')+d.pl.map((r,s)=>`${nm(d,s)} ${pip(s)}`).join('، ');},
@@ -408,11 +419,8 @@ GAMES.domino={name:'دومينو',cat:'cards',lbc:'#5B4636',hide:{seat:['hands']
     return s;},
   click(a,i,d,ctx){
     if(!ctx.my)return;const t=d.turn;const hand=d.hands[t].match(/.{2}/g)||[];
-    // a random tile from the boneyard, so its order in the shared state tells nobody what comes next
-    if(a==='draw'){if(!d.bone.length)return;const j=rnd(d.bone.length/2)*2;const hands=[...d.hands];hands[t]+=d.bone.slice(j,j+2);act({...d,hands,bone:d.bone.slice(0,j)+d.bone.slice(j+2),last:`${nm(d,t)} سحب من المخزن`});return;}
-    if(a==='pass'){const pass=d.pass+1;let win=null;
-      if(pass>=aliveSeats(d).length){const sums=d.hands.map((h,s)=>d.out[s]==='1'?999:[...h].reduce((x,c)=>x+ +c,0));const mn=Math.min(...sums);const top=sums.map((x,s)=>x===mn?s:-1).filter(s=>s>=0);win=top.length===1?top[0]:'d';}
-      act({...d,pass,turn:nextSeat(d,t),win,last:win!=null?'اللعب انقفل، والأقل نقاط فاز':`${nm(d,t)} مرّر`});return;}
+    if(a==='draw'){if(!d.bone.length||domCan(d,t))return;act(domDraw(d));return;}
+    if(a==='pass'){if(d.bone.length||domCan(d,t))return;act(domPass(d));return;}
     const tile=hand[i];if(!tile)return;const [fl,fr]=domFits(tile,d);let side=a==='L'?'L':a==='R'?'R':null;
     if(!side){if(!d.ch){side='R';}else if(fl&&fr&&d.ch[0]!==d.ch[d.ch.length-1]&&tile[0]!==tile[1]){S.dside=i;render();return;}else side=fr?'R':'L';}
     S.dside=null;let ch=d.ch;
