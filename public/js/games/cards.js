@@ -96,6 +96,8 @@ GAMES.hilo={name:'أعلى أو أقل',cat:'cards',lbc:'#3B5B8C',
   init:n=>{const a=deck52(n>4?2:1);return {dk:a[rnd(a.length)],p:0,pts:Array(n).fill(0),stk:0,last:'',goal:12,sw:Array(n).fill(2)};},
   // online the next card is turned on the host's phone, so no player can pick it
   net:{host:['hi','lo','bank','sw']},
+  // the streak of a player who left is lost: the next one starts his own
+  onSkip:(nd,d)=>nd.turn!==d.turn?{...nd,stk:0}:nd,
   points:d=>d.pts,
   status:(d,ctx)=>(d.last?`<small>${d.last}</small><br>`:'')+turnTxt(d,ctx),
   winExtra:d=>d.last,
