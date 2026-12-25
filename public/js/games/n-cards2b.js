@@ -406,7 +406,8 @@ const C2PR_R='3456789TJQKA2',prR=c=>C2PR_R.indexOf(c[0]);
 const c2prSort=h=>cardsOf(h).sort((a,b)=>prR(a)-prR(b)||'cdhs'.indexOf(a[1])-'cdhs'.indexOf(b[1])).join('');
 const c2prTitle=(n,i)=>i===0?'الرئيس':i===n-1?'الشعب':i===1&&n>=4?'الوزير':i===n-2&&n>=4?'نائب الشعب':'مواطن';
 function c2prDeal(d){const n=d.pl.length,al=aliveSeats(d);const dk=shuffle(c2Deck());const h0=Array(n).fill('');
-  let j=0;for(const c of dk){h0[al[j%al.length]]+=c;j++;}const hs=h0.map(c2prSort);
+  // the cards that do not divide go to other seats each round, so nobody holds the bigger hand every time
+  let j=(d.st||0)+(d.rd||0);for(const c of dk){h0[al[j%al.length]]+=c;j++;}const hs=h0.map(c2prSort);
   const nd={...d,hands:hs,tp:'',tc:0,tr:-1,lead:-1,pa:'0'.repeat(n),fin:'',ph:'play',sw:null,sum:null};
   // the first round: the holder of 3♣ leads; later the last of the round before leads after the swaps
   if(!d.order){const s=hs.findIndex(h=>cardsOf(h).includes('3c'));return {...nd,turn:s};}
@@ -435,7 +436,7 @@ function c2prTurn(d,s){const nx=c2prNext(d,s);
   let ld=d.lead;if(!c2prActive(d,ld)){ld=c2prNext({...d,pa:'0'.repeat(d.pl.length)},ld);}
   return {...d,tp:'',tc:0,tr:-1,pa:'0'.repeat(d.pl.length),turn:ld,last:d.last+' • لمّة جديدة'};}
 function c2prEnd(d){const n=d.pl.length,ord=d.fin.split('').map(Number),sc=[...d.sc];ord.forEach((s,i)=>sc[s]+=ord.length-1-i);
-  const nd={...d,sc,order:d.fin,ph:'sum',sum:{ord},rd:d.rd+1,turn:ord[0],last:`${nameTag(d,ord[0])} صار الرئيس 👑`};
+  const nd={...d,sc,order:d.fin,ph:'sum',sum:{ord},rd:d.rd+1,turn:ord.find(s=>d.out[s]!=='1')??ord[0],last:`${nameTag(d,ord[0])} صار الرئيس 👑`};
   if(nd.rd>=5){const al=aliveSeats(nd),mx=Math.max(...al.map(s=>sc[s]));const ws=al.filter(s=>sc[s]===mx).sort((a,b)=>ord.indexOf(a)-ord.indexOf(b));return {...nd,win:ws[0],wins:[ws[0]]};}
   return nd;}
 const c2prNextR=d=>({...c2prDeal(d),last:d.last});
@@ -450,8 +451,12 @@ GAMES.c_pres={name:'الرئيس والوزير',cat:'cards',lbc:'#9C7A1E',
   // each hand's cards, or that it passed or went out (the score joins once there is one)
   points:d=>d.sc.map((x,s)=>`${x?x+' • ':''}${d.fin&&d.fin.includes(String(s))?'خلّص':d.pa&&d.pa[s]==='1'?'باس':cardsOf(d.hands[s]).length+' ورقة'}`),
   winText:d=>d.win!=null?`فاز ${nm(d,d.win)} بـ${d.sc[d.win]} نقطة بعد 5 جولات`:null,
-  onSkip(nd,d){if(nd.win!=null)return nd;let x=nd;if(x.ph==='swap'){return {...x,sw:null,ph:'play',turn:nextSeat(x,d.turn)};}
-    if(x.ph==='play'){if(x.out[d.turn]==='1'){const left=x.pl.map((_,s)=>s).filter(s=>c2prActive(x,s));if(left.length<=1)return c2prEnd({...x,fin:x.fin+left.join('')});return c2prTurn(x,d.turn);}}return x;},
+  onSkip(nd,d){if(nd.win!=null)return nd;const x=nd;
+    // during the swaps: those between two players still here go on, then the last of the round before leads
+    if(x.ph==='swap'){const sw=(x.sw||[]).filter(w=>x.out[w.s]!=='1'&&x.out[w.to]!=='1');if(sw.length)return {...x,sw,turn:sw[0].s};
+      const ord=x.order.split('').map(Number).filter(s=>x.out[s]!=='1');return {...x,sw:null,ph:'play',turn:ord[ord.length-1]};}
+    if(x.ph!=='play')return x;const left=x.pl.map((_,s)=>s).filter(s=>c2prActive(x,s));if(left.length<=1)return c2prEnd({...x,fin:x.fin+left.join('')});
+    return x.out[d.turn]==='1'?c2prTurn(x,d.turn):x;},
   onTimeout(d){if(d.ph==='sum')return c2prNextR(d);if(d.ph==='swap'){const H=cardsOf(d.hands[d.turn]);return c2prGive(d,H.slice(0,d.sw[0].k));}
     if(d.tc)return c2prPass(d);const H=cardsOf(d.hands[d.turn]);return c2prPlay(d,[H[0]]);},
   status(d,ctx){let s=d.last?`<small>${d.last}</small><br>`:'';if(d.ph==='sum')return s+`انتهت الجولة ${d.rd} من 5`;
