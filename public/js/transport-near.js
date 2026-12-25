@@ -51,27 +51,42 @@ window.NEARROOM={
     this.note('discovering');return {ok:true};},
   // look again from a clean list (after a try that did not get in, or after a cut): Nearby reports every room again
   async rescan(){if(!this.scanning)return;this.found={};this.changed();try{await this.P().discover();this.note('discovering again');}catch(e){this.note('discover error '+this.errText(e));}},
-  async stopAll(){this.scanning=false;this.onList=null;this.joinHook=null;this.found={};this.hosting=false;this.hidden=false;await this.off('room');await this.off('scan');try{await this.P().stop();}catch(e){}},
+  async stopAll(){this.scanning=false;this.onList=null;this.joinHook=null;this.found={};this.hosting=false;this.hidden=false;this.parts={};await this.off('room');await this.off('scan');try{await this.P().stop();}catch(e){}},
 
   /* ---- messages: JSON text, cut into pieces when bigger than one native message ----
      a piece is "\u0001<id>|<i>|<n>|<text>" (no JSON escaping, so the size is known); pieces of one message go out in order */
   LIM:30000,      // bytes in one native message (old Play services took at most 32 KB)
+  /* What comes in is not trusted: any phone nearby can open a link to a room and send what it likes. So:
+     - a native message over LIM bytes is not one of ours and is dropped: a whole message goes out only when it is at most
+       LIM, and a piece is at most LIM-40 bytes of text plus its envelope (under 40);
+     - a message has at most PMAX pieces. The online room takes 32 768 characters (worker MAX_MSG), at most 3 bytes each as
+       UTF-8: 98 304 bytes, which is 4 pieces. Nothing a game sends online is refused here, and nothing bigger gets in;
+     - a phone has one unfinished message at a time (its pieces come in order, so a new one means the old one never ended);
+     - the room's phone passes on at most RATE_MAX native messages of one phone in RATE_MS and drops the rest of that
+       window. That is three times the most a phone sends: net.js lets it send 100 in 10 s (RATE_N), which the fastest test
+       play reaches with 2 phones (99); with 8 phones in the busiest games one phone sent 31 to 37
+       (tools/test/online/near.js prints it, and fails when play comes within half of the limit). */
+  PMAX:4,RATE_MAX:300,RATE_MS:10000,
   seq:0,parts:{},
-  pieces(s){const L=this.LIM;let b=0;for(let i=0;i<s.length&&b<=L;i++){const c=s.charCodeAt(i);b+=c<128?1:c<2048?2:c>=0xD800&&c<0xDC00?(i++,4):3;}if(b<=L)return [s];
+  // is this text more than LIM bytes as UTF-8, the way the native side sends it?
+  over(s){const L=this.LIM;let b=0;for(let i=0;i<s.length&&b<=L;i++){const c=s.charCodeAt(i);b+=c<128?1:c<2048?2:c>=0xD800&&c<0xDC00?(i++,4):3;}return b>L;},
+  pieces(s){const L=this.LIM;if(!this.over(s))return [s];
     const out=[],max=L-40;let st=0,n=0;
     for(let i=0;i<s.length;){const c=s.charCodeAt(i);const w=c<128?1:c<2048?2:c>=0xD800&&c<0xDC00&&i+1<s.length?4:3,u=w===4?2:1;
       if(n+w>max){out.push(s.slice(st,i));st=i;n=0;}n+=w;i+=u;}
     out.push(s.slice(st));const id=(Date.now()%1e8).toString(36)+'-'+(++this.seq);return out.map((x,i)=>'\u0001'+id+'|'+i+'|'+out.length+'|'+x);},
   out(ids,o){if(!ids.length)return Promise.resolve();const N=this.P();
     return Promise.all(this.pieces(JSON.stringify(o)).map(d=>N.send({ids,data:d}).catch(e=>{this.note('send error '+this.errText(e));})));},
-  // a whole message from a phone, or null while its pieces are still coming
-  inp(e){const d=e&&e.data;if(typeof d!=='string')return null;
+  // a whole message from a phone, or null while its pieces are still coming (or when it is not a message of ours, see LIM)
+  inp(e){const d=e&&e.data;if(typeof d!=='string'||this.over(d))return null;
     if(d.charCodeAt(0)!==1){try{return JSON.parse(d);}catch(x){return null;}}
     const m=/^\u0001([^|]{1,30})\|(\d{1,4})\|(\d{1,4})\|/.exec(d);if(!m)return null;
-    const k=e.id+'/'+m[1],i=+m[2],n=+m[3],now=Date.now();if(!(n>1&&i<n&&n<=200))return null;
+    const i=+m[2],n=+m[3],now=Date.now();if(!(n>1&&i<n&&n<=this.PMAX))return null;
     for(const x in this.parts)if(now-this.parts[x].at>30000)delete this.parts[x];
-    const p=this.parts[k]=this.parts[k]||{at:now,n,got:0,s:[]};if(p.s[i]==null){p.s[i]=d.slice(m[0].length);p.got++;}
-    if(p.got<p.n)return null;delete this.parts[k];try{return JSON.parse(p.s.join(''));}catch(x){return null;}},
+    // parts: phone -> its one unfinished message (k its id); a piece of another message starts over
+    let p=this.parts[e.id];if(!p||p.k!==m[1]||p.n!==n)p=this.parts[e.id]={k:m[1],at:now,n,got:0,s:[]};
+    if(p.s[i]==null){p.s[i]=d.slice(m[0].length);p.got++;}
+    if(p.got<p.n)return null;delete this.parts[e.id];try{return JSON.parse(p.s.join(''));}catch(x){return null;}},
 
   // the engine asks for a room object; mode 'host' advertises a new room, mode 'join' connects to a found one
   room(mode,arg){const self=this;return {join:()=>mode==='host'?self.host(arg.code,arg.name):self.client(arg.id,arg.code,arg.name)};},
@@ -86,12 +101,18 @@ window.NEARROOM={
     const b=this.base();b.me.id='H';const conns=new Set();const N=this.P();
     const send=(ids,o)=>this.out(ids,o);
     const others=id=>[...conns].filter(x=>x!==id);
+    // more than RATE_MAX native messages from one phone in RATE_MS: the rest of that window is not read or passed on
+    // (rate: phone -> the start of its window and its count; said once in the log)
+    const rate={};
+    const flood=id=>{const now=Date.now();let r=rate[id];if(!r||now-r.t>=this.RATE_MS)r=rate[id]={t:now,n:0};
+      if(++r.n<=this.RATE_MAX)return false;if(r.n===this.RATE_MAX+1)this.note('too many messages from '+id);return true;};
     await this.on('connected',e=>{const id=e.id;conns.add(id);const ps=b.peers();ps[id]=ps[id]||{};
+      for(const k in rate)if(Date.now()-rate[k].t>=this.RATE_MS)delete rate[k];
       send([id],{t:'hello',peer:id,peers:['H',...others(id)]});send([id],{t:'p',peer:'H',p:b.mine()});
       for(const k of others(id))send([id],{t:'p',peer:k,p:ps[k]||{}});
       send(others(id),{t:'join',peer:id});b.emit();});
-    await this.on('message',e=>{if(!conns.has(e.id))return;const m=this.inp(e);if(!m||m.t!=='p')return;const p=m.p&&typeof m.p==='object'?m.p:{};b.peers()[e.id]=p;send(others(e.id),{t:'p',peer:e.id,p});b.emit();});
-    await this.on('disconnected',e=>{if(!conns.has(e.id))return;conns.delete(e.id);delete b.peers()[e.id];send([...conns],{t:'leave',peer:e.id});b.emit();});
+    await this.on('message',e=>{if(!conns.has(e.id)||flood(e.id))return;const m=this.inp(e);if(!m||m.t!=='p')return;const p=m.p&&typeof m.p==='object'?m.p:{};b.peers()[e.id]=p;send(others(e.id),{t:'p',peer:e.id,p});b.emit();});
+    await this.on('disconnected',e=>{if(!conns.has(e.id))return;conns.delete(e.id);delete b.peers()[e.id];delete this.parts[e.id];send([...conns],{t:'leave',peer:e.id});b.emit();});
     await this.on('visible',e=>{if(!this.hosting)return;this.hidden=!(e&&e.on);try{this.onVis&&this.onVis();}catch(x){}});
     await this.watch();
     let r;try{r=await N.advertise({name:'A1|'+code+'|'+(name||'').slice(0,14)});}
