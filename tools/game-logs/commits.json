@@ -38,6 +38,8 @@
   "ar": "الثمانيات صارت بنقاط جزاء، وأيقونات أوضح"
  },
  "_note": "Input for tools/gen-game-logs.js. Per commit (short hash): ar = one Arabic line for the game logs, games = games this commit touches that the diff scan cannot see, per = a line for one game instead of ar, skip = never list it.",
+  "18e1be2": {"skip": true},
+  "da8739f": {"skip": true},
   "f1ed30a": {"ar": "إصلاح جكارو: اللوح يملا عرض الجوال وثابت ما يقفز، وركنك دايم تحت، وأزرار تقسيم السبعة كبيرة، والحبات زجاج واضح", "games": ["jakaro"]},
  "0f013be": {
   "ar": "لوحة مفاتيح اللعبة بكل الألعاب (صاحب المشروع: «سوي لوحة مفاتيح خاصه باللعبه ما تفتح لوحة مفاتيح أجهزه اللاعبين»): كل خانة كتابة صارت مربع وأزرار حروف أو أرقام تحت الشاشة، فلوحة الجوال ما تنفتح واللعبة ما تتقلص",
