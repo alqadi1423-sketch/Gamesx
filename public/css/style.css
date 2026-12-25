@@ -1013,6 +1013,9 @@ body:has(#app.gframe) .toast{top:calc(58px + env(safe-area-inset-top));bottom:au
    middle, and what is yours (hand, pieces, buttons) sits at the bottom, where the thumb reaches. A game opts in by giving
    its surface flex:1 (and container-type:size to size its pieces with cqw/cqh); text never grows, the pieces do. */
 #app.gframe>.board{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
+/* a game whose table fills the phone from edge to edge and down to the bottom marks its root with .bleed */
+#app.gframe>.board:has(>.bleed){margin:0 -14px calc(-10px - env(safe-area-inset-bottom));width:auto;padding:0;overflow:hidden}
+body.rxon #app.gframe>.board:has(>.bleed){margin-bottom:-6px}
 #app.gframe .gcode{flex:none;height:32px;padding:0 9px;border-radius:10px;border:0;background:var(--surface);box-shadow:var(--e1);color:var(--ink);font:800 14px/32px monospace;letter-spacing:1.5px;font-family:inherit}
 #app.gfit>.board{display:flex;flex-direction:column;align-items:stretch;overflow:hidden}
 body.rxon .toast{bottom:calc(14px + var(--rxh))}

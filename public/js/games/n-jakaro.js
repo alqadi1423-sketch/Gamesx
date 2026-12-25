@@ -7,11 +7,11 @@
    rules: one flags object per level, read by the engine and the bots
    ================================================================================================================= */
 const JK_RULES={
-  c:{name:'كلاسيكي',ic:'🪵',fiveAny:true,tenBurn:true,jSwapPartner:true,noJumpOwn:true,twoBlock:true,entryKills:true,
+  c:{name:'كلاسيكي',fiveAny:true,tenBurn:true,jSwapPartner:true,noJumpOwn:true,twoBlock:true,entryKills:true,
      kTramples:false,redQueenBurn:false,redJack11:false,partnerPass:false,jokers:0,events:false,powerCard:false,luckCard:false,killBonus:false},
-  m:{name:'مخمخة',ic:'🧠',fiveAny:true,tenBurn:true,jSwapPartner:true,noJumpOwn:true,twoBlock:true,entryKills:true,
+  m:{name:'مخمخة',fiveAny:true,tenBurn:true,jSwapPartner:true,noJumpOwn:true,twoBlock:true,entryKills:true,
      kTramples:true,redQueenBurn:true,redJack11:true,partnerPass:true,jokers:2,events:false,powerCard:false,luckCard:false,killBonus:false},
-  h:{name:'الحريف',ic:'🔥',fiveAny:true,tenBurn:true,jSwapPartner:true,noJumpOwn:true,twoBlock:true,entryKills:true,
+  h:{name:'الحريف',fiveAny:true,tenBurn:true,jSwapPartner:true,noJumpOwn:true,twoBlock:true,entryKills:true,
      kTramples:true,redQueenBurn:true,redJack11:true,partnerPass:true,jokers:2,events:true,powerCard:true,luckCard:true,killBonus:true}};
 window.JK_RULES=JK_RULES;
 const LVS=['c','m','h'];
@@ -152,19 +152,19 @@ function playCard(d,ci,opt){const s=d.turn,n=d.pl.length,hd=d.hd.map(h=>h.slice(
   const pwUse=opt&&opt.pw&&nd.pw&&nd.pw[s]===opt.pw&&!nd.pu[s];
   if(pwUse){const pu=nd.pu.slice();pu[s]=1;nd={...nd,pu};}
   const who=nm(d,s),cn=CN(card)+(opt&&opt.as?' كـ'+CN(opt.as+'s').replace(/[♠♥♦♣]/,''):'');
-  if(!opt){msg=`${who} حرق ${cn} 🔥`;nd={...nd,nb:(nd.nb||0)+1};}
+  if(!opt){msg=`${who} حرق ${cn}`;nd={...nd,nb:(nd.nb||0)+1};}
   else if(opt.t==='7'){const cs=ctl(nd,s),tr=nd.luck==='sevenTramples'?{tr:1}:null;go(fwd(nd,cs,opt.k,opt.a,occOf(nd),tr));if(opt.k2!=null)go(fwd(nd,cs,opt.k2,7-opt.a,occOf(nd),tr));msg=`${who} لعب ${cn}`+(opt.k2!=null?` وقسمها ${opt.a}+${7-opt.a}`:'');}
   else if(opt.t==='j'){const cs=ctl(nd,s),mb=nd.mb.slice(),L=Lg(nd);const A1=cellOf(nd,cs,mb[cs*4+opt.k]),B1=cellOf(nd,opt.o,mb[opt.o*4+opt.ok]);
     const ta=((B1-armOf(n,cs)*19)%L+L)%L,tb=((A1-armOf(n,opt.o)*19)%L+L)%L;
     moves.push({s:cs,k:opt.k,from:mb[cs*4+opt.k],to:ta,sw:1},{s:opt.o,k:opt.ok,from:mb[opt.o*4+opt.ok],to:tb,sw:1});
     mb[cs*4+opt.k]=ta;mb[opt.o*4+opt.ok]=tb;nd={...nd,mb};swap=true;msg=`${who} لعب ${cn} وبدّل مع ${nm(d,opt.o)}`;}
   else if(opt.t==='tb'||opt.t==='rq'){const t=opt.to;
-    if(opt.t==='rq'){const h2=nd.hd.map(h=>h.slice());const c2=h2[t].splice(rnd(h2[t].length),1)[0];nd={...nd,hd:h2,nb:(nd.nb||0)+1,pile:[...nd.pile.slice(-2),[c2,t]]};skipT=t;msg=`${who} لعب البنت الحمرا وحرق ${CN(c2)} من ${nm(d,t)} 🔥`;}
-    else{nd={...nd,ph:'throw',tb:t,ret:s};msg=`${who} لعب العشرة على ${nm(d,t)} 🔥`;}}
+    if(opt.t==='rq'){const h2=nd.hd.map(h=>h.slice());const c2=h2[t].splice(rnd(h2[t].length),1)[0];nd={...nd,hd:h2,nb:(nd.nb||0)+1,pile:[...nd.pile.slice(-2),[c2,t]]};skipT=t;msg=`${who} لعب البنت الحمرا وحرق ${CN(c2)} من ${nm(d,t)}`;}
+    else{nd={...nd,ph:'throw',tb:t,ret:s};msg=`${who} لعب العشرة على ${nm(d,t)}`;}}
   else{go(partOf(nd,s,opt));const kind={o:' وطلّع حبة',b:' ورجع '+(opt.n||4),f5:' وحرّك حبة '+nm(d,opt.o)}[opt.t]||'';msg=`${who} لعب ${cn}${kind}`;}
-  if(pwUse)msg+=` ⚡ ${POWERS[opt.pw]}`;
-  if(kills.length)msg+=`، وقتل ${kills.map(x=>'حبة '+nm(d,x.s)).join(' و')} 💥`;
-  for(const e of evs){for(const x of e.kills||[])kills.push(x);if(e.ok!==false)moves.push(...(e.t==='shield'?[]:[{s:e.s,k:e.k,from:e.from,to:e.to,back:e.t==='trap',ev:e.t}]));msg+={boost:'، 🌀 دفعة +٣',trap:'، 🪤 فخ ورجع ٤',shield:'، 🛡 درع'}[e.t];}
+  if(pwUse)msg+=` ${POWERS[opt.pw]}`;
+  if(kills.length)msg+=`، وقتل ${kills.map(x=>'حبة '+nm(d,x.s)).join(' و')}`;
+  for(const e of evs){for(const x of e.kills||[])kills.push(x);if(e.ok!==false)moves.push(...(e.t==='shield'?[]:[{s:e.s,k:e.k,from:e.from,to:e.to,back:e.t==='trap',ev:e.t}]));msg+={boost:'، دفعة +٣',trap:'، فخ ورجع ٤',shield:'، درع'}[e.t];}
   if(R(nd).killBonus&&kills.some(x=>!teamOf(nd,s).includes(x.s))&&!nd.xb&&nd.hd[s].length&&nd.ph!=='throw'){extraTurn=true;msg+='، وله ورقة زيادة';}
   return finish(nd,s,{msg,moves,kills,swap,evs,card,extraTurn,skipT});}
 // after a play: the win, the next turn (skipping empty hands), a new deal when everybody is out of cards
@@ -179,24 +179,24 @@ function finish(nd,s,o){const n=nd.pl.length;const mv={sid:((nd.mv&&nd.mv.sid)||
   return {...nextTurn({...nd,xb:0},t,o.msg),mv};}
 function nextTurn(nd,t,msg){const n=nd.pl.length,al=aliveSeats(nd);if(nd.out[t]==='1')t=nextSeat(nd,t);
   let m=msg||nd.last||'';
-  if(al.every(x=>!nd.hd[x].length)){nd={...deal(nd),dst:t};m+=(m?'. ':'')+'وزّعنا ورق جديد 🃏';if(nd.luck&&R(nd).luckCard)m+=`. 🍀 ورقة الحظ: ${LUCK[nd.luck]}`;
+  if(al.every(x=>!nd.hd[x].length)){nd={...deal(nd),dst:t};m+=(m?'. ':'')+'وزّعنا ورق جديد';if(nd.luck&&R(nd).luckCard)m+=`. ورقة الحظ: ${LUCK[nd.luck]}`;
     if(nd.ph==='pass'){const ps=teamPass(nd);t=ps.includes(t)?t:ps[0];return clearSh({...nd,turn:t,last:m},t);}}
   let g=0;while(!nd.hd[t].length&&g++<n)t=nextSeat(nd,t);return clearSh({...nd,turn:t,last:m},t);}
 // a shield lasts until its owner's next turn
 function clearSh(nd,t){if(!nd.sh||nd.sh.indexOf('1')<0)return nd;const sh=nd.sh.split('');for(let k=0;k<4;k++)sh[t*4+k]='0';return {...nd,sh:sh.join('')};}
 // the 10 played on a seat: it throws one card of its choice, and its turn is gone
 function throwCard(d,ci){const s=d.turn,hd=d.hd.map(h=>h.slice()),c=hd[s].splice(ci,1)[0];let nd={...d,hd,ph:'play',tb:-1,nb:(d.nb||0)+1,pile:[...(d.pile||[]).slice(-2),[c,s]]};
-  const msg=`${nm(d,s)} رمى ${CN(c)} 🔥`;return {...nextTurn(nd,nextSeat(nd,s),msg),mv:{sid:((d.mv&&d.mv.sid)||0)+1,moves:[],kills:[],evs:[],card:c,by:s}};}
+  const msg=`${nm(d,s)} رمى ${CN(c)}`;return {...nextTurn(nd,nextSeat(nd,s),msg),mv:{sid:((d.mv&&d.mv.sid)||0)+1,moves:[],kills:[],evs:[],card:c,by:s}};}
 // مخمخة: each partner passes one card face down; they reach the partner when everybody has passed
 function passCard(d,ci){const s=d.turn,hd=d.hd.map(h=>h.slice()),c=hd[s].splice(ci,1)[0];const pp=d.pp.slice();pp[s]=c;let nd={...d,hd,pp};
   const ps=teamPass(nd),left=ps.filter(x=>!pp[x]);
-  if(left.length){let t=s;for(let i=0;i<nd.pl.length;i++){t=nextSeat(nd,t);if(left.includes(t))break;}return {...nd,turn:t,last:`${nm(d,s)} عطى شريكه ورقة 🤝`};}
+  if(left.length){let t=s;for(let i=0;i<nd.pl.length;i++){t=nextSeat(nd,t);if(left.includes(t))break;}return {...nd,turn:t,last:`${nm(d,s)} عطى شريكه ورقة`};}
   const h2=hd.map(h=>h.slice());for(const x of ps)h2[partner(nd,x)].push(pp[x]);
   nd={...nd,hd:h2,pp:nd.pl.map(()=>''),ph:'play'};const st=nd.dst!=null?nd.dst:0;let t=nd.out[st]==='1'?nextSeat(nd,st):st;
-  return clearSh({...nd,turn:t,last:'وصلت ورقة كل شريك لشريكه 🤝'},t);}
+  return clearSh({...nd,turn:t,last:'وصلت ورقة كل شريك لشريكه'},t);}
 // الحريف: the guard power, a free action before the card
 function guard(d,k){const s=d.turn,cs=ctl(d,s),sh=d.sh.split('');sh[cs*4+k]='1';const pu=d.pu.slice();pu[s]=1;
-  return {...d,sh:sh.join(''),pu,last:`⚡ ${nm(d,s)} استخدم كرت الحريف: ترس على حبته 🛡`,mv:{sid:((d.mv&&d.mv.sid)||0)+1,moves:[],kills:[],evs:[{t:'shield',s:cs,k}],by:s,pw:'guard'}};}
+  return {...d,sh:sh.join(''),pu,last:`${nm(d,s)} استخدم كرت الحريف: ترس على حبته`,mv:{sid:((d.mv&&d.mv.sid)||0)+1,moves:[],kills:[],evs:[{t:'shield',s:cs,k}],by:s,pw:'guard'}};}
 
 /* =================================================================================================================
    a new game
@@ -207,7 +207,7 @@ function jkInit(n,lv){const team=n>=4&&n%2===0;let d={mb:Array(n*4).fill(-1),hd:
     pp:Array(n).fill(''),sh:'0'.repeat(n*4),pw:Array(n).fill(''),pu:Array(n).fill(0),luck:'',xb:0,last:'',mv:null,dst:0,
     pl:Array.from({length:n},(_,i)=>i),out:'0'.repeat(n),turn:0};
   if(JK_RULES[lv].powerCard){const ks=Object.keys(POWERS);d.pw=d.pw.map(()=>ks[rnd(ks.length)]);}
-  d=deal(d);d.last=d.luck?`🍀 ورقة الحظ: ${LUCK[d.luck]}`:'';
+  d=deal(d);d.last=d.luck?`ورقة الحظ: ${LUCK[d.luck]}`:'';
   const{pl,out,turn,...rest}=d;return rest;}
 // the engine's starter opens; with the partner pass of مخمخة the passing round comes first
 function jkStart(d){const nd={...d,dst:d.st};if(nd.ph==='pass'){const ps=teamPass(nd);let t=nd.st;for(let i=0;i<nd.pl.length&&!ps.includes(t);i++)t=(t+1)%nd.pl.length;return {...nd,turn:t};}return nd;}

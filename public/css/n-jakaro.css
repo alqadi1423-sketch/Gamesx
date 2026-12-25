@@ -1,50 +1,50 @@
-/* «جكارو»: the wooden board on a table, glass marbles, real cards. Transform/opacity only, finite animations. */
-.jkwrap{--jkt:#EFE6D6;--jkt2:#E2D5BF;--jkink:#2A1A0E;--jkchip:rgba(255,252,245,.95);margin:0 -6px;padding:6px 6px 4px;border-radius:18px;background:radial-gradient(120% 90% at 50% 35%,var(--jkt),var(--jkt2));color:var(--jkink)}
-@media (prefers-color-scheme:dark){.jkwrap{--jkt:#2B2622;--jkt2:#1B1714;--jkink:#F3E7D3;--jkchip:rgba(42,34,28,.95)}}
-.jklv{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:0 0 6px}
-.jklv .seg{font-size:13px;padding:5px 10px}
-.jklv .lvb{font-size:12.5px;font-weight:800;padding:3px 10px;border-radius:12px;background:var(--jkchip);box-shadow:0 1px 4px rgba(60,35,10,.18)}
-.jklv .lvb.luck{color:#2E7D32}
-.jkc{text-align:center;margin:0 0 6px}
-.jkban{margin:0 auto 6px;width:max-content;max-width:100%;padding:6px 14px;border-radius:14px;color:#fff;font-weight:800;font-size:14px;background:#FF5A36;box-shadow:0 4px 12px rgba(120,40,10,.3);animation:jk-in .32s ease-out both}
-.jkban.boost{background:#2E8FD8}.jkban.shield{background:#3E9E52}
-@keyframes jk-in{from{opacity:0;transform:translateY(-6px) scale(.96)}to{opacity:1;transform:none}}
-.jkb{display:block;width:100%;max-width:460px;margin:0 auto;aspect-ratio:1/1;height:auto;overflow:hidden;touch-action:manipulation}
+/* «جكارو»: the wooden board on a table, glass marbles, real cards. Transform/opacity only, finite animations.
+   One fixed picture: the stage (board and camera) fills the phone's width, and the bottom part (line, hand, buttons) keeps
+   one height in every step, so the board never moves or changes size while playing. */
+.jkwrap{--jkt:#EFE6D6;--jkt2:#DCCDB3;--jkink:#2A1A0E;--jkchip:#FFFCF5;--jkh:clamp(104px,calc(17.5 * var(--uvh)),176px);flex:1 1 0;min-height:0;width:100%;display:flex;flex-direction:column;background:radial-gradient(120% 70% at 50% 30%,var(--jkt),var(--jkt2));color:var(--jkink)}
+@media (prefers-color-scheme:dark){.jkwrap{--jkt:#38302A;--jkt2:#1D1815;--jkink:#F3E7D3;--jkchip:#4A3C31}}
+.jkwrap>.hint{margin:auto;padding:16px}
+.jklv{flex:none;display:flex;gap:6px;justify-content:center;padding:6px 12px 0}
+.jklv .seg{flex:1;max-width:120px;font-size:14px;min-height:36px;padding:4px 8px}
+.jkst{flex:1 1 0;min-height:0;position:relative;overflow:hidden}
+.jkb{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;touch-action:manipulation}
 .jkz{transform-box:view-box;transform-origin:0 0;transition:transform .35s cubic-bezier(.3,.7,.3,1)}
 .jkmb{transition:none}.jkmb.can{cursor:pointer}
-.jkmini{pointer-events:none}
-.jkhint{text-align:center;margin:6px 4px 0;min-height:20px;font-size:14px}
+.jkmini{position:absolute;top:8px;inset-inline-end:8px;width:82px;height:82px;padding:5px;border-radius:50%;background:#F6F1E8;box-shadow:0 2px 8px rgba(30,15,5,.35);pointer-events:none}
+.jkfull{position:absolute;top:8px;inset-inline-start:8px;border:0;min-height:38px;padding:0 13px;border-radius:19px;font-family:inherit;font-weight:800;font-size:13px;background:#F6F1E8;color:#2A1A0E;box-shadow:0 2px 8px rgba(30,15,5,.35)}
+.jklvt{position:absolute;top:6px;inset-inline-start:12px;font-size:12px;font-weight:800;opacity:.6}
+.jkbot{flex:none;padding:0 12px calc(10px + env(safe-area-inset-bottom))}
+.jkhint{height:22px;margin:4px 0 0;text-align:center;font-size:14px;font-weight:700;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .jkhint b{color:#8E1A2B}
 @media (prefers-color-scheme:dark){.jkhint b{color:#FFB4A8}}
-.jkhand{display:block;width:100%;max-width:440px;margin:0 auto -6px;overflow:visible}
+.jkhz{height:var(--jkh);display:flex;align-items:center;justify-content:center}
+.jkhand{display:block;width:100%;height:100%;overflow:visible}
 .jkhand [data-ga]{cursor:pointer}
-.jkchips{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin:6px 0 0}
-.jkchips .chip{border:0;border-radius:11px;padding:3px 9px;font:800 13px inherit;background:var(--jkchip);color:var(--jkink);box-shadow:0 2px 0 rgba(60,35,10,.2)}
-.jkchips .chip.on{background:#FFD54A;color:#2A1A0E}
-.jkchips .chip.burn{background:#E0531A;color:#fff}
-.jkchips .chip.pw{background:#5E361D;color:#F4DDB2;box-shadow:0 0 0 2px #E2B648}
-.jkchips .chip.pw.on{background:#E2B648;color:#3A2014}
-.jksplit{margin:6px auto 0;max-width:380px;padding:6px 8px;border-radius:14px;background:var(--jkchip);box-shadow:0 1px 5px rgba(60,35,10,.18);text-align:center}
-.jksplit small{display:block;font-size:12px;font-weight:700;opacity:.8;margin-bottom:4px}
-.jkrail{display:flex;gap:4px;justify-content:center}
-.jkrail .nb{flex:1;border:0;border-radius:10px;padding:4px 0 2px;font:800 16px inherit;background:#FFE7A6;color:#5A3A08;display:flex;flex-direction:column;align-items:center;line-height:1}
-.jkrail .nb i{font-style:normal;font-size:10.5px;font-weight:700;color:#2E7D4F;margin-top:2px}
-.jkrail .nb.on{background:#FFC933;box-shadow:0 0 0 2px #B07A00}
-.jkacts{display:flex;gap:8px;align-items:center;margin:8px 0 2px}
-.jkacts .undo{width:46px;height:46px;flex:none;border-radius:50%;font-size:22px;padding:0}
-.jkgo{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;min-height:46px}
-.jkgo small{font-size:12px;font-weight:700;opacity:.92}
-.jkfull{flex:none;font-size:12.5px;padding:6px 10px}
+.jkpick{width:100%;height:100%;display:flex;align-items:center;gap:10px}
+.jkone{flex:none;height:78%;aspect-ratio:86/117;border:0;padding:0;background:none}
+.jkone svg{display:block;width:100%;height:100%;border-radius:9px;box-shadow:inset 0 0 0 3px #FFB300}
+.jkpb{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:center}
+.jkpb small{font-size:12.5px;font-weight:700;opacity:.8}
+.jkrail{display:flex;gap:4px}
+.jkrk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.jkpb .nb{flex:1;min-width:0;min-height:58px;border:0;border-radius:11px;padding:0;font-family:inherit;font-weight:800;font-size:20px;background:var(--jkchip);color:var(--jkink);box-shadow:0 2px 0 rgba(60,35,10,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;line-height:1}
+.jkrk .nb{min-height:44px;font-size:17px}
+.jkpb .nb i{font-style:normal;font-size:11.5px;font-weight:700;opacity:.7}
+.jkpb .nb.on{background:#FFC933;color:#3A2606}
+.jkpb .nb:disabled{opacity:.35}
+.jkbn{min-height:48px;background:#C8452B;color:#fff}
+.jkbn.on{box-shadow:0 0 0 3px #FFC933}
+.jkacts{height:52px;margin-top:4px;display:flex;gap:8px;align-items:center}
+.jkacts .btn{margin:0;height:52px;min-height:0;padding:0 14px}
+.jkacts .undo{width:52px;flex:none;border-radius:50%;padding:0;background:var(--jkchip);color:var(--jkink)}
+.jkacts .undo svg{width:25px;height:25px}
+.jkacts .undo:disabled{opacity:.45}
+.jkacts .jkgo{flex:1;width:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15;font-size:18px;background:#3C8C5A;color:#fff}
+.jkacts .jkgo.burn{background:#C8452B}
+.jkacts .jkgo:disabled{background:rgba(110,90,65,.35);color:inherit;opacity:.75;box-shadow:none}
+.jkgo small{font-size:12.5px;font-weight:700;opacity:.95}
+.jkpw{flex:none;font-size:13.5px;background:#5E361D;color:#F4DDB2;box-shadow:0 0 0 2px #E2B648}
+.jkpw.on{background:#E2B648;color:#3A2014}
+.jkwait{flex:1;margin:0;text-align:center;font-size:16px;font-weight:800;opacity:.8}
 html.lite .jkz{transition:none}
-html.lite .jkban{animation:none}
-@media (prefers-reduced-motion:reduce){.jkz{transition:none}.jkban{animation:none}}
-.jklvs{display:flex;gap:2px;align-items:center;justify-content:center;margin:0 0 2px}
-.jklvs .lvb{font-size:11px;font-weight:800;padding:1px 8px;border-radius:10px;background:var(--jkchip);box-shadow:0 1px 3px rgba(60,35,10,.15);white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}.jklvs .lvb.luck{color:#2E7D32}
-.jkhint{margin-top:4px;font-size:13.5px;line-height:1.35}
-.jkacts{margin-top:4px}
-.jksplit{padding:4px 6px}.jksplit small{margin-bottom:2px}
-
-/* ---------- zones (fixed screen): the board gives up the few px it needs so the hand and the button always fit ---------- */
-#app.gframe>.board>.jkwrap{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
-#app.gframe>.board>.jkwrap>svg.jkb{flex:1 1 0;min-height:160px;width:auto;max-width:100%;height:auto;align-self:center}
-#app.gframe>.board>.jkwrap>:not(svg.jkb){flex:none}
+@media (prefers-reduced-motion:reduce){.jkz{transition:none}}

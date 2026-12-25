@@ -499,6 +499,9 @@ function morphKids(a,b){
 function morph(el,html){TPL.innerHTML=html;morphKids(el,TPL.content);}
 
 /* ================= screens ================= */
+// a score in the players strip is never cut: it takes the size that fits its place (again when the strip stops moving)
+function fitPts(){for(const e of app.querySelectorAll('#app.gframe .players .pt em')){if(e.style.fontSize)e.style.fontSize='';const w=e.clientWidth,s=e.scrollWidth;
+  if(w&&s>w+1){const z=parseFloat(getComputedStyle(e).fontSize)||14;e.style.fontSize=Math.max(8.5,Math.floor(z*w/s*2)/2)+'px';}}}
 function render(){
   const vk=S.mode+'|'+S.st.g+'|'+(S.st.d&&S.st.d.gid)+'|'+!!S.browse+'|'+(S.modal||'');
   if(S.holdRender){if(S.holdVK==null)S.holdVK=S.lastVK;if(vk===S.holdVK){S.renderPending=true;return;}S.holdRender=false;}
@@ -530,6 +533,7 @@ function render(){
       else if(!S.chatJump){S.chatJump=true;if(j)j.classList.add('on');}}}}
   navSync();
   if(fid&&document.activeElement!==app.querySelector(`[data-draft="${fid}"]`)){const el=app.querySelector(`[data-draft="${fid}"]`);if(el){el.focus({preventScroll:true});try{el.setSelectionRange(cs,cs);}catch(e){}}}
+  fitPts();clearTimeout(S.fitT);S.fitT=setTimeout(fitPts,320);
   const strip=app.querySelector('.players');if(strip&&strip.scrollWidth>strip.clientWidth+2){const on=strip.querySelector('.pt.on');const k=S.st.g+':'+(S.st.d&&S.st.d.turn);if(on&&S.stripKey!==k){S.stripKey=k;const c=strip.getBoundingClientRect(),e=on.getBoundingClientRect();strip.scrollBy({left:(e.left+e.width/2)-(c.left+c.width/2),behavior:'smooth'});}}
   const G=GAMES[S.st.g];if(G&&G.after&&S.st.d&&!S.browse&&(S.mode==='online'||S.mode==='local'))try{G.after(dView(),mkCtx());}catch(e){console.error(e);}
   // a first-tap-wins window on screen now: this phone times its player's tap from here (fair.js)
@@ -749,7 +753,9 @@ function scoreBar(sc,d){try{
     const won=typeof d.win==='number'&&(d.win===s||(Array.isArray(d.wins)&&d.wins.includes(s)));
     // with teams every player takes the team's colour: the colour is the team, no name and no emblem
     return `<div class="pt ${on?'on':''} ${me?'me':''} ${won?'won':''} ${d.out[s]==='1'?(G.outDone?'done':'out'):''}" data-r="${r}" style="--c:${tm?TEAMS[tm[s]].c:COLS[r]}"${quiet?` aria-label="${label}"`:''}><i>${kface(r,{mood:won?'g':d.out[s]==='1'&&!G.outDone?'sad':on?'g':null})}${sc[r]?`<b>${escH(sc[r])}</b>`:''}</i><div class="tx">${quiet?'':`<span>${label}</span>`}${pts&&!tnum?`<em>${escH(pts[s]).replace(/^(\S+) (\D.*)$/,'$1<small> $2</small>')}</em>`:''}</div>${pk}</div>`;};
-  const cls=`players ${n>4?'many':n>3?'four':''} ${tm?'teams':''}`;
+  // four players with long scores («5 عود», «1500»): the score sits under the kid, as with five or more
+  const long=n===4&&pts&&pts.some(x=>[...String(x==null?'':x).replace(/<[^>]*>/g,'').replace(/\uFE0F/g,'').replace(/\p{Extended_Pictographic}/gu,'xx')].length>4);
+  const cls=`players ${n>4||long?'many':n>3?'four':''} ${tm?'teams':''}`;
   if(!tm)return `<div class="${cls}" style="--n:${Math.min(n,4)}">${d.pl.map((_,s)=>pill(s)).join('')}</div>`;
   // teams: the players of a team sit together on a band of its colour, with the team's total at its end when the game counts
   // (then a player's own points are not repeated on him)
