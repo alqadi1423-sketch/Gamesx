@@ -192,7 +192,7 @@ function dtThrow(d,t,a,v){const [ax,ay]=dtAimPt(a),sg=dtSig(v),x=ax+r2N()*sg,y=a
   const x2={...d,rem:setRem(left),dar,sid,last:`${nm(d,t)}: ${lb}${p?` (${p})`:''}`};
   return dar.length>=3?dtNext(x2):x2;}
 function dtNext(d){const nx=r2Adv(d,d.turn),rn=d.rn+(nx.nr?1:0);
-  if(rn>=d.RN){const w=r2Best(d,d.rem,true);return {...d,turn:nx.turn,rn,win:w,last:d.last+' • خلصت الجولات، الأقل باقي يفوز'};}
+  if(rn>=d.RN){const w=r2Best(d,d.rem.map((r,s)=>d.out[s]==='1'?null:r),true);return {...d,turn:nx.turn,rn,win:w,last:d.last+' • خلصت الجولات، الأقل باقي يفوز'};}
   return {...d,turn:nx.turn,rn,dar:[],ts:d.rem[nx.turn]};}
 // the checkout a careful player would aim at with r left (null: score big)
 function dtPlan(r){if(r===50)return 80;if(r<=40&&r%2===0)return DT_N.indexOf(r/2)*4+3;
