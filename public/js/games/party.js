@@ -19,7 +19,7 @@ function catLetter(w){w=normAr(w).replace(/[ً-ْـ]/g,'');if(!w)return '';if(w.
 const catOkL=(w,L,k)=>{const n=normAr(w);if(!n)return false;if(catLetter(n)===L)return true;return k===0&&n[0]===L;};
 const inDict=(k,w)=>typeof DICT!=='undefined'&&DICT[CATF[k]]&&DICT[CATF[k]].has(normW(w));
 const cKey=d=>d.gid+':'+d.r;
-const cHumans=d=>d.pl.map((_,s)=>s).filter(s=>!isBot(d,s));
+const cHumans=d=>d.pl.map((_,s)=>s).filter(s=>!isBot(d,s)&&d.out[s]!=='1');
 function cAns(d,s){if(d.bt&&d.bt[s])return d.bt[s].a;const p=S.priv[d.pl[s]];return p&&p.ca&&p.ca.k===cKey(d)?p.ca.a:['','','','',''];}
 // every round one column is the golden one ⭐ (gd): its points count double, so it is worth filling first
 function cRound(d,r){const used=(d.used||[]).slice(-10);const ok=[...CATL].filter(l=>!used.includes(l));const L=ok[rnd(ok.length)];
@@ -48,8 +48,10 @@ function cScore(d){const n=d.pl.length,rs=d.pl.map(()=>[0,0,0,0,0]);const solo=S
       if(solo&&d.sa[s][k]===1)rs[s][k]=Math.min(rs[s][k],5);
       if(k===d.gd)rs[s][k]*=2;});}
   const pts=[...d.pts];rs.forEach((r,s)=>pts[s]+=r.reduce((a,b)=>a+b,0));
-  const fin=d.r+1>=d.R;return {...d,ph:'score',ts:Date.now(),rs,pts,rejF:d.pl.map((_,s)=>[0,1,2,3,4].map(k=>d.sa[s][k]===1&&!ok(s,k)?1:0)),win:fin?mostPts(pts):null};}
+  const fin=d.r+1>=d.R;return {...d,ph:'score',ts:Date.now(),rs,pts,rejF:d.pl.map((_,s)=>[0,1,2,3,4].map(k=>d.sa[s][k]===1&&!ok(s,k)?1:0)),win:fin?mostPts(pts,d):null};}
 const cLeft=d=>{if(d.stop)return Math.max(0,Math.ceil((d.stop.at+10000-Date.now())/1000));return Math.max(0,Math.ceil(d.T-(Date.now()-d.t0)/1000));};
+// one phone: the next one writes, or the round is collected
+function cPass(d){const done=[...d.done,d.wr],hs=cHumans(d).filter(s=>!done.includes(s));return hs.length?{...d,done,wr:hs[0],turn:hs[0],t0:Date.now()}:cCollect({...d,done});}
 let cSaveT=null;
 // a player's own part for this game (answers ca, objections ob), always tagged with the game's id
 const cMine=(d,r)=>{const p=S.priv[r];return p&&p.gid===d.gid?p:{gid:d.gid};};
@@ -72,6 +74,8 @@ GAMES.cats={name:'إنسان حيوان جماد',cat:'quiz',lbc:'#8A5A2B',noTim
   net:{local:['stop','done','ob','ok']},
   noTurn:d=>!(d.seq&&d.ph==='write'),
   viewer:d=>d.seq&&d.ph==='write'&&d.wr!=null?d.wr:null,
+  // one phone: the one writing left, so the paper goes to the next
+  onSkip:nd=>nd.win==null&&nd.seq&&nd.ph==='write'&&nd.wr!=null&&nd.out[nd.wr]==='1'?cPass(nd):nd,
   coverMsg:d=>`حرف «${d.L}» • عندك ${d.T} ثانية`,
   winExtra:d=>'النقاط: '+d.pl.map((r,s)=>`${nm(d,s)} ${d.pts[s]}`).join('، '),
   status(d,ctx){const rd=`<small>الجولة ${d.r+1} من ${d.R}</small><br>`;
@@ -104,7 +108,7 @@ GAMES.cats={name:'إنسان حيوان جماد',cat:'quiz',lbc:'#8A5A2B',noTim
     let s=`<div class="cletter small"><span>الحرف</span><b>${d.L}</b></div>`;
     s+=CATF.map((c,k)=>`<div class="ccat ${k===d.gd?'gold':''}"><h4>${CATI[k]} ${c}${k===d.gd?' <em class="cgold">⭐ ×2</em>':''}</h4><div class="cans">${d.pl.map((_,x)=>{const w=d.ans[x][k];const st=d.sa[x][k];const key=x+'_'+k;
         const rej=sc?d.rejF[x][k]:cRejected(d,x,k);const mine=myOb&&myOb.includes(key);const pts=sc?d.rs[x][k]:null;
-        const icon=!w?'—':st===0?'✗':rej?'👎':st===2?'✓':'؟';const tap=canVote&&st===1&&x!==v;
+        const icon=!w?'—':st===0?'✗':rej?'👎':st===2?'✓':'؟';const tap=canVote&&st===1&&(d.seq||x!==v);
         return `<${tap?'button':'span'} class="ca cs${st} ${w?'':'none'} ${rej?'rej':''} ${mine?'mine':''}" style="--c:${col(d,x)}" ${tap?`data-ga="ob" data-i="${x*5+k}"`:''}><small>${nm(d,x)}</small><b>${w?escH(w):'ما كتب'}</b><i>${icon}${pts!=null?` ${pts?'+'+pts:'0'}`:''}</i></${tap?'button':'span'}>`;}).join('')}</div></div>`).join('');
     if(!sc){const done=d.seq||S.mode==='local'?false:(()=>{const p=v>=0?S.priv[d.pl[v]]:null;return !!(p&&p.ob&&p.ob.k===cKey(d)&&p.ob.ok);})();
       s+=d.seq||S.mode==='local'?`<button class="btn red wide" data-ga="calc">احسب النقاط ✓</button>`:v>=0?`<button class="btn red wide" data-ga="ok" ${done?'disabled':''}>${done?'✓ ننتظر الباقين':'تمام، احسبوا ✓'}</button>`:'';}
@@ -126,7 +130,7 @@ GAMES.cats={name:'إنسان حيوان جماد',cat:'quiz',lbc:'#8A5A2B',noTim
       const ans=CATF.map((_,k)=>String(S.draft[`c${d.r}_${me}_${k}`]??cAns(d,me)[k]??'').trim().slice(0,18));
       if(a==='stop'&&!ans.every(w=>catOkL(w,d.L,0)||catOkL(w,d.L,1))){toast('عبّ الخمس خانات أول');return;}
       S.priv[r]={...p,ca:{k:cKey(d),a:ans,stop:true}};
-      if(d.seq){const done=[...d.done,me];const hs=cHumans(d).filter(x=>!done.includes(x));if(hs.length){act({...d,done,wr:hs[0],turn:hs[0],t0:Date.now()});return;}act(cCollect({...d,done}));return;}
+      if(d.seq){act(cPass(d));return;}
       setPriv(r,S.priv[r]);return;}
     if(d.ph==='review'&&a==='ob'){const s=Math.floor(i/5),k=i%5,key=s+'_'+k;
       if(d.seq||S.mode==='local'){act({...d,rej:{...d.rej,[key]:!d.rej[key]}});return;}
@@ -141,7 +145,9 @@ GAMES.cats={name:'إنسان حيوان جماد',cat:'quiz',lbc:'#8A5A2B',noTim
         for(let s=0;s<d.pl.length;s++){if(isBot(d,s)){const b=d.bt&&d.bt[s];if(b&&b.stop&&now>=b.at){x={...x,stop:{by:s,at:now}};break;}continue;}
           const p=S.priv[d.pl[s]];if(p&&p.ca&&p.ca.k===cKey(d)&&p.ca.stop){x={...x,stop:{by:s,at:now}};break;}}}
       const end=x.stop?x.stop.at+11200:x.t0+x.T*1000+1200;
-      if(d.seq){if(now>=x.t0+x.T*1000+800){const done=[...x.done,x.wr];const hs=cHumans(x).filter(s=>!done.includes(s));return hs.length?{...x,done,wr:hs[0],turn:hs[0],t0:now}:cCollect({...x,done});}return x===d?null:x;}
+      if(d.seq){// the writer's 90 seconds start when he uncovers the phone, not while it is being handed to him
+        const k=cKey(d)+':'+d.wr;if(S.cOpen!==k){if(app.querySelector('.cover')||S.browse)return null;S.cOpen=k;return {...x,t0:now};}
+        return now>=x.t0+x.T*1000+800?cPass(x):null;}
       if(now>=end)return cCollect(x);
       // everyone finished early: no need to wait for the clock
       const allIn=d.pl.every((_,s)=>isBot(d,s)?(d.bt[s]&&now>=d.bt[s].at):(()=>{const p=S.priv[d.pl[s]];return goneLong(d.pl[s])||!!(p&&p.ca&&p.ca.k===cKey(d)&&p.ca.stop);})());
@@ -175,7 +181,7 @@ GAMES.major={name:'لو خيروك',cat:'quiz',lbc:'#2F7F86',
   click(a,k,d,ctx){if(!ctx.my||(k!==0&&k!==1))return;simulPick(d,ctx.v,k);},
   resolve(d,picks){const Q=this.q(d,d.rd),mi=majMin(d,d.rd);const c=[0,0];picks.forEach(p=>{if(p===0||p===1)c[p]++;});const pts=[...d.pts];
     const big=c[0]===c[1]?-1:c[0]>c[1]?0:1,win=big<0?-1:mi?1-big:big;if(win>=0&&c[win])picks.forEach((p,s)=>{if(p===win)pts[s]+=mi?2:1;});
-    const rd=d.rd+1;return {...d,pts,rd,res:`${Q[0]} ${c[0]} • ${Q[1]} ${c[1]}${big<0?' • تعادل':''}`,win:rd>=d.rounds?mostPts(pts):null};}
+    const rd=d.rd+1;return {...d,pts,rd,res:`${Q[0]} ${c[0]} • ${Q[1]} ${c[1]}${big<0?' • تعادل':''}`,win:rd>=d.rounds?mostPts(pts,d):null};}
 };
 
 /* ---------- closest guess ---------- */
@@ -203,7 +209,7 @@ GAMES.close={name:'أقرب تخمين',cat:'quiz',lbc:'#6A4C93',
     val.forEach((p,s)=>{const dbl=p!=null&&picks[s]&&typeof picks[s]==='object'&&picks[s].x===1&&x2[s]>0;if(dbl)x2[s]--;dx+=dbl?'1':'0';if(p==null)return;
       let g=0;if(diff[s]===mn){g=2;w.push(nm(d,s));}else if(diff[s]<=Math.abs(Q[1])*.1)g=1;if(diff[s]===0)g++;
       if(dbl)g=g?g*2:-Math.min(1,pts[s]);gain[s]=g;pts[s]+=g;});
-    const rd=d.rd+1;return {...d,pts,x2,gain,dx,rd,res:`${Q[0]} الجواب ${Q[1]}. `+d.pl.map((r,s)=>val[s]==null?'':`${nm(d,s)} ${val[s]}`).filter(Boolean).join('، ')+`. الأقرب: ${w.join('، ')}`,win:rd>=d.rounds?mostPts(pts):null};}
+    const rd=d.rd+1;return {...d,pts,x2,gain,dx,rd,res:`${Q[0]} الجواب ${Q[1]}. `+d.pl.map((r,s)=>val[s]==null?'':`${nm(d,s)} ${val[s]}`).filter(Boolean).join('، ')+`. الأقرب: ${w.join('، ')}`,win:rd>=d.rounds?mostPts(pts,d):null};}
 };
 
 /* ---------- true or false ---------- */
@@ -246,7 +252,9 @@ GAMES.odd=makeQuiz({name:'مين المختلف',lbc:'#C0507A',icon:`<svg viewBo
       const la=BARA[A][1],lb=BARA[B][1].filter(w=>!la.includes(w)&&w!=='روبيان');const g=[];while(g.length<3){const w=la[Math.floor(R()*la.length)];if(!g.includes(w))g.push(w);}
       const x=lb[Math.floor(R()*lb.length)];const o=withOptions(R,x,g);return {q:'أي كلمة ما تنتمي للبقية؟',o:o.o,a:o.a};}
     const a=Math.floor(R()*ODD.length);let b=Math.floor(R()*(ODD.length-1));if(b>=a)b++;
-    const g=[...ODD[a]];for(let i=g.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[g[i],g[j]]=[g[j],g[i]];}const x=ODD[b][Math.floor(R()*ODD[b].length)];
+    const g=[...ODD[a]];for(let i=g.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[g[i],g[j]]=[g[j],g[i]];}let x=ODD[b][Math.floor(R()*ODD[b].length)];
+    // one that also fits the three is no answer: the sun among the moon and stars, the tomato among fruits, a hand among parts of the body
+    if(x==='☀️'&&g.includes('🌍')||x==='🍅'&&g.includes('🍎'))x=ODD[b].find(y=>y!==x);else if([[a,b],[b,a]].some(([p,q])=>ODD[p].includes('👋')&&ODD[q].includes('👂')))x='🚕';
     const o=withOptions(R,x,g.slice(0,3));return {q:'أي واحد مختلف عن الباقين؟',o:o.o,a:o.a,big:true};}});
 
 /* ---------- look: the last round shown on the board (worked out from d.res, which the round's resolve wrote) ---------- */
