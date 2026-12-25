@@ -14,7 +14,7 @@
 .k2seat.on i{background:#fff;color:var(--c)}
 .k2seat.done{opacity:.5}
 .k2felt{position:relative;border-radius:var(--r-xl);padding:12px 10px;margin:0 0 8px;color:#fff;
-  background:radial-gradient(90% 80% at 50% 30%,rgba(255,255,255,.12),transparent 70%) padding-box,radial-gradient(130% 110% at 50% 35%,var(--felt-1),var(--felt-2) 75%,#11432A) padding-box,linear-gradient(160deg,#A8743F,#6E4522 45%,#8A5A2B 70%,#5C391B) border-box;
+  background:var(--felt-tx),radial-gradient(90% 80% at 50% 30%,rgba(255,255,255,.12),transparent 70%) padding-box,radial-gradient(130% 110% at 50% 35%,var(--felt-1),var(--felt-2) 75%,#11432A) padding-box,linear-gradient(160deg,#A8743F,#6E4522 45%,#8A5A2B 70%,#5C391B) border-box;
   border:6px solid transparent;box-shadow:inset 0 0 30px rgba(0,0,0,.35),0 6px 14px rgba(14,28,46,.2)}
 .k2acts{margin:8px 0}
 .k2acts .btn{min-height:46px;padding:0 16px;font-size:16px}

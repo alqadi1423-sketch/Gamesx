@@ -17,16 +17,13 @@ const cPip=(s,x,y,k,flip)=>`<path d="${SUITP[s]}" transform="translate(${x} ${y}
 const PIPXY=(()=>{const L=20,C=30,R=40,T=16,B=68,M=42;const six=[[L,T],[R,T],[L,M],[R,M],[L,B],[R,B]];return {
   2:[[C,T],[C,B]],3:[[C,T],[C,M],[C,B]],4:[[L,T],[R,T],[L,B],[R,B]],5:[[L,T],[R,T],[C,M],[L,B],[R,B]],6:six,7:[...six,[C,29]],8:[...six,[C,29],[C,55]],
   9:[[L,T],[R,T],[L,33.3],[R,33.3],[C,M],[L,50.7],[R,50.7],[L,B],[R,B]],T:[[L,T],[R,T],[C,24.7],[L,33.3],[R,33.3],[L,50.7],[R,50.7],[C,59.3],[L,B],[R,B]]};})();
-// court emblems for the upper half of the face (the lower half is the same turned round): crown, tiara with pearls, plumed cap
-const COURT={K:'<path class="gd" d="M21 30 19.4 17.8 24.8 23 30 14.8 35.2 23 40.6 17.8 39 30Z"/><rect class="gd2" x="20.4" y="28.6" width="19.2" height="3.6" rx="1"/><circle cx="19.4" cy="17.6" r="1.5"/><circle cx="30" cy="14.6" r="1.7"/><circle cx="40.6" cy="17.6" r="1.5"/><circle class="wt" cx="30" cy="30.4" r="1"/>',
-  Q:'<path class="gd" d="M21 30C21 24.5 22.8 21.6 25.4 21.8 26.4 24.6 27.8 25 30 18.6 32.2 25 33.6 24.6 34.6 21.8 37.2 21.6 39 24.5 39 30Z"/><rect class="gd2" x="20.6" y="28.6" width="18.8" height="3.6" rx="1.8"/><circle class="wt" cx="25.4" cy="20.8" r="1.5"/><circle class="wt" cx="30" cy="17.4" r="1.7"/><circle class="wt" cx="34.6" cy="20.8" r="1.5"/><circle cx="30" cy="25.6" r="1.6"/>',
-  J:'<path class="pl" d="M35.5 22.5C38.5 18.2 41.8 15.4 45.6 14.2 43.8 17.6 41.2 20.8 37.8 24Z"/><path d="M20.8 30C20.8 23.4 25 20.2 30 20.2S39.2 23.4 39.2 30Z"/><rect class="gd2" x="19.8" y="28.4" width="20.4" height="3.6" rx="1.8"/><circle class="gd" cx="30" cy="20" r="1.6"/>'};
+// court pictures: Adrian Kennard's deck (CC0), the framed figure only; the corners and pips stay ours, bigger and easier to read
 const CFACE={};
 function cardFace(c){if(CFACE[c])return CFACE[c];const r=c[0],s=c[1],lab=r==='T'?'10':r;
   const ix=`<text x="7.2" y="15.2" text-anchor="middle" font-size="${r==='T'?11:13.5}"${r==='T'?' letter-spacing="-1.2"':''}>${lab}</text>${cPip(s,7.2,22.6,.6)}`;
   let f;
   if(r==='A')f=s==='s'?`<circle class="ar" cx="30" cy="42" r="17"/>${cPip(s,30,42,2.7)}`:cPip(s,30,42,2.3);
-  else if(COURT[r]){const half=COURT[r]+cPip(s,30,37.4,.66);f=`<rect class="cp" x="14" y="10.5" width="32" height="63" rx="3"/><g>${half}</g><g transform="rotate(180 30 42)">${half}</g><path class="cl" d="M14.8 42H45.2"/>`;}
+  else if('JQK'.includes(r))f=`<image href="img/cards/${r}${s}.webp" x="14" y="10.5" width="32" height="63" preserveAspectRatio="none"/><rect class="cp" x="14" y="10.5" width="32" height="63" rx="1" style="fill:none"/>`;
   else f=PIPXY[r].map(([x,y])=>cPip(s,x,y,1,y>42)).join('');
   return CFACE[c]=`<svg class="cf" viewBox="0 0 60 84" aria-hidden="true">${ix}<g transform="rotate(180 30 42)">${ix}</g>${f}</svg>`;}
 // '??' is a card nobody may see (a masked card online keeps its length): drawn face down, still clickable when extra makes it a button.

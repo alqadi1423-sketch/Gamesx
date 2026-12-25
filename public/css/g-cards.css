@@ -109,7 +109,7 @@
    ===================================================================== */
 .board .hlbl{text-align:center;margin:8px 0 0;font-size:14px}
 .utable{--cwb:72px;position:relative;width:100%;display:flex;align-items:center;justify-content:center;gap:34px;padding:22px 12px 34px;margin:0 0 4px;border-radius:var(--r-xl);
-  background:radial-gradient(120% 100% at 50% 35%,var(--felt-1) 0%,var(--felt-2) 72%,#14512F 100%);
+  background:var(--felt-tx),radial-gradient(120% 100% at 50% 35%,var(--felt-1) 0%,var(--felt-2) 72%,#14512F 100%);
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 0 36px rgba(0,0,0,.32),var(--e2)}
 .udeck{display:flex;flex-direction:column;align-items:center;gap:6px}
 .udeck small{color:rgba(255,255,255,.85);font-weight:800;font-size:13px;background:rgba(0,0,0,.22);border-radius:99px;padding:0 9px}
@@ -142,7 +142,7 @@ button.ustack:active{transform:translate(2px,2px)}
    (baloot .btable, hand .htable, blackjack .bjt, old maid .omt, dominoes .table)
    ===================================================================== */
 .btable,.htable,.bjt,.omt,.board .table{
-  background:radial-gradient(90% 70% at 50% 42%,rgba(255,255,255,.10),transparent 70%) padding-box,
+  background:var(--felt-tx),radial-gradient(90% 70% at 50% 42%,rgba(255,255,255,.10),transparent 70%) padding-box,
     repeating-linear-gradient(45deg,rgba(0,0,0,.035) 0 1px,transparent 1px 3px) padding-box,
     radial-gradient(130% 100% at 50% 40%,var(--felt-1) 0%,var(--felt-2) 72%,#11432A 100%) padding-box,
     linear-gradient(160deg,#A8743F,#6E4522 45%,#8A5A2B 70%,#5C391B) border-box;
@@ -256,7 +256,7 @@ button.ustack:active{transform:translate(2px,2px)}
 .bjp[style*="repeat(3"] .bjh>b{font-size:13px}.bjp[style*="repeat(3"] .bjh small{font-size:11.5px}
 /* the bet: felt with a stake of chips */
 .bjd.bjbet{border:7px solid transparent;border-radius:var(--r-xl);padding:12px 10px 10px;
-  background:radial-gradient(130% 100% at 50% 40%,var(--felt-1) 0%,var(--felt-2) 72%,#11432A 100%) padding-box,linear-gradient(160deg,#A8743F,#6E4522 45%,#8A5A2B 70%,#5C391B) border-box;
+  background:var(--felt-tx),radial-gradient(130% 100% at 50% 40%,var(--felt-1) 0%,var(--felt-2) 72%,#11432A 100%) padding-box,linear-gradient(160deg,#A8743F,#6E4522 45%,#8A5A2B 70%,#5C391B) border-box;
   box-shadow:inset 0 0 30px rgba(0,0,0,.35),var(--e2)}
 .bjchip{width:74px;height:74px;margin:6px auto 4px;border-radius:50%;display:grid;place-items:center;animation:cd-pop var(--t2) var(--spring);
   background:repeating-conic-gradient(#fff 0 15deg,#EC6158 15deg 45deg) ;box-shadow:0 3px 0 #a83a33,0 5px 0 #fff,0 7px 0 #a83a33,0 10px 10px rgba(0,0,0,.35)}
@@ -307,7 +307,7 @@ button.ustack:active{transform:translate(2px,2px)}
    10. higher or lower
    ===================================================================== */
 .hilo{--cwb:92px;gap:26px;align-items:center;padding:16px 10px 14px;margin:0 0 8px;width:100%;border-radius:var(--r-xl);
-  background:radial-gradient(130% 100% at 50% 40%,var(--felt-1) 0%,var(--felt-2) 72%,#11432A 100%);box-shadow:inset 0 0 36px rgba(0,0,0,.32),var(--e2)}
+  background:var(--felt-tx),radial-gradient(130% 100% at 50% 40%,var(--felt-1) 0%,var(--felt-2) 72%,#11432A 100%);box-shadow:inset 0 0 36px rgba(0,0,0,.32),var(--e2)}
 .hilo .card.card.card.big{box-shadow:inset 0 0 0 1px rgba(34,54,77,.17),0 6px 14px rgba(0,0,0,.35)}
 .hl-cur{position:relative;display:flex;align-items:center}
 .hl-prev{display:flex;direction:ltr;--cw:34px;margin-inline-end:-6px;opacity:.85}
@@ -333,7 +333,7 @@ button.ustack:active{transform:translate(2px,2px)}
    11. memory: face-down tiles show the card back, turned ones flip in
    ===================================================================== */
 .memg{gap:6px;padding:8px;border-radius:var(--r-xl);width:min(100%,420px);
-  background:radial-gradient(130% 100% at 50% 40%,var(--felt-1) 0%,var(--felt-2) 72%,#11432A 100%);box-shadow:inset 0 0 30px rgba(0,0,0,.32),var(--e2)}
+  background:var(--felt-tx),radial-gradient(130% 100% at 50% 40%,var(--felt-1) 0%,var(--felt-2) 72%,#11432A 100%);box-shadow:inset 0 0 30px rgba(0,0,0,.32),var(--e2)}
 .memg .cg.mm{aspect-ratio:4/5;border-radius:9px;font-size:clamp(20px,calc(7 * var(--uvw)),30px);padding:0;perspective:300px;color:var(--ink)}
 .memg.c6 .cg.mm{font-size:clamp(18px,calc(6 * var(--uvw)),26px)}
 .memg .cg.dn{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 62' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cpattern id='p' width='5' height='5' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'%3E%3Cpath d='M0 0H5M0 0V5' stroke='%2363B9EA' stroke-opacity='.3' stroke-width='.9' fill='none'/%3E%3C/pattern%3E%3C/defs%3E%3Crect x='2.4' y='2.4' width='45.2' height='57.2' rx='3.4' fill='%232A4766'/%3E%3Crect x='2.4' y='2.4' width='45.2' height='57.2' rx='3.4' fill='url(%23p)'/%3E%3Ccircle cx='25' cy='31' r='8' fill='%232D4763' stroke='%23fff' stroke-opacity='.85' stroke-width='1'/%3E%3Crect x='18.6' y='27.6' width='6' height='6' rx='1.6' fill='%23EC6158'/%3E%3Crect x='25.4' y='27.6' width='6' height='6' rx='1.6' fill='%234AB1E8'/%3E%3C/svg%3E") center/100% 100% no-repeat;
