@@ -29,13 +29,13 @@ available:()=>WSROOM.app()||/(\.workers\.dev|^games\.example\.com|^localhost|^12
 
 ## نسختك الخاصة من المستودع وتطبيق أندرويد
 الموقع يشتغل على عنوانك بدون تعديل، لأن الغرف تروح لنفس العنوان اللي انفتحت منه الصفحة. لكن التطبيق مكتوب فيه عنوان الخادم الأصلي ورابط تحديثه، فلو بنيته بدون تعديل بيدخل لاعبينك غرف خادم ثاني، ويجيهم تنبيه تحديث لتطبيق ثاني. قبل ما تبني التطبيق غيّر:
-1. `SERVER` في `public/js/core.js`: عنوان موقعك (منه يقرأ التطبيق `version.json`)
-2. عنوان `wss://…/ws/` في `public/js/transport-ws.js`: نفس العنوان بـ `wss://`
+1. `SERVERS` في `public/js/core.js`: عنوان موقعك. منه يقرأ التطبيق `version.json`، ومنه ينبني عنوان الغرف (`wss://…/ws/`) في `public/js/transport-ws.js`، فما تحتاج تغيّر شي هناك
+2. فحص رابط الإصدار في `findServer` (تحت `SERVERS` في نفس الملف): التطبيق ما يعتمد `version.json` إلا إذا رابط `apk` فيه يشير لصفحة إصدارات المستودع الأصلي (`github.com/alqadi1423-sketch/gamesx`). غيّره لمستودعك، وإلا ما يطلع تنبيه التحديث في تطبيقك
 3. رابط التطبيق في `tools/bump.sh`: `https://github.com/<حسابك>/<المستودع>/releases/tag/app-latest`، وبعدين شغّله عشان يتحدّث `public/version.json`
 4. `applicationId` في `app/android/app/build.gradle` و`appId` في `app/capacitor.config.json`: اسم خاص فيك (مثلًا `com.yourname.games`)، عشان تطبيقك ما يتعارض مع التطبيق الأصلي على نفس الجوال
 5. مفتاح توقيع خاص فيك وأسراره: الخطوات في القسم اللي تحت
 
-بعدها فعّل Actions في مستودعك، وأي رفع لـ `main` يغيّر `public/` أو `app/` يبني التطبيق وينشره في إصدار `app-latest` عندك (أو شغّله بنفسك: Actions ← Android app ← Run workflow).
+بعدها فعّل Actions في مستودعك، وأي رفع لـ `main` يغيّر `public/` أو `app/` يبني التطبيق وينشره في إصدار `app-latest` عندك (أو شغّله بنفسك على فرع `main`: Actions ← Android app ← Run workflow).
 
 # مفتاح توقيع تطبيق أندرويد
 
@@ -47,7 +47,7 @@ keytool -genkeypair -v -keystore alaabna-release.jks -alias alaabna -keyalg EC -
 ```
 1. يسألك عن كلمة سر: اختر وحدة قوية. keytool يستخدم نفسها للملف وللمفتاح
 2. احفظ الملف وكلمة السر برّا المستودع (مثلًا في مدير كلمات السر). لو ضاع المفتاح ما تقدر تحدّث التطبيق فوق النسخ المثبّتة أبد
-3. لا ترفعه للمستودع: ملفات `*.jks` و`*.keystore` متجاهلة في `.gitignore`
+3. لا ترفعه للمستودع: ملفات `*.jks` و`*.keystore` و`key.txt` متجاهلة في `.gitignore`، والحارس يرفضها لو انرفعت
 
 ## 2. حوّل الملف لنص base64
 1. لينكس: `base64 -w0 alaabna-release.jks > key.txt`
@@ -55,13 +55,21 @@ keytool -genkeypair -v -keystore alaabna-release.jks -alias alaabna -keyalg EC -
 3. ويندوز (PowerShell): `[Convert]::ToBase64String([IO.File]::ReadAllBytes("alaabna-release.jks")) | Out-File key.txt -Encoding ascii`
 
 ## 3. أضف 4 أسرار في GitHub
-من صفحة المستودع: Settings ← Secrets and variables ← Actions ← New repository secret
-1. `ANDROID_KEYSTORE_B64`: كل محتوى `key.txt`
-2. `ANDROID_KEYSTORE_PASSWORD`: كلمة السر
-3. `ANDROID_KEY_ALIAS`: `alaabna` (الاسم اللي بعد `-alias`)
-4. `ANDROID_KEY_PASSWORD`: كلمة السر نفسها
+الأفضل تحطها في **بيئة** مقصورة على فرع `main`، عشان ما يقراها إلا بناء `main`:
+1. من صفحة المستودع: Settings ← Environments ← New environment، وسمّها `release` (نفس الاسم المكتوب في `.github/workflows/android.yml`)
+2. في **Deployment branches and tags** اختر **Selected branches and tags** وأضف `main`
+3. في **Environment secrets** أضف الأربعة:
+   1. `ANDROID_KEYSTORE_B64`: كل محتوى `key.txt`
+   2. `ANDROID_KEYSTORE_PASSWORD`: كلمة السر
+   3. `ANDROID_KEY_ALIAS`: `alaabna` (الاسم اللي بعد `-alias`)
+   4. `ANDROID_KEY_PASSWORD`: كلمة السر نفسها
+4. إذا كانت الأربعة موجودة من قبل في أسرار المستودع (Settings ← Secrets and variables ← Actions)، احذفها من هناك بعد ما ينجح بناء `main` من البيئة
 
-بعدها احذف `key.txt`، وشغّل البناء من جديد: Actions ← Android app ← Run workflow.
+**ليش البيئة:** سر المستودع يقدر يقراه أي تشغيل من أي فرع، يكفي إن أحد يعدّل ملف الـ workflow في فرعه. سر البيئة المقصورة على `main` ما يوصله إلا اللي اندمج في `main`. والبناء يشتغل في الحالتين.
+
+بعدها احذف `key.txt`، وشغّل البناء من جديد على فرع `main`: Actions ← Android app ← Run workflow.
+
+**نسخة التجربة ما تستخدم مفتاحك:** طلب الدمج اللي يغيّر التطبيق ينبني له «ألعابنا تجربة» بمفتاح مؤقت ينسوى وقت البناء، وما يوصله ولا سر. يعني كل نسخة تجربة لها توقيع جديد: احذف نسخة التجربة القديمة من الجوال قبل ما تثبّت الجديدة. التطبيق الأصلي ما يتأثر.
 
 ## 4. كل جوال عليه التطبيق: احذفه وثبّته من جديد (مرة وحدة بس)
 التوقيع تغيّر، فأندرويد يرفض يثبّت النسخة الجديدة فوق القديمة. احذف التطبيق القديم، وبعدين نزّل `alaabna.apk` من إصدار `app-latest` وثبّته. الحذف يمسح المحفوظ في التطبيق (الاسم وآخر غرفة). بعدها التحديثات ترجع تنثبّت فوق بعض عادي.

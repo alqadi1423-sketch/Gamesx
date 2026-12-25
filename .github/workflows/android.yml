@@ -7,7 +7,8 @@ on:
       - 'public/**'
       - 'app/**'
       - '.github/workflows/android.yml'
-  # a pull request that changes the app gets a test build («ألعابنا تجربة», release app-test) to try on phones before merging
+  # a pull request that changes the app gets a test build («ألعابنا تجربة», release app-test) to try on phones before merging.
+  # It is built by its own job (apk-test), which holds no secret: the signing key never meets code that is not on main yet
   pull_request:
     paths:
       - 'app/**'
@@ -18,12 +19,19 @@ on:
 # each job asks only for what it needs: the build (npm and Gradle code) never holds a token that can write
 permissions: {}
 
+# a newer build of the same pull request replaces the older one. On main a run in progress is never cancelled, because it may be
+# in the middle of swapping the APK: the next run waits its turn (tools/guards/check-repo.js, ci)
 concurrency:
   group: android-app-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # the release build: the only job that holds the signing key. It runs for main alone (a push to main, or a run started by hand
+  # on main), never for a pull request or another branch. The key's four secrets may live in the environment "release": limited
+  # there to the branch main, no run from another branch can read them, whatever its workflow file says (SETUP.md)
   apk:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    environment: release
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -72,7 +80,7 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon --stacktrace ${{ github.event_name == 'pull_request' && '-PtestApp' || '' }}
+          ./gradlew assembleRelease --no-daemon --stacktrace
 
       - uses: actions/upload-artifact@v4
         with:
@@ -81,9 +89,60 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
+  # the test build of a pull request: no secret reaches this job (the rule is checked: tools/guards/check-repo.js, ci). It is
+  # signed with a key made for this run alone, read by app/android/app/build.gradle through the same four variables as the
+  # release key. So every test build has a new signature: the older «ألعابنا تجربة» is removed from the phone before a newer one
+  apk-test:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install
+        working-directory: app
+        run: npm ci --no-audit --no-fund
+
+      - name: Copy the games into the app
+        working-directory: app
+        run: npx cap sync android
+
+      - name: Test signing key (made for this run, thrown away with it)
+        run: |
+          pw=$(openssl rand -hex 16)
+          echo "::add-mask::$pw"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/alaabna-test.jks" -storepass "$pw" -keypass "$pw" -alias test -keyalg EC -groupname secp256r1 -sigalg SHA256withECDSA -validity 365 -dname "CN=alaabna test build"
+          { echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/alaabna-test.jks"; echo "ANDROID_KEYSTORE_PASSWORD=$pw"; echo "ANDROID_KEY_ALIAS=test"; echo "ANDROID_KEY_PASSWORD=$pw"; } >> "$GITHUB_ENV"
+
+      - name: Build the test APK
+        working-directory: app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace -PtestApp
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: app/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 3
+
+  # only main publishes the app players install: a run started by hand on another branch builds and publishes nothing
   publish:
     needs: apk
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     # never cut short halfway through swapping the APK
     concurrency:
@@ -104,8 +163,18 @@ jobs:
         run: |
           set -e
           mv app-release.apk alaabna.apk
+          # two extras a download can be checked against. Neither may stop the publish: whatever fails here is left out
+          #  - alaabna.apk.sha256, the file's SHA-256, uploaded next to it (sha256sum -c alaabna.apk.sha256)
+          #  - the SHA-256 of the certificate the APK is signed with, written in the notes (it stays the same from build to build)
+          sha256sum alaabna.apk > alaabna.apk.sha256 2>/dev/null || rm -f alaabna.apk.sha256
+          cert=""
+          tool=$(ls "${ANDROID_HOME:-/usr/local/lib/android/sdk}"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$tool" ]; then cert=$("$tool" verify --print-certs alaabna.apk 2>/dev/null | sed -n 's/^Signer .*certificate SHA-256 digest: *//p' | head -n 1 || true); fi
+          if printf '%s' "$cert" | grep -Eq '^[0-9a-f]{64}$'; then NOTES="$NOTES"$'\n\n'"بصمة شهادة التوقيع (SHA-256): $cert"; else echo "::warning::the signing certificate could not be read from the APK, the notes go without it"; fi
+          sums() { [ -s alaabna.apk.sha256 ] && gh release upload app-latest alaabna.apk.sha256 --clobber || echo "::warning::alaabna.apk.sha256 was not uploaded"; }
           if ! gh api "repos/$GH_REPO/releases/tags/app-latest" --silent 2>/dev/null; then
             gh release create app-latest alaabna.apk --target "$GITHUB_SHA" --title "تطبيق ألعابنا" --notes "$NOTES" --latest
+            sums || true
             exit 0
           fi
           # swap the file in place: upload it under a second name, then drop the old one and rename,
@@ -116,15 +185,18 @@ jobs:
           old=$(asset alaabna.apk)
           new=$(asset alaabna-new.apk)
           [ -n "$new" ]
+          # the old sums file goes before the old APK, so it is never seen next to a newer one; the new one comes right after the swap
+          gh release delete-asset app-latest alaabna.apk.sha256 --yes >/dev/null 2>&1 || true
           if [ -n "$old" ]; then gh api -X DELETE "repos/$GH_REPO/releases/assets/$old"; fi
           gh api -X PATCH "repos/$GH_REPO/releases/assets/$new" -f name=alaabna.apk --silent
+          sums || true
           gh release edit app-latest --notes "$NOTES"
           # point the release tag at this build so the page and its source match the APK
           gh api -X PATCH "repos/$GH_REPO/git/refs/tags/app-latest" -f sha="$GITHUB_SHA" -F force=true --silent
 
   # the test build of a pull request from this repository: its own release (app-test, marked pre-release), never app-latest
   publish-test:
-    needs: apk
+    needs: apk-test
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     concurrency:
@@ -142,7 +214,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           SHA: ${{ github.event.pull_request.head.sha }}
-          NOTES: "نسخة تجربة من طلب الدمج رقم ${{ github.event.pull_request.number }} (بناء ${{ github.run_number }}). تنثبّت جنب التطبيق الأصلي باسم «ألعابنا تجربة» وما تمسّه. نزّل alaabna-test.apk وثبّته."
+          NOTES: "نسخة تجربة من طلب الدمج رقم ${{ github.event.pull_request.number }} (بناء ${{ github.run_number }}). تنثبّت جنب التطبيق الأصلي باسم «ألعابنا تجربة» وما تمسّه. كل نسخة تجربة لها توقيع جديد، فاحذف نسخة التجربة القديمة من جوالك أول، وبعدين نزّل alaabna-test.apk وثبّته."
         run: |
           set -e
           mv app-release.apk alaabna-test.apk

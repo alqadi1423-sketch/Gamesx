@@ -2,7 +2,8 @@ name: Guards (game tests)
 
 # The games a change touches play on one phone (2, 3 and 8 players, and against bots) and, when they hide something,
 # online with 4 phones and the leak check (docs/rules.md). New or changed tests run 50 times.
-# The full nightly run over every game is manual (workflow_dispatch) until its duration is measured: see docs/review-guards.md.
+# Every game is played each night by guards-nightly.yml (8 jobs side by side, measured 2026-11-18: docs/review-guards.md);
+# "Run workflow" with all=true plays them all here on demand.
 on:
   pull_request:
   push:
