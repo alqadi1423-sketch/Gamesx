@@ -331,7 +331,8 @@ const P2QAQ=['وش أكلتك المفضلة؟|كبسة,مندي,بيتزا,بر
 const P2QAG=['ما أدري والله','سؤال صعب!','يمكن… لا ما أدري','كل شي حلو','خلها مفاجأة','الله أعلم'];
 const p2QaQ=d=>d.qc?d.qc:P2QAQ[d.q]?P2QAQ[d.q].q:'';
 function p2QaAsk(d,k){let a=(d.st+k)%d.pl.length;for(let j=0;j<d.pl.length&&d.out[a]==='1';j++)a=(a+1)%d.pl.length;const qo=[];for(let j=0;j<3;j++)qo.push(p2Fresh('qa',P2QAQ.length,qo));return {...d,ph:'ask',k,a,turn:a,qo,q:-1,qc:'',an:[],ow:[],mt:[],res:k?d.res:''};}
-const p2QaWriters=d=>aliveSeats(d).filter(s=>s!==d.a);
+// the names to match: fixed when the answers come in, so a writer who leaves meanwhile still has a name to put on his answer
+const p2QaWriters=d=>Array.isArray(d.ws)?d.ws:aliveSeats(d).filter(s=>s!==d.a);
 GAMES.p_qa={name:'سؤال وجواب',cat:'party',lbc:'#117864',teams:'none',minP:3,
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#16A085"/><path d="M12 14h48a6 6 0 0 1 6 6v22a6 6 0 0 1-6 6H32l-12 10V48h-8a6 6 0 0 1-6-6V20a6 6 0 0 1 6-6z" fill="#fff"/><text x="36" y="40" font-size="24" font-weight="900" text-anchor="middle" fill="#16A085">؟</text><path d="M88 46H44a6 6 0 0 0-6 6v20a6 6 0 0 0 6 6h28l12 10V78h4a6 6 0 0 0 6-6V52a6 6 0 0 0-6-6z" fill="#F4D03F"/>${[52,62,72].map((x,k)=>`<circle cx="${x}" cy="64" r="4" fill="#117864"/>`).join('')}</svg>`,
   init:n=>({ph:'ask',k:0,K:n===3?6:n,a:0,qo:[],q:-1,qc:'',rd:0,an:[],ow:[],mt:[],pts:Array(n).fill(0),res:'',last:''}),
@@ -383,7 +384,7 @@ GAMES.p_qa={name:'سؤال وجواب',cat:'party',lbc:'#117864',teams:'none',mi
   next(d){const k=d.k+1;if(k>=d.K)return {...d,ph:'end',win:mostPts(d.pts,d)};return p2QaAsk(d,k);},
   resolve(d,picks){const got=[];picks.forEach((p,s)=>{if(s!==d.a&&typeof p==='string'&&p.trim())got.push([s,p2T(p,30)]);});
     if(got.length<2)return GAMES.p_qa.next({...d,res:'ما وصل أجوبة كفاية'});const sh=p2Sh(got);
-    return {...d,ph:'match',an:sh.map(x=>x[1]),ow:sh.map(x=>x[0]),mt:sh.map(()=>-1),turn:d.a};},
+    return {...d,ph:'match',ws:aliveSeats(d).filter(s=>s!==d.a),an:sh.map(x=>x[1]),ow:sh.map(x=>x[0]),mt:sh.map(()=>-1),turn:d.a};},
   host(d){if(d.ph==='show'&&Date.now()-d.ts>12000)return GAMES.p_qa.next(d);return null;},
   botPick(d,s,lv){if(s===d.a)return 1;const Q=d.q>=0&&!d.qc?P2QAQ[d.q]:null;return Q?p2Pick(Q.a):p2Pick(P2QAG);},
   // a bot asker knows the answers bots like to give: those go to the bots, the rest to the people
