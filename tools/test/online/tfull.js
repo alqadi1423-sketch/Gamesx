@@ -227,11 +227,11 @@ const frameCheck = async (P, A, g) => { let n = 0;
       if (errs.length) fail(g, 'page errors', JSON.stringify(errs.slice(0, 4)).slice(0, 600));
       if (errsIn.length) fail(g, 'step errors', JSON.stringify(errsIn.slice(0, 3)));
       const fl = await frameCheck(P, A, g);
-      if (TEAMS) { const tt = await Promise.all(P.map(p => p.evaluate(() => ({ tm: S.st.d && S.st.d.tm, win: S.st.d && S.st.d.win, wins: S.st.d && S.st.d.wins, wt: S.st.d && S.st.d.wt, sc: S.st.sc, strip: !!app.querySelector('.tstrip'), teamsG: GAMES[S.st.g].teams || null }))));
+      if (TEAMS) { const tt = await Promise.all(P.map(p => p.evaluate(() => ({ tm: S.st.d && S.st.d.tm, win: S.st.d && S.st.d.win, wins: S.st.d && S.st.d.wins, wt: S.st.d && S.st.d.wt, sc: S.st.sc, strip: !!app.querySelector('.players .ptg'), teamsG: GAMES[S.st.g].teams || null }))));
         const t0 = tt[0]; if (t0.teamsG !== 'none') { if (!Array.isArray(t0.tm)) fail(g, 'no d.tm with teams'); if (tt.some(x => JSON.stringify(x.tm) !== JSON.stringify(t0.tm))) fail(g, 'd.tm differs');
           if (tt.some(x => JSON.stringify(x.sc) !== JSON.stringify(t0.sc))) fail(g, 'team scores differ', JSON.stringify(tt.map(x => x.sc)));
           if (typeof t0.win === 'number' && t0.teamsG !== 'native') { const team = t0.tm.map((t, s) => t === t0.tm[t0.win] ? s : -1).filter(s => s >= 0); if (JSON.stringify(t0.wins) !== JSON.stringify(team)) fail(g, 'wins is not the whole team', JSON.stringify(t0.wins), JSON.stringify(team)); }
-          const sbar = await NH[0].evaluate(() => { if (S.modal) { S.modal = null; } S.showResult = false; S.browse = false; render(); return !!app.querySelector('.tstrip'); }); if (!sbar) fail(g, 'no team strip on a player page'); }
+          const sbar = await NH[0].evaluate(() => { if (S.modal) { S.modal = null; } S.showResult = false; S.browse = false; render(); return !!app.querySelector('.players .ptg'); }); if (!sbar) fail(g, 'no team strip on a player page'); }
         console.log(g, 'teams', JSON.stringify({ tm: t0.tm, win: t0.win, wins: t0.wins, wt: t0.wt, sc: t0.sc.slice(0, 4) })); }
       summary[g] = { moves, end, checks, leakChecks: leaks, frames: fl, conv, sec: Math.round((Date.now() - t0) / 1000), ...(botInfo ? { bot: botInfo } : {}) };
       if (end == null) { const st = await A.evaluate(() => ({ turn: S.st.d && S.st.d.turn, ph: S.st.d && S.st.d.ph })).catch(() => null); summary[g].stuckAt = st; }
