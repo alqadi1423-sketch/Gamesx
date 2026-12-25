@@ -367,24 +367,3 @@ button.k2rmdc:active{transform:translateY(-3px)}
 #app.gframe .k2sphs:has(>.k2sph:nth-child(5)) .k2sphn small{white-space:nowrap;font-size:11px}
 #app.gframe .k2sphs:has(>.k2sph:nth-child(5)) .k2sphn em.no{display:none}
 #app.gframe .k2sphs:has(>.k2sph:nth-child(5)) .k2sphn .k2spto .btn{padding:0 6px;font-size:11.5px}
-
-/* ---------- one table for every card and tile game: the same felt, frame and height, and three card sizes only:
-   your hand, a card laid on the table, a pile (stock, discard, the card bid on). A game adds no size of its own ---------- */
-#app.gframe>.board{--k-hand:60px;--k-lay:clamp(38px,min(18cqw,20cqh),64px);--k-pile:clamp(54px,min(24cqw,30cqh),84px);--k-low:206px}
-#app.gframe>.board :is(.hilo,.utable,.omt:not(.omarr),.wtab,.ftab,.n9tab,.btable,.c2felt,.htable,.fs-floor,.sh-tab,.k2okt,.k2dtab,.k2dut,.k2pit,.k2rmt):not(#_),
-#app.gframe>.board>.table:has(~.dhand):not(#_){flex:0 1 calc(100% - var(--k-low));min-height:150px;margin:0 0 6px;border:7px solid transparent;border-radius:28px;
-  background:var(--felt-tx),radial-gradient(130% 100% at 50% 40%,var(--felt-1) 0%,var(--felt-2) 72%,#11432A 100%) padding-box,linear-gradient(160deg,#A8743F,#6E4522 45%,#8A5A2B 70%,#5C391B) border-box;
-  --cw:var(--k-lay);--cwb:var(--k-pile)}
-#app.gframe>.board :is(.btable,.c2felt):not(#_){flex-basis:calc(100% - var(--k-low) - 40px)}
-#app.gframe>.board .c2felt.many:not(#_){--cw:clamp(34px,min(12cqw,15cqh),48px)}
-#app.gframe>.board .fs-floor:has(>:nth-child(10)):not(#_){--cw:clamp(30px,min(15cqw,16cqh),52px)}
-#app.gframe>.board .hilo .hl-next .card.card.card.big{--cwb:var(--k-pile)}
-#app.gframe>.board :is(.uhand,.omhand,.fhand,.n9hand,.bhand,.k2hand,.hhand:not(.r2)):not(#_){--cw:var(--k-hand)}
-#app.gframe>.board .k2ert>.k2erpot{--cwb:var(--k-pile)}
-/* go fish: whom to ask sits right above the table, and the pond in its middle */
-#app.gframe .gm-fish>.lbl:not(#_){margin:0 0 4px}
-#app.gframe .gm-fish>.ftab:not(#_){margin:0 0 auto;display:flex;flex-direction:column;justify-content:center;flex-basis:calc(100% - var(--k-low) - 28px)}
-/* your domino tiles: one size in every domino game */
-#app.gframe>.board .dhand .dom:not(#_) svg{width:42px;height:80px}
-/* pishti: the fanned pile stays inside the frame */
-#app.gframe .k2pit .k2mid:not(#_){gap:6px}
