@@ -38,6 +38,7 @@
   "ar": "الثمانيات صارت بنقاط جزاء، وأيقونات أوضح"
  },
  "_note": "Input for tools/gen-game-logs.js. Per commit (short hash): ar = one Arabic line for the game logs, games = games this commit touches that the diff scan cannot see, per = a line for one game instead of ar, skip = never list it.",
+  "a24c706": {"ar": "أيقونات مرسومة بدل الإيموجي في الأزرار والحالة والتنبيهات", "games": ["sea","c31","p_fake"], "per": {}},
   "abe8ea1": {"skip": true},
   "4cf1545": {"ar": "كل فوز بنقطة جلسة وحدة، مثل باقي الألعاب", "games": ["jakaro","tavla","b_mahbusa","hide","taqiya"], "per": {"jakaro": "اللوح ثابت بمقاس واحد بدون تقريب، والحبات أكبر، والضغط ياخذ أقرب حبة", "tavla": "كل فوز بنقطة جلسة وحدة، وانشالت المضاعفة، و«مارس» لقب بس"}},
   "18e1be2": {"skip": true},
