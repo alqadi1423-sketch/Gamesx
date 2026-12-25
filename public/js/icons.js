@@ -170,7 +170,8 @@ const ICON=(()=>{
       // <e-t> keeps the words and their icon one piece where the parent lays its children out in a row
       if(hit){const t=document.createElement('e-t');t.innerHTML=h;p.replaceChild(t,n);}}};
   // the few icons that stylesheets put in ::before / ::after: background:var(--ic-boom) center/contain no-repeat
-  if(typeof document!=='undefined'&&document.documentElement)for(const k of ['target','boom','skull','trophy','crown','nope'])
-    document.documentElement.style.setProperty('--ic-'+k,`url("data:image/svg+xml,${encodeURIComponent(api[k](64).replace('<svg ',`<svg xmlns="${NS}" `))}")`);
+  const RS=document.documentElement.style;
+  if(RS.setProperty)for(const k of ['target','boom','skull','trophy','crown','nope'])
+    RS.setProperty('--ic-'+k,`url("data:image/svg+xml,${encodeURIComponent(api[k](64).replace('<svg ',`<svg xmlns="${NS}" `))}")`);
   return Object.freeze(api);
 })();
