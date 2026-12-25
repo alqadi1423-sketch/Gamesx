@@ -374,6 +374,8 @@ function wEnd(nd){if(nd.out.includes('0'))return nd;const sv=nd.pl.map((_,s)=>(n
 const wSc=(d,s,r)=>{const c=d.gsc&&d.gsc[s]&&d.gsc[s][r];if(typeof c==='string'&&c.length===5)return [...c].map(Number);const g=d.gs&&d.gs[s]&&d.gs[s][r];return g&&d.ans>=0?wScore(g,WNORM(WASLA[d.ans])):null;};
 function wScore(g,a){const res=Array(5).fill(0);const left={};for(let i=0;i<5;i++){if(g[i]===a[i])res[i]=2;else left[a[i]]=(left[a[i]]||0)+1;}
   for(let i=0;i<5;i++)if(res[i]!==2&&left[g[i]]){res[i]=1;left[g[i]]--;}return res;}
+// the row being typed is its player's: what one typed when his time ran out never shows to the next on this phone
+const wDraft=v=>S.draft.wlv==null||S.draft.wlv===v?S.draft.wl||'':'';
 GAMES.wasla={name:'وصلة',cat:'mind',lbc:'#2E7D5B',noTimer:false,
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#2E8B63"/>${[0,1,2].map(r=>[0,1,2,3,4].map(c=>`<rect x="${9+c*17}" y="${18+r*22}" width="15" height="18" rx="3" fill="${r===2?'#4CB97F':(r+c)%3===0?'#EDB02F':'#fff'}" opacity="${r===2||(r+c)%3===0?1:.35}"/>`).join('')).join('')}</svg>`,
   init:()=>({ans:rnd(WASLA.length),gs:null,gsc:null,rd:0,solved:null}),
@@ -392,7 +394,7 @@ GAMES.wasla={name:'وصلة',cat:'mind',lbc:'#2E7D5B',noTimer:false,
     const row=(w,sc,hide,c)=>{const h=!hide&&w&&w.includes('·');return `<div class="wrow ${c||''} ${h?'whn':''}">${[...Array(5)].map((_,i)=>`<i class="${sc?(h&&w[i]==='·'?'wh':'w'+sc[i]):''} ${w&&w[i]&&!sc?'typed':''}" style="--i:${i}">${hide||(w&&w[i])==='·'?'':(w&&w[i])||''}</i>`).join('')}</div>`;};
     const won=s=>d.solved&&d.solved[s]&&(gs[s]||[]).length===d.solved[s];
     if(v==null||v<0)return '<p class="note">ننتظر الباقين…</p>';
-    const mine=gs[v]||[];const draft=ctx.my?(S.draft.wl||''):'';
+    const mine=gs[v]||[];const draft=ctx.my?wDraft(v):'';
     // the newest scored row flips in; the row being typed is marked
     let h=`<div class="wasla"><div class="wgrid">`;for(let r=0;r<6;r++){if(r<mine.length)h+=row(mine[r],sc(v,r),false,r===mine.length-1?(won(v)?'new won':'new'):'');else if(r===mine.length&&ctx.my)h+=row(draft,null,false,'cur');else h+=row('');}h+='</div><div class="wleg"><span><i class="w2"></i>بمكانه</span><span><i class="w1"></i>بمكان ثاني</span><span><i class="w0"></i>مو موجود</span></div>';
     // the others: colours only
@@ -404,7 +406,8 @@ GAMES.wasla={name:'وصلة',cat:'mind',lbc:'#2E7D5B',noTimer:false,
     if(!(d.hu||'')[v]||d.hu[v]!=='1')h+=mine.length<5?`<button class="whint" data-ga="hint">🔍 اكشف حرف <small>(تحسب عليك محاولة، مرة وحدة)</small></button>`:'';
     return h+'</div>';},
   after(){wLoad();},
-  click(a,i,d,ctx){if(!ctx.my)return;let w=S.draft.wl||'';
+  click(a,i,d,ctx){if(!ctx.my)return;let w=wDraft(ctx.v);S.draft.wlv=ctx.v;
+
     if(a==='hint'){if((d.hu||'')[ctx.v]==='1'||((d.gs||[])[ctx.v]||[]).length>=5)return;S.draft.wl='';simulPick(d,ctx.v,'*');return;}
     if(a==='k'){const c='ضصثقفغعهخحجشسيبلاتنمكطءئؤرذدزظوة'[i];if(w.length<5){S.draft.wl=w+WNORM(c);render();}return;}
     if(a==='del'){S.draft.wl=w.slice(0,-1);render();return;}
