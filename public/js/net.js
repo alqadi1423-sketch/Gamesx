@@ -240,7 +240,9 @@ function followHost(fp){
     // a part the host made (dice, cards, a character) is never sent back
     const mp=S.me!=null&&S.priv[S.me];S.resend=mp&&S.myPv&&jsEq(mp,S.myPv)?mp:null;reseal();}
   const bk=pr.bk;if(bk&&typeof bk==='object'&&bk.to===SEAL.fp&&typeof bk.c==='string'&&bk.c!==S.bkC){S.bkC=bk.c;const k=pr.k,ep=pr.h;
-    SEAL.open(k,bk.c,'b'+S.code).then(o=>{if(o&&typeof o==='object'&&o.ep===ep&&S.hostK===k&&Number.isInteger(o.s))S.bk=o;});}
+    // only the cleaned copy is kept (core.js inBk); one that is not a state this app could have made is no copy at all, and a
+    // takeover goes on without it (the round dealt again, or the public state this phone has)
+    SEAL.open(k,bk.c,'b'+S.code).then(o=>{if(o&&typeof o==='object'&&o.ep===ep&&S.hostK===k)S.bk=inBk(o);});}
   // the parts the host marks '@' are read from their owners' own messages: a change there is a change of what this phone shows
   const at=pr.pp&&typeof pr.pp==='object'?Object.keys(pr.pp).filter(r=>pr.pp[r]==='@').map(r=>{const o=S.peersByFp[ids[r]];return o?o.pr.pp:null;}):[];
   const key=JSON.stringify([fp,pr.h,pr.s,pr.g,pr.d,pr.sc,pr.cfg,pr.ids,pr.pp,v,pr.ack&&pr.ack[SEAL.fp],at]);if(key===S.hostKeyC)return;S.hostKeyC=key;
@@ -318,10 +320,10 @@ function maybeTakeOver(){
 function takeOver(mode){
   NETLOG('take',mode,(S.epoch||0)+1);clearTimeout(S.takeT);const sv=S.restore;S.restore=null;S.prevHost=S.hostFp!==SEAL.fp?S.hostFp:null;
   const prevAck=S.lastAck||{};
-  if(mode==='resume'){S.epoch=Math.max(1,sv.ep||1);S.st={...sv.st,cfg:cleanCfg(sv.st.cfg),sc:cleanSc(sv.st.sc)||Array(MAXP).fill(0)};
-    S.priv=Array(MAXP).fill(null).map((x,r)=>(Array.isArray(sv.priv)?sv.priv[r]:null)??null);S.lastN={...(sv.lastN||{})};S.ids=validIds(sv.ids)||S.ids;}
+  // (sv and S.bk are cleaned copies: core.js inSaved and inBk are the only way a saved room or a host's backup gets here)
+  if(mode==='resume'){S.epoch=Math.max(1,sv.ep||1);S.st={...sv.st};S.priv=sv.priv.slice();S.lastN={...sv.lastN};S.ids=sv.ids||S.ids;}
   else{S.epoch=(S.epoch||0)+1;if(S.hst)S.st={...S.hst};S.lastN={};for(const fp in prevAck)if(prevAck[fp]&&Number.isInteger(prevAck[fp].n))S.lastN[fp]=prevAck[fp].n;
-    if(mode==='bk'){const b=S.bk;S.st={...S.st,g:b.g,s:b.s,d:b.d||S.st.d};S.priv=Array(MAXP).fill(null).map((x,r)=>(Array.isArray(b.priv)?b.priv[r]:null)??null);if(b.lastN&&typeof b.lastN==='object')S.lastN={...S.lastN,...b.lastN};}
+    if(mode==='bk'){const b=S.bk;S.st={...S.st,g:b.g,s:b.s,d:b.d||S.st.d};S.priv=b.priv.slice();S.lastN={...S.lastN,...b.lastN};}
     else{const mine=S.me!=null?S.priv[S.me]:null;S.priv=Array(MAXP).fill(null);if(mode==='public'&&S.me!=null)S.priv[S.me]=mine;}}
   S.hostFp=SEAL.fp;S.hostK=SEAL.k;S.hostSince=Date.now();S.hostGoneAt=null;S.hostKeyC=null;S.outQ=[];S.pend=false;S.bk=null;S.bkC=null;S.ack={};S.vwC={};S.bkCache=null;S.rejN={};
   // the seats the last host's bot played go on with this one's
@@ -329,7 +331,7 @@ function takeOver(mode){
   if(S.ids.indexOf(SEAL.fp)<0){const r=[1,2,3,4,5,6,7,0].find(r=>!S.ids[r]||!present(S.ids[r]));if(r!=null){S.ids[r]=SEAL.fp;S.st.sc=[...S.st.sc];S.st.sc[r]=0;}}
   S.me=roleOfFp(SEAL.fp);if(S.me<0)S.me=null;S.pending=false;recomputeRoles();
   if(mode==='redeal'){const G=GAMES[S.st.g],d=S.st.d;let nd=null;
-    if(G&&G.redeal&&d)try{nd=G.redeal(d);cleanD(nd);}catch(e){console.error(e);nd=null;}
+    if(G&&G.redeal&&d)try{nd=cleanD(G.redeal(d));}catch(e){console.error(e);nd=null;}
     toast('صاحب الغرفة طلع، بدأنا الجولة من جديد');
     if(nd){S.st={...S.st,s:S.st.s+1,d:nd};resetUI();afterChange();return;}
     const gid=d&&d.gid;newRound();if(S.st.d&&S.st.d.gid===gid){S.st={...S.st,s:S.st.s+1,d:null};resetUI();afterChange();}return;}
@@ -411,7 +413,8 @@ function handleIntent(fp,r,m){
       const R=FAIR.as(Number.isFinite(m.rt)?m.rt:null,()=>sandboxClick(G,d,seat,a,i,ui));
       if(R.err)console.warn('sandbox click',R.err);
       if(R.pv&&R.pv.role===r)setPriv(r,R.pv.p);
-      if(R.v!==undefined&&R.v&&R.v!==d){try{cleanD(R.v);act(R.v);}catch(e){return {x:'bad',t:R.toasts};}}
+      // (the cleaned copy is what is kept and published, not the object the replay made)
+      if(R.v!==undefined&&R.v&&R.v!==d){try{act(cleanD(R.v));}catch(e){return {x:'bad',t:R.toasts};}}
       return {t:R.toasts,u:R.u};}
     case 'skip':skipAbsent(6000);return {};
     // forfeit: the seat leaves this round, the others play on
@@ -470,7 +473,7 @@ function abMove1(G,d,s){const r=d.pl[s],sec=isSecretG(G),sim=isSimul(G,d);let di
     else{const want=sim?undefined:abSee(G,v,s,pv,{},()=>G.bot?G.bot(v,s,AB_LV):undefined);
       // the game's own bot waits here (this game moves on by itself, on the host)
       if(want===v)did=true;
-      else{if(want&&!sec){try{cleanD(want);if(want.gid===d.gid&&validateProposal(d,want,r)){act(want);did=true;}}catch(e){}}
+      else{if(want&&!sec){try{const w=cleanD(want);if(w.gid===d.gid&&validateProposal(d,w,r)){act(w);did=true;}}catch(e){}}
         if(!did)did=abTap(G,d,s,v,pv,want);}}}
   catch(e){console.error('autobot',e);}finally{S.inIntent=false;}
   const x=S.ab[r];if(x){x.fail=did?0:(x.fail||0)+1;if(x.fail>=AB_FAIL){publish();render();}}}
@@ -492,7 +495,7 @@ function abTap(G,d,s,v,pv,want,only){let ui={};const r=d.pl[s];
     if(best.sc<1){ui=best.u;continue;}
     const R=sandboxClick(G,d,s,best.a,best.i,best.ui0);
     if(R.pv&&R.pv.role===r)setPriv(r,R.pv.p);
-    if(R.v!==undefined&&R.v&&R.v!==d){try{cleanD(R.v);act(R.v);}catch(e){return false;}return true;}
+    if(R.v!==undefined&&R.v&&R.v!==d){try{act(cleanD(R.v));}catch(e){return false;}return true;}
     return !!(R.pv&&R.pv.role===r);}
   return false;}
 setInterval(()=>{if(S.mode==='online')abTick();},300);

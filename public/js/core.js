@@ -198,9 +198,11 @@ function loadSaved(){try{const v=JSON.parse(lsGet(LSK.room)||'null');return v&&t
 // a local game that was not finished when the app closed or went home
 // (a damaged copy, one that is not a state this app could have made, is not offered)
 // (ended=true: also a game that has ended, for a reload that comes back to its result)
-function loadLocal(ended){try{const l=JSON.parse(lsGet(LSK.lgame)||'null');const d=l&&l.st&&l.st.d;return d&&(ended||d.win==null)&&Array.isArray(d.pl)&&hasG(l.st.g)&&cleanD(d)?l:null;}catch(e){return null;}}
+function loadLocal(ended){try{const l=JSON.parse(lsGet(LSK.lgame)||'null');const d=l&&l.st&&l.st.d;if(!d||!(ended||d.win==null)||!Array.isArray(d.pl)||!hasG(l.st.g))return null;
+  // only the cleaned copy is offered and resumed, never the stored text as it is (cleanD: before the game files are in, GAMES is still empty)
+  return {st:{g:l.st.g,s:inInt(l.st.s,0,Number.MAX_SAFE_INTEGER,0),d:cleanD(d),sc:cleanSc(l.st.sc)||Array(MAXP).fill(0),cfg:cleanCfg(l.st.cfg)},priv:inPriv(l.priv),n:l.n,names:l.names,bots:l.bots};}catch(e){return null;}}
 function localResume(l){l=l||loadLocal();if(!l)return;S.mode='local';S.me=null;const t=cleanTable({...l,n:Number.isInteger(l.n)&&l.n>=2&&l.n<=MAXP?l.n:l.st.d.pl.length});S.localN=t.n;S.localNames=t.names;S.bots=t.bots;
-  S.st={...l.st,s:Number.isInteger(l.st.s)?l.st.s:0,cfg:cleanCfg(l.st.cfg),sc:cleanSc(l.st.sc)||Array(MAXP).fill(0)};S.priv=Array(MAXP).fill(null).map((x,r)=>{const p=Array.isArray(l.priv)?l.priv[r]:null;return p&&typeof p==='object'?p:null;});
+  S.st={...l.st};S.priv=l.priv.slice();
   S.seen=null;S.browse=false;S.showResult=false;resetUI();afterChange();}
 
 /* ================= turn timer ================= */
@@ -303,12 +305,13 @@ async function enterRoom(code,host,restore,given){
     if(why==='noroom'){S.joining=false;S.roomErr='ما فيه غرفة بهالرمز. تأكد من الرمز، أو أنشئ غرفة جديدة.';render();return;}
     S.joining=false;S.roomErr=e&&e.message==='full'?'الغرفة مليانة، ما فيها مكان لك الحين.':given?nearErr(e&&e.message):'ما قدرت أتصل بالغرفة، تأكد من النت وجرّب مرة ثانية.';render();return;}
   netReset();S.codeTries=0;NETLOG('enter',host&&!restore?'host':restore?'restore':'join');
-  S.mode='online';S.via=given?'near':'net';S.code=code;S.nr=nr;S.joining=false;S.chat={};S.myChat=[];S.chatSkip=new Set();S.chatIn={};S.avs={};S.chatJump=false;S.chatTray=false;S.chatReady=false;S.chatSeen=Date.now();S.priv=Array(MAXP).fill(null);S.seen=null;S.roles=new Set();S.names={};lastPeers=[];S.browse=!!(restore&&restore.b&&restore.st&&restore.st.g);S.modal=null;
+  // a saved room is used only as its cleaned copy (inSaved), never as the storage holds it; `restore` only says there was one
+  const sv=restore?inSaved(restore):null;
+  S.mode='online';S.via=given?'near':'net';S.code=code;S.nr=nr;S.joining=false;S.chat={};S.myChat=[];S.chatSkip=new Set();S.chatIn={};S.avs={};S.chatJump=false;S.chatTray=false;S.chatReady=false;S.chatSeen=Date.now();S.priv=Array(MAXP).fill(null);S.seen=null;S.roles=new Set();S.names={};lastPeers=[];S.browse=!!(sv&&sv.b&&sv.st&&sv.st.g);S.modal=null;
   S.offline=false;S.roomEmpty=false;S.goneAt={};S.joinT=Date.now();tabEnter(code);
   // a saved room: its state, the seat table and the epoch it was at; a saved host takes the room back only if nobody else did (net.js)
-  if(restore&&restore.st){S.st={cfg:{...CFG0},...restore.st,cfg:cleanCfg(restore.st.cfg)};if(!cleanSc(S.st.sc))S.st.sc=Array(MAXP).fill(0);
-    S.ids=validIds(restore.ids)||S.ids;S.epoch=Number.isInteger(restore.ep)?restore.ep:0;S.sentN=+restore.n||0;
-    if(restore.host)S.restore=restore;else{S.hst={...S.st};const r=S.ids.indexOf(SEAL.fp),p=restore.priv&&restore.priv[r];if(r>=0&&p)S.priv[r]=p;}}
+  if(sv&&sv.st){S.st={...sv.st};S.ids=sv.ids||S.ids;S.epoch=sv.ep;S.sentN=sv.n;
+    if(sv.host)S.restore=sv;else{S.hst={...S.st};const r=S.ids.indexOf(SEAL.fp);if(r>=0&&sv.priv[r])S.priv[r]=sv.priv[r];}}
   else S.st={g:null,s:host?1:0,d:null,sc:Array(MAXP).fill(0),cfg:{...CFG0}};
   if(host&&!restore){S.me=0;S.pending=false;S.ids[0]=SEAL.fp;S.epoch=1;S.hostFp=SEAL.fp;S.hostK=SEAL.k;S.hostSince=Date.now();S.lostAt=0;S.modal='settings';}
   else{S.me=null;S.pending=true;
@@ -378,6 +381,31 @@ function cleanD(d){
   return cleanVal(d,0);}
 // a peer's {g,d} made safe, or null when it is not a state this app could have made
 function cleanSt(pr){try{const g=pr.g==null?null:pr.g;if(g!==null&&!(typeof g==='string'&&Object.prototype.hasOwnProperty.call(GAMES,g)))return null;return {g,d:g==null?null:cleanD(pr.d)};}catch(e){return null;}}
+/* ---- the one way in for state made elsewhere ----
+   What another device made (the copy a host leaves for whoever takes over) and what this phone saved earlier (its room, its
+   game on one phone) are never kept as they are: inSt, inPriv, inBk and inSaved give the cleaned copy, and only that copy goes
+   into S.st / S.priv and is acted on. A copy that is not a state this app could have made gives no state at all: the caller
+   goes on as it does without one (the round dealt again, the public state it already has, or the game list).
+   tools/guards/check-ui.js keeps it so: peer or storage data may not be assigned to S.st / S.priv any other way. */
+const inInt=(x,lo,hi,def)=>Number.isInteger(x)&&x>=lo&&x<=hi?x:def;
+// {g,s,d,sc,cfg} made safe; null when the game or its state is not one this app could have made
+function inSt(st){if(!st||typeof st!=='object'||Array.isArray(st))return null;const c=cleanSt(st);if(!c)return null;
+  return {g:c.g,s:inInt(st.s,0,Number.MAX_SAFE_INTEGER,0),d:c.d,sc:cleanSc(st.sc)||Array(MAXP).fill(0),cfg:cleanCfg(st.cfg)};}
+// the private parts, one place per role (a list, or {role: part} as a player saves his own): each made safe, or null
+function inPriv(a){const o=Array(MAXP).fill(null);if(!a||typeof a!=='object')return o;
+  for(let r=0;r<MAXP;r++){const p=a[r];if(p&&typeof p==='object')try{o[r]=cleanVal(p,0);}catch(e){}}return o;}
+// how far each player's moves were read: {device key: number}
+function inLastN(o){const x={};if(o&&typeof o==='object'&&!Array.isArray(o))for(const k of Object.keys(o))if(isFpStr(k)&&Number.isInteger(o[k]))x[k]=o[k];return x;}
+// the copy a host leaves for whoever takes over (net.js): {ep,s,g,d,priv,lastN}. d is only there in a game with secrets (a
+// public game is carried on from the state this phone already has)
+function inBk(o){if(!o||typeof o!=='object'||!Number.isInteger(o.ep)||!Number.isInteger(o.s)||o.s<0)return null;
+  const c=cleanSt({g:o.g,d:o.d==null?null:o.d});if(!c||c.g==null)return null;
+  return {ep:o.ep,s:o.s,g:c.g,d:c.d,priv:inPriv(o.priv),lastN:inLastN(o.lastN)};}
+// a room this phone saved (save): its state, seats, epoch and private parts. A state that cannot be read leaves the room
+// with no game on (the list shows); st is null only when nothing was saved
+function inSaved(v){if(!v||typeof v!=='object')return null;const raw=v.st&&typeof v.st==='object'&&!Array.isArray(v.st)?v.st:null;
+  const st=raw?(inSt(raw)||{g:null,s:inInt(raw.s,0,Number.MAX_SAFE_INTEGER,0),d:null,sc:cleanSc(raw.sc)||Array(MAXP).fill(0),cfg:cleanCfg(raw.cfg)}):null;
+  return {host:!!v.host,b:!!v.b,ep:inInt(v.ep,0,Number.MAX_SAFE_INTEGER,0),n:Number.isFinite(+v.n)?+v.n:0,ids:validIds(v.ids),st,priv:inPriv(v.priv),lastN:inLastN(v.lastN)};}
 // onPeers (reading the room) is in net.js
 
 /* ================= helpers ================= */
