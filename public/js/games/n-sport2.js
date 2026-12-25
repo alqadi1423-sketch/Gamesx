@@ -95,13 +95,8 @@ GAMES.r_pen={name:'ركلات الترجيح',cat:'sport',lbc:'#2E8B57',outDone:
     // the replay: this phone's kick of last round (else the first one)
     const L=d.lr||[],fe=L.find(x=>x[0]===v)||L[0];
     let s=`<div class="r2-root r2pen">`;
-    // the shoot-out sheet: one row per player, a dot per kick (shown under the picks, so they never need a scroll)
-    // four players or more share it in two columns (the kicks of sudden death then go on a second line of dots)
-    const cols=Math.max(d.R,...d.kr.map(x=>x.length)),two=d.pl.length>3;
-    const sheet=`<div class="pn-sheet ${two?'two':''}" ${two?`style="--r:${Math.ceil(d.pl.length/2)}"`:''}>${d.pl.map((r,i)=>`<div class="pn-row ${d.out[i]==='1'?'off':''}"><b style="--c:${col(d,i)}">${nm(d,i)}</b><span>${Array(cols).fill(0).map((_,j)=>{const c=d.kr[i][j];return `<i class="${c==='o'?'ok':c==='x'?'no':''}"></i>`;}).join('')}</span><em>${d.g[i]}</em></div>`).join('')}</div>`;
+    // (the goals are in the players' strip above and this phone's last kick is played in the goal: a result is said once)
     const scene=penScene(d,fe,pick?U.z:null,pick);
-    // last round's kicks: with the sheet, under the picks, so the goal and the buttons keep their place from round to round
-    const res=!L.length?'':`<div class="pn-res" data-k="pr${d.rd}">${L.map(([a,b,z,p,dv,r])=>`<span class="${r===0?'ok':'no'} ${a===v?'me':''}"><b style="color:${col(d,a)}">${nm(d,a)}</b> ${r===0?'⚽ هدف':r===1?`🧤 صدّها ${nm(d,b)}`:z<0?'⌛ ما سدد':'❌ برّا'}</span>`).join('')}</div>`;
     // the kick is one zone: whom you kick at, the goal to aim at and the power beside it (under it on a tall screen); then the dive
     if(pick&&pr){const t=(a,arr)=>arr.map((x,j)=>`${a[j]} ${x}`).join(' • '),hk=[0,1,2].map(j=>kp.reduce((q,k)=>q+d.kc[k][j],0));
       s+=`<p class="r2lbl">⚽ ركلتك على ${nm(d,pr[1])}</p>
@@ -112,7 +107,7 @@ GAMES.r_pen={name:'ركلات الترجيح',cat:'sport',lbc:'#2E8B57',outDone:
         ${r2Seg('pd',PEN_D.map((x,j)=>(j===0?'⬅ ':j===2?'':'⬆ ')+x+(j===2?' ➡':'')),U.v,true)}`:'<small class="r2tip">ما أحد يسدد عليك هالجولة</small>'}
         <button class="btn red wide" data-ga="go" ${U.z!=null&&(U.v!=null||!kp.length)?'':'disabled'}>ثبّت اختياري</button>`;}
     else s+=`<div class="pn-kick">${scene}</div>`+(me&&d.win==null?`<p class="note">${hasPicked(d,v)?'اخترت، ننتظر الباقين…':''}</p>`:'');
-    return s+res+sheet+'</div>';},
+    return s+'</div>';},
   click(a,i,d,ctx){if(!ctx.my||d.win!=null)return;const U=S.r2pen;if(!U||U.k!==d.gid+':'+d.rd+':'+ctx.v)return;
     if(a==='pz'&&i>=0&&i<6){U.z=i;render();return;}if(a==='pp'&&i>=0&&i<3){U.p=i;render();return;}if(a==='pd'&&i>=0&&i<3){U.v=i;render();return;}
     if(a==='go'&&U.z!=null){const kp=penPairs(d).filter(x=>x[1]===ctx.v);if(U.v==null&&kp.length)return;simulPick(d,ctx.v,U.z*9+U.p*3+(U.v==null?1:U.v));}},
@@ -154,7 +149,7 @@ function penScene(d,fe,zsel,pick){const dive=fe?fe[4]:1,r=fe?fe[5]:-1,z=fe?fe[2]
     if(r===1){bx=PEN_ZC[z][0]*.55+(dive===0?38:dive===2?262:160)*.45;by=by+18;}bs=.8;}
   const zones=pick?PEN_ZC.map(([x,y],k)=>`<rect class="pn-z ${zsel===k?'on':''}" x="${x-33}" y="${y-28}" width="66" height="56" rx="6" data-ga="pz" data-i="${k}"/>`).join(''):'';
   const key=d.gid+'s'+(d.sid||0);
-  return `<svg class="pn-svg" viewBox="0 0 320 190" data-k="pns" data-key="${key}" aria-hidden="true"><defs><linearGradient id="pnsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F3B5A"/><stop offset="1" stop-color="#335A80"/></linearGradient><pattern id="pnnet" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 0L9 9M9 0L0 9" stroke="#fff" stroke-width=".7" opacity=".42"/></pattern></defs>
+  return `<svg class="pn-svg" viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" data-k="pns" data-key="${key}" aria-hidden="true"><defs><linearGradient id="pnsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F3B5A"/><stop offset="1" stop-color="#335A80"/></linearGradient><pattern id="pnnet" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 0L9 9M9 0L0 9" stroke="#fff" stroke-width=".7" opacity=".42"/></pattern></defs>
     <rect width="320" height="190" fill="url(#pnsky)"/><path d="M0 30h320v20H0z" fill="#2A4766"/>${[...Array(16)].map((_,k)=>`<circle cx="${10+k*20}" cy="40" r="3.4" fill="${['#EC6158','#F0B429','#fff','#4AB1E8'][k%4]}" opacity=".55"/>`).join('')}
     ${[0,1,2,3].map(k=>`<rect x="0" y="${150+k*10}" width="320" height="10" fill="${k%2?'#3FA466':'#46B070'}"/>`).join('')}<rect x="0" y="150" width="320" height="2" fill="#fff" opacity=".7"/>
     <rect x="60" y="40" width="200" height="110" fill="url(#pnnet)"/><rect x="60" y="40" width="200" height="110" fill="#fff" opacity=".06"/>
