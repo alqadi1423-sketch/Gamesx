@@ -47,7 +47,7 @@ function netReset(){S.seenHost=false;clearTimeout(S.takeT);clearTimeout(S.pubT);
     needUpd:false,hostGoneAt:null,vgen:0,peersByFp:{},qByFp:{},lostAt:Date.now(),hostSince:0,badC:new Set(),oldSeen:false,ackN:0,sentN:0,hostKeyC:null,vwC:{},bkCache:null,seatGone:{},
     restore:null,takeT:null,pubT:null,pubBusy:false,pubAgain:false,pubRx:null,procBusy:false,procAgain:false,sendTimes:[],bigWarn:false,
     hbSeen:{},vh:{},vtry:{},fpPeer:{},vwSig:null,lastPubAt:0,tickAt:Date.now(),rxAt:Date.now(),myPv:null,resend:null,selfPubLast:undefined,dRef:null,dS:0,
-    hist:[],ab:{},abR:[],abQ:{},synced:false,clickSnap:null,prevHost:null,splitAt:null,awSince:{},expT:0});}
+    hist:[],ab:{},abR:[],abQ:{},synced:false,clickSnap:null,prevHost:null,splitAt:null,awSince:{},expT:0,pkAt:{}});}
 netReset();
 const amHost=()=>S.mode==='online'&&!!S.hostFp&&S.hostFp===SEAL.fp;
 const roleOfFp=fp=>fp?S.ids.indexOf(fp):-1;
@@ -416,6 +416,8 @@ function handleIntent(fp,r,m){
       else if(p.pick!=null&&p.rd!==d.rd&&!(o&&o.gid===d.gid&&o.rd===p.rd&&jsEq(o.pick,p.pick))){p={...p};delete p.pick;}
       if(o&&jsEq(o,p))return {};
       if(G&&G.privOk&&!G.privOk(d,r,o,p))return {x:'pv'};
+      // when the host saw this pick come in, counted from the moment it had the round (core.js pickSeen)
+      if(p.pick!=null&&p.rd===d.rd&&!made)S.pkAt[r]={k:d.gid+':'+d.rd,ms:Date.now()-roundAt()};
       setPriv(r,p);return {};}
     case 'ck':{if(!G||!d||m.gid!==d.gid)return {x:'over'};if(!isSecretG(G))return {x:'over'};const seat=d.pl.indexOf(r);if(seat<0)return {x:'seat'};
       let ui={};if(m.ui&&typeof m.ui==='object'&&jsonLen(m.ui)<=2048)try{ui=cleanVal(m.ui,0);}catch(e){ui={};}

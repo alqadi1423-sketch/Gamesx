@@ -160,7 +160,7 @@ function setCfg(patch){if(netDown())return;if(S.mode==='online'&&!amHost())retur
 function setPriv(role,p){if(NET_CAP){NET_CAP.pv={role,p};return;}if(netDown())return;
   if(S.mode==='online'&&!amHost()){if(role!==S.me||S.me==null)return;S.priv[role]=p;queueIntent({t:'pv',p});render();return;}
   S.priv[role]=p;afterChange();}
-function afterChange(){ensurePriv();publish();render();queueSimul();}
+function afterChange(){roundAt();ensurePriv();publish();render();queueSimul();}
 
 /* simultaneous rounds: every alive seat stores {rd,pick} in its private part; one resolver applies G.resolve.
    A game can mix both kinds: simulNow(d) says whether the current phase is a simultaneous one */
@@ -193,6 +193,11 @@ const hasPicked=(d,seat)=>{const p=S.priv[d.pl[seat]];return !!(p&&p.gid===d.gid
 const pickOk=ok=>(d,r,o,p)=>{if(p.pick==null||p.pick===NOPICK||p.rd!==d.rd)return true;const s=d.pl.indexOf(r);if(s<0)return false;try{return !!ok(d,s,p.pick);}catch(e){return false;}};
 // small checks the games' validators share: a whole number from a to b, a number that is a number, a plain object
 const pInt=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b,pNum=x=>typeof x==='number'&&isFinite(x),pObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+/* what the host itself saw of a pick: the ms from the moment it had the round to the moment the seat's pick reached it
+   (null: it saw none, as for its own tap, a bot's, one phone, or a pick it took over with the room). fair.js bounds a time
+   a phone measured itself with it (FAIR.own) where the phone's clock started when the round showed */
+function roundAt(){const d=S.st.d;if(!d)return null;const k=d.gid+':'+d.rd;if(S.rdK!==k){S.rdK=k;S.rdAt=Date.now();}return S.rdAt;}
+function pickSeen(d,seat){const x=S.mode==='online'&&S.pkAt?S.pkAt[d.pl[seat]]:null;return x&&x.k===d.gid+':'+d.rd?x.ms:null;}
 function ensurePriv(){
   const {g,d}=S.st;if(!g||!d)return;const G=GAMES[g];if(!G||!(G.privInit||G.resolve))return;
   // online the host makes every seat's part (dice, secrets, first fleets); the players get theirs sealed from it

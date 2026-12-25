@@ -10,11 +10,12 @@ const k2Seen=d=>{const k=d.gid+':'+d.rd;if(!(k in K2T0)){K2T0[k]=Date.now();cons
 const k2Ms=d=>Math.max(0,Math.min(60000,Date.now()-k2Seen(d)));
 const k2BotMs=(d,s,lo,hi)=>{const k=d.gid+':'+d.rd+':'+s;if(!(k in K2BR)){K2BR[k]=lo+rnd(hi-lo);const ks=Object.keys(K2BR);if(ks.length>80)delete K2BR[ks[0]];}return K2BR[k];};
 /* no advantage for the host or a seat (design.md «قواعد الغرفة»): the taps of a round go in the order of the times the phones
-   measured (never under the human floor, FAIR.own); equal times come in a random order, never by seat. A slap round is open
+   measured (never under the human floor, and never better than what the host saw of the tap less the network allowance:
+   FAIR.own with pickSeen); equal times come in a random order, never by seat. A slap round is open
    K2SNW / K2ERW on each player's own screen (a later tap does not count, the host's own neither), and the host waits K2GR
    more for the taps still on their way, so a slow line does not lose the end of the round */
 const K2GR=700;
-const k2Ord=(picks,d)=>FAIR.sortFair(picks.map((p,s)=>p&&typeof p==='object'&&d.out[s]!=='1'?{...p,s,ms:FAIR.own(p.ms)??K2KL}:null).filter(Boolean),(a,b)=>a.ms-b.ms);
+const k2Ord=(picks,d)=>FAIR.sortFair(picks.map((p,s)=>p&&typeof p==='object'&&d.out[s]!=='1'?{...p,s,ms:FAIR.own(p.ms,pickSeen(d,s))??K2KL}:null).filter(Boolean),(a,b)=>a.ms-b.ms);
 // a tap's time is what k2Ms gives: from 0 to its cap
 const k2MsOk=ms=>pNum(ms)&&ms>=0&&ms<=60000;
 const k2PickOk=p=>p.pick==null||p.pick===NOPICK||(pObj(p.pick)&&k2MsOk(p.pick.ms));

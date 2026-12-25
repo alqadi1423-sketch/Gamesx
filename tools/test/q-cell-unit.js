@@ -123,6 +123,7 @@ const fq = () => { let x = QC.begin(QC.setup(eng(4), { md: 'buzz', rnd }), rnd);
   ok(FAIR.rank([{ s: 0, r: 200, a: 5 }, { s: 1, r: 100, a: 9 }], s => s !== 1)[0].s === 0, 'rank: a seat that left is left out');
   const l = FAIR.add([], 2, 300, 400, 1000); ok(FAIR.open(l, 1000 + FAIR.W - 1) && !FAIR.due(l, 1000 + FAIR.W - 1) && FAIR.due(l, 1000 + FAIR.W) && !FAIR.open([], 5), 'open / due');
   ok(FAIR.own(40) === FAIR.FLOOR && FAIR.own(300.4) === 300 && FAIR.own(-1) === null && FAIR.own('x') === null, 'own: a phone time never under the floor');
+  ok(FAIR.own(0, 1500) === 1500 - FAIR.NET && FAIR.own(300, 1200) === 300 && FAIR.own(0, 400) === FAIR.FLOOR && FAIR.own(900, 200) === 900 && FAIR.own(0, null) === FAIR.FLOOR && FAIR.own('x', 500) === null, 'own: where the host saw the round, never better than what it saw less NET (and what it saw is no ceiling)');
   // equal entries come out in a random order: over many runs each seat is first about as often (never the lower seat always)
   const first = [0, 0, 0]; for (let t = 0; t < 3000; t++) first[FAIR.sortFair([{ s: 0, ms: 200 }, { s: 1, ms: 200 }, { s: 2, ms: 200 }, { s: 3, ms: 900 }], (a, b) => a.ms - b.ms)[0].s]++;
   ok(first.every(x => x > 850), 'sortFair: a tie goes to a random seat', first.join());
