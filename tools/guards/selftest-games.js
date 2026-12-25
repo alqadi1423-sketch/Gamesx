@@ -16,6 +16,7 @@ const cases = [
   ['no rules in HELP', () => edit('public/js/games/classic.js', s => s + '\nHELP.ttt="";\n')],
   ['no game log', () => fs.renameSync(path.join(tmp, 'docs/games/ttt.md'), path.join(tmp, 'docs/games/ttt.bak'))],
   ['minP above 8', () => edit('public/js/games/classic.js', s => s + '\nGAMES.ttt.minP=9;\n')],
+  ['nP outside minP and maxP', () => edit('public/js/games/classic.js', s => s + '\nGAMES.ttt.nP=[3,9];\n')],
   ['maxP above 8', () => edit('public/js/games/classic.js', s => s + '\nGAMES.ttt.maxP=12;\n')],
   ['secret without a hook', () => edit('public/js/games/classic.js', s => s + '\nGAMES.ttt.viewer=()=>0;\n')],
   ['stopped game lost its log', () => fs.renameSync(path.join(tmp, 'docs/games/bj.md'), path.join(tmp, 'docs/games/bj.bak'))],

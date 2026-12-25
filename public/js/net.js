@@ -418,11 +418,12 @@ function handleIntent(fp,r,m){
     case 'out':{if(!d||m.gid!==d.gid||d.win!=null)return {x:'over'};const s=d.pl.indexOf(r);if(s<0)return {x:'seat'};if(d.out[s]!=='1')forfeit(s);return {};}
     // back from being away: the bot stops playing this seat (processIntents)
     case 'me':return {};
-    case 'new':{if(!S.st.g)return {x:'over'};if(d&&d.win==null)return {x:'busy'};if(matchOver())return {x:'host'};newRound();return {};}
+    case 'new':{if(!S.st.g)return {x:'over'};if(d&&d.win==null)return {x:'busy'};if(matchOver())return {x:'host'};if(!fitN(S.st.g,players().length))return {x:'game'};newRound();return {};}
     case 'game':{const g=m.g;if(cfg().pick!=='all'||typeof g!=='string'||!Object.prototype.hasOwnProperty.call(GAMES,g))return {x:'game'};
       if(S.st.g===g&&d&&d.win==null)return {};
       // nobody replaces a game in play for the others: wait for the round to end (the owner can still change it, after a yes)
       if(S.st.g&&d&&d.win==null)return {x:'busy'};
+      if(!fitN(g,players().length))return {x:'game'};
       setGame(g);return {};}
   }
   return {x:'err'};}

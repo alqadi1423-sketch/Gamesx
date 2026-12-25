@@ -17,7 +17,7 @@ const pnPass=(d,s,x)=>({...d,...x,sd:1-s,...tmPass(d,s),mvn:(d.mvn||0)+1});
 const pnWon=(d,s,end,x)=>({...d,...x,...tmWin(d,s),end,mvn:(d.mvn||0)+1});
 const pnFresh=d=>!d.mvn&&d.win==null;
 // the two sides open in turn, round after round
-const PNTEAM={teams:'native',teamsOk:z=>z.length===2&&Math.abs(z[0]-z[1])<=1,onSkip:tmSkip,
+const PNTEAM={maxP:2,teams:'native',teamsOk:z=>z.length===2&&Math.abs(z[0]-z[1])<=1,onSkip:tmSkip,
   // the starter's seat goes round all the players, so with an odd number of them its side alone does not alternate: the round
   // before (still in the room here) says which side opened last
   start:d=>{const p=S.st&&S.st.d,g=S.st&&GAMES[S.st.g];const s0=p&&g&&g.start===PNTEAM.start&&p.s0!=null?1-p.s0:(d.st||0)%2;return {...d,sd:s0,s0,turn:tmNow(d,s0)};}};
@@ -107,7 +107,7 @@ GAMES.g_sim={...PNTEAM,name:'المثلثات',cat:'mind',lbc:'#B23A48',
     if(lv===1)return pnsDo(d,pnRnd(ok.length&&Math.random()<.9?ok:ms));
     const m=pnThink({b:d.b,sd:d.sd,w:null},PNSP,lv,{dep:[0,2,4,15],cap:[0,0,2500,10000],ns:[0,0,6,.5]});return pnsDo(d,m!=null?m:pnRnd(ok.length?ok:ms));},
   botDelay:()=>500+rnd(400)};
-HELP.g_sim='المثلثات (لعبة «سِم»): ست نقاط على شكل دائرة، وبينها 15 خط. فريق أحمر وفريق أزرق. كل دور تلوّن خط واحد فاضي بلونك. اللي يسكّر مثلث كامل بلونه (ثلاث نقاط كل الخطوط بينها بلونه) يخسر، ومثلثات الخصم ما تضرك. ما فيه تعادل: لازم أحد يسكّر مثلث قبل ما تخلص الخطوط. الخطوط الخطرة عليك (تسكّر مثلث بلونك) تبان منقطة، ولو ضغطتها يطلب منك تأكيد. الفريق اللي يبدأ يتبدل كل جولة. إذا أكثر من لاعبين: فريقين يتناوبون على الحركات.';
+HELP.g_sim='المثلثات (لعبة «سِم»): ست نقاط على شكل دائرة، وبينها 15 خط. فريق أحمر وفريق أزرق. كل دور تلوّن خط واحد فاضي بلونك. اللي يسكّر مثلث كامل بلونه (ثلاث نقاط كل الخطوط بينها بلونه) يخسر، ومثلثات الخصم ما تضرك. ما فيه تعادل: لازم أحد يسكّر مثلث قبل ما تخلص الخطوط. الخطوط الخطرة عليك (تسكّر مثلث بلونك) تبان منقطة، ولو ضغطتها يطلب منك تأكيد. الفريق اللي يبدأ يتبدل كل جولة.';
 
 /* ================= الدومينو المتقاطع: domineering ================= */
 // side 0 lays its pieces up and down, side 1 across; a piece covers two empty squares; whoever cannot lay a piece loses
@@ -153,7 +153,7 @@ GAMES.g_domin={...PNTEAM,name:'الدومينو المتقاطع',cat:'board',lb
   bot(d,s,lv){const ms=pndMoves(d.b,d.z,d.sd);if(lv===1&&Math.random()<.35||lv===2&&Math.random()<.2)return pndDo(d,pnRnd(ms));
     const m=pnThink({b:d.b,z:d.z,sd:d.sd,w:null},PNDP,lv,{dep:[0,1,2,14],cap:[0,400,2000,6000],ns:[0,10,5,.5]});return pndDo(d,m!=null?m:pnRnd(ms));},
   botDelay:()=>500+rnd(400)};
-HELP.g_domin='الدومينو المتقاطع: لوحة مربعات فاضية. فريق يحط قطعه بالطول (تغطي مربعين فوق بعض) وفريق يحط بالعرض (مربعين جنب بعض). كل دور تحط قطعة وحدة على مربعين فاضيين. اللي يجي دوره وما يلقى مكان لقطعته يخسر. اضغط على أي مربع ينفع لقطعة: إذا فيه طريقة وحدة تنحط على طول، وإذا فيه طريقتين يبين لك المربعين واختار. قبل أول حركة تختارون حجم اللوحة. الفريق اللي يبدأ يتبدل كل جولة. إذا أكثر من لاعبين: فريقين يتناوبون على الحركات.';
+HELP.g_domin='الدومينو المتقاطع: لوحة مربعات فاضية. فريق يحط قطعه بالطول (تغطي مربعين فوق بعض) وفريق يحط بالعرض (مربعين جنب بعض). كل دور تحط قطعة وحدة على مربعين فاضيين. اللي يجي دوره وما يلقى مكان لقطعته يخسر. اضغط على أي مربع ينفع لقطعة: إذا فيه طريقة وحدة تنحط على طول، وإذا فيه طريقتين يبين لك المربعين واختار. قبل أول حركة تختارون حجم اللوحة. الفريق اللي يبدأ يتبدل كل جولة.';
 
 /* ================= القناني: Kayles ================= */
 // a row of pins; a throw knocks one pin, or two pins standing side by side; whoever knocks the last pin wins
@@ -198,7 +198,7 @@ GAMES.g_kayles={...PNTEAM,name:'القناني',cat:'mind',lbc:'#7C4A9E',
     pnPick(d,{i});},
   bot:(d,s,lv)=>pnkDo(d,pnkBest(d.p,lv)),
   botDelay:()=>500+rnd(400)};
-HELP.g_kayles='القناني (لعبة «كايلز» القديمة): صف قناني بولينغ واقفة ورا بعض. في دورك ترمي الكرة وتطرح قنينة وحدة، أو قنينتين واقفات جنب بعض بالضبط (ما بينهم فراغ). اللي يطرح آخر قنينة يفوز. اضغط قنينة تختارها، وبعدها اضغطها مرة ثانية (أو «اطرح هذي بس») تطرحها لحالها، أو اضغط اللي جنبها تطرح ثنتين. إذا القنينة لحالها تنطرح على طول. قبل أول رمية تختارون طول الصف. الفريق اللي يبدأ يتبدل كل جولة. إذا أكثر من لاعبين: فريقين يتناوبون على الرميات.';
+HELP.g_kayles='القناني (لعبة «كايلز» القديمة): صف قناني بولينغ واقفة ورا بعض. في دورك ترمي الكرة وتطرح قنينة وحدة، أو قنينتين واقفات جنب بعض بالضبط (ما بينهم فراغ). اللي يطرح آخر قنينة يفوز. اضغط قنينة تختارها، وبعدها اضغطها مرة ثانية (أو «اطرح هذي بس») تطرحها لحالها، أو اضغط اللي جنبها تطرح ثنتين. إذا القنينة لحالها تنطرح على طول. قبل أول رمية تختارون طول الصف. الفريق اللي يبدأ يتبدل كل جولة.';
 
 /* ================= الدراجات: light cycles, everyone moves at once ================= */
 // each round every rider plans three steps in secret (up, right, down, left; never straight back), then all ride together.
@@ -325,7 +325,7 @@ function pnnBot(d,s,lv){const z=d.z,ms=pnnJumps(d.b,d.kn,d.kn[s],z);if(ms.length
     v+=Math.random()*(lv===1?6:.5);if(v>bv){bv=v;best=t;}}
   return best;}
 const PNNK='<path d="M12 35h18l-1.6-6c-1-3.6.6-7 2.8-10.6 2.2-3.6 1.4-8.6-1.8-11.8C26 3.2 20.4 2.6 16 4.6l-2.4-2.8-1.4 4.4C8.6 8.4 6.4 12 5 16l-.8 3.4 3.2 2.2 3.6-1.8 3.8.6c-2.2 3.2-3.6 6.4-2.8 10.6Z"/>';
-GAMES.g_knight={name:'حصار الفارس',cat:'board',lbc:'#5B3A8C',
+GAMES.g_knight={maxP:4,name:'حصار الفارس',cat:'board',lbc:'#5B3A8C',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#6E4AA6"/>${[...Array(25)].map((_,i)=>{const r=i/5|0,c=i%5;const gone=[1,7,8,13,17,21].includes(i);return `<rect x="${10+c*16}" y="${10+r*16}" width="16" height="16" fill="${gone?'#3A2560':(r+c)%2?'#C9A7EB':'#EADCF8'}"/>`;}).join('')}
     <g transform="translate(36 36) scale(1.15)" fill="#F0B429" stroke="#7A4A00" stroke-width="1.6">${PNNK}</g></svg>`,
   init:n=>{const z=PNNZ[n]||10;return {z,b:'.'.repeat(z*z),kn:pnnStarts(n,z),lm:null,gone:[],mvn:0,last:''};},
@@ -415,7 +415,7 @@ function pnrBot(d,s,lv){const z=d.z,al=aliveSeats(d),e=s%4;const dist=(b,k)=>pnr
 const pnrDoBot=(d,m)=>m[0]==='m'?pnrMove(d,m[1]):pnrBar(d,m[1],m[2]);
 const PNRCR='<path d="M3 26 6 9l8 8 6-12 6 12 8-8 3 17Z"/><rect x="4" y="27" width="32" height="6" rx="2"/>';
 const PNRM=['حرّك الملك','حاجز ↔','حاجز ↕'];
-GAMES.g_kings={name:'سباق الملوك',cat:'board',lbc:'#A8541E',
+GAMES.g_kings={maxP:4,name:'سباق الملوك',cat:'board',lbc:'#A8541E',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#E7A55A"/><rect x="10" y="10" width="80" height="80" rx="6" fill="#FBE7C6"/><g stroke="#E2C493" stroke-width="1.5">${[1,2,3].map(k=>`<path d="M${10+k*20} 10V90M10 ${10+k*20}H90"/>`).join('')}</g>
     <rect x="10" y="4" width="80" height="5" rx="2.5" fill="#D9433A"/><rect x="10" y="91" width="80" height="5" rx="2.5" fill="#2F74D0"/><rect x="31" y="52" width="38" height="16" rx="4" fill="#7D7466"/><rect x="33" y="54" width="34" height="5" rx="2.5" fill="#9E9585"/>
     <g transform="translate(36 70) scale(.75)" fill="#D9433A" stroke="#7A1E18" stroke-width="2">${PNRCR}</g><g transform="translate(36 14) scale(.75)" fill="#2F74D0" stroke="#163C70" stroke-width="2">${PNRCR}</g></svg>`,
@@ -450,7 +450,7 @@ GAMES.g_kings={name:'سباق الملوك',cat:'board',lbc:'#A8541E',
     if(P.g===i){S.pn=null;act(pnrBar(d,i,mode-1));return;}pnPick(d,{m:mode,g:i});},
   bot:(d,s,lv)=>pnrDoBot(d,pnrBot(d,s,lv)),
   botDelay:()=>500+rnd(400)};
-HELP.g_kings='سباق الملوك (لعبة من تصميمنا): كل لاعب عنده ملك على طرف من اللوحة، وهدفه يوصل الطرف اللي قباله (الشريط الملوّن بلونه حول اللوحة يبين هدفه). في دورك سوّ وحدة من ثنتين: حرّك ملكك مربع واحد (فوق أو تحت أو يمين أو يسار) لمربع فاضي، أو حط حاجز حجر طوله مربعين في أي مكان فاضي عشان تأخر غيرك. كل لاعب عنده عدد محدود من الحواجز. ممنوع تحط حاجز يسكّر الطريق كله على أي ملك. أول ملك يوصل هدفه يفوز. لوحة 9×9 لين أربعة لاعبين، و11×11 لأكثر (ملكين على كل طرف). إذا طال السباق كثير يفوز الأقرب لهدفه. مع الفرق: إذا وصل ملك أي واحد منكم يفوز فريقه.';
+HELP.g_kings='سباق الملوك (لعبة من تصميمنا): كل لاعب عنده ملك على طرف من اللوحة، وهدفه يوصل الطرف اللي قباله (الشريط الملوّن بلونه حول اللوحة يبين هدفه). في دورك سوّ وحدة من ثنتين: حرّك ملكك مربع واحد (فوق أو تحت أو يمين أو يسار) لمربع فاضي، أو حط حاجز حجر طوله مربعين في أي مكان فاضي عشان تأخر غيرك. كل لاعب عنده عدد محدود من الحواجز. ممنوع تحط حاجز يسكّر الطريق كله على أي ملك. أول ملك يوصل هدفه يفوز. لوحة 9×9. إذا طال السباق كثير يفوز الأقرب لهدفه. مع الفرق: إذا وصل ملك أي واحد منكم يفوز فريقه.';
 
 /* ================= ستة في صف: Connect6 ================= */
 // the side that opens plays black and lays one stone; from then on every turn lays two. Six (or more) in a line wins
@@ -526,7 +526,7 @@ GAMES.g_conn6={...PNTEAM,name:'ستة في صف',cat:'board',lbc:'#3B5B46',
     if(a==='m'&&d.b[i]==='.')act(pn6Do(d,i));},
   bot:(d,s,lv)=>pn6Do(d,pn6Bot(d,d.sd,lv)),
   botDelay:()=>450+rnd(350)};
-HELP.g_conn6='ستة في صف: لوحة كبيرة وفريقين أسود وأبيض. الأسود يبدأ بحجر واحد بس، وبعدها كل دور تحط حجرين (أي مربعين فاضيين تبيهم). أول واحد يصف ستة أحجار أو أكثر ورا بعض (بالطول أو بالعرض أو بالقطر) يفوز. لأن كل دور حجرين، الخصم إذا عنده أربعة مفتوحة يقدر يكملها: سكّرها قبل! إذا امتلت اللوحة تعادل. قبل أول حجر تختارون حجم اللوحة. الفريق اللي يلعب بالأسود يتبدل كل جولة. إذا أكثر من لاعبين: فريقين يتناوبون على الأدوار.';
+HELP.g_conn6='ستة في صف: لوحة كبيرة وفريقين أسود وأبيض. الأسود يبدأ بحجر واحد بس، وبعدها كل دور تحط حجرين (أي مربعين فاضيين تبيهم). أول واحد يصف ستة أحجار أو أكثر ورا بعض (بالطول أو بالعرض أو بالقطر) يفوز. لأن كل دور حجرين، الخصم إذا عنده أربعة مفتوحة يقدر يكملها: سكّرها قبل! إذا امتلت اللوحة تعادل. قبل أول حجر تختارون حجم اللوحة. الفريق اللي يلعب بالأسود يتبدل كل جولة.';
 
 /* ================= ابتلع المربعات: colour flood (an original game) ================= */
 // a board of coloured squares; every player owns a corner. On your turn pick a colour (not the one your land wears now):
@@ -562,7 +562,7 @@ function pnfBot(d,s,lv){const z=d.z,ks=[0,1,2,3,4,5].filter(k=>k!==d.pc[s]);cons
     const C=oc||A;let mb=0;for(const k3 of [0,1,2,3,4,5])if(k3!==x.k)mb=Math.max(mb,val(pnfGain(C.c,C.o,z,s,k3)));
     v+=mb*.7-ob*.8+Math.random()*.2;if(v>bv){bv=v;best=x;}}
   return best.k;}
-GAMES.g_swallow={name:'ابتلع المربعات',cat:'mind',lbc:'#D65A8C',
+GAMES.g_swallow={maxP:4,name:'ابتلع المربعات',cat:'mind',lbc:'#D65A8C',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#FDF3E7"/>${[...Array(36)].map((_,i)=>{const r=i/6|0,c=i%6;const k=[2,4,1,0,5,3,4,1,3,2,0,5,0,5,2,4,1,3][(r*5+c*7)%18];return `<rect x="${5+c*15}" y="${5+r*15}" width="14" height="14" rx="3" fill="${PNFC[k]}"/>`;}).join('')}
     <path d="M5 5H50V20H35V35H20V50H5Z" fill="#EC6158"/><path d="M95 95H50V80H65V65H95Z" fill="#4AB1E8"/><path d="M42 57l3 6 6.5 1-4.7 4.6 1.1 6.5-5.9-3.1-5.9 3.1 1.1-6.5-4.7-4.6 6.5-1z" fill="#F0B429" stroke="#9A6A00" stroke-width="1"/></svg>`,
   init:n=>{const z=PNFZ[n]||16;let c='';for(let i=0;i<z*z;i++)c+=rnd(6);const sp=pnfStarts(n,z);let o='.'.repeat(z*z);const pc=[];
@@ -627,7 +627,7 @@ GAMES.g_tower={...PNTEAM,name:'البرج',cat:'mind',lbc:'#8E5A2B',
     if(a==='go'){const P=pnSel(d);if(!P||P.i>=d.t.length)return;const m=d.t[P.i]-P.n;if(!(i>=0&&i+i<=m)||(i&&m<2))return;S.pn=null;act(pntDo(d,[P.i,P.n,i]));}},
   bot:(d,s,lv)=>pntDo(d,pntBot(d,lv)),
   botDelay:()=>500+rnd(400)};
-HELP.g_tower='البرج (لعبة من تصميمنا): على الطاولة كم برج من قطع خشب. في دورك اضغط قطعة من فوق أي برج: تاخذها هي واللي فوقها (من قطعة لين ثلاث). بعدها إذا بقى في البرج قطعتين أو أكثر تقدر تخليه مثل ما هو، أو تقسمه لبرجين (تختار كم في كل واحد). اللي ياخذ آخر قطعة على الطاولة يفوز. التقسيم يغيّر الحسبة كلها، فكّر قبل! الفريق اللي يبدأ يتبدل كل جولة. إذا أكثر من لاعبين: فريقين يتناوبون.';
+HELP.g_tower='البرج (لعبة من تصميمنا): على الطاولة كم برج من قطع خشب. في دورك اضغط قطعة من فوق أي برج: تاخذها هي واللي فوقها (من قطعة لين ثلاث). بعدها إذا بقى في البرج قطعتين أو أكثر تقدر تخليه مثل ما هو، أو تقسمه لبرجين (تختار كم في كل واحد). اللي ياخذ آخر قطعة على الطاولة يفوز. التقسيم يغيّر الحسبة كلها، فكّر قبل! الفريق اللي يبدأ يتبدل كل جولة.';
 
 /* ================= الخطوط: dots and lines, a grid take on Sprouts (original rules) ================= */
 // dots on a grid; a move draws one short line between two neighbouring dots (across, up and down, or slanting). Every dot
@@ -680,7 +680,7 @@ GAMES.g_lines={...PNTEAM,name:'الخطوط',cat:'mind',lbc:'#2E7D6B',
     const mine=ms.filter(j=>T.E[j][0]===i||T.E[j][1]===i);if(!mine.length){pnPick(d,null);return;}if(mine.length===1){S.pn=null;act(pnlDo(d,mine[0]));return;}pnPick(d,{a:i});},
   bot:(d,s,lv)=>pnlDo(d,pnlBot(d,lv)),
   botDelay:()=>500+rnd(400)};
-HELP.g_lines='الخطوط (لعبة من تصميمنا على فكرة «البراعم»): نقاط على شكل شبكة. في دورك ارسم خط قصير بين نقطتين جيران: بالعرض أو بالطول أو مايل. كل نقطة تتحمل ثلاث خطوط بس (الرقم على النقطة يقول كم باقي لها)، والخطين المايلين في نفس المربع ما يتقاطعون، وما ترسم نفس الخط مرتين. اللي يرسم آخر خط ممكن يفوز، يعني اللي يجي دوره وما يلقى خط يخسر. اضغط نقطة وبعدها اضغط جارتها. قبل أول خط تختارون حجم الشبكة. الفريق اللي يبدأ يتبدل كل جولة. إذا أكثر من لاعبين: فريقين يتناوبون.';
+HELP.g_lines='الخطوط (لعبة من تصميمنا على فكرة «البراعم»): نقاط على شكل شبكة. في دورك ارسم خط قصير بين نقطتين جيران: بالعرض أو بالطول أو مايل. كل نقطة تتحمل ثلاث خطوط بس (الرقم على النقطة يقول كم باقي لها)، والخطين المايلين في نفس المربع ما يتقاطعون، وما ترسم نفس الخط مرتين. اللي يرسم آخر خط ممكن يفوز، يعني اللي يجي دوره وما يلقى خط يخسر. اضغط نقطة وبعدها اضغط جارتها. قبل أول خط تختارون حجم الشبكة. الفريق اللي يبدأ يتبدل كل جولة.';
 
 /* ================= صندوق الألوان: Chomp ================= */
 // a box of sweets; a turn eats one sweet and every sweet above it and to its right. The chilli sweet in the bottom corner
@@ -722,7 +722,7 @@ GAMES.g_chomp={...PNTEAM,name:'صندوق الألوان',cat:'mind',lbc:'#B5462
     if(P&&P.c===c&&P.r===r){S.pn=null;act(pnhDo(d,c,r));return;}pnPick(d,{c,r});},
   bot:(d,s,lv)=>{const [c,r]=pnhBot(d,lv);return pnhDo(d,c,r);},
   botDelay:()=>500+rnd(400)};
-HELP.g_chomp='صندوق الألوان (لعبة «تشومب» المشهورة): صندوق حلاوة مصفوفة صفوف، والحبة اللي تحت في الزاوية حارّة 🌶️. في دورك اختار أي حبة وتاكلها هي وكل الحبات اللي فوقها واللي على يمينها (والفوق يمين). اللي يضطر ياكل الحبة الحارّة يخسر. اضغط حبة يبين لك وش بتاكل، واضغطها مرة ثانية للتأكيد. قبل أول لقمة تختارون حجم الصندوق. الفريق اللي يبدأ يتبدل كل جولة. إذا أكثر من لاعبين: فريقين يتناوبون.';
+HELP.g_chomp='صندوق الألوان (لعبة «تشومب» المشهورة): صندوق حلاوة مصفوفة صفوف، والحبة اللي تحت في الزاوية حارّة 🌶️. في دورك اختار أي حبة وتاكلها هي وكل الحبات اللي فوقها واللي على يمينها (والفوق يمين). اللي يضطر ياكل الحبة الحارّة يخسر. اضغط حبة يبين لك وش بتاكل، واضغطها مرة ثانية للتأكيد. قبل أول لقمة تختارون حجم الصندوق. الفريق اللي يبدأ يتبدل كل جولة.';
 
 /* ================= العلامات: Notakto ================= */
 // a few 3×3 boards; both sides mark X. A board with three in a line is finished; whoever finishes the last board loses
@@ -772,7 +772,7 @@ GAMES.g_notakto={...PNTEAM,name:'العلامات',cat:'mind',lbc:'#3D4E8C',
     if(a!=='x'||d.b[i]!=='.'||pnxDead(d.b,i/9|0))return;act(pnxDo(d,i));},
   bot:(d,s,lv)=>pnxDo(d,pnxBot(d,lv)),
   botDelay:()=>500+rnd(400)};
-HELP.g_notakto='العلامات (لعبة «نوتاكتو»): كم لوحة إكس أو صغيرة، والفريقين يحطون نفس العلامة ✗. في دورك حط علامة في أي مربع فاضي في لوحة مفتوحة. اللوحة اللي يصير فيها ثلاث علامات على خط (بالعرض أو الطول أو القطر) تتقفل وما أحد يلعب فيها. اللي يقفّل آخر لوحة يخسر. يعني حاول تخلي خصمك هو اللي يضطر يقفّلها. قبل أول علامة تختارون كم لوحة. الفريق اللي يبدأ يتبدل كل جولة. إذا أكثر من لاعبين: فريقين يتناوبون.';
+HELP.g_notakto='العلامات (لعبة «نوتاكتو»): كم لوحة إكس أو صغيرة، والفريقين يحطون نفس العلامة ✗. في دورك حط علامة في أي مربع فاضي في لوحة مفتوحة. اللوحة اللي يصير فيها ثلاث علامات على خط (بالعرض أو الطول أو القطر) تتقفل وما أحد يلعب فيها. اللي يقفّل آخر لوحة يخسر. يعني حاول تخلي خصمك هو اللي يضطر يقفّلها. قبل أول علامة تختارون كم لوحة. الفريق اللي يبدأ يتبدل كل جولة.';
 
 /* ================= الشبكة الذهبية: red and blue Hackenbush ================= */
 // red and blue sticks stand on a golden ground. The red side cuts one red stick a turn, the blue side one blue stick; every
@@ -836,7 +836,7 @@ GAMES.g_hacken={...PNTEAM,name:'الشبكة الذهبية',cat:'mind',lbc:'#B8
   click(a,i,d,ctx){if(!ctx.my||a!=='cut')return;if(pngMine(d,d.sd).includes(i))act(pngDo(d,i));},
   bot:(d,s,lv)=>pngDo(d,pngBot(d,lv)),
   botDelay:()=>500+rnd(400)};
-HELP.g_hacken='الشبكة الذهبية (على فكرة لعبة «هاكنبوش»): أعواد حمراء وزرقاء واقفة على أرض ذهبية، بعضها فوق بعض مثل الأشجار. فريق الأحمر يقطع في دوره عود أحمر واحد، وفريق الأزرق يقطع عود أزرق. أي عود ما عاد واصل للأرض (لا بنفسه ولا عن طريق عيدان ثانية) يطيح معه، حتى لو كان من لون خصمك. اللي يجي دوره وما بقى له عود بلونه يخسر. نصيحة: اقطع من فوق عشان ما تطيّح عيدانك، وحاول تقطع تحت عيدان خصمك. الفريق اللي يبدأ يتبدل كل جولة، والرسمة تتغير كل جولة. إذا أكثر من لاعبين: فريقين يتناوبون.';
+HELP.g_hacken='الشبكة الذهبية (على فكرة لعبة «هاكنبوش»): أعواد حمراء وزرقاء واقفة على أرض ذهبية، بعضها فوق بعض مثل الأشجار. فريق الأحمر يقطع في دوره عود أحمر واحد، وفريق الأزرق يقطع عود أزرق. أي عود ما عاد واصل للأرض (لا بنفسه ولا عن طريق عيدان ثانية) يطيح معه، حتى لو كان من لون خصمك. اللي يجي دوره وما بقى له عود بلونه يخسر. نصيحة: اقطع من فوق عشان ما تطيّح عيدانك، وحاول تقطع تحت عيدان خصمك. الفريق اللي يبدأ يتبدل كل جولة، والرسمة تتغير كل جولة.';
 // the play area (fixed screen): every board here sits in one wrapper that takes the room left under the player rail, so the
 // board can be sized from that room (cqw/cqh in n-pencil2.css); markup only, the games themselves are unchanged
 ['g_sim','g_domin','g_kayles','g_cycles','g_knight','g_kings','g_conn6','g_swallow','g_tower','g_lines','g_chomp','g_notakto','g_hacken'].forEach(id=>{

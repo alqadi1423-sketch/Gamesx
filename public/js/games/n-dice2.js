@@ -363,7 +363,7 @@ function kbPlace(G2,sd,c,v){const me=kbCol(G2[sd],c);if(me.length>=3)return null
   const g=[...G2];g[sd]=kbSet(G2[sd],c,[...me,v]);g[1-sd]=kbSet(G2[1-sd],c,op.filter(x=>x!==v));return {g,kill};}
 const kbFull=g=>!g.includes('0');
 const kbSide=(d,s)=>s%2;
-GAMES.d_knuck={teams:'native',teamsOk:z=>z.length===2&&Math.abs(z[0]-z[1])<=1,name:'عظام الكعب',cat:'dice',lbc:'#5A4632',net:{host:['roll']},redeal:d=>d,
+GAMES.d_knuck={maxP:2,teams:'native',teamsOk:z=>z.length===2&&Math.abs(z[0]-z[1])<=1,name:'عظام الكعب',cat:'dice',lbc:'#5A4632',net:{host:['roll']},redeal:d=>d,
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#6B533A"/><rect x="14" y="10" width="72" height="36" rx="6" fill="#3E2E1F"/><rect x="14" y="54" width="72" height="36" rx="6" fill="#3E2E1F"/>${[0,1,2].map(c=>`<rect x="${19+c*23}" y="15" width="18" height="26" rx="3" fill="#8C6B47"/><rect x="${19+c*23}" y="59" width="18" height="26" rx="3" fill="#8C6B47"/>`).join('')}<rect x="21" y="62" width="14" height="14" rx="3" fill="#fff"/><circle cx="28" cy="69" r="2.4" fill="#2D4763"/><rect x="44" y="62" width="14" height="14" rx="3" fill="#F2C14E"/><circle cx="48" cy="66" r="2" fill="#2D4763"/><circle cx="54" cy="72" r="2" fill="#2D4763"/><path d="M44 20l16 16M60 20L44 36" stroke="#E5483F" stroke-width="5" stroke-linecap="round"/></svg>`,
   init:()=>({g:['000000000','000000000'],dv:0,sd:0,tr:[0,0],rc:0,lm:null,last:''}),
   start:d=>({...d,sd:d.turn%2,turn:tmNow({...d,sd:d.turn%2},d.turn%2)}),
@@ -400,7 +400,7 @@ GAMES.d_knuck.bot=(d,s,lv)=>{if(!d.dv)return botDo(d,s,'roll',0);const sd=d.sd,c
     if(lv===3&&!kbFull(r.g[sd])){let ex=0;for(let o=1;o<=6;o++){let w=Infinity;for(let oc=0;oc<3;oc++){const q=kbPlace(r.g,1-sd,oc,o);if(!q)continue;const e=kbEval(q.g,sd)-(kbFull(q.g[1-sd])?(kbSc(q.g[1-sd])>kbSc(q.g[sd])?500:0):0);if(e<w)w=e;}ex+=(w===Infinity?v:w)/6;}v=ex;}
     v+=Math.random()*.01;if(v>bv){bv=v;best=c;}}
   return botDo(d,s,'put',best);};
-HELP.d_knuck='عظام الكعب (Knucklebones): كل طرف عنده لوح 3×3. بدورك ترمي زهرة وحدة وتحطها بأي عمود فيه مكان عندك. إذا الخصم عنده بنفس العمود زهرات بنفس الرقم تنكسر كلها وتطير من لوحه. نقاط العمود: كل رقم × عدد مرات تكراره × عدد مرات تكراره مرة ثانية، يعني 4 لحالها = 4، زوج 4 = 16، ثلاث 4 = 36. أول ما يمتلي لوح أي طرف تخلص اللعبة ويفوز الأعلى مجموع. لو أكثر من لاعبين: طرفين (المقاعد الفردية ضد الزوجية، أو الفريقين لو شغلتوا الفرق) وأعضاء الطرف يتناوبون الرمي.';
+HELP.d_knuck='عظام الكعب (Knucklebones): كل طرف عنده لوح 3×3. بدورك ترمي زهرة وحدة وتحطها بأي عمود فيه مكان عندك. إذا الخصم عنده بنفس العمود زهرات بنفس الرقم تنكسر كلها وتطير من لوحه. نقاط العمود: كل رقم × عدد مرات تكراره × عدد مرات تكراره مرة ثانية، يعني 4 لحالها = 4، زوج 4 = 16، ثلاث 4 = 36. أول ما يمتلي لوح أي طرف تخلص اللعبة ويفوز الأعلى مجموع.';
 
 /* ======================= 7. poker dice ======================= */
 /* five dice, up to three throws, keeping any. Hands from the top: five of a kind, four, full house, straight (2-6 over 1-5),
@@ -644,7 +644,7 @@ function fbKick(d){const sd=d.sd,dv=rollN(2),ok=dsum(dv)>=6,pk=[...d.pk];pk[sd]+
   if(w!=null)return {...fbPass(x,sd),...tmWin(x,w),last:x.last+` • ${fbSideName(x,w).replace(/<[^>]+>/g,'')} فاز بالترجيح`};
   if(n[0]===n[1]&&n[0]>=10)return {...x,win:'d',last:x.last+' • تعادل'};
   x={...x,sd:1-sd};return fbPass(x,sd);}
-GAMES.d_foot={teams:'native',teamsOk:z=>z.length===2&&Math.abs(z[0]-z[1])<=1,name:'كورة بالنرد',cat:'dice',lbc:'#2E7D32',net:{host:['short','long','shot','kick']},redeal:d=>d,
+GAMES.d_foot={maxP:2,teams:'native',teamsOk:z=>z.length===2&&Math.abs(z[0]-z[1])<=1,name:'كورة بالنرد',cat:'dice',lbc:'#2E7D32',net:{host:['short','long','shot','kick']},redeal:d=>d,
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#3BA04A"/>${[0,1,2,3,4].map(k=>`<rect x="${k*20}" y="0" width="10" height="100" fill="#35923F"/>`).join('')}<rect x="6" y="14" width="88" height="72" fill="none" stroke="#fff" stroke-width="3"/><path d="M50 14V86" stroke="#fff" stroke-width="3"/><circle cx="50" cy="50" r="12" fill="none" stroke="#fff" stroke-width="3"/><rect x="6" y="36" width="10" height="28" fill="none" stroke="#fff" stroke-width="3"/><rect x="84" y="36" width="10" height="28" fill="none" stroke="#fff" stroke-width="3"/><circle cx="70" cy="56" r="9" fill="#fff"/><path d="M70 50l4 3-1.5 5h-5L66 53z" fill="#2D4763"/><rect x="22" y="40" width="18" height="18" rx="4" fill="#fff" transform="rotate(-10 31 49)"/><circle cx="27" cy="45" r="2" fill="#2D4763"/><circle cx="35" cy="53" r="2" fill="#2D4763"/><circle cx="31" cy="49" r="2" fill="#2D4763"/></svg>`,
   init:()=>({z:4,sd:0,k0:0,sc:[0,0],tk:0,tr:[0,0],ph:'play',pk:['',''],lr:null,gl:null,rc:0,last:''}),
   start:d=>{const sd=d.turn%2;return {...d,sd,k0:sd,turn:tmNow({...d,sd},sd)};},
@@ -683,7 +683,7 @@ GAMES.d_foot.bot=(d,s,lv)=>{if(d.ph==='pen')return botDo(d,s,'kick',0);const sd=
   const nx=(z2,p2,g2)=>{g2=Math.max(0,Math.min(12,g2));const k2=k-1;if(FB_T-k2===FB_H)return V[k2][4][1-d.k0][g2];return V[k2][z2][p2][g2];};
   let best=null;for(const o of os){let v=o.r.reduce((a,[pr,z2,p2,dg])=>a+pr*nx(z2,p2,g+dg),0);if(sd===1)v=1-v;if(!best||v>best.v+1e-9)best={v,a:o.a};}
   return botDo(d,s,best.a,0);};
-HELP.d_foot='كورة بالنرد (لعبة من تصميمنا): فريقين على ملعب من 9 مربعات، وكل حركة دقايق من مباراة 90 دقيقة. الفريق اللي معه الكورة يختار: تمريرة قصيرة (زهرة: 1 تنقطع، غيرها تتقدم مربع)، كورة طويلة (زهرة: 1 أو 2 يقطعها الخصم بعد مربعين، 3 إلى 5 تتقدم مربعين، 6 بينية ثلاث مربعات)، أو تسديدة إذا كنت قريب من المرمى (زهرتين: من المنطقة 6 أو أكثر، من حدود المنطقة 8+، من أبعد شوي 10+). الهدف يرجّع الكورة للنص للفريق الثاني، والتسديدة الضايعة ياخذها الحارس. بعد الشوط الأول يبدأ الفريق الثاني من النص. لو خلصت المباراة تعادل فيه ركلات ترجيح: كل ركلة زهرتين و6 أو أكثر قول، 5 لكل فريق وبعدها ركلة بركلة، ولو بعد 10 ركلات لكل فريق ما تقدم أحد تنتهي تعادل. لو أكثر من لاعبين: فريقين (المقاعد الفردية ضد الزوجية) والأعضاء يتناوبون.';
+HELP.d_foot='كورة بالنرد (لعبة من تصميمنا): فريقين على ملعب من 9 مربعات، وكل حركة دقايق من مباراة 90 دقيقة. الفريق اللي معه الكورة يختار: تمريرة قصيرة (زهرة: 1 تنقطع، غيرها تتقدم مربع)، كورة طويلة (زهرة: 1 أو 2 يقطعها الخصم بعد مربعين، 3 إلى 5 تتقدم مربعين، 6 بينية ثلاث مربعات)، أو تسديدة إذا كنت قريب من المرمى (زهرتين: من المنطقة 6 أو أكثر، من حدود المنطقة 8+، من أبعد شوي 10+). الهدف يرجّع الكورة للنص للفريق الثاني، والتسديدة الضايعة ياخذها الحارس. بعد الشوط الأول يبدأ الفريق الثاني من النص. لو خلصت المباراة تعادل فيه ركلات ترجيح: كل ركلة زهرتين و6 أو أكثر قول، 5 لكل فريق وبعدها ركلة بركلة، ولو بعد 10 ركلات لكل فريق ما تقدم أحد تنتهي تعادل.';
 
 /* ======================= 13. draw the beetle ======================= */
 /* one throw a turn: 6 the body, 5 the head, 4 a wing (two), 3 a leg (six), 2 an antenna (two), 1 an eye (two).

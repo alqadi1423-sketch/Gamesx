@@ -35,7 +35,7 @@ function c4Pop(d,c){const {C,R}=d,t=d.turn;if(d.b[(R-1)*C+c]!==String(t))return 
 let C4V=0;// the last choice on this phone, kept for the next rounds
 // a full board ends the game, unless the next player can still pull a disc
 const c4Stuck=(d,b,t)=>!b.includes('.')&&!(d.vr&&b.slice((d.R-1)*d.C).includes(String(t)));
-GAMES.c4={name:'أربعة في صف',cat:'board',lbc:'#2F6FB5',
+GAMES.c4={maxP:4,name:'أربعة في صف',cat:'board',lbc:'#2F6FB5',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#3A7FCB"/>${[0,1,2,3].map(r=>[0,1,2,3].map(c=>{const k=(r*4+c)%5;const f=r<1?'#2a5f9c':k===0||k===3?'#EC6158':k===1?'#F2C14E':'#2a5f9c';return `<circle cx="${17+c*22}" cy="${17+r*22}" r="8.5" fill="${f}"/>`;}).join('')).join('')}</svg>`,
   init:n=>{const [C,R]=CF[n]||[9,12];return {C,R,b:'.'.repeat(C*R),ln:null,vr:C4V,nmv:0,lp:null};},
   status:(d,ctx)=>turnTxt(d,ctx)+(d.vr&&d.win==null?'<br><small>حط قرص، أو اسحب قرص لك من الصف التحتي ⬇</small>':''),
@@ -77,7 +77,7 @@ function gmCaps(b,z,i,t,d){const R=b.length/z,me=String(t),out=[],r0=Math.floor(
     if(va==='.'||va===me||b[b2]!==va||b[e]!==me||(d&&sameTeam(d,+va,t)))continue;out.push(a,b2);}
   return out;}
 let GMV=0;// the last choice on this phone, kept for the next rounds
-GAMES.gomoku={name:'خمسة على التوالي',cat:'board',lbc:'#9A6B3C',
+GAMES.gomoku={maxP:4,name:'خمسة على التوالي',cat:'board',lbc:'#9A6B3C',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#E9C48F"/>${[1,2,3,4,5,6,7,8].map(k=>`<path d="M${k*11} 4V96M4 ${k*11}H96" stroke="#9A6B3C" stroke-width="1.5"/>`).join('')}${[[2,2],[3,3],[4,4],[5,5],[6,6]].map(([x,y])=>`<circle cx="${x*11}" cy="${y*11}" r="4.6" fill="#2D4763"/>`).join('')}${[[3,5],[4,6],[6,3],[2,6]].map(([x,y])=>`<circle cx="${x*11}" cy="${y*11}" r="4.6" fill="#EC6158"/>`).join('')}</svg>`,
   init:n=>{const [z,R]=GMS[n]||[13,17];return {z,R,b:'.'.repeat(z*R),ln:null,vr:GMV,cp:Array(n).fill(0),cx:[],lm:-1,nmv:0};},
   status:(d,ctx)=>turnTxt(d,ctx)+(d.vr?`<br><small>الأسر: ${d.pl.map((_,s)=>`${nm(d,s)} ${(d.cp||[])[s]||0}/5`).join('، ')}</small>`:''),
