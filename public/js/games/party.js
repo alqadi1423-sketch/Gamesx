@@ -48,7 +48,7 @@ function cScore(d){const n=d.pl.length,rs=d.pl.map(()=>[0,0,0,0,0]);const solo=S
       if(solo&&d.sa[s][k]===1)rs[s][k]=Math.min(rs[s][k],5);
       if(k===d.gd)rs[s][k]*=2;});}
   const pts=[...d.pts];rs.forEach((r,s)=>pts[s]+=r.reduce((a,b)=>a+b,0));
-  const fin=d.r+1>=d.R;return {...d,ph:'score',ts:Date.now(),rs,pts,rejF:d.pl.map((_,s)=>[0,1,2,3,4].map(k=>d.sa[s][k]===1&&!ok(s,k)?1:0)),win:fin?mostPts(pts):null};}
+  const fin=d.r+1>=d.R;return {...d,ph:'score',ts:Date.now(),rs,pts,rejF:d.pl.map((_,s)=>[0,1,2,3,4].map(k=>d.sa[s][k]===1&&!ok(s,k)?1:0)),win:fin?mostPts(pts,d):null};}
 const cLeft=d=>{if(d.stop)return Math.max(0,Math.ceil((d.stop.at+10000-Date.now())/1000));return Math.max(0,Math.ceil(d.T-(Date.now()-d.t0)/1000));};
 // one phone: the next one writes, or the round is collected
 function cPass(d){const done=[...d.done,d.wr],hs=cHumans(d).filter(s=>!done.includes(s));return hs.length?{...d,done,wr:hs[0],turn:hs[0],t0:Date.now()}:cCollect({...d,done});}
@@ -181,7 +181,7 @@ GAMES.major={name:'لو خيروك',cat:'quiz',lbc:'#2F7F86',
   click(a,k,d,ctx){if(!ctx.my||(k!==0&&k!==1))return;simulPick(d,ctx.v,k);},
   resolve(d,picks){const Q=this.q(d,d.rd),mi=majMin(d,d.rd);const c=[0,0];picks.forEach(p=>{if(p===0||p===1)c[p]++;});const pts=[...d.pts];
     const big=c[0]===c[1]?-1:c[0]>c[1]?0:1,win=big<0?-1:mi?1-big:big;if(win>=0&&c[win])picks.forEach((p,s)=>{if(p===win)pts[s]+=mi?2:1;});
-    const rd=d.rd+1;return {...d,pts,rd,res:`${Q[0]} ${c[0]} • ${Q[1]} ${c[1]}${big<0?' • تعادل':''}`,win:rd>=d.rounds?mostPts(pts):null};}
+    const rd=d.rd+1;return {...d,pts,rd,res:`${Q[0]} ${c[0]} • ${Q[1]} ${c[1]}${big<0?' • تعادل':''}`,win:rd>=d.rounds?mostPts(pts,d):null};}
 };
 
 /* ---------- closest guess ---------- */
@@ -209,7 +209,7 @@ GAMES.close={name:'أقرب تخمين',cat:'quiz',lbc:'#6A4C93',
     val.forEach((p,s)=>{const dbl=p!=null&&picks[s]&&typeof picks[s]==='object'&&picks[s].x===1&&x2[s]>0;if(dbl)x2[s]--;dx+=dbl?'1':'0';if(p==null)return;
       let g=0;if(diff[s]===mn){g=2;w.push(nm(d,s));}else if(diff[s]<=Math.abs(Q[1])*.1)g=1;if(diff[s]===0)g++;
       if(dbl)g=g?g*2:-Math.min(1,pts[s]);gain[s]=g;pts[s]+=g;});
-    const rd=d.rd+1;return {...d,pts,x2,gain,dx,rd,res:`${Q[0]} الجواب ${Q[1]}. `+d.pl.map((r,s)=>val[s]==null?'':`${nm(d,s)} ${val[s]}`).filter(Boolean).join('، ')+`. الأقرب: ${w.join('، ')}`,win:rd>=d.rounds?mostPts(pts):null};}
+    const rd=d.rd+1;return {...d,pts,x2,gain,dx,rd,res:`${Q[0]} الجواب ${Q[1]}. `+d.pl.map((r,s)=>val[s]==null?'':`${nm(d,s)} ${val[s]}`).filter(Boolean).join('، ')+`. الأقرب: ${w.join('، ')}`,win:rd>=d.rounds?mostPts(pts,d):null};}
 };
 
 /* ---------- true or false ---------- */

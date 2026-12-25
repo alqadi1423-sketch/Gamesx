@@ -267,7 +267,7 @@ GAMES.cups={...spdBase({name:'وين شخصيتك؟',lbc:'#6C3483',icon:`<svg vi
     const right=P.map((p,s)=>p&&p.ok?s:-1).filter(s=>s>=0).sort((a,b)=>P[a].ms-P[b].ms);const fast=right.length&&(right.length===1||P[right[0]].ms<P[right[1]].ms)?right[0]:-1;
     P.forEach((p,s)=>{if(!p)return;if(p.ok){sg[s]=(p.x?2:1)+(s===fast?1:0);ok.push(nm(d,s)+(p.x?' 🎯':''));}else if(p.x)sg[s]=-Math.min(1,pts[s]);pts[s]+=sg[s];});
     const lost=P.map((p,s)=>p&&!p.ok&&p.x&&sg[s]<0?nm(d,s):'').filter(Boolean);const rd=d.rd+1;
-    return {...d,pts,sg,rd,res:(ok.length?`لقوا شخصياتهم: ${ok.join('، ')}`:'محد لقى شخصيته 😅')+(fast>=0?`. الأسرع: ${nm(d,fast)}`:'')+(lost.length?`. خسر نقطة: ${lost.join('، ')}`:''),win:rd>=SPD_ROUNDS?mostPts(pts):null};},
+    return {...d,pts,sg,rd,res:(ok.length?`لقوا شخصياتهم: ${ok.join('، ')}`:'محد لقى شخصيته 😅')+(fast>=0?`. الأسرع: ${nm(d,fast)}`:'')+(lost.length?`. خسر نقطة: ${lost.join('، ')}`:''),win:rd>=SPD_ROUNDS?mostPts(pts,d):null};},
   after(d,ctx){if(!ctx.my)return;const st=spdState(d,ctx.v);if(st.phase!=='show'||st.run)return;st.run=true;
     const P=GAMES.cups.plan(d),lite=document.documentElement.classList.contains('lite');const live=()=>S.sp===st;
     const step=()=>{if(!live())return;if(st.i>=P.swaps.length){setTimeout(()=>{if(!live())return;st.phase='go';st.t0=performance.now();render();},300);return;}

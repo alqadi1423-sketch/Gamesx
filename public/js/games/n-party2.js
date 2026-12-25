@@ -224,7 +224,7 @@ function p2GtDone(d,r,more){const P=[...d.pts];const also=(more||[]).filter(s=>s
   const x={...d,pts:P,got:[...d.got,also.length?[d.w,r,...also]:[d.w,r]],used:[...d.used,d.w].slice(-90),feed:[]};delete x.fq;
   return Date.now()-d.t0>=P2GTT*1000?p2GtSum(x):p2GtWord(x,Date.now());}
 function p2GtSum(d){const x={...d,ph:'sum',ts:Date.now(),w:-1,turn:d.ac};delete x.bt;return x;}
-function p2GtNext(d){const k=d.k+1;if(k>=d.K)return {...d,k,ph:'end',win:mostPts(d.pts)};const ac=p2GtTurnSeat(d,k);const x={...d,k,ac,turn:ac,ph:'ready',w:-1,got:[],feed:[],last:''};delete x.bt;return x;}
+function p2GtNext(d){const k=d.k+1;if(k>=d.K)return {...d,k,ph:'end',win:mostPts(d.pts,d)};const ac=p2GtTurnSeat(d,k);const x={...d,k,ac,turn:ac,ph:'ready',w:-1,got:[],feed:[],last:''};delete x.bt;return x;}
 const p2GtKey=d=>d.gid+':'+d.k+':'+d.wn;
 /* the race to a word is timed on each guesser's own phone (fair.js): from when the word came up on his screen to his guess.
    A right guess goes into the open window (fq: seat, counted time, arrival); when it closes the smallest counted time
@@ -406,7 +406,7 @@ function p2Q20Ch(d){const cs=p2Sh(P2Q.map((_,c)=>c)).slice(0,3);return cs.map(c=
 function p2Q20Hold(d,k){let h=(d.st+k)%d.pl.length;for(let j=0;j<d.pl.length&&d.out[h]==='1';j++)h=(h+1)%d.pl.length;return {...d,ph:'pick',k,h,turn:h,it:-1,ch:p2Q20Ch(d),qn:0,ql:[],cq:null,ak:h,gw:-1,last:''};}
 function p2Q20After(d,e){const ql=[...d.ql,e],qn=d.qn+1;const x={...d,ql,qn,cq:null};if(qn>=P2Q20)return p2Q20Show(x,-1);const ak=p2Q20Asker(x,d.ak);return {...x,ph:'ask',ak,turn:ak};}
 function p2Q20Show(d,gw){const P=[...d.pts];if(gw>=0){P[gw]+=3+(d.qn<10?1:0);if(d.qn>=10)P[d.h]+=1;}else P[d.h]+=3;return {...d,ph:'show',gw,pts:P,ts:Date.now(),turn:d.h,cq:null};}
-function p2Q20Next(d){const k=d.k+1;if(k>=d.H)return {...d,ph:'end',win:mostPts(d.pts)};return p2Q20Hold(d,k);}
+function p2Q20Next(d){const k=d.k+1;if(k>=d.H)return {...d,ph:'end',win:mostPts(d.pts,d)};return p2Q20Hold(d,k);}
 // a question as text: «هو حيوان؟», a kind's own question, a typed one or a guess
 function p2Q20Txt(k,v){if(k==='c')return `هو ${P2Q[v]?P2Q[v].c:''}؟`;if(k==='a'){const C=P2Q[v>>4];return C?C.q[v&15]:'';}if(k==='g'){const I=p2TqIt(v);return I?`هو ${I.w}؟ ${I.em}`:'';}return escH(v);}
 function p2Q20Bot(d,s,lv){const cands=p2Q20Cands(d);const kn=p2Q20Known(d);
