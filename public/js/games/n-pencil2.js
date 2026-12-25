@@ -335,7 +335,7 @@ GAMES.g_knight={name:'حصار الفارس',cat:'board',lbc:'#5B3A8C',
   points:d=>d.pl.map((_,s)=>d.out[s]==='1'?'محاصر':`${pnnMob(d.b,d.kn,s,d.z)} نطّة`),
   status:(d,ctx)=>(d.last?`<small>${d.last}</small><br>`:'')+turnTxt(d,ctx),
   render(d,ctx){const z=d.z,t=d.turn,my=ctx.my;const to=my?new Set(pnnJumps(d.b,d.kn,d.kn[t],z)):new Set();const lm=d.lm||[];
-    const at={};d.kn.forEach((k,s)=>{if(k>=0)at[k]=s;});let h=`<div class="pnnb ${my?'my':''}" style="grid-template-columns:repeat(${z},minmax(0,1fr));--c:${col(d,t)}">`;
+    const at={};d.kn.forEach((k,s)=>{if(k>=0)at[k]=s;});let h=`<div class="pnnb ${my?'my':''}" style="grid-template-columns:repeat(${z},minmax(0,1fr));grid-auto-rows:minmax(0,1fr);--c:${col(d,t)}">`;
     for(let i=0;i<z*z;i++){const r=i/z|0,c=i%z,dk=(r+c)%2,gone=d.b[i]==='#',tap=to.has(i),s=at[i];
       h+=`<${tap?'button':'div'} class="pnnc ${dk?'dk':''} ${gone?'gone':''} ${tap?'to':''} ${lm[0]===i?'lmf':''} ${lm[1]===i?'lmt':''}"${tap?` data-ga="j" data-i="${i}"`:''}>${s!=null?`<svg class="pnnk ${s===t&&d.win==null?'on':''}" data-k="k${s}" viewBox="0 0 36 38" style="--c:${col(d,s)}">${PNNK}</svg>`:''}</${tap?'button':'div'}>`;}
     return h+'</div>';},
@@ -432,7 +432,7 @@ GAMES.g_kings={name:'سباق الملوك',cat:'board',lbc:'#A8541E',
     // the goal sides: a strip in the colour of every king that runs to it
     const goals=[[],[],[],[]];d.pl.forEach((_,s)=>{if(d.out[s]!=='1')goals[[1,0,3,2][s%4]].push(col(d,s));});
     const strip=(k,cls)=>`<div class="pnrg ${cls}">${goals[k].map(c=>`<i style="background:${c}"></i>`).join('')}</div>`;
-    h+=`<div class="pnrw">${strip(1,'gt')}${strip(0,'gb')}${strip(2,'gl')}${strip(3,'gr')}<div class="pnrb ${my?'my':''} m${mode}" style="--z:${z}"><div class="pnrgd" style="grid-template-columns:repeat(${z},minmax(0,1fr))">`;
+    h+=`<div class="pnrw">${strip(1,'gt')}${strip(0,'gb')}${strip(2,'gl')}${strip(3,'gr')}<div class="pnrb ${my?'my':''} m${mode}" style="--z:${z}"><div class="pnrgd" style="grid-template-columns:repeat(${z},minmax(0,1fr));grid-auto-rows:minmax(0,1fr)">`;
     for(let i=0;i<z*z;i++){const tap=to.has(i)||anc.has(i),s=at[i];
       h+=`<${tap?'button':'div'} class="pnrc ${to.has(i)?'to':''} ${anc.has(i)?'an':''} ${ghost.includes(i)?'gh':''} ${lm.has(i)&&d.b[i]==='.'?'lm':''}"${tap?` data-ga="c" data-i="${i}"`:''}>${s!=null?`<svg class="pnrk ${s===t&&d.win==null?'on':''}" data-k="k${s}" viewBox="0 0 40 36" style="--c:${col(d,s)}">${PNRCR}</svg>`:''}</${tap?'button':'div'}>`;}
     h+='</div>';d.br.forEach(([i,o,s],k)=>{const r=i/z|0,c=i%z;h+=`<i class="pnrs ${k===d.br.length-1&&d.lm&&d.lm[0]===i?'nw':''}" data-k="s${k}" style="left:${(c/z*100).toFixed(3)}%;top:${(r/z*100).toFixed(3)}%;width:${((o?1:2)/z*100).toFixed(3)}%;height:${((o?2:1)/z*100).toFixed(3)}%;--c:${col(d,s)}"></i>`;});
