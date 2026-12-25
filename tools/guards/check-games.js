@@ -2,7 +2,8 @@
 // Game guards for docs/rules.md: loads every game the way the page does (tools/guards/load.js, no browser) and checks
 //   1. each game has its rules in HELP and its log docs/games/<id>.md
 //   2. player limits: minP between 2 and 8 (absent = 2), maxP absent or at most 8
-//   3. a game with something hidden from other seats uses one of the engine's secrecy hooks
+//   3. a game with something hidden from other seats uses one of the engine's secrecy hooks, and every field it names in
+//      `hide` is in its first state (a name the state does not have hides nothing)
 //   4. core.js names no game id outside the lists written below
 //   5. a win is worth one session point in every game: no game sets its own (dsc, wpts)
 // Games stopped by the owner (STOPPED in core.js) are outside every guard; the one check on them is that each still has
@@ -18,9 +19,16 @@ const { load } = require('./load.js');
 //  - privInit: the game keeps a private part per seat
 //  - resolve / simulNow: players pick at the same time, the picks stay hidden until the reveal
 // The engine keeps these secret through: privInit (each seat's part is sealed to it), resolve/simulNow (sealed picks),
-// hide / mask / privShow / net (fields of the shared state hidden or shown per seat).
+// hide / mask / privShow (fields of the shared state hidden or shown per seat). `net` is not one of them: it says which taps
+// the host plays for a seat and hides nothing by itself (views.js viewOf hides through mask and hide alone).
 const SECRET_SIGNS = ['viewer', 'privInit', 'resolve', 'simulNow'];
-const SECRET_HOOKS = ['privInit', 'resolve', 'simulNow', 'hide', 'mask', 'privShow', 'net'];
+const SECRET_HOOKS = ['privInit', 'resolve', 'simulNow', 'hide', 'mask', 'privShow'];
+// What `hide` names and the game's first state (the engine's own newD) does not have: viewOf hides only the fields it finds,
+// and a per-seat field only when it is a list, so a misspelt name would send the secret to every phone and nothing would say so.
+const hideGaps = (ctx, id, g) => { const n = g.minP == null ? 2 : g.minP, NONE = ' (nothing would be hidden)'; let d;
+  try { d = ctx.newD(id, 0, Array.from({ length: n }, (_, i) => i)); if (!d || typeof d !== 'object') throw new Error('no state'); } catch (e) { return [`cannot be checked: the game's first state could not be built (${String(e).slice(0, 80)})`]; }
+  return [...(g.hide.seat || []).filter(f => !Array.isArray(d[f])).map(f => `names "${f}", which is not a list with a place for each seat in the game's first state${NONE}`),
+    ...(g.hide.all || []).filter(f => !(f in d)).map(f => `names "${f}", which the game's first state does not have${NONE}`)]; };
 
 // core.js may name a game id only inside these declarations (the per-mode lists) ...
 const CORE_LISTS = /^\s*const\s+(NOLOCAL|NOBOT|NEWG|UPG|STOPPED)\s*=/;
@@ -43,6 +51,7 @@ for (const [id, g] of Object.entries(G)) { if (STOPPED.has(id)) continue;
   if (!(Number.isInteger(minP) && minP >= 2 && minP <= 8)) out.push(`${id}: minP ${g.minP} is not between 2 and 8`);
   if (g.maxP != null && !(Number.isInteger(g.maxP) && g.maxP >= minP && g.maxP <= 8)) out.push(`${id}: maxP ${g.maxP} is above 8 or below minP`);
   if (SECRET_SIGNS.some(k => g[k] != null) && !SECRET_HOOKS.some(k => g[k] != null)) out.push(`${id}: has a secret (${SECRET_SIGNS.filter(k => g[k] != null).join(', ')}) but no secrecy hook`);
+  if (g.hide) for (const x of hideGaps(ctx, id, g)) out.push(`${id}: hide ${x}`);
 }
 const ids = new Set(Object.keys(G).filter(i => !STOPPED.has(i))), core = coreSrc.split('\n');
 core.forEach((l, n) => { if (CORE_LISTS.test(l)) return;
