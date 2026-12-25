@@ -79,11 +79,12 @@ function mBuy(d){const s=d.turn,i=d.pos[s];if(d.own[i]!=='.'||d.cash[s]<mPrice(i
   return mAfterBuy({...x,last:`${nm(d,s)} اشترى ${MP[i][1]} بـ ${mPrice(i)} 🏷️`,buyfx:(d.buyfx||0)+1,bc:i});}
 function mSkip(d){const i=d.pos[d.turn];return {...d,ph:'auc',auc:i,rd:(d.rd||0)+1,last:`${nm(d,d.turn)} ما اشترى ${MP[i][1]}، صار مزاد`};}
 // sealed bids from everyone still playing; the highest pays, ties go to the first after the player whose turn it is
-function mAuction(d,picks){const i=d.auc,n=d.pl.length;let best=-1,bw=0;
-  for(let k=0;k<n;k++){const s=(d.turn+k)%n;if(d.out[s]==='1')continue;const b=Math.max(0,Math.min(+picks[s]||0,d.cash[s]));if(b>bw){bw=b;best=s;}}
+function mAuction(d,picks){const i=d.auc;
   const bids=d.pl.map((_,s)=>d.out[s]==='1'?null:Math.max(0,Math.min(+picks[s]||0,d.cash[s])));
+  // equal top bids: a draw by lot, never the player on turn or the lower seat
+  const bw=Math.max(0,...bids.map(b=>b||0)),top=bw?bids.map((b,s)=>b===bw?s:-1).filter(s=>s>=0):[],best=top.length?top[rnd(top.length)]:-1;
   if(best<0)return mAfterBuy({...d,auc:null,bids,last:`ما أحد زايد على ${MP[i][1]}، بقي للبنك`});
-  const cash=[...d.cash];cash[best]-=bw;return mAfterBuy({...d,cash,own:setAt(d.own,i,String(best)),auc:null,bids,buyfx:(d.buyfx||0)+1,bc:i,last:`${nm(d,best)} كسب المزاد على ${MP[i][1]} بـ ${bw} 🔨`});}
+  const cash=[...d.cash];cash[best]-=bw;return mAfterBuy({...d,cash,own:setAt(d.own,i,String(best)),auc:null,bids,buyfx:(d.buyfx||0)+1,bc:i,last:`${nm(d,best)} كسب المزاد على ${MP[i][1]} بـ ${bw}${top.length>1?' بالقرعة':''} 🔨`});}
 // trades: properties without buildings and cash, the other player accepts or refuses
 const mTradeable=(d,s,i)=>isProp(i)&&d.own[i]===String(s)&&(MP[i][0]!=='p'||MGRP[MP[i][3]].every(j=>d.hs[j]==='0'));
 function mTrade(d){const o=d.offer;const x={...d,cash:[...d.cash]};let own=d.own,cost=[0,0];
