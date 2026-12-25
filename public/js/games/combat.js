@@ -232,20 +232,27 @@ function twView(d,ctx,st){const t=twType(d),g=twGoal(d);
 function twClick(a,i,d,ctx,st){if(a!=='tap'||st.phase!=='go')return;
   if(twType(d)===2){const k=i?1:0;if(k===st.side)return;st.side=k;app.querySelectorAll('.tws').forEach(b=>b.classList.toggle('last',+b.dataset.i===k));}
   st.n++;const el=document.getElementById('tapn');if(el){el.textContent=twHide(d,st.n)?'؟':st.n;el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');}}
+const twTx=n=>n===1?'ضغطة':n===2?'ضغطتين':n>2&&n<11?n+' ضغطات':n+' ضغطة';
+// last round's taps, best first (in the exact round: the closest to the goal)
+function twBoard(d){if(!Array.isArray(d.lr))return '';const g=d.lg,k=v=>v<0?1e9:g?Math.abs(v-g):-v;
+  const rows=seatsOf(d).filter(s=>d.lr[s]>=0||d.out[s]!=='1').map(s=>({s,v:d.lr[s]})).sort((a,b)=>k(a.v)-k(b.v));if(!rows.length)return '';
+  const mx=Math.max(1,...rows.map(r=>r.v));
+  return `<div class="spr" id="spr${d.rd}"><div class="spr-h">نتيجة الجولة ${d.win!=null?'الأخيرة':d.rd}${g?` • الهدف ${g}`:''}</div>${rows.map((r,j)=>`<div class="spr-r ${d.sg[r.s]?'w':''} ${r.v<0?'nt':''}" style="--c:${col(d,r.s)};--j:${j}"><i class="spr-m">${d.sg[r.s]?'⭐':r.v<0?'':j+1}</i><b>${nm(d,r.s)}</b><span class="spr-bar">${r.v>0?`<i style="width:${Math.max(8,Math.round(r.v/mx*100))}%"></i>`:''}</span><em>${r.v<0?'—':twTx(r.v)}</em>${d.sg[r.s]?'<u class="spr-g">+1</u>':''}</div>`).join('')}</div>`;}
+const twMine=p=>`<div class="spd-me">ضغطت <b>${p.ms}</b></div>`;
 GAMES.tapwar={...spdBase({name:'معركة الضغط',lbc:'#1E8449',icon:iconE('#27AE60','👊'),art:'<div class="tapbtn prev">👊</div>',title:'',
   start(d,st){st.phase='go';st.n=0;st.side=-1;st.t0=performance.now();const v=+st.key.split(':').pop();st.timer=setTimeout(()=>{if(S.sp!==st)return;// left the game or round meanwhile: the hold and the pick belong to something else now
     S.holdRender=false;st.phase='sent';const nd=S.st.d;if(nd&&nd.gid===d.gid&&nd.rd===d.rd)simulPick(d,v,{ok:true,ms:st.n});else render();},5000);},
   view:twView,click:twClick}),
   cat:'fight',
   // the start card names this round's kind
-  render(d,ctx){if(d.win!=null)return `<div class="spd">${spdBoard(d)}</div>`;if(!ctx.my)return ctx.v>=0&&hasPicked(d,ctx.v)?waitCard(d,ctx):'';const st=spdState(d,ctx.v);
-    const t=twType(d);if(st.phase==='ready')return readyCard(`<b class="twk">${TWT[t][0]} ${TWT[t][1]}</b><br>${twTitle(d)}`,`<div class="tapbtn prev">${TWT[t][0]}</div>`,d);return twView(d,ctx,st);},
+  render(d,ctx){if(d.win!=null)return `<div class="spd">${twBoard(d)}</div>`;if(!ctx.my)return ctx.v>=0&&hasPicked(d,ctx.v)?waitCard(d,ctx,twMine):'';const st=spdState(d,ctx.v);
+    const t=twType(d);if(st.phase==='ready')return readyCard(`<b class="twk">${TWT[t][0]} ${TWT[t][1]}</b><br>${twTitle(d)}`,`<div class="tapbtn prev">${TWT[t][0]}</div>`,d,twBoard);return twView(d,ctx,st);},
   // easy is slow and counts badly, hard is quick and steady
   botPick(d,s,lv){const t=twType(d);if(t===1){const g=twGoal(d),e=[0,5,2,1][lv];return {ok:true,ms:Math.max(0,g+rnd(e*2+1)-e)};}
     const n=[0,18,27,35][lv]+rnd(8);return {ok:true,ms:t===2?Math.round(n*.7):n};},
   resolve(d,picks){const pts=[...d.pts],t=twType(d),g=twGoal(d);const v=picks.map(p=>p&&p.ok&&Number.isFinite(p.ms)?Math.max(0,Math.round(p.ms)):-1);
     const sc=v.map(x=>x<0?-1e9:t===1?-Math.abs(x-g):x),mx=Math.max(...sc);const top=sc.map((x,s)=>x===mx&&v[s]>0?s:-1).filter(s=>s>=0);
     // the exact round can have several winners (everyone who is as close); the others need a single best
-    const won=top.length===1||(t===1&&top.length>0);if(won)top.forEach(s=>pts[s]++);
-    const rd=d.rd+1;return {...d,pts,rd,res:`${TWT[t][0]} ${TWT[t][1]}${t===1?` (${g})`:''}: `+d.pl.map((r,s)=>v[s]>=0?`${nm(d,s)} ${v[s]} ضغطة`:'').filter(Boolean).join('، ')+(won?`. الأقوى: ${top.map(s=>nm(d,s)).join(' و')}`:''),win:rd>=SPD_ROUNDS?mostPts(pts):null};},
+    const won=top.length===1||(t===1&&top.length>0),sg=pts.map(()=>0);if(won)top.forEach(s=>{pts[s]++;sg[s]=1;});
+    const rd=d.rd+1;return {...d,pts,rd,sg,lr:v,lg:t===1?g:0,res:`${TWT[t][0]} ${TWT[t][1]}${t===1?` (${g})`:''}: `+d.pl.map((r,s)=>v[s]>=0?`${nm(d,s)} ${twTx(v[s])}`:'').filter(Boolean).join('، ')+(won?`. الأقوى: ${top.map(s=>nm(d,s)).join(' و')}`:''),win:rd>=SPD_ROUNDS?mostPts(pts):null};},
 };
