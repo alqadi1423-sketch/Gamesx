@@ -6,9 +6,10 @@ const SPD_ROUNDS=5;
 function spdKey(d,v){return d.gid+':'+d.rd+':'+v;}
 function spdState(d,v){const k=spdKey(d,v);if(!S.sp||S.sp.key!==k)S.sp={key:k,phase:'ready'};return S.sp;}
 // rank: the fastest right answer earns 2 and every other right answer 1 (without it only the fastest scores)
-function spdResolve(d,picks,rank){
+// exact: the time is a distance from a target (a beat, the ten seconds), not a reaction, so it has no human floor
+function spdResolve(d,picks,rank,exact){
   // (a time under the human floor counts as the floor, fair.js: a phone cannot claim a faster finger than a human has)
-  picks=picks.map(p=>p&&typeof p==='object'&&typeof p.ms==='number'&&isFinite(p.ms)?{ok:!!p.ok,ms:FAIR.own(Math.max(0,p.ms))}:null);
+  picks=picks.map(p=>p&&typeof p==='object'&&typeof p.ms==='number'&&isFinite(p.ms)?{ok:!!p.ok,ms:exact?Math.max(0,Math.round(p.ms)):FAIR.own(Math.max(0,p.ms))}:null);
   const pts=[...d.pts];const ok=picks.map((p,s)=>p&&p.ok?{s,ms:p.ms}:null).filter(Boolean).sort((a,b)=>a.ms-b.ms);const sg=Array(d.pl.length).fill(0);
   let w=-1;if(ok.length&&(ok.length===1||ok[0].ms<ok[1].ms)){w=ok[0].s;sg[w]=rank?2:1;}
   if(rank)ok.forEach(x=>{if(x.s!==w)sg[x.s]=1;});sg.forEach((g,s)=>pts[s]+=g);
@@ -25,9 +26,9 @@ function spdRows(d){if(!d||!d.res)return null;const body=d.res.replace(/\. (ال
 function spdBoard(d){const R=spdRows(d);if(!R)return '';const mx=Math.max(...R.rows.map(r=>r.t||0))||1;
   return `<div class="spr" id="spr${d.rd}"><div class="spr-h">نتيجة الجولة ${d.win!=null?'الأخيرة':d.rd}</div>${R.rows.map((r,j)=>`<div class="spr-r ${r.s===R.w?'w':''} ${r.t==null?'nt':''}" style="--c:${col(d,r.s)};--j:${j}"><i class="spr-m">${r.s===R.w?'⚡':r.t==null?'':j+1}</i><b>${nm(d,r.s)}</b><span class="spr-bar">${r.t!=null?`<i style="width:${Math.max(8,Math.round(r.t/mx*100))}%"></i>`:''}</span><em>${r.t!=null?r.t.toFixed(2)+' ث':r.bad?'✗ غلط':'—'}</em>${d.sg&&d.sg[r.s]?`<u class="spr-g">+${d.sg[r.s]}</u>`:''}</div>`).join('')}</div>`;}
 // the start button comes first, so it stays on screen with eight players; last round's times sit under it
-const readyCard=(title,art,d)=>`<div class="spd spd-ready"><div class="spd-card">${art||`<div class="rdyi">${(GAMES[S.st.g]||{}).icon||''}</div>`}<div class="spdt">${title}</div>${d?`<span class="spd-rd">جولة ${Math.min(d.rd+1,SPD_ROUNDS)} من ${SPD_ROUNDS}</span>`:''}<button class="btn red wide spd-go" data-ga="start">جاهز، ابدأ</button></div>${d?spdBoard(d):''}</div>`;
+const readyCard=(title,art,d,board)=>`<div class="spd spd-ready"><div class="spd-card">${art||`<div class="rdyi">${(GAMES[S.st.g]||{}).icon||''}</div>`}<div class="spdt">${title}</div>${d?`<span class="spd-rd">جولة ${Math.min(d.rd+1,SPD_ROUNDS)} من ${SPD_ROUNDS}</span>`:''}<button class="btn red wide spd-go" data-ga="start">جاهز، ابدأ</button></div>${d?(board||spdBoard)(d):''}</div>`;
 // sent: this phone's own result for the round, and who we still wait for
-const waitCard=(d,ctx)=>{let me='',bad=false;if(d&&ctx&&ctx.v!=null&&ctx.v>=0){const p=seatPick(d,ctx,ctx.v,d.rd);if(p&&typeof p==='object'){bad=!p.ok;me=p.ok?`<div class="spd-me">وقتك <b>${(p.ms/1000).toFixed(2)}</b> ث</div>`:'<div class="spd-me no">ما ضبطت هالمرة</div>';}}
+const waitCard=(d,ctx,mine)=>{let me='',bad=false;if(d&&ctx&&ctx.v!=null&&ctx.v>=0){const p=seatPick(d,ctx,ctx.v,d.rd);if(p&&typeof p==='object'){bad=!p.ok;me=mine?mine(p):p.ok?`<div class="spd-me">وقتك <b>${(p.ms/1000).toFixed(2)}</b> ث</div>`:'<div class="spd-me no">ما ضبطت هالمرة</div>';}}
   return `<div class="spd spd-sent"><div class="spd-ck ${bad?'no':''}">${bad?'✗':'✓'}</div><div class="spdt">أرسلت</div>${me}<p class="note">ننتظر الباقين</p>${d?qzWho(d,ctx):''}</div>`;};
 // a bar that empties while something is on screen for ms
 const drainBar=ms=>`<div class="spbar"><i style="animation-duration:${ms}ms"></i></div>`;
@@ -160,7 +161,7 @@ GAMES.sudo=spdBase({cls:'spx-su',name:'سودوكو سريع',lbc:'#34495E',icon
     const edge=i=>{const r=Math.floor(i/n),c=i%n;return (c%L.bc===L.bc-1&&c<n-1?' er':'')+(r%L.br===L.br-1&&r<n-1?' eb':'');};
     const cls=i=>[st.cur===i?'cur':'',st.cur!=null&&suPeers(L,i,st.cur)?'peer':'',cv&&b[i]===cv&&i!==st.cur?'same':'',bad.has(i)?'bad':''].join(' ')+(n===6?edge(i):'');
     return `<div class="su-lv"><span>${n}×${n}</span><b>${L.lv}</b></div><div class="sudo ${n===6?'s6':''}" id="su${d.rd}">${P.sol.map((x,i)=>P.holes.includes(i)?`<button class="su ${cls(i)}" data-ga="c" data-i="${i}">${st.v[i]||''}</button>`:`<div class="su fixed ${cls(i)}">${x}</div>`).join('')}</div>
-    <p class="note su-n">${left?`باقي ${left} ${left>2&&left<11?'خانات':'خانة'}`:bad.size?'فيه رقم مكرر، صلّحه':'تمام! اضغط خلصت'}</p>
+    <p class="note su-n">${left?left===1?'باقي خانة':left===2?'باقي خانتين':`باقي ${left} ${left<11?'خانات':'خانة'}`:bad.size?'فيه رقم مكرر، صلّحه':'تمام! اضغط خلصت'}</p>
     <div class="acts supad ${n===6?'s6':''}">${[...Array(n).keys()].map(k=>`<button class="btn navy" data-ga="n" data-i="${k+1}">${k+1}</button>`).join('')}</div><button class="btn red wide" data-ga="go" ${P.holes.every(i=>st.v[i])?'':'disabled'}>خلصت</button>`;},
   click(a,i,d,ctx,st){if(st.phase!=='go')return;const P=sudoP(d);
     if(a==='c'){if(!P.holes.includes(i))return;st.cur=i;render();return;}if(a==='n'&&st.cur!=null&&i>=1&&i<=P.L.n){st.v[st.cur]=i;const nx=P.holes.find(h=>!st.v[h]);st.cur=nx??st.cur;render();return;}
@@ -205,6 +206,8 @@ function fkPass(d,x,t){const n=d.pl.length,nx=nextSeat(x,t);let endAt=d.endAt;if
 GAMES.farkle={name:'عشرة آلاف',cat:'cards',lbc:'#7B241C',icon:iconE('#A93226','🎲'),
   init:n=>({dice:'',used:'000000',tot:0,sc:Array(n).fill(0),goal:10000,endAt:null,rolled:false,last:''}),
   points:d=>d.sc,
+  // online the dice are thrown on the host's phone
+  net:{host:['roll']},redeal:d=>d,
   onTimeout:d=>fkPass(d,{...d,dice:'',used:'000000',tot:0,rolled:false,lb:null},d.turn),
   onSkip(nd,d){if(nd.out[d.turn]!=='1')return nd;const x={...nd,dice:'',used:'000000',tot:0,rolled:false,lb:null,last:nm(d,d.turn)+' طلع'+(d.tot>0?' وراح جمع دوره':'')};return x.win!=null?x:fkPass(x,x,d.turn);},
   // the turn total and the goal are on the board

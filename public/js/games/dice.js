@@ -141,7 +141,7 @@ GAMES.liar={name:'زهر الكذب',cat:'cards',lbc:'#4A3A6B',points:d=>d.n.map
     if(a==='qu'){S.lq=(S.lq||1)+1;render();return;}if(a==='qd'){S.lq=Math.max(1,(S.lq||1)-1);render();return;}if(a==='f'){S.lf=i;render();return;}
     if(!ctx.my)return;const t=d.turn;
     if(a==='bid'){const q=S.lq,f=S.lf;if(!liarOk(d.bid,q,f)){toast(!d.bid&&f===1?'ما تبدأ المزايدة على الواحد':d.bid&&d.bid.f===1&&f!==1?`من الواحد لازم ${d.bid.q*2+1} أو أكثر`:'لازم تزايد أعلى من اللي قبلك');return;}
-      S.lq=null;S.lf=null;act({...d,bid:{q,f,s:t},turn:nextSeat(d,t),last:`${nm(d,t)} زايد: ${q} زهرات وجهها ${f}`});return;}
+      S.lq=null;S.lf=null;act({...d,bid:{q,f,s:t},turn:nextSeat(d,t),last:`${nm(d,t)} زايد: ${q===1?'زهرة':q===2?'زهرتين':q<11?q+' زهرات':q+' زهرة'} وجهها ${f}`});return;}
     if((a==='call'||a==='calza')&&d.bid){let cnt=0,missing=false;d.pl.forEach((r,s)=>{if(d.out[s]==='1')return;const p=S.priv[r];if(!p||p.r!==d.r){missing=true;return;}cnt+=[...p.dice].filter(x=>+x===d.bid.f||(d.bid.f!==1&&+x===1)).length;});
       if(missing){toast('انتظر الباقين');return;}
       // the dice of the round stay open on the table until the next bid: everyone sees what was there
@@ -187,7 +187,7 @@ GAMES.liar.bot=(d,s,lv)=>{const p0=S.priv[d.pl[s]];const mine=p0&&p0.r===d.r?[..
 function canMake(open,sum){const a=[];for(let k=1;k<=9;k++)if(open[k-1]==='1')a.push(k);const f=(i,s)=>s===0||(i<a.length&&s>0&&(f(i+1,s-a[i])||f(i+1,s)));return f(0,sum);}
 const boxScore=b=>[...b].reduce((x,c,k)=>x+(c==='1'?k+1:0),0);
 // everyone has finished: lowest box wins, seats that left count as 99
-const shutWin=d=>{const sc=d.boxes.map((bb,s)=>d.out[s]==='1'?99:boxScore(bb));const mn=Math.min(...sc);const top=sc.map((x,s)=>x===mn?s:-1).filter(s=>s>=0);return top.length===1?top[0]:'d';};
+const shutWin=d=>{const sc=d.boxes.map((bb,s)=>d.out[s]==='1'?99:boxScore(bb));const mn=Math.min(...sc);const top=sc.map((x,s)=>x===mn?s:-1).filter(s=>s>=0);return top.length===1||(d.tm&&new Set(top.map(s=>d.tm[s])).size===1)?top[0]:'d';};
 const shutOut=(d,done)=>d.out.split('').map((c,s)=>c==='1'||done[s]==='1'?'1':'0').join('');
 GAMES.shut={name:'أغلق الصندوق',cat:'cards',lbc:'#6B4226',
   // online the dice are thrown on the host's phone
