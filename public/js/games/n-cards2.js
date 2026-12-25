@@ -524,7 +524,7 @@ function c2txScore(d){const sc=d.sc.map((x,h)=>x+d.pts[h]);const deals=d.used.re
   return nd;}
 // after the fifth deal of a kingdom the next owner (to the right) takes over; a tie after 20 deals plays one more kingdom
 function c2txNext(d){let ow=d.ow,used=d.used;if((used[ow]||'').length>=5)ow=(ow+1)%4;const k=d.k+1;
-  if(used.every(u=>(u||'').length>=5))used=['','','',''];
+  if(used.every(u=>(u||'').length>=5))used=used.map((u,h)=>h===ow?'':u);
   return {...c2txDeal({...d,ow,used,k,ctl:d.team?c2Ctl(d.pl.length,4,k,d.out,1):d.ctl}),last:''};}
 function c2txLayHTML(d){return `<div class="trx-lay">${'shdc'.split('').map((s,i)=>{const lo=d.lay[i*2],hi=d.lay[i*2+1];
   return `<div class="trx-row"><em class="${'hd'.includes(s)?'rs':''}">${C2SN[s]}</em><span class="lc">${lo<0?'':C2R.slice(lo,hi+1).split('').map(r=>miniCard(r+s).replace('<div class="card','<div data-k="'+r+s+'" class="card')).join('')}</span></div>`;}).join('')}
