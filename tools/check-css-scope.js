@@ -52,6 +52,8 @@ const COMPONENTS = [
 ];
 // allowed on purpose: [stylesheet, scope classes, game files, why]
 const ALLOW = [
+  ['g-cards.css', /^(bsr)$/, ['n-cards2', 'n-cards2b', 'n-tiles2', 'n-tiles2b'], 'the round result table of baloot is shared by the Gulf card and tile games on purpose'],
+  ['g-boards.css', /^(tvop)$/, ['n-boards2b'], '«المحبوسة» has the backgammon opening throw'],
   ['g-cards.css', /^(blt|bsc|bcard|bopts|blast)$/, ['n-cards2', 'n-cards2b', 'n-tiles2', 'n-tiles2b'], 'the Gulf card games sit on the baloot table and hand on purpose'],
   ['g-cards.css', /^(htable|hpile|hstock|hdisc|hdk|hpend|hc|hact)$/, ['n-cards2b'], 'كونكان plays on the table of «هند» on purpose'],
   ['g-cards.css', /^(table|dom|chain|ends|bone|dhand|hlbl)$/, ['n-tiles2', 'n-tiles2b'], 'the domino games of n-tiles2 draw the tiles of cards.js on purpose'],
@@ -73,6 +75,9 @@ const ALLOW = [
 ];
 // frame rules allowed on purpose: [stylesheet, selector, why]
 const ALLOW_FRAME = [
+  ['g-boards.css', '#app.gframe>.board:is(:has(>.bd-gm),:has(>.bd-sl),:has(>.bd-ch),:has(>.bd-sea))', 'room for the wooden frames; only the boards with these bd-* classes'],
+  ['g-boards.css', '#app.gframe>.board:has(>.bd-sl)', 'snakes only (bd-sl)'],
+  ['n-boards2.css', '#app.gframe>.board:is(:has(>.b2bd),:has(>.b2ow))', 'room for the wooden frames of the n-boards2 games (b2bd, b2ow)'],
   ['g-boards.css', '.tabs .tab[data-ga=tgt]', 'only the sea battle writes .tabs .tab with data-ga="tgt" (checked: the other data-ga="tgt" buttons are not .tab)'],
 ];
 const allowed = (css, cls, file) => ALLOW.some(([c, re, users]) => c === css && re.test(cls) && (users === '*' || users.includes(file)));

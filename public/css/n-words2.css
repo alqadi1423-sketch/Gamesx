@@ -241,8 +241,9 @@ html.lite .w2-root *{animation:none!important;transition:none!important}
 /* w_poem: the verses on the table in the middle, your hand at the bottom */
 #app.gframe .w2po>.w2tbl,#app.gframe .w2po>.w2empty{margin-block:auto}
 #app.gframe .w2po>.w2hand,#app.gframe .w2po>.w2ch-top,#app.gframe .w2po>.w2acts{flex:none}
+#app.gframe .w2po>.w2hand{padding:0 4px 5px}
 /* a big hand (eight verses and more): the older verse on the table slides under the top one like a pile, so nothing leaves the screen */
-#app.gframe .w2po>.w2tbl{flex:0 1 auto;min-height:0;overflow:hidden;justify-content:flex-end;padding-top:10px}
+#app.gframe .w2po>.w2tbl{flex:0 1 auto;min-height:0;overflow:hidden;justify-content:flex-end;padding:10px 4px 5px}
 /* w_longest: the nine letters are big tiles (five and four) at the bottom, the word you build above them */
 #app.gframe .w2lg .w2lslots,#app.gframe .w2lg .w2ltiles{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:330px}
 #app.gframe .w2lg .w2lslots i,#app.gframe .w2lg .w2ltiles .w2lt{aspect-ratio:auto;height:clamp(50px,calc(9 * var(--uvh)),76px);font-size:26px}

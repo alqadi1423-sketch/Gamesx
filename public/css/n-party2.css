@@ -233,7 +233,7 @@ button.p2-st:active{transform:translateY(2px)}
 .p2-ant{flex:1;min-width:0;align-self:stretch;margin-block:-8px;padding-block:8px;min-height:40px;text-align:start;font:inherit;font-size:17px;font-weight:800;background:none;color:inherit;word-break:break-word}
 .p2-anw{flex:none;max-width:45%;display:flex;flex-direction:column;gap:2px;align-items:flex-end}
 .p2-anw i{font-style:normal;font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--c);color:#fff;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.p2-anw i.x{opacity:.7;text-decoration:line-through} .p2-anw i.q{background:#B9C4D0}
+.p2-anw i.xo{opacity:.7;text-decoration:line-through} .p2-anw i.q{background:#B9C4D0}
 
 /* الرسام المزيف: an easel with everyone's lines in their colour */
 .p2-easel{position:relative;padding:10px;border-radius:var(--r-l);background:linear-gradient(180deg,#C8A27A,#A47C55);box-shadow:0 4px 0 rgba(0,0,0,.18)}
@@ -340,6 +340,14 @@ button.p2-st:active{transform:translateY(2px)}
 #app.gframe>.board>.p2-link:has(>.gkb)>.p2-target span{font-size:clamp(28px,8cqh,64px)}
 #app.gframe>.board>.p2-gt>.p2-row{flex-wrap:nowrap}
 #app.gframe>.board>.p2-gt>.p2-row>*{flex:1 1 0;min-width:0;min-height:48px}
+/* five guessers or more: four a row, and a long name ends in dots instead of being cut */
+#app.gframe>.board>.p2-gt>.p2-row:has(>:nth-child(5)){flex-wrap:wrap;gap:6px}
+#app.gframe>.board>.p2-gt>.p2-row:has(>:nth-child(5))>*{flex:1 1 calc(25% - 6px);min-height:44px}
+#app.gframe>.board>.p2-gt:has(>.p2-row>:nth-child(5))>.p2-card{padding-block:clamp(6px,1.6cqh,18px);gap:2px}
+#app.gframe>.board>.p2-gt:has(>.p2-row>:nth-child(5))>.p2-card .p2-em{font-size:clamp(40px,10cqh,92px);line-height:1.1}
+#app.gframe>.board>.p2-gt .p2-gsr{padding-inline:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* an empty text box keeps its caret beside the hint (its class ph also names the app's column of a player's name) */
+.p2-root .gk-box.ph{flex-direction:row;line-height:1.5}
 /* حقيقتين وكذبة: the three lines in the middle, «سلّم» at the bottom; then the three statements to vote on in the middle */
 #app.gframe>.board>.p2-tt>*{flex:none}
 #app.gframe>.board>.p2-tt>.p2-ttin:nth-child(2){margin-top:auto}

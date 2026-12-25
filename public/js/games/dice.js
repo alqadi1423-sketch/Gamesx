@@ -141,7 +141,7 @@ GAMES.liar={name:'زهر الكذب',cat:'cards',lbc:'#4A3A6B',points:d=>d.n.map
     if(a==='qu'){S.lq=(S.lq||1)+1;render();return;}if(a==='qd'){S.lq=Math.max(1,(S.lq||1)-1);render();return;}if(a==='f'){S.lf=i;render();return;}
     if(!ctx.my)return;const t=d.turn;
     if(a==='bid'){const q=S.lq,f=S.lf;if(!liarOk(d.bid,q,f)){toast(!d.bid&&f===1?'ما تبدأ المزايدة على الواحد':d.bid&&d.bid.f===1&&f!==1?`من الواحد لازم ${d.bid.q*2+1} أو أكثر`:'لازم تزايد أعلى من اللي قبلك');return;}
-      S.lq=null;S.lf=null;act({...d,bid:{q,f,s:t},turn:nextSeat(d,t),last:`${nm(d,t)} زايد: ${q} زهرات وجهها ${f}`});return;}
+      S.lq=null;S.lf=null;act({...d,bid:{q,f,s:t},turn:nextSeat(d,t),last:`${nm(d,t)} زايد: ${q===1?'زهرة':q===2?'زهرتين':q<11?q+' زهرات':q+' زهرة'} وجهها ${f}`});return;}
     if((a==='call'||a==='calza')&&d.bid){let cnt=0,missing=false;d.pl.forEach((r,s)=>{if(d.out[s]==='1')return;const p=S.priv[r];if(!p||p.r!==d.r){missing=true;return;}cnt+=[...p.dice].filter(x=>+x===d.bid.f||(d.bid.f!==1&&+x===1)).length;});
       if(missing){toast('انتظر الباقين');return;}
       // the dice of the round stay open on the table until the next bid: everyone sees what was there
@@ -187,7 +187,7 @@ GAMES.liar.bot=(d,s,lv)=>{const p0=S.priv[d.pl[s]];const mine=p0&&p0.r===d.r?[..
 function canMake(open,sum){const a=[];for(let k=1;k<=9;k++)if(open[k-1]==='1')a.push(k);const f=(i,s)=>s===0||(i<a.length&&s>0&&(f(i+1,s-a[i])||f(i+1,s)));return f(0,sum);}
 const boxScore=b=>[...b].reduce((x,c,k)=>x+(c==='1'?k+1:0),0);
 // everyone has finished: lowest box wins, seats that left count as 99
-const shutWin=d=>{const sc=d.boxes.map((bb,s)=>d.out[s]==='1'?99:boxScore(bb));const mn=Math.min(...sc);const top=sc.map((x,s)=>x===mn?s:-1).filter(s=>s>=0);return top.length===1?top[0]:'d';};
+const shutWin=d=>{const sc=d.boxes.map((bb,s)=>d.out[s]==='1'?99:boxScore(bb));const mn=Math.min(...sc);const top=sc.map((x,s)=>x===mn?s:-1).filter(s=>s>=0);return top.length===1||(d.tm&&new Set(top.map(s=>d.tm[s])).size===1)?top[0]:'d';};
 const shutOut=(d,done)=>d.out.split('').map((c,s)=>c==='1'||done[s]==='1'?'1':'0').join('');
 GAMES.shut={name:'أغلق الصندوق',cat:'cards',lbc:'#6B4226',
   // online the dice are thrown on the host's phone
@@ -305,7 +305,7 @@ GAMES.camel={name:'سباق الهجن',cat:'cards',lbc:'#B8860B',
       last:a==='whip'?`${nm(d,t)} ساق ${CML[c][1]} بالعصا 🪃: مشى ${r}`:`${nm(d,t)} هز الهرم: ${CML[c][1]} مشى ${r}`};
     const fin=[0,1,2,3,4].some(k=>cam[k][0]>=CTRACK);
     if(fin||!x.dl.includes('0')){const sc=cLegScore(x,cam);x={...x,co:sc.co,last:x.last+' • '+sc.msg};
-      if(fin){act({...x,win:mostPts(x.co),last:x.last+` • ${CML[cRank(cam)[0]][1]} فاز بالسباق 🏁`});return;}x={...x,...cNewLeg(x)};}
+      if(fin){act({...x,win:mostPts(x.co,x),last:x.last+` • ${CML[cRank(cam)[0]][1]} فاز بالسباق 🏁`});return;}x={...x,...cNewLeg(x)};}
     act({...x,turn:nextSeat(d,t)});},
   // the moved camels (with the ones riding on them) slide from where they stood (look only; light mode skips it)
   after(d){const k=d.gid+':'+(d.mvn||0),P=S.cmP;S.cmP={k,gid:d.gid,cam:d.cam};if(!P||P.gid!==d.gid||P.k===k||!d.ld)return;
@@ -322,7 +322,7 @@ GAMES.camel={name:'سباق الهجن',cat:'cards',lbc:'#B8860B',
 // so the shared state never holds where the bombs are
 const luckLeft=d=>{let cl=0;for(let i=0;i<d.op.length;i++)if(d.op[i]==='.')cl++;const bomb=Math.min(cl,d.nb||0);return {safe:cl-bomb,bomb};};
 // only bombs are left: the closed boxes show them and the richest player wins
-function luckEnd(d){const {safe}=luckLeft(d);return safe?d:{...d,box:[...d.box].map((v,i)=>d.op[i]==='.'?'b':v).join(''),win:mostPts(d.pts)};}
+function luckEnd(d){const {safe}=luckLeft(d);return safe?d:{...d,box:[...d.box].map((v,i)=>d.op[i]==='.'?'b':v).join(''),win:mostPts(d.pts,d)};}
 function luckBank(d){const t=d.turn,pts=[...d.pts];pts[t]+=d.bag;return luckEnd({...d,pts,bag:0,turn:nextSeat(d,t),last:`${nm(d,t)} أخذ غنيمته ${d.bag} 💰`});}
 GAMES.luck={name:'صناديق الحظ',cat:'cards',lbc:'#A5373F',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#C9464F"/>${[[14,20],[54,20],[14,58],[54,58]].map(([x,y],k)=>`<rect x="${x}" y="${y}" width="32" height="26" rx="4" fill="${k===3?'#2D4763':'#F2C14E'}"/><rect x="${x+13}" y="${y}" width="6" height="26" fill="${k===3?'#1d2f44':'#D9A441'}"/>`).join('')}<text x="70" y="78" font-size="16" text-anchor="middle">💣</text></svg>`,

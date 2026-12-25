@@ -198,15 +198,17 @@ function localResume(l){l=l||loadLocal();if(!l)return;S.mode='local';S.me=null;c
 /* ================= turn timer ================= */
 const TK={key:null,t0:0,fired:false},TGRACE=1000;
 function timerKey(){const d=S.st.d;return S.st.g&&d?`${S.st.g}:${d.gid}:${S.st.s}:${S.mode==='local'?S.seen+':'+!!S.browse:''}`:null;}
-function timeLeft(){const t=cfg().timer;if(!t||!S.st.d||S.st.d.win!=null)return null;const G=GAMES[S.st.g];if(!G||G.noTimer)return null;return Math.max(0,t-(Date.now()-TK.t0)/1000);}
+// a round that nobody can finish in the room's time gets the game's own least time (minTime, seconds)
+const turnTime=()=>{const G=GAMES[S.st.g];return Math.max(cfg().timer,G&&G.minTime||0);};
+function timeLeft(){if(!cfg().timer||!S.st.d||S.st.d.win!=null)return null;const G=GAMES[S.st.g];if(!G||G.noTimer)return null;return Math.max(0,turnTime()-(Date.now()-TK.t0)/1000);}
 setInterval(()=>{
   const k=timerKey();if(k!==TK.key){TK.key=k;TK.t0=Date.now();TK.fired=false;}
   const left=timeLeft();const bar=document.querySelector('.tbar i');
-  if(bar){if(left==null)bar.parentNode.style.display='none';else{bar.parentNode.style.display='';bar.style.width=(left/cfg().timer*100)+'%';bar.style.background=left<5?'#EC6158':'#4CB97F';}}
+  if(bar){if(left==null)bar.parentNode.style.display='none';else{bar.parentNode.style.display='';bar.style.width=(left/turnTime()*100)+'%';bar.style.background=left<5?'#EC6158':'#4CB97F';}}
   // online the room's time is up a moment after it is up on the screens (TGRACE): every phone counts the turn from when it
   // showed there, and a move made at the last second on a phone with a slow line still reaches the host in time (no
   // advantage for the host, whose own moves never travel)
-  const late=S.mode==='online'&&left===0?Date.now()-TK.t0-cfg().timer*1000:0;
+  const late=S.mode==='online'&&left===0?Date.now()-TK.t0-turnTime()*1000:0;
   if(left===0&&late>=(S.mode==='online'?TGRACE:0)&&!TK.fired&&isEnforcer()&&!app.querySelector('.cover')&&!(S.mode==='local'&&S.browse)){TK.fired=true;doTimeout();}
 },400);
 function doTimeout(){
@@ -758,7 +760,7 @@ function scoreBar(sc,d){try{
   if(!tm)return `<div class="${cls}" style="--n:${Math.min(n,4)}">${d.pl.map((_,s)=>pill(s)).join('')}</div>`;
   // teams: the players of a team sit together on a band of its colour, with the team's total at its end when the game counts
   // (then a player's own points are not repeated on him)
-  return `<div class="${cls}" style="--n:${Math.min(n,4)}">${[...new Set(tm)].map(t=>{const ss=teamSeats(d,t),tot=tnum?ss.reduce((a,s)=>a+Math.max(0,+pts[s]||0),0):null;
+  return `<div class="${cls}" style="--n:${Math.min(n,4)}">${[...new Set(tm)].map(t=>{const ss=teamSeats(d,t),tot=tnum?ss.reduce((a,s)=>a+(d.out[s]==='1'?Math.max(0,+pts[s]||0):+pts[s]||0),0):null;
     return `<div class="ptg ${d.win!=null&&d.wt===t?'won':''} ${ss.some(isOn)?'now':''}" style="--tc:${TEAMS[t].c};--k:${ss.length}" role="group" aria-label="الفريق ${TEAMS[t].n}">${ss.map(pill).join('')}${tot!=null?`<b class="ptg-t">${tot}</b>`:''}</div>`;}).join('')}</div>`;}catch(e){console.error(e);return '';}
 }
 // pass the phone: the next player's colour, kid and name, and nothing of the game under it

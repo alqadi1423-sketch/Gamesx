@@ -58,8 +58,9 @@ GAMES.c4={name:'أربعة في صف',cat:'board',lbc:'#2F6FB5',
       let win=p.win;if(win==null&&(cap||c4Stuck(d,p.b,nextSeat(d,t))))win='d';
       act({...d,b:p.b,ln:p.ln,win,nmv,lp:[c,nmv],turn:nextSeat(d,t)});return;}
     if(!Number.isInteger(c)||c<0||c>=C)return;let r=R-1;while(r>=0&&d.b[r*C+c]!=='.')r--;if(r<0)return;
-    const b=setAt(d.b,r*C+c,String(t));const w=lineWinRC(b,R,C,4);
-    act({...d,b,nmv,ln:w?w.ln:null,win:w?w.w:(cap||(d.vr?c4Stuck(d,b,nextSeat(d,t)):!b.includes('.')))?'d':null,turn:nextSeat(d,t)});
+    const b=setAt(d.b,r*C+c,String(t));// only the player who dropped can have made four (a pull may have left four discs of a seat that is gone)
+    const ln=c4Line(b,R,C,t);
+    act({...d,b,nmv,ln,win:ln?t:(cap||(d.vr?c4Stuck(d,b,nextSeat(d,t)):!b.includes('.')))?'d':null,turn:nextSeat(d,t)});
   }
 };
 

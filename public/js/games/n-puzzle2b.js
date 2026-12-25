@@ -39,7 +39,7 @@ function u2NTap(a,i,pz,st,n,peers){const w=st.w;
   return false;}
 const u2Notes=(m,n)=>m?`<small class="u2nt">${u2Rng(n,k=>m&(1<<(k+1))?k+1:'').filter(Boolean).join(' ')}</small>`:'';
 // the digits, ⌫ and the notes switch share one row, so the grid, the pad and the actions fit one screen
-const u2Pad=(n,st,k)=>`<div class="u2np" style="--k:${k||n+2}">${u2Rng(n,k=>`<button class="btn navy" data-ga="n" data-i="${k+1}">${k+1}</button>`).join('')}<button class="btn soft" data-ga="n" data-i="0" aria-label="امسح">⌫</button><button class="btn soft u2pm ${st.pm?'on':''}" data-ga="pm" data-i="${st.pm?0:1}" aria-pressed="${!!st.pm}">ملاحظات</button></div>`;
+const u2Pad=(n,st,k)=>`<div class="u2np" style="--k:${k||n};--ke:${k?1:n>>1};--kn:${k?2:n+1>>1}">${u2Rng(n,k=>`<button class="btn navy" data-ga="n" data-i="${k+1}">${k+1}</button>`).join('')}<button class="btn soft u2pe" data-ga="n" data-i="0" aria-label="امسح">⌫</button><button class="btn soft u2pm ${st.pm?'on':''}" data-ga="pm" data-i="${st.pm?0:1}" aria-pressed="${!!st.pm}">ملاحظات</button></div>`;
 
 /* ========== 6. فوتوشيكي (futoshiki): a latin square with greater/smaller signs between neighbours ========== */
 // signs: h has n-1 per row ('l' left smaller, 'g' left bigger, '.'), v has n-1 per column ('u' top smaller, 'd' top bigger, '.')
@@ -61,7 +61,7 @@ function fuGen(lv){const n=[0,4,5,6][lv];
   return null;}
 function fuCheck(pz,s){const n=pz.n;if(!lsLatin(n,s))return false;for(let i=0;i<n*n;i++)if(pz.g[i]!=='.'&&pz.g[i]!==s[i])return false;return fuRel(pz).every(([a,b])=>+s[a]<+s[b]);}
 GAMES.u_futo=u2Game({name:'فوتوشيكي',cls:'fu',lbc:'#6A4C93',
-  icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#7A5AA6"/><rect x="12" y="12" width="76" height="76" rx="8" fill="#F6F0FF"/><g font-weight="900" text-anchor="middle"><text x="30" y="42" font-size="20" fill="#3C2A5A">2</text><text x="50" y="40" font-size="16" fill="#E8833A">&lt;</text><text x="70" y="42" font-size="20" fill="#3C2A5A">3</text><text x="30" y="62" font-size="15" fill="#E8833A">∨</text><text x="30" y="82" font-size="20" fill="#3C2A5A">1</text><text x="50" y="80" font-size="16" fill="#E8833A">&lt;</text><text x="70" y="82" font-size="20" fill="#9C7BD6">?</text></g></svg>`,
+  icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#7A5AA6"/><rect x="12" y="12" width="76" height="76" rx="8" fill="#F6F0FF"/><g font-weight="900" text-anchor="middle" direction="ltr"><text x="30" y="42" font-size="20" fill="#3C2A5A">2</text><text x="50" y="40" font-size="16" fill="#E8833A">&lt;</text><text x="70" y="42" font-size="20" fill="#3C2A5A">3</text><text x="30" y="62" font-size="15" fill="#E8833A">∨</text><text x="30" y="82" font-size="20" fill="#3C2A5A">1</text><text x="50" y="80" font-size="16" fill="#E8833A">&lt;</text><text x="70" y="82" font-size="20" fill="#9C7BD6">?</text></g></svg>`,
   title:'رتّب الأرقام وانتبه لعلامات أكبر وأصغر',goal:'كل رقم مرة وحدة بكل صف وعمود، والعلامة بين خانتين لازم تصدق.',lvTxt:['','4×4','5×5','6×6'],
   size:pz=>pz.n+'×'+pz.n,cap:pz=>pz.n<=4?240000:pz.n<=5?420000:600000,botT:pz=>[...pz.g].filter(x=>x==='.').length*2.6,
   gen:fuGen,check:fuCheck,solve:pz=>fuCount(pz,1,200000).sols[0]||null,
@@ -108,7 +108,7 @@ function ccGen(lv){const n=[0,4,5,6][lv];
   return null;}
 function ccCheck(pz,s){const n=pz.n;if(!lsLatin(n,s))return false;return ccCages(pz).every(cg=>ccFits(cg.o,cg.t,cg.cells.map(i=>+s[i])));}
 GAMES.u_cage=u2Game({name:'حساب الأقفاص',cls:'cc',lbc:'#1E8C7E',
-  icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#22A08F"/><rect x="12" y="12" width="76" height="76" rx="6" fill="#F2FBF8"/><path d="M12 50H50V88M50 12V31H88M69 31V88" stroke="#145E54" stroke-width="4" fill="none"/><g font-weight="900" fill="#145E54" font-size="11"><text x="16" y="25">6+</text><text x="54" y="25">2÷</text><text x="16" y="63">12×</text><text x="73" y="44">1−</text></g><g font-size="17" font-weight="900" fill="#E8833A" text-anchor="middle"><text x="31" y="44">2</text><text x="59" y="71">3</text></g></svg>`,
+  icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#22A08F"/><rect x="12" y="12" width="76" height="76" rx="6" fill="#F2FBF8"/><path d="M12 50H50V88M50 12V31H88M69 31V88" stroke="#145E54" stroke-width="4" fill="none"/><g font-weight="900" fill="#145E54" font-size="11" direction="ltr"><text x="16" y="25">6+</text><text x="54" y="25">2÷</text><text x="16" y="63">12×</text><text x="73" y="44">1−</text></g><g font-size="17" font-weight="900" fill="#E8833A" text-anchor="middle"><text x="31" y="44">2</text><text x="59" y="71">3</text></g></svg>`,
   title:'عبّ الأقفاص: كل قفص رقمه وعمليته',goal:'كل رقم مرة وحدة بكل صف وعمود، وأرقام كل قفص تعطي رقمه بالعملية المكتوبة.',lvTxt:['','4×4','5×5','6×6'],
   size:pz=>pz.n+'×'+pz.n,cap:pz=>pz.n<=4?300000:pz.n<=5?480000:720000,botT:pz=>pz.n*pz.n*2.5,
   gen:ccGen,check:ccCheck,solve:pz=>ccCount(pz,1,300000).sols[0]||null,
@@ -127,11 +127,12 @@ function hiOk(n,sh){for(let i=0;i<n*n;i++)if(sh[i]){const r=Math.floor(i/n),c=i%
   const st=[sh.indexOf(0)],seen=new Uint8Array(n*n);if(st[0]<0)return false;seen[st[0]]=1;let k=1;
   while(st.length){const i=st.pop(),r=Math.floor(i/n),c=i%n;for(const j of [r>0?i-n:-1,r<n-1?i+n:-1,c>0?i-1:-1,c<n-1?i+1:-1])if(j>=0&&!sh[j]&&!seen[j]){seen[j]=1;k++;st.push(j);}}
   return k===sh.filter(x=>!x).length;}
-// solutions (shade strings) up to lim: only cells that repeat in their row or column may be shaded
+// solutions (shade strings) up to lim. Any cell may be shaded, a number that does not repeat too: hiCheck takes that answer,
+// so the puzzle has one solution only when no such extra cell fits
 function hiCount(pz,lim,cap){const n=pz.n,g=[...pz.g].map(x=>parseInt(x,36));const N=n*n;let nodes=0;const sols=[];
   const peers=u2Rng(N,i=>{const r=Math.floor(i/n),c=i%n,o=[];for(let k=0;k<n;k++){if(k!==c&&g[r*n+k]===g[i])o.push(r*n+k);if(k!==r&&g[k*n+c]===g[i])o.push(k*n+c);}return o;});
   const nb=u2Rng(N,i=>{const r=Math.floor(i/n),c=i%n;return [r>0?i-n:-1,r<n-1?i+n:-1,c>0?i-1:-1,c<n-1?i+1:-1].filter(j=>j>=0);});
-  const s0=Array(N).fill(-1);peers.forEach((p,i)=>{if(!p.length)s0[i]=0;});
+  const s0=Array(N).fill(-1);
   // -1 open, 0 kept, 1 shaded
   function prop(s){let ch=true;while(ch){ch=false;for(let i=0;i<N;i++){
       if(s[i]===1){for(const j of nb[i]){if(s[j]===1)return false;if(s[j]<0){s[j]=0;ch=true;}}}

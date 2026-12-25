@@ -24,7 +24,7 @@ function fighterSVG(c,pose){
 }
 
 /* ---------- arena brawl (everyone picks an action at once) ---------- */
-const ARA={atk:['⚔️','هجوم'],def:['🛡️','دفاع'],heal:['💚','علاج'],spc:['💥','خاصة ⚡3']};
+const ARA={atk:['⚔️','هجوم'],def:['🛡️','دفاع'],heal:['❤️','علاج'],spc:['💥','خاصة ⚡3']};
 GAMES.arena={name:'حلبة القتال',cat:'fight',lbc:'#922B21',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#B03A2E"/><circle cx="50" cy="50" r="38" fill="#E6B0AA"/><circle cx="50" cy="50" r="30" fill="#F5B7B1"/><path d="M28 72L62 30M38 72L72 30" stroke="#2D4763" stroke-width="6" stroke-linecap="round"/><path d="M26 68l10 6M60 26l10 6" stroke="#F0B429" stroke-width="6" stroke-linecap="round"/></svg>`,
   init:n=>({rd:0,hp:Array(n).fill(100),en:Array(n).fill(1),anim:null,res:'',maxRd:20}),
@@ -93,15 +93,18 @@ function tankSVG(d,i,ang,on){const x=d.tx[i],y=60-tkY(d,i),c=col(d,i),a=ang*Math
     <rect x="-3.1" y="-1.3" width="6.2" height="1.4" rx=".7" fill="${dk}" stroke="#1F2A36" stroke-width=".2"/>${[-2.2,-.75,.75,2.2].map(w=>`<circle cx="${w}" cy="-.6" r=".42" fill="#B7C2CC"/>`).join('')}
     <path d="M-1.05 -2.75A1.15 1.15 0 0 1 .35 -3.8" stroke="rgba(255,255,255,.6)" stroke-width=".28" fill="none" stroke-linecap="round"/><path d="M-2.6 -1.45H2.6" stroke="rgba(0,0,0,.2)" stroke-width=".22"/>
     <rect x="-3.1" y="-5.5" width="6.2" height="1.1" rx=".55" fill="rgba(20,30,40,.55)" stroke="#fff" stroke-width=".18"/><rect x="-3" y="-5.4" width="${(6*d.hp[i]/100).toFixed(2)}" height=".9" rx=".45" fill="${d.hp[i]>50?'#2ECC71':d.hp[i]>25?'#F4D03F':'#E74C3C'}"/>${on?'<path class="tkon" d="M-1.05 -8.7H1.05L0 -7.1Z" fill="#FFD84D" stroke="#1F2A36" stroke-width=".18" stroke-linejoin="round"/>':''}</g>`;}
+// after 12 turns each the healthiest tank wins
+const tkEnd=x=>x.turns>=12*x.pl.length?{...x,win:mostPts(x.hp.map((h,s)=>x.out[s]==='1'?-1:h))}:x;
 GAMES.tanks={name:'معركة الدبابات',cat:'fight',lbc:'#4D5656',
   // online each shot (and each drive, which also brings a new wind) is made on the host's phone; the shell choice is the phone's own
   net:{host:['fire','mv'],local:['wpn']},redeal:d=>d,
   icon:`<svg viewBox="0 0 100 100"><defs><linearGradient id="tks" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#85C1E9"/><stop offset="1" stop-color="#D6EAF8"/></linearGradient></defs><rect width="100" height="100" fill="url(#tks)"/><path d="M0 76Q25 60 50 72T100 66V100H0Z" fill="#58D68D"/><path d="M0 84Q30 76 60 84T100 80V100H0Z" fill="#45B39D"/><rect x="18" y="60" width="20" height="9" rx="3" fill="#EC6158"/><path d="M28 62L40 52" stroke="#2D4763" stroke-width="3"/><path d="M42 50Q60 20 74 52" stroke="#2D4763" stroke-width="2" stroke-dasharray="3 3" fill="none"/><circle cx="76" cy="58" r="6" fill="#F5B041"/></svg>`,
   init:n=>{const ph=[Math.random()*6,Math.random()*6,Math.random()*6];const h=[];for(let x=0;x<=100;x++)h.push(+Math.max(6,Math.min(36,20+7*Math.sin(x/9+ph[0])+5*Math.sin(x/4.3+ph[1])+3*Math.sin(x/2.1+ph[2]))).toFixed(1));
     const slots=shuffle(Array(n).fill(0).map((_,i)=>n===1?50:8+i*(84/(n-1))));return {h,tx:slots,hp:Array(n).fill(100),ang:slots.map(x=>x<50?50:130),wind:rnd(9)-4,shot:null,sid:0,turns:0,hv:Array(n).fill(2),fu:Array(n).fill(2),mvd:null};},
-  points:d=>d.hp.map(h=>h+'❤'),
+  points:d=>d.hp.map(h=>h+' ❤'),
   status:(d,ctx)=>(d.shot&&d.shot.msg?`<small>${d.shot.msg}</small><br>`:'')+turnTxt(d,ctx),
-  onTimeout:d=>({...d,turn:nextSeat(d,d.turn),wind:rnd(9)-4}),
+  // a turn that passed by (time) counts in the 12 turns each too
+  onTimeout:d=>tkEnd({...d,turns:d.turns+1,turn:nextSeat(d,d.turn),wind:rnd(9)-4}),
   // a turn can also be spent driving (fu: two drives a game): 9 steps along the ground, never onto another tank or off the field
   tkDrive(d,t,dir){const x=d.tx[t],to=Math.max(4,Math.min(96,x+dir*9));if(Math.abs(to-x)<2||d.tx.some((o,k)=>k!==t&&d.out[k]!=='1'&&Math.abs(o-to)<6&&Math.sign(o-x)===dir))return null;return to;},
   render(d,ctx){const my=ctx.my;const t=d.turn;const ang=tkAng(d,t),pow=tkPow(d,t);
@@ -122,7 +125,7 @@ GAMES.tanks={name:'معركة الدبابات',cat:'fight',lbc:'#4D5656',
   click(a,i,d,ctx){if(!ctx.my)return;const t=d.turn;
     if(a==='wpn'){S.draft.tkw=i&&((d.hv||[])[t]||0)>0?'h':'n';render();return;}
     if(a==='mv'){if(!((d.fu||[])[t]>0)||(i!==1&&i!==-1))return;const to=GAMES.tanks.tkDrive(d,t,i);if(to==null)return;const tx=[...d.tx],fu=[...d.fu];tx[t]=to;fu[t]--;
-      act({...d,tx,fu,mvd:[t,d.tx[t],(d.mvd?d.mvd[2]:0)+1],shot:{msg:`${nm(d,t)} حرّك دبابته 🚜`},turns:d.turns+1,wind:rnd(9)-4,turn:nextSeat(d,t)});return;}
+      act(tkEnd({...d,tx,fu,mvd:[t,d.tx[t],(d.mvd?d.mvd[2]:0)+1],shot:{msg:`${nm(d,t)} حرّك دبابته 🚜`},turns:d.turns+1,wind:rnd(9)-4,turn:nextSeat(d,t)}));return;}
     if(a!=='fire')return;const ang=tkAng(d,t),pow=tkPow(d,t),hv=S.draft.tkw==='h'&&((d.hv||[])[t]||0)>0;
     const r=tkFire(d,t,ang,pow,hv);let out=d.out;r.hp.forEach((h,s)=>{if(h<=0&&out[s]!=='1')out=setAt(out,s,'1');});
     const al=aliveSeats(d,out);const turns=d.turns+1;let win=null;if(al.length===1)win=al[0];else if(!al.length)win='d';else if(turns>=12*d.pl.length)win=mostPts(r.hp.map((h,s)=>out[s]==='1'?-1:h));
@@ -162,7 +165,7 @@ function dwLargest(own,s){const seen=new Set();let best=0;const ss=String(s);for
 function dwEnd(d){const t=d.turn,ts=String(t);let dice=[...d.dice].map(Number);const stk=d.pl.map((_,k)=>(d.stk||[])[k]||0);const got=dwLargest(d.own,t);let add=got+stk[t];const mine=[...d.own].map((o,i)=>o===ts?i:-1).filter(i=>i>=0);
   const rf={};let guard=0;while(add>0&&guard++<600){const c=mine.filter(i=>dice[i]<8);if(!c.length)break;const k=c[rnd(c.length)];dice[k]++;rf[k]=(rf[k]||0)+1;add--;}stk[t]=Math.min(64,add);
   const turns=(d.turns||0)+1;let win=null;if(turns>=30*d.pl.length){const c=d.pl.map((r,s)=>d.out[s]==='1'?-1:[...d.own].filter(o=>o===String(s)).length);win=mostPts(c);}
-  S.dwSel=null;return {...d,dice:dice.join(''),turns,win,stk,turn:nextSeat(d,t),sid:(d.sid||0)+1,last:{msg:`${nm(d,t)} خلّص دوره وأخذ ${got} زهرات تعزيز${stk[t]?`، وخزّن ${stk[t]}`:''}`,rf:Object.entries(rf).slice(0,30).map(([k,n])=>[+k,n])}};}
+  S.dwSel=null;return {...d,dice:dice.join(''),turns,win,stk,turn:nextSeat(d,t),sid:(d.sid||0)+1,last:{msg:`${nm(d,t)} خلّص دوره وأخذ ${got===1?'زهرة':got===2?'زهرتين':got<11?got+' زهرات':got+' زهرة'} تعزيز${stk[t]?`، وخزّن ${stk[t]}`:''}`,rf:Object.entries(rf).slice(0,30).map(([k,n])=>[+k,n])}};}
 GAMES.dwars={name:'حرب الزهر',cat:'fight',lbc:'#1A5276',
   // online the attack dice and the new dice at the end of a turn are thrown on the host's phone
   net:{host:['end']},redeal:d=>d,
@@ -171,7 +174,7 @@ GAMES.dwars={name:'حرب الزهر',cat:'fight',lbc:'#1A5276',
     cells.slice(0,per*n).forEach((c,k)=>own[c]=String(k%n));const dice=Array(N).fill(0);
     for(let s=0;s<n;s++){const mine=own.map((o,i)=>o===String(s)?i:-1).filter(i=>i>=0);mine.forEach(i=>dice[i]=1);let extra=Math.round(per*1.6);while(extra>0){const i=mine[rnd(mine.length)];if(dice[i]<8){dice[i]++;extra--;}}}
     return {own:own.join(''),dice:dice.join(''),last:null,sid:0,stk:Array(n).fill(0)};},
-  points:d=>d.pl.map((r,s)=>[...d.own].filter(o=>o===String(s)).length+'⬢'+((d.stk||[])[s]?` 📦${d.stk[s]}`:'')),
+  points:d=>d.pl.map((r,s)=>[...d.own].filter(o=>o===String(s)).length+' ⬢'+((d.stk||[])[s]?` 📦${d.stk[s]}`:'')),
   onTimeout:d=>dwEnd(d),
   status:(d,ctx)=>(d.last&&d.last.msg?`<small>${d.last.msg}</small><br>`:'')+turnTxt(d,ctx),
   render(d,ctx){const my=ctx.my,t=d.turn,ts=String(t);let sel=my?S.dwSel:null;if(sel!=null&&(d.own[sel]!==ts||+d.dice[sel]<2))sel=null;const targets=sel!=null?new Set(dwNb(sel).filter(b=>d.own[b]!=='.'&&d.own[b]!==ts&&!sameTeam(d,+d.own[b],t))):new Set();
@@ -232,20 +235,27 @@ function twView(d,ctx,st){const t=twType(d),g=twGoal(d);
 function twClick(a,i,d,ctx,st){if(a!=='tap'||st.phase!=='go')return;
   if(twType(d)===2){const k=i?1:0;if(k===st.side)return;st.side=k;app.querySelectorAll('.tws').forEach(b=>b.classList.toggle('last',+b.dataset.i===k));}
   st.n++;const el=document.getElementById('tapn');if(el){el.textContent=twHide(d,st.n)?'؟':st.n;el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');}}
+const twTx=n=>n===1?'ضغطة':n===2?'ضغطتين':n>2&&n<11?n+' ضغطات':n+' ضغطة';
+// last round's taps, best first (in the exact round: the closest to the goal)
+function twBoard(d){if(!Array.isArray(d.lr))return '';const g=d.lg,k=v=>v<0?1e9:g?Math.abs(v-g):-v;
+  const rows=seatsOf(d).filter(s=>d.lr[s]>=0||d.out[s]!=='1').map(s=>({s,v:d.lr[s]})).sort((a,b)=>k(a.v)-k(b.v));if(!rows.length)return '';
+  const mx=Math.max(1,...rows.map(r=>r.v));
+  return `<div class="spr" id="spr${d.rd}"><div class="spr-h">نتيجة الجولة ${d.win!=null?'الأخيرة':d.rd}${g?` • الهدف ${g}`:''}</div>${rows.map((r,j)=>`<div class="spr-r ${d.sg[r.s]?'w':''} ${r.v<0?'nt':''}" style="--c:${col(d,r.s)};--j:${j}"><i class="spr-m">${d.sg[r.s]?'⭐':r.v<0?'':j+1}</i><b>${nm(d,r.s)}</b><span class="spr-bar">${r.v>0?`<i style="width:${Math.max(8,Math.round(r.v/mx*100))}%"></i>`:''}</span><em>${r.v<0?'—':twTx(r.v)}</em>${d.sg[r.s]?'<u class="spr-g">+1</u>':''}</div>`).join('')}</div>`;}
+const twMine=p=>`<div class="spd-me">ضغطت <b>${p.ms}</b></div>`;
 GAMES.tapwar={...spdBase({name:'معركة الضغط',lbc:'#1E8449',icon:iconE('#27AE60','👊'),art:'<div class="tapbtn prev">👊</div>',title:'',
   start(d,st){st.phase='go';st.n=0;st.side=-1;st.t0=performance.now();const v=+st.key.split(':').pop();st.timer=setTimeout(()=>{if(S.sp!==st)return;// left the game or round meanwhile: the hold and the pick belong to something else now
     S.holdRender=false;st.phase='sent';const nd=S.st.d;if(nd&&nd.gid===d.gid&&nd.rd===d.rd)simulPick(d,v,{ok:true,ms:st.n});else render();},5000);},
   view:twView,click:twClick}),
   cat:'fight',
   // the start card names this round's kind
-  render(d,ctx){if(d.win!=null)return `<div class="spd">${spdBoard(d)}</div>`;if(!ctx.my)return ctx.v>=0&&hasPicked(d,ctx.v)?waitCard(d,ctx):'';const st=spdState(d,ctx.v);
-    const t=twType(d);if(st.phase==='ready')return readyCard(`<b class="twk">${TWT[t][0]} ${TWT[t][1]}</b><br>${twTitle(d)}`,`<div class="tapbtn prev">${TWT[t][0]}</div>`,d);return twView(d,ctx,st);},
+  render(d,ctx){if(d.win!=null)return `<div class="spd">${twBoard(d)}</div>`;if(!ctx.my)return ctx.v>=0&&hasPicked(d,ctx.v)?waitCard(d,ctx,twMine):'';const st=spdState(d,ctx.v);
+    const t=twType(d);if(st.phase==='ready')return readyCard(`<b class="twk">${TWT[t][0]} ${TWT[t][1]}</b><br>${twTitle(d)}`,`<div class="tapbtn prev">${TWT[t][0]}</div>`,d,twBoard);return twView(d,ctx,st);},
   // easy is slow and counts badly, hard is quick and steady
   botPick(d,s,lv){const t=twType(d);if(t===1){const g=twGoal(d),e=[0,5,2,1][lv];return {ok:true,ms:Math.max(0,g+rnd(e*2+1)-e)};}
     const n=[0,18,27,35][lv]+rnd(8);return {ok:true,ms:t===2?Math.round(n*.7):n};},
   resolve(d,picks){const pts=[...d.pts],t=twType(d),g=twGoal(d);const v=picks.map(p=>p&&p.ok&&Number.isFinite(p.ms)?Math.max(0,Math.round(p.ms)):-1);
     const sc=v.map(x=>x<0?-1e9:t===1?-Math.abs(x-g):x),mx=Math.max(...sc);const top=sc.map((x,s)=>x===mx&&v[s]>0?s:-1).filter(s=>s>=0);
     // the exact round can have several winners (everyone who is as close); the others need a single best
-    const won=top.length===1||(t===1&&top.length>0);if(won)top.forEach(s=>pts[s]++);
-    const rd=d.rd+1;return {...d,pts,rd,res:`${TWT[t][0]} ${TWT[t][1]}${t===1?` (${g})`:''}: `+d.pl.map((r,s)=>v[s]>=0?`${nm(d,s)} ${v[s]} ضغطة`:'').filter(Boolean).join('، ')+(won?`. الأقوى: ${top.map(s=>nm(d,s)).join(' و')}`:''),win:rd>=SPD_ROUNDS?mostPts(pts):null};},
+    const won=top.length===1||(t===1&&top.length>0),sg=pts.map(()=>0);if(won)top.forEach(s=>{pts[s]++;sg[s]=1;});
+    const rd=d.rd+1;return {...d,pts,rd,sg,lr:v,lg:t===1?g:0,res:`${TWT[t][0]} ${TWT[t][1]}${t===1?` (${g})`:''}: `+d.pl.map((r,s)=>v[s]>=0?`${nm(d,s)} ${twTx(v[s])}`:'').filter(Boolean).join('، ')+(won?`. الأقوى: ${top.map(s=>nm(d,s)).join(' و')}`:''),win:rd>=SPD_ROUNDS?mostPts(pts,d):null};},
 };

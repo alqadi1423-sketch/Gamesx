@@ -61,6 +61,8 @@ function r2Anim(el,frames,ms,delay,ease){if(!el||!el.animate||liteFx())return;tr
 function r2Play(ms,f){if(liteFx())return;ms=Math.min(ms,1200);S.holdRender=true;try{f(ms);}catch(e){console.error(e);}
   clearTimeout(S.r2PlT);S.r2PlT=setTimeout(()=>{S.holdRender=false;if(S.renderPending)render();},ms+40);}
 const r2Seg=(ga,opts,cur,on,cls)=>`<div class="segs r2seg ${cls||''}">${opts.map((t,k)=>`<button class="seg ${cur===k?'on':''}" data-ga="${ga}" data-i="${k}" ${on?'':'disabled'}>${t}</button>`).join('')}</div>`;
+// a counted noun: 1, 2, 3 to 10, more
+const r2Cnt=(n,one,two,few)=>n===1?one:n===2?two:n>2&&n<11?`${n} ${few}`:`${n} ${one}`;
 // a draft choice of this phone, read as a whole number in [a,b] (else the default)
 const r2Dr=(k,a,b,def)=>{const v=S.draft&&S.draft[k]!=null?Math.round(+S.draft[k]):NaN;return Number.isFinite(v)&&v>=a&&v<=b?v:def;};
 
@@ -192,7 +194,7 @@ function dtThrow(d,t,a,v){const [ax,ay]=dtAimPt(a),sg=dtSig(v),x=ax+r2N()*sg,y=a
   const x2={...d,rem:setRem(left),dar,sid,last:`${nm(d,t)}: ${lb}${p?` (${p})`:''}`};
   return dar.length>=3?dtNext(x2):x2;}
 function dtNext(d){const nx=r2Adv(d,d.turn),rn=d.rn+(nx.nr?1:0);
-  if(rn>=d.RN){const w=r2Best(d,d.rem,true);return {...d,turn:nx.turn,rn,win:w,last:d.last+' • خلصت الجولات، الأقل باقي يفوز'};}
+  if(rn>=d.RN){const w=r2Best(d,d.rem.map((r,s)=>d.out[s]==='1'?null:r),true);return {...d,turn:nx.turn,rn,win:w,last:d.last+' • خلصت الجولات، الأقل باقي يفوز'};}
   return {...d,turn:nx.turn,rn,dar:[],ts:d.rem[nx.turn]};}
 // the checkout a careful player would aim at with r left (null: score big)
 function dtPlan(r){if(r===50)return 80;if(r<=40&&r%2===0)return DT_N.indexOf(r/2)*4+3;
@@ -367,7 +369,7 @@ function glStart(d,h){const c=glHole(d.gid,h);return {...d,hl:h,bx:d.pl.map(()=>
 // one stroke on the host: a little tremor in the aim and the power
 function glPlay(d,t,a,v){const c=glHole(d.gid,d.hl),aa=a+r2N()*.7,pp=r2Clamp(v*(1+r2N()*.015),0,1000);
   const r=glSim(c,d.bx[t],d.by[t],aa,pp,true);const bx=[...d.bx],by=[...d.by],sk=[...d.sk];let hin=d.hin,tx;sk[t]++;
-  if(r.wat){sk[t]++;tx=`${nm(d,t)}: طاحت الكرة بالماي 💦 (+1)`;}else{bx[t]=r.x;by[t]=r.y;tx=r.in?`${nm(d,t)} دخّلها! ⛳ (${sk[t]} ${sk[t]===1?'ضربة':'ضربات'})`:`${nm(d,t)} ضرب`;}
+  if(r.wat){sk[t]++;tx=`${nm(d,t)}: طاحت الكرة بالماي 💦 (+1)`;}else{bx[t]=r.x;by[t]=r.y;tx=r.in?`${nm(d,t)} دخّلها! ⛳ (${r2Cnt(sk[t],'ضربة','ضربتين','ضربات')})`:`${nm(d,t)} ضرب`;}
   if(!r.in&&sk[t]>=6){sk[t]=7;hin=setAt(hin,t,'1');tx+=' • خلصت ضرباته (7)';}if(r.in)hin=setAt(hin,t,'1');
   const lx={s:t,path:r.path,id:(d.sid||0)+1};let x={...d,bx,by,sk,hin,lx,sid:(d.sid||0)+1,last:tx};
   if(hin[t]==='1')x={...x,sc:x.sc.map((q,s)=>s===t?[...q,sk[t]]:q)};
@@ -483,11 +485,13 @@ GAMES.r_hoops={name:'السلة',cat:'sport',lbc:'#D9662B',
       <rect x="84" y="9" width="32" height="3" fill="#fff"/><circle cx="100" cy="20" r="5.5" fill="none" stroke="#E8742B" stroke-width="2"/>
       ${HP_S.map(([n0,x,y],k)=>{const ok=my&&d.ph==='set'&&hpOk(d,k),on=k===sp||(d.ph==='match'&&k===d.ch);return `<g class="hp-sp ${on?'on':''} ${ok?'can':''} ${d.ph==='set'&&k===d.ls?'ban':''}" ${ok?`data-ga="hs" data-i="${k}"`:''}><circle cx="${x}" cy="${y}" r="${ok?9:6.5}" fill="${on?'#FFD84D':'rgba(255,255,255,.75)'}" stroke="#2D4763" stroke-width="1.2"/><text x="${x}" y="${y+3.4}" text-anchor="middle">${k+1}</text></g>`;}).join('')}
       ${L?`<g class="hp-ball" style="transform:translate(${L.made?100:L.rim?109:118}px,${L.made?24:L.rim?17:30}px)"><circle r="5" fill="#E8742B"/><path d="M-5 0h10M0-5v10" stroke="#5A2A0E" stroke-width=".8"/></g>`:''}</svg>`;
+    // the tools' room is kept even when they are not there, so the court never moves
+    s+='<div class="hp-tools">';
     if(my){const ok=sp>=0;
       s+=d.ph==='match'?`<p class="r2lbl">🏀 لازم تدخّلها من <b>${HP_S[d.ch][0]}</b> وإلا تاخذ حرف</p>`:`${ok?`<p class="r2lbl">🏀 الرمية من <b>${HP_S[sp][0]}</b></p>`:''}${d.ls>=0?`<small class="r2tip">ما تقدر تعيد ${HP_S[d.ls][0]} مرتين ورا بعض</small>`:''}`;
       if(ok){const c=hpC(d),w=HP_S[sp][3]/2,m=r2mPar(key,HP_S[sp][4]);
         s+=`${r2Meter(key,m,[[0,1000,'z0'],[r2Clamp(c-w*1.6,0,1000),r2Clamp(c+w*1.6,0,1000),'z1'],[r2Clamp(c-w,0,1000),r2Clamp(c+w,0,1000),'z2']],sv==null,sv,'وقّف المؤشر في الأخضر')}${r2Stop(key,'shoot','🏀 ارمِ',sv==null)}`;}}
-    return s+'</div>';},
+    return s+'</div></div>';},
   click(a,i,d,ctx){if(!ctx.my||d.win!=null)return;
     if(a==='hs'){if(d.ph==='set'&&hpOk(d,i)){S.draft.hs=String(i);render();}return;}
     if(a!=='shoot')return;const sp=d.ph==='match'?d.ch:r2Dr('hs',0,HP_S.length-1,-1);if(!hpOk(d,sp))return;const v=r2Read(i);r2Hold(d.gid+':'+(d.sid||0),v,ctx);if(d.ph==='set')S.draft.hs=undefined;act(hpShoot(d,d.turn,sp,v));},
@@ -631,7 +635,7 @@ GAMES.r_pool={name:'البلياردو الصغير',cat:'sport',lbc:'#1F7A4A',
   status:(d,ctx)=>r2Stat(d,ctx),
   winExtra:d=>d.pl.map((r,s)=>`${nm(d,s)} ${d.pts[s]}`).join('، '),
   render(d,ctx){const t=d.turn,my=ctx.my&&d.win==null,key=d.gid+':'+(d.sid||0),sv=r2Stopped(key),a=plAim(d)/10,L=d.lx,low=plLow(d.bl);
-    const ball=(k,x,y,cls)=>`<g class="pl-b ${cls||''}" data-b="${k}" style="transform:translate(${x}px,${y}px)"><circle r="${PL_R}" fill="${PL_C[k]}" stroke="rgba(0,0,0,.35)" stroke-width=".3"/>${k===9?`<path d="M-4-1.7h8v3.4h-8z" fill="#fff" opacity=".9"/>`:''}${k?`<circle r="2.1" fill="#fff"/><text y="1" text-anchor="middle">${k}</text>`:'<circle cx="-1" cy="-1" r=".8" fill="#fff" opacity=".8"/>'}</g>`;
+    const ball=(k,x,y,cls)=>`<g class="pl-b ${cls||''}" data-b="${k}" style="transform:translate(${x}px,${y}px)"><circle r="${PL_R}" fill="${PL_C[k]}" stroke="rgba(0,0,0,.35)" stroke-width=".3"/>${k===9?`<path d="M-4-1.7h8v3.4h-8z" fill="#fff" opacity=".9"/>`:''}${k?`<circle r="3" fill="#fff"/><text y="1.75" text-anchor="middle">${k}</text>`:'<circle cx="-1" cy="-1" r=".8" fill="#fff" opacity=".8"/>'}</g>`;
     let s=`<div class="r2-root r2pl"><svg class="pl-svg ${my?'can':''}" viewBox="-12 -12 224 124" data-k="pls" data-key="${L?d.gid+L.id:''}"><defs><linearGradient id="plf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33A86B"/><stop offset="1" stop-color="#23854F"/></linearGradient></defs>
       <rect x="-12" y="-12" width="224" height="124" rx="7" fill="#7A4A22"/><rect x="-10" y="-10" width="220" height="120" rx="6" fill="#94602F"/><rect x="-4" y="-4" width="208" height="108" rx="2" fill="#1C6B43"/><rect width="200" height="100" fill="url(#plf)"/>
       ${[25,50,75,125,150,175].map(x=>`<circle cx="${x}" cy="-7" r=".9" fill="#F3E6C8"/><circle cx="${x}" cy="107" r=".9" fill="#F3E6C8"/>`).join('')}${[25,50,75].map(y=>`<circle cx="-7" cy="${y}" r=".9" fill="#F3E6C8"/><circle cx="207" cy="${y}" r=".9" fill="#F3E6C8"/>`).join('')}

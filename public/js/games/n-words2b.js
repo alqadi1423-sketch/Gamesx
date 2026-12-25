@@ -30,7 +30,7 @@ function w2Race(o){const R=o.rounds;
       if(st.ph!=='go')return;
       if(a==='quit'){w2RSend(d,ctx.v,o.timeUp(d,st));render();return;}
       o.click(a,i,d,ctx,st);},
-    resolve(d,picks){const nd=o.resolve(d,picks);const rd=d.rd+1;return {...nd,rd,win:rd>=R?mostPts(nd.pts):null};},
+    resolve(d,picks){const nd=o.resolve(d,picks);const rd=d.rd+1;return {...nd,rd,win:rd>=R?mostPts(nd.pts,nd):null};},
     botPick:o.botPick,net:W2RNET,redeal:d=>d};
   return G;}
 // what every seat earned this round, one row each, best first
@@ -487,7 +487,7 @@ GAMES.w_cross=w2Race({name:'كلمات متقاطعة',lbc:'#2D5B8C',rounds:2,T:
   botPick(d,s,lv){const ok=Math.random()<[0,.4,.68,.88][lv];if(!ok)return {ok:0,f:Math.round(([0,.3,.55,.75][lv]+Math.random()*.2)*100)/100,ms:0};
     return {ok:1,f:1,ms:[0,120000,80000,50000][lv]+rnd([0,55000,50000,40000][lv])};}
 });
-HELP.w_cross='كل جولة كلمات متقاطعة صغيرة، والكل يحلها بنفس الوقت. اضغط «ابدأ»: المس خانة (ولمسة ثانية تقلب بين أفقي وعمودي)، أو المس التلميح من القائمة، واكتب الحروف. الأفقي ينقرأ من اليمين لليسار، والعمودي من فوق لتحت، والتاء المربوطة لها خانتها. «اكشف حرف» يحط لك حرف صح بس يزيد وقتك 10 ثواني. اللي يحلها كلها ياخذ 3 نقاط، والأسرع حل يزيد نقطتين، واللي ما خلّص ياخذ لين نقطتين حسب اللي حله. جولتين والأكثر نقاط يفوز.';
+HELP.w_cross='كل جولة كلمات متقاطعة صغيرة، والكل يحلها بنفس الوقت. اضغط «ابدأ»: المس خانة ويطلع لك تلميح كلمتها فوق (ولمسة ثانية تقلب بين أفقي وعمودي)، واكتب الحروف. الأفقي ينقرأ من اليمين لليسار، والعمودي من فوق لتحت، والتاء المربوطة لها خانتها. «اكشف حرف» يحط لك حرف صح بس يزيد وقتك 10 ثواني. اللي يحلها كلها ياخذ 3 نقاط، والأسرع حل يزيد نقطتين، واللي ما خلّص ياخذ لين نقطتين حسب اللي حله. جولتين والأكثر نقاط يفوز.';
 
 /* ---------- المساجلة: a hand of real verses; play one that starts with the letter the last verse ended on ----------
    One line: the rhyme letter (الرويّ) the verse ends on | the poet | first half | second half | n for Nabati verses.
@@ -748,7 +748,7 @@ GAMES.w_long={name:'أطول كلمة',cat:'words',lbc:'#A23B5A',
     // a word earns its length, and the longest of the round 2 more
     const lr=ws.map((w,s)=>{const g=w?w2Len(w)+(w2Len(w)===mx?2:0):0;pts[s]+=g;return w+':'+g;});const best=w2LgWords(d.L)[0]||'';
     const r=d.r+1;const base={...d,pts,lr,best,pL:d.L,rd:d.rd+1,last:''};
-    if(r>=d.R)return {...base,win:mostPts(pts)};
+    if(r>=d.R)return {...base,win:mostPts(pts,d)};
     return {...base,r,L:'',ph:'pick',turn:nextSeat(d,d.turn),ts:Date.now()};},
   onSkip:(nd,d)=>nd.ph==='pick'?{...nd,ts:Date.now()}:nd,
   botDelay:(d,s,lv)=>900+rnd(700),

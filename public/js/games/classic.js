@@ -77,7 +77,8 @@ GAMES.dots={name:'نقاط ومربعات',cat:'board',lbc:'#8F86C9',
     let got=false;
     for(let r=0;r<B;r++)for(let c=0;c<B;c++){const k=r*B+c;if(bx[k]!=='.')continue;
       if(h[r*B+c]!=='.'&&h[(r+1)*B+c]!=='.'&&v[r*(B+1)+c]!=='.'&&v[r*(B+1)+c+1]!=='.'){bx=setAt(bx,k,t);got=true;}}
-    let win=null;if(!bx.includes('.')){const n=cntSeat(bx,d.pl.length).map((x,s)=>d.out[s]==='1'?-1:x);const mx=Math.max(...n);const top=n.map((x,s)=>x===mx?s:-1).filter(s=>s>=0);win=top.length===1?top[0]:'d';}
+    let win=null;if(!bx.includes('.')){// with teams the team's boxes count together (mostPts)
+      win=mostPts(cntSeat(bx,d.pl.length).map((x,s)=>d.out[s]==='1'?-1:x));}
     act({...d,h,v,bx,turn:got?d.turn:nextSeat(d,d.turn),win});
   }
 };
@@ -104,6 +105,8 @@ GAMES.snakes={name:'السلم والثعبان',cat:'board',lbc:'#A8743F',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#FBEFD9"/><path d="M0 0H33V33H0ZM66 0H100V33H66ZM33 33H66V66H33ZM0 66H33V100H0ZM66 66H100V100H66Z" fill="#F3D9AE"/><path d="M60 8L80 70M70 6L90 68" stroke="#8a5a2b" stroke-width="4"/><path d="M63 20L74 17M66 32L78 29M70 44L82 41M74 56L86 53" stroke="#8a5a2b" stroke-width="3"/><path d="M22 22C40 35 6 50 26 70" stroke="#2D4763" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M22 22C40 35 6 50 26 70" stroke="#5CC08C" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="22" cy="22" r="8" fill="#5CC08C" stroke="#2D4763" stroke-width="2.5"/><circle cx="19" cy="20" r="2" fill="#fff"/><circle cx="25" cy="20" r="2" fill="#fff"/><circle cx="40" cy="84" r="7" fill="#EC6158" stroke="#2D4763" stroke-width="2.5"/><circle cx="58" cy="84" r="7" fill="#4AB1E8" stroke="#2D4763" stroke-width="2.5"/></svg>`,
   // vr 1: two dice each turn and the player picks which one to walk (a real choice: dodge a snake head, aim for a ladder)
   init:n=>({pos:Array(n).fill(0),dice:0,msg:'',vr:SNV,ph:'roll',dd:null,mvf:null}),
+  // rn: how many times the dice were thrown (a new throw tumbles once on every phone). Online the dice are thrown on the host's phone, so nobody picks his own numbers
+  net:{host:['roll']},
   status:(d,ctx)=>(d.msg?`<small>${d.msg}</small><br>`:'')+turnTxt(d,ctx)+(d.vr&&d.ph==='pick'&&d.win==null?': اختر زهرة':''),
   onTimeout:d=>d.ph==='pick'?snUse(d,snBest(d)):{...d,turn:nextSeat(d,d.turn)},
   // a player who left while choosing: the dice he rolled go with him
@@ -117,7 +120,7 @@ GAMES.snakes={name:'السلم والثعبان',cat:'board',lbc:'#A8743F',
       const c=col(d,s);
       ov+=`<g class="tk ${on?'':'off'} ${s===d.turn&&d.win==null?'on':''}" data-s="${s}" style="transform:translate(${x.toFixed(2)}px,${y.toFixed(2)}px)"><ellipse cy="${r*.62}" rx="${r*.95}" ry="${r*.45}" fill="rgba(0,0,0,.28)"/><circle r="${r}" fill="${c}" stroke="${shade(c,-.45)}" stroke-width=".7"/><circle r="${r*.62}" fill="none" stroke="${shade(c,.35)}" stroke-width=".5"/><ellipse cx="${-r*.32}" cy="${-r*.38}" rx="${r*.42}" ry="${r*.26}" fill="#fff" opacity=".6"/></g>`;});
     const off=d.pl.map((_,s)=>s).filter(s=>d.pos[s]===0&&d.out[s]!=='1');
-    const anim=S.rolled;S.rolled=false;const fresh=d.pos.every(x=>x===0)&&!d.dice&&d.win==null;
+    const anim=!ctx.bot&&!!d.rn&&once('sn'+d.gid+'_'+d.rn);const fresh=d.pos.every(x=>x===0)&&!d.dice&&d.win==null;
     let foot;
     if(d.vr&&d.ph==='pick'&&d.dd){const t=d.turn;
       foot=`<div class="row snpick">${d.dd.map((v,j)=>{const to=snLand(d.pos[t],v);const tag=to.to>to.land?'🪜':to.to<to.land?'🐍':'';
@@ -138,9 +141,9 @@ GAMES.snakes={name:'السلم والثعبان',cat:'board',lbc:'#A8743F',
     if(!ctx.my)return;
     if(a==='vr'){if(!(d.pos.every(x=>x===0)&&!d.dice))return;SNV=i?1:0;act({...d,vr:SNV});return;}
     if(a==='use'){if(d.ph!=='pick'||!d.dd||!d.dd[i])return;act(snUse(d,i));return;}
-    if(a!=='roll'||d.ph==='pick')return;const r=1+rnd(6),t=d.turn;S.rolled=true;
-    if(d.vr){const r2=1+rnd(6);act({...d,ph:'pick',dd:[r,r2],dice:r,msg:`${nm(d,t)} رمى ${r} و${r2}`});return;}
-    act(snGo(d,r));
+    if(a!=='roll'||d.ph==='pick')return;const r=1+rnd(6),t=d.turn,rn=(d.rn||0)+1;
+    if(d.vr){const r2=1+rnd(6);act({...d,rn,ph:'pick',dd:[r,r2],dice:r,msg:`${nm(d,t)} رمى ${r} و${r2}`});return;}
+    act(snGo({...d,rn},r));
   }
 };
 let SNV=0;// the last dice choice on this phone, kept for the next rounds
@@ -165,10 +168,10 @@ function snBest(d,deep){const p=d.pos[d.turn];const one=(q,r)=>{const L=snLand(q
   const nx=q=>{let t=0;for(let a=1;a<=6;a++)for(let b=1;b<=6;b++)t+=Math.max(one(q,a),one(q,b))-q;return t/36;};
   const v=r=>{const L=snLand(p,r);if(L.to===100)return 1e4;const at=L.stay?p:L.to;return one(p,r)+(r===6?3.5:0)+(deep?.6*nx(at):0);};
   return v(d.dd[1])>v(d.dd[0])?1:0;}
-GAMES.snakes.bot=(d,s,lv)=>{S.rolled=true;
+GAMES.snakes.bot=(d,s,lv)=>{
   if(d.ph==='pick'&&d.dd)return snUse(d,lv===1&&Math.random()<.5?rnd(2):snBest(d,lv===3));
-  const r=1+rnd(6);if(d.vr){const r2=1+rnd(6);return {...d,ph:'pick',dd:[r,r2],dice:r,msg:`${nm(d,s)} رمى ${r} و${r2}`};}
-  return snGo(d,r);};
+  const r=1+rnd(6),rn=(d.rn||0)+1;if(d.vr){const r2=1+rnd(6);return {...d,rn,ph:'pick',dd:[r,r2],dice:r,msg:`${nm(d,s)} رمى ${r} و${r2}`};}
+  return snGo({...d,rn},r);};
 
 /* ================= game: color wars ================= */
 const CWS={2:5,3:6,4:6,5:7,6:7,7:8,8:8};

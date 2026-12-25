@@ -159,7 +159,7 @@ GAMES.b_morris9={...B2TEAM,name:'التسعة',cat:'board',lbc:'#6B4E2E',
   init:()=>({b:'.'.repeat(24),hand:[9,9],rm:0,sd:0,tr:[0,0],quiet:0,hist:[],lm:null,lc:[],mvn:0,last:''}),
   onTimeout(d){if(d.rm)return b2m9Take(d,b2Rnd(b2m9Rm(d.b,1-d.sd)));return b2m9Do(d,b2Rnd(b2m9Moves(d.b,d.sd,d.hand)));},
   points:d=>d.pl.map((_,s)=>`${s%2?'⚫':'⚪'} ${b2m9Cnt(d.b,s%2)+d.hand[s%2]}`),
-  winText:d=>b2WinTxt(d,B2M9N,{two:'الخصم بقى عنده حجرين',block:'الخصم انحبس وما عنده حركة',q:'تعادل: 50 حركة لكل واحد بدون خط',rep:'تعادل: نفس الوضع تكرر 3 مرات'}),
+  winText:d=>b2WinTxt(d,B2M9N,{two:'الخصم بقى عنده حجرين',block:'الخصم انحبس وما عنده حركة',q:'تعادل: 50 حركة لكل واحد بدون شيل',rep:'تعادل: نفس الوضع تكرر 3 مرات'}),
   status(d,ctx){const s=d.sd;const t=d.rm?'شيل حجر من الخصم':d.hand[s]?'حط حجر':b2m9Cnt(d.b,s)===3?'عندك 3 حجار: تطير لأي مكان':'حرّك حجر';return b2Stat(d,ctx,B2M9N,'• '+t);},
   render(d,ctx){const my=ctx.my,s=d.sd,c=String(s),flip=b2Flip(d,ctx);const P=b2Sel(d);const st=my&&!d.rm?b2m9Steps(d.b,s,d.hand):[];
     const rm=my&&d.rm?new Set(b2m9Rm(d.b,1-s)):new Set();const mv=new Set(st.filter(x=>x[0]>=0).map(x=>x[0]));

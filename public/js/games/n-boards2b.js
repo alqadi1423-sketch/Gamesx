@@ -298,7 +298,8 @@ function b2hmDests(b,i,k,goal){const out=new Map();const inG=b2hmTri(goal,B2HMP[
   return out;}
 function b2hmMoves(b,k,goal){const o=[],c=String(k);for(let i=0;i<121;i++){if(b[i]!==c)continue;for(const [t,p] of b2hmDests(b,i,k,goal))o.push({f:i,t,p});}return o;}
 const b2hmIn=(b,k,goal)=>B2HMTR[goal].filter(i=>b[i]===String(k)).length;
-function b2hmDone(b,k,goal){const T=B2HMTR[goal];return T.every(i=>b[i]!=='.')&&T.some(i=>b[i]===String(k));}
+// full, and more than half of it his own: marbles of others that have not left yet do not make a win out of one marble
+function b2hmDone(b,k,goal){const T=B2HMTR[goal];return T.every(i=>b[i]!=='.')&&b2hmIn(b,k,goal)*2>T.length;}
 function b2hmInit(n){const K=b2hmK(n);const b=Array(121).fill('.');B2HMCOR[K].forEach((c,k)=>{for(const i of B2HMTR[c])b[i]=String(k);});return {K,b:b.join('')};}
 function b2hmDo(d,m){const k=d.sd,goal=b2hmGoal(d,k);const b=m?b2m9Set(d.b,m.f,m.t,String(k)):d.b;
   const x={...d,b,lm:m?m.p:null,nmv:(d.nmv||0)+1,mvn:(d.mvn||0)+1,last:m?`${b2hmName(d,k)} ${m.p.length>2?`قفز ${m.p.length-1} قفزات`:'تحرّك'}`:`${b2hmName(d,k)} ما عنده حركة`};
@@ -336,7 +337,7 @@ GAMES.b_halma={teams:'none',name:'القفز',cat:'board',lbc:'#3F7FBF',
     if(live.length===1)return {...nd,...b2hmWin(nd,live[0]),end:'left'};let x={...nd};if(!b2hmSeats(x,x.sd).length)x.sd=b2hmNext(x,x.sd);return {...x,turn:b2hmNow(x,x.sd)};},
   onTimeout(d){const m=b2hmThink(d,1);return b2hmDo(d,m);},
   points:d=>d.pl.map((_,s)=>{const k=s%d.K;return `🎯 ${b2hmIn(d.b,k,b2hmGoal(d,k))}/10`;}),
-  winText(d){const k=d.win%d.K;return `فاز ${b2hmName(d,k)}${d.end==='goal'?': وصّل كل كراته':d.end==='long'?': طالت اللعبة وعنده أكثر كرات واصلة':d.end==='left'?'، الباقين طلعوا':''}`;},
+  winText(d){const k=d.win%d.K;return `فاز ${b2hmName(d,k)}${d.end==='goal'?(b2hmIn(d.b,k,b2hmGoal(d,k))===10?': وصّل كل كراته':': امتلى الرأس المقابل'):d.end==='long'?': طالت اللعبة وعنده أكثر كرات واصلة':d.end==='left'?'، الباقين طلعوا':''}`;},
   status(d,ctx){let s=d.last?`<small>${d.last}</small><br>`:'';const me=!ctx.local&&d.turn===ctx.v;
     // the camp's colour dot only when players share camps (the strip colours the player, not the camp); the goal is the rule
     return s+`${me?'<b class="yt">دورك</b>':`دور ${b2hmName(d,d.sd)}`}${d.K<d.pl.length?` <i class="b2hmc" style="--c:${b2hmCol(d,d.sd)}"></i>`:''}`;},
@@ -351,7 +352,7 @@ GAMES.b_halma={teams:'none',name:'القفز',cat:'board',lbc:'#3F7FBF',
     b2Pick(d,d.b[i]===String(k)&&b2hmDests(d.b,i,k,goal).size&&(!P||P.f!==i)?{f:i}:null);},
   bot(d,s,lv){return b2hmDo(d,b2hmThink(d,lv));},
   botDelay:()=>400+rnd(350)};
-HELP.b_halma='القفز (الداما الصينية على النجمة): كل واحد عنده 10 كرات في رأس من رؤوس النجمة، والهدف تنقلها كلها للرأس المقابل. في دورك تحرّك كرة وحدة: يا خطوة لنقطة جارة فاضية، يا قفزات: تقفز فوق كرة وحدة لاصقة (لك أو لغيرك) لنقطة فاضية وراها مباشرة، وتكمل قفز من هناك بأي اتجاه قد ما تبي. ما فيه أكل. الكرة اللي توصل للرأس المقابل ما تطلع منه. أول واحد يمتلي رأسه المقابل بكراته (حتى لو فيه كرات لغيره ما طلعت) يفوز. تنلعب من 2 إلى 6 أطراف، وإذا كنتوا 7 أو 8 يصيرون 4 أطراف وكل اثنين يتناوبون على طرف. إذا طالت اللعبة جدًا يفوز اللي واصل له كرات أكثر.';
+HELP.b_halma='القفز (الداما الصينية على النجمة): كل واحد عنده 10 كرات في رأس من رؤوس النجمة، والهدف تنقلها كلها للرأس المقابل. في دورك تحرّك كرة وحدة: يا خطوة لنقطة جارة فاضية، يا قفزات: تقفز فوق كرة وحدة لاصقة (لك أو لغيرك) لنقطة فاضية وراها مباشرة، وتكمل قفز من هناك بأي اتجاه قد ما تبي. ما فيه أكل. الكرة اللي توصل للرأس المقابل ما تطلع منه. أول واحد يمتلي رأسه المقابل بكراته (حتى لو فيه كرات لغيره ما طلعت، بس لازم أكثر من نصه كراته هو) يفوز. تنلعب من 2 إلى 6 أطراف، وإذا كنتوا 7 أو 8 يصيرون 4 أطراف وكل اثنين يتناوبون على طرف. إذا طالت اللعبة جدًا يفوز اللي واصل له كرات أكثر.';
 
 /* ================= المحبوسة: mahbusa ================= */
 // the Arab pinning game on the backgammon board (like Greek plakoto and Bulgarian tapa, without the "mother" rule).
@@ -418,7 +419,7 @@ function b2mbPlans(d,s){const out=new Map();const rec=(t,dice,first,dep)=>{const
 function b2mbReply(t,o,lv,tEnd){let tot=0,w=0;for(let a=1;a<=6;a++)for(let b=a;b<=6;b++){if(w&&tEnd&&performance.now()>tEnd)return tot/w;const k=a===b?1:2,mv=a===b?[a,a,a,a]:[a,b];let bo=-1e9;
     for(const x of b2mbPlans({...t,mv},o).slice(0,25)){const v=x.t.off[o]===15?1e5:b2mbJudge(x.t,o,lv);if(v>bo)bo=v;}if(bo===-1e9)bo=b2mbJudge(t,o,lv);tot-=bo*k;w+=k;}return tot/w;}
 // where the j-th checker of a stack on point p (1..24 as side 0 counts, 25 borne off) sits, in board units
-const B2MB={W:340,H:280,PW:24,L:6,BAR:20,OFF:26,TOP:8,CR:10.5};
+const B2MB={W:348,H:280,PW:24,L:6,BAR:20,OFF:26,TOP:8,CR:10.5};
 function b2mbXY(flip,p,side,j){const {H,PW,L,BAR,OFF,TOP,CR}=B2MB,offX=L+12*PW+BAR+8;j=Math.max(0,j);
   if(p===25){const low=(side===0)!==flip;return [offX+(OFF-6)/2,(low?H-TOP-6-j*7:TOP+2+j*7)+2.7];}
   const q=flip?25-p:p,bottom=q<=12,k=bottom?12-q:q-13;j=Math.min(j,4);return [L+k*PW+(k<6?0:BAR)+PW/2,bottom?H-TOP-CR-.5-j*21:TOP+CR+.5+j*21];}

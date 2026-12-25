@@ -542,12 +542,14 @@ GAMES.w_chain={name:'سلسلة الكلمات',cat:'words',lbc:'#2E7D5B',noTime
   start:d=>({...d,dl:Date.now()+30000}),
   // every move is played on the host's clock (online the host runs the taps)
   net:{local:['kk','kdel']},
-  points:d=>d.hp.map((h,s)=>d.out[s]==='1'?'—':'❤️'.repeat(h)),
+  points:d=>d.hp.map((h,s)=>d.out[s]==='1'?'—':d.pl.length>2?h+'❤️':'❤️'.repeat(h)),
   status:(d,ctx)=>(d.last?`<small>${d.last}</small><br>`:'')+turnTxt(d,ctx),
   winExtra:d=>`طول السلسلة: ${d.w.length} ${d.w.length>10?'كلمة':'كلمات'}`,
   host(d){if(d.dl&&Date.now()>d.dl+400)return w2ChMiss(d,'time');return null;},
   onSkip:(nd,d)=>({...nd,dl:Date.now()+w2ChT(nd)}),
-  render(d,ctx){const C=W2CATS[d.cat],end=d.win!=null;const my=ctx.my&&!end;const draft=my?String(S.draft.wch||''):'';
+  render(d,ctx){const C=W2CATS[d.cat],end=d.win!=null;const my=ctx.my&&!end;
+    // a word half typed when the time ran out goes with its turn (the next player on this phone starts empty)
+    const tk=d.gid+':'+d.turn+':'+d.w.length;if(S.wchT!==tk){S.wchT=tk;S.draft.wch='';}const draft=my?String(S.draft.wch||''):'';
     const tail=d.w.slice(-6);const off=d.w.length-tail.length;
     let h=`<div class="w2-root w2ch"><div class="w2ch-top"><span class="w2chip"><i>${C[1]}</i>${C[0]}</span><span class="w2need ${d.need?'':'free'}" id="wn${d.w.length}"><small>${d.need?'تبدأ بـ':'الحرف'}</small><b>${d.need||'أي حرف'}</b></span></div>`;
     h+=`<div class="w2chain">${tail.length?tail.map((w,k)=>{const j=off+k,s=d.by[j];const L=w2Last(w);return `<span class="w2lk ${j===d.w.length-1?'new':''}" style="--c:${col(d,s)}" data-k="c${j}">${escH(w.slice(0,-1))}<b>${escH(w.slice(-1))}</b></span>`;}).join('<i class="w2arw">←</i>'):''}</div>`;
@@ -599,10 +601,10 @@ GAMES.w_rope={name:'حبل الكلمة',cat:'words',lbc:'#3C79B8',teams:'none',
     if(d.ph==='pick')return `<small>الجولة ${d.r+1} من ${d.R}</small><br>${!ctx.local&&ctx.v===d.set?'<b class="yt">اختر كلمة تخبيها</b>':`${nameTag(d,d.set)} يختار كلمة`}`;
     return (d.last?`<small>${d.last}</small><br>`:'')+turnTxt(d,ctx);},
   winExtra:d=>'النقاط: '+d.pts.map((x,s)=>`${nm(d,s)} ${x}`).join('، '),
-  host(d){const now=Date.now();if(d.ph==='show'&&now-d.ts>3600){const r=d.r+1;if(r>=d.R)return {...d,win:mostPts(d.pts)};return w2RpRound(d,r);}
+  host(d){const now=Date.now();if(d.ph==='show'&&now-d.ts>3600){const r=d.r+1;if(r>=d.R)return {...d,win:mostPts(d.pts,d)};return w2RpRound(d,r);}
     if(d.ph==='pick'&&goneLong(d.pl[d.set]))return w2RpStart(d,0);return null;},
   onTimeout(d){if(d.ph==='pick')return w2RpStart(d,rnd(3));if(d.ph==='play'){const miss=d.miss+1;const nd={...d,miss,pts:d.pts.map((x,s)=>s===d.set?x+1:x),turn:w2RpNextG(d,d.turn)};return miss>=W2RP_N?w2RpEnd(nd,'fly'):nd;}return d;},
-  onSkip(nd,d){if(nd.win!=null)return nd;if(d.ph==='pick'&&nd.out[d.set]==='1')return w2RpStart(nd,0);if(nd.ph==='play'&&!w2RpGuessers(nd).length)return {...nd,win:mostPts(nd.pts)};return nd;},
+  onSkip(nd,d){if(nd.win!=null)return nd;if(d.ph==='pick'&&nd.out[d.set]==='1')return w2RpStart(nd,0);if(nd.ph==='play'&&!w2RpGuessers(nd).length)return {...nd,win:mostPts(nd.pts,nd)};return nd;},
   render(d,ctx){const v=ctx.v,iSet=!ctx.local&&v===d.set,L=w2Rw();
     // the balloon: one rope per try left; the untied ones hang loose
     const ropes=[...Array(W2RP_N)].map((_,k)=>{const x=24+k*10.4,on=k>=d.miss;return `<path class="w2rope ${on?'':'off'}" d="M${x} 72 L${50+(k-2.5)*5} 98" />`;}).join('');
@@ -661,7 +663,7 @@ GAMES.w_crypt={name:'فك الشفرة',cat:'words',lbc:'#4B3A86',noTimer:false,
   points:d=>d.pts,
   status:(d,ctx)=>d.ph==='show'?`<small>${d.last}</small><br>المثل ${d.rd+1} من ${d.R}`:(d.last?`<small>${d.last}</small><br>`:'')+turnTxt(d,ctx),
   winExtra:d=>'النقاط: '+d.pts.map((x,s)=>`${nm(d,s)} ${x}`).join('، '),
-  host(d){if(d.ph==='show'&&Date.now()-d.ts>4200){const r=d.rd+1;if(r>=d.R)return {...d,win:mostPts(d.pts)};return {...w2CrDeal(d,r),turn:nextSeat(d,d.turn),last:''};}return null;},
+  host(d){if(d.ph==='show'&&Date.now()-d.ts>4200){const r=d.rd+1;if(r>=d.R)return {...d,win:mostPts(d.pts,d)};return {...w2CrDeal(d,r),turn:nextSeat(d,d.turn),last:''};}return null;},
   render(d,ctx){const sel=S.w2sym&&S.w2sym.g===d.gid+d.rd?S.w2sym.n:-1;const my=ctx.my&&d.ph==='play'&&d.win==null;const show=d.ph==='show'||d.win!=null;
     const words=[];let cur=[];d.enc.forEach((n,i)=>{if(!n){words.push(cur);cur=[];}else cur.push([n,i]);});words.push(cur);
     const cnt=n=>d.enc.filter(x=>x===n).length;

@@ -121,7 +121,9 @@ const P2STOP=['كان فيه ولد اسمه فهد يحب يجرب كل شي ج
 const P2STW=['جمل','صاروخ','بطريق','دلة','مظلة','كبسة','بالون','تاج','مفتاح','كنز','خريطة','ثلج','سلحفاة','روبوت','قطار','كيكة','صقر','جزيرة','بركان','مرآة','فانوس','حبحب','قارب','قطوة','مكنسة','ديناصور','نظارة','شماغ','تمر','نجمة','غيمة','صندوق','سمكة','بطاطس','زرافة','طيارة','حصان','دراجة','عصير','ساعة'];
 const P2STB=['وفجأة طلع لهم {w} من ورا الباب!','وقرروا يدورون {w} قبل لا تغيب الشمس.','بس المشكلة إن {w} كان أكبر مما توقعوا.','وصاح واحد منهم: شوفوا {w} فوق السطح!','وما كان أحد يدري إن {w} هو الحل.','فجأة رن الجوال، وكان المتصل يسأل عن {w}.','وبعد ساعة لقوا {w} جنب الدلة.','وقرروا يبيعون {w} بالحراج.','ولما فتحوا الصندوق لقوا فيه {w}.','وطلع إن {w} هو السبب من البداية!','وراحوا يسألون الجيران: أحد شاف {w}؟','وقال الجد: هذا {w} عندي من وأنا صغير.','ورسموا خطة كاملة عشان يرجعون {w}.','وفي نص الطريق خرب كل شي بسبب {w}.','وفجأة صار {w} يتكلم!','فسووا مسابقة بالحارة، والجايزة {w}.','وطلع لهم {w} يلمع تحت ضوء القمر.'];
 const p2StRound=d=>d.ln.slice(d.rs).map((x,k)=>[x,d.rs+k]);
-const p2StHas=(t,w)=>p2N(t).includes(p2N(w));
+// the secret word as a word of its own, with what Arabic joins to it (و ف ب ل ك ع هـ ال … ـه ـها ـي ـات): «استمر» has no «تمر» in it
+const p2StHas=(t,w)=>{const st=p2N(w).replace(/ه$/,'');const re=new RegExp('^[وف]?[بلكعه]?(?:ال|ل)?'+st+(/ة$/.test(w)?'(?:ه|ت|ات)':'(?:ه|ات)?')+'(?:ي|نا|ك|كم|ه|ها|هم|هن|ين|ان|ا)?$');
+  return String(t||'').split(/[^\u0621-\u0652\u0670\u0671]+/).some(x=>{const y=p2W(x);return y!=='تمرين'&&re.test(y);});};
 function p2StWriter(d){const left=aliveSeats(d).filter(s=>!d.wr.includes(s));if(!left.length)return -1;let s=(d.st+d.r)%d.pl.length;for(let j=0;j<d.pl.length;j++){if(left.includes(s))return s;s=(s+1)%d.pl.length;}return left[0];}
 function p2StWrite(d,s,txt){const tw=d.tw;const b=txt&&p2StHas(txt,P2STW[tw])?1:0;const P=[...d.pts];P[s]+=b;const x={...d,ln:[...d.ln,[s,txt,tw,b]],wr:[...d.wr,s],pts:P};
   const nx=p2StWriter(x);if(nx>=0)return {...x,turn:nx,tw:p2Fresh('stw',P2STW.length)};
@@ -196,6 +198,8 @@ function p2FkShape(d,lv){const prev=d.sk.filter(x=>x[0]>=0);if(lv>1&&prev.length
   const cx=12+rnd(39),cy=12+rnd(39),r=4+rnd(7);const k=rnd(3);if(k===0)return p2FkEnc(p2FkArc(cx,cy,r,r,0,360));if(k===1)return p2FkEnc([[cx-r,cy],[cx+r,cy+rnd(5)-2]]);return p2FkEnc([[cx-r,cy],[cx-r/2,cy-r/2],[cx,cy],[cx+r/2,cy-r/2],[cx+r,cy]]);}
 const p2FkReal=(d,e)=>P2FK[d.w]&&P2FK[d.w].sk.includes(e);
 function p2FkEnd(d,fakeWins,why){const al=aliveSeats(d);const wins=fakeWins?[d.fk]:al.filter(s=>s!==d.fk);return {...d,ph:'end',win:wins.length?wins[0]:'d',wins,why};}
+// the line being drawn now: a peek or an unconfirmed stroke belongs to it and never passes to the next player (his time may run out)
+const p2FkLine=d=>d.gid+':'+d.sk.length;
 GAMES.p_fake={name:'الرسام المزيف',cat:'party',lbc:'#5B2C6F',teams:'none',minP:3,
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#6C3483"/><path d="M28 92l14-30M72 92L58 62M50 62v30" stroke="#C8A27A" stroke-width="5" stroke-linecap="round"/><rect x="16" y="10" width="68" height="54" rx="4" fill="#fff" stroke="#C8A27A" stroke-width="4"/><path d="M26 48c8-18 16-20 22-8s14 8 22-14" stroke="#E74C3C" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M28 24h12" stroke="#3498DB" stroke-width="4" stroke-linecap="round"/><circle cx="66" cy="72" r="15" fill="#2D4763"/><circle cx="60" cy="70" r="4.5" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="72" cy="70" r="4.5" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M64.5 70h3M58 78q8 5 16 0" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`,
   init:n=>({ph:'see',w:-1,kc:'',fk:-1,sk:[],K:2*n,rd:1,vt:null,opts:[],gs:-1,why:'',last:''}),
@@ -219,12 +223,13 @@ GAMES.p_fake={name:'الرسام المزيف',cat:'party',lbc:'#5B2C6F',teams:'
     if(d.ph==='see'){if(!ctx.my||v==null||v<0)return h+'<p class="note">كل واحد يشوف بطاقته…</p>'+p2Wait(d)+'</div>';return h+card(v)+'<button class="big green" data-ga="ok">شفت ✓</button></div>';}
     const fin=d.win!=null;const myCard=v!=null&&v>=0&&!fin?(v===d.fk?`<span class="p2-mine fake">🎭 أنت المزيف • النوع: ${kind}</span>`:E?`<span class="p2-mine">كلمتك: ${E.em} <b>${E.w}</b></span>`:''):'';
     const drawMe=d.ph==='draw'&&(ctx.local||v===d.turn)&&!isBot(d,d.turn);
+    // on one phone everybody watches the drawing: the fake and the artists get the very same button, the card shows only while peeked at
     // the kind sits in the row above the drawing, never on the drawing itself (a stroke in that corner went under it)
-    let row='';if(drawMe&&ctx.local&&(S.mode==='local'))row=d.turn===d.fk?`<span class="p2-mine fake">🎭 أنت المزيف • النوع: ${kind}</span>`:`<button class="sm" data-ga="peek">${S.p2peek&&Date.now()-S.p2peek<2500&&E?`${E.em} ${E.w}`:'👁 كلمتي'}</button>`;
+    let row='';if(drawMe&&ctx.local&&(S.mode==='local'))row=`<button class="sm" data-ga="peek">${S.p2peek&&S.p2pkK===p2FkLine(d)&&Date.now()-S.p2peek<2500&&E?(d.turn===d.fk?'🎭 أنت المزيف':`${E.em} ${E.w}`):'👁 بطاقتي'}</button>`;
     else if(myCard&&d.ph!=='guess')row=myCard;
     if(d.ph==='draw'&&kind&&!row.includes('النوع:'))row+=`<small class="p2-kind">النوع: ${kind}</small>`;
     if(row)h+=`<div class="p2-mine-row">${row}</div>`;
-    const cur=drawMe&&S.draft.p2fs&&p2FkOkStroke(S.draft.p2fs)?[[d.turn,S.draft.p2fs]]:[];
+    const cur=drawMe&&S.draft.p2fs&&S.draft.p2fk===p2FkLine(d)&&p2FkOkStroke(S.draft.p2fs)?[[d.turn,S.draft.p2fs]]:[];
     h+=`<div class="p2-easel ${drawMe?'live':''}"><svg viewBox="0 0 63 63" class="p2-drw ${drawMe?'pad':''}" ${drawMe?'id="p2pad"':''}>${p2FkSvg(d,d.sk)}${p2FkSvg(d,cur)}</svg></div>`;
     if(d.ph==='draw'){if(drawMe)h+=cur.length?`<div class="p2-row"><button class="btn red" data-ga="fok">✓ اعتمد الخط</button><button class="btn soft" data-ga="fclr">↶ أعد</button></div>`:'<p class="note">ارسم خط واحد بإصبعك (بدون ما ترفعه)</p><button class="sm p2-fskip" data-ga="fskip">ما عندي فكرة، عدّني ⏭</button>';
       else h+=`<p class="note">${nm(d,d.turn)} يرسم…</p>`;}
@@ -238,10 +243,10 @@ GAMES.p_fake={name:'الرسام المزيف',cat:'party',lbc:'#5B2C6F',teams:'
     return h+'</div>';},
   add(d,s,e){const x={...d,sk:[...d.sk,[s,e]]};if(x.sk.length>=d.K)return {...x,ph:'vote',rd:d.rd+1,vt:null};return {...x,turn:nextSeat(d,s)};},
   click(a,i,d,ctx){const v=ctx.v;
-    if(a==='peek'){S.p2peek=Date.now();render();setTimeout(render,2600);return;}
+    if(a==='peek'){S.p2peek=Date.now();S.p2pkK=p2FkLine(d);render();setTimeout(render,2600);return;}
     if(a==='ok'&&d.ph==='see'&&ctx.my){simulPick(d,v,1);return;}
     if(a==='fclr'){S.draft.p2fs='';render();return;}
-    if(a==='fok'&&d.ph==='draw'&&(ctx.local||v===d.turn)&&!isBot(d,d.turn)){const e=String(S.draft.p2fs||'');if(!p2FkOkStroke(e)){toast('ارسم خط أول');return;}S.draft.p2fs='';act(GAMES.p_fake.add(d,d.turn,e));return;}
+    if(a==='fok'&&d.ph==='draw'&&(ctx.local||v===d.turn)&&!isBot(d,d.turn)){const e=S.draft.p2fk===p2FkLine(d)?String(S.draft.p2fs||''):'';if(!p2FkOkStroke(e)){toast('ارسم خط أول');return;}S.draft.p2fs='';act(GAMES.p_fake.add(d,d.turn,e));return;}
     if(a==='fskip'&&d.ph==='draw'&&(ctx.local||v===d.turn)&&!isBot(d,d.turn)){S.draft.p2fs='';act(GAMES.p_fake.add(d,d.turn,''));return;}
     if(a==='v'&&d.ph==='vote'&&ctx.my&&i!==v&&d.out[i]!=='1'){simulPick(d,v,i);return;}
     if(a==='g'&&d.ph==='guess'&&(ctx.local||v===d.fk)&&!isBot(d,d.fk)&&d.opts.includes(i)){act(p2FkEnd({...d,gs:i},i===d.w,i===d.w?'المزيف عرف الكلمة!':'المزيف ما عرف الكلمة'));}},
@@ -268,7 +273,7 @@ GAMES.p_fake={name:'الرسام المزيف',cat:'party',lbc:'#5B2C6F',teams:'
       for(const o of pad.querySelectorAll('.p2cur'))o.remove();el=document.createElementNS('http://www.w3.org/2000/svg','polyline');el.setAttribute('class','p2cur');el.setAttribute('fill','none');
       el.setAttribute('stroke',col(S.st.d,S.st.d.turn));el.setAttribute('stroke-width','1.7');el.setAttribute('stroke-linecap','round');el.setAttribute('stroke-linejoin','round');el.setAttribute('points',cur.map(p=>p.join(',')).join(' '));pad.appendChild(el);});
     pad.addEventListener('pointermove',e=>{if(!cur)return;const p=pt(e),l=cur[cur.length-1];if(p[0]===l[0]&&p[1]===l[1])return;if(cur.length>=60)return;cur.push(p);el.setAttribute('points',cur.map(q=>q.join(',')).join(' '));});
-    const end=()=>{if(!cur)return;const p=p2FkThin(cur).slice(0,50);cur=null;el=null;S.draft.p2fs=p2FkEnc(p);S.holdRender=false;render();};
+    const end=()=>{if(!cur)return;const p=p2FkThin(cur).slice(0,50);cur=null;el=null;S.draft.p2fs=p2FkEnc(p);S.draft.p2fk=p2FkLine(S.st.d);S.holdRender=false;render();};
     pad.addEventListener('pointerup',end);pad.addEventListener('pointercancel',end);}};
 HELP.p_fake='كل واحد يشوف بطاقته بالسر: الكل يعرف الكلمة (شمس، بيت، سيارة…) إلا واحد «الرسام المزيف» يعرف نوعها بس. بالدور كل واحد يضيف خط واحد للرسمة بدون ما يرفع إصبعه، دورتين. لا ترسم واضح مرة عشان المزيف ما يفهم، ولا غامض مرة عشان ما يشكون فيك! بعدها تصوّتون بالسر: مين المزيف؟ إذا ما انكشف المزيف يفوز. وإذا انكشف عنده فرصة أخيرة: يختار الكلمة من ثمان، لو عرفها يفوز، وإلا يفوز الرسامين كلهم. من 3 لاعبين وفوق.';
 
@@ -328,7 +333,8 @@ const P2QAQ=['وش أكلتك المفضلة؟|كبسة,مندي,بيتزا,بر
 const P2QAG=['ما أدري والله','سؤال صعب!','يمكن… لا ما أدري','كل شي حلو','خلها مفاجأة','الله أعلم'];
 const p2QaQ=d=>d.qc?d.qc:P2QAQ[d.q]?P2QAQ[d.q].q:'';
 function p2QaAsk(d,k){let a=(d.st+k)%d.pl.length;for(let j=0;j<d.pl.length&&d.out[a]==='1';j++)a=(a+1)%d.pl.length;const qo=[];for(let j=0;j<3;j++)qo.push(p2Fresh('qa',P2QAQ.length,qo));return {...d,ph:'ask',k,a,turn:a,qo,q:-1,qc:'',an:[],ow:[],mt:[],res:k?d.res:''};}
-const p2QaWriters=d=>aliveSeats(d).filter(s=>s!==d.a);
+// the names to match: fixed when the answers come in, so a writer who leaves meanwhile still has a name to put on his answer
+const p2QaWriters=d=>Array.isArray(d.ws)?d.ws:aliveSeats(d).filter(s=>s!==d.a);
 GAMES.p_qa={name:'سؤال وجواب',cat:'party',lbc:'#117864',teams:'none',minP:3,
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#16A085"/><path d="M12 14h48a6 6 0 0 1 6 6v22a6 6 0 0 1-6 6H32l-12 10V48h-8a6 6 0 0 1-6-6V20a6 6 0 0 1 6-6z" fill="#fff"/><text x="36" y="40" font-size="24" font-weight="900" text-anchor="middle" fill="#16A085">؟</text><path d="M88 46H44a6 6 0 0 0-6 6v20a6 6 0 0 0 6 6h28l12 10V78h4a6 6 0 0 0 6-6V52a6 6 0 0 0-6-6z" fill="#F4D03F"/>${[52,62,72].map((x,k)=>`<circle cx="${x}" cy="64" r="4" fill="#117864"/>`).join('')}</svg>`,
   init:n=>({ph:'ask',k:0,K:n===3?6:n,a:0,qo:[],q:-1,qc:'',rd:0,an:[],ow:[],mt:[],pts:Array(n).fill(0),res:'',last:''}),
@@ -360,7 +366,7 @@ GAMES.p_qa={name:'سؤال وجواب',cat:'party',lbc:'#117864',teams:'none',mi
     const ws=p2QaWriters(d);const sel=S.p2qs!=null&&S.p2qs<d.an.length?S.p2qs:-1;const shown=d.ph==='show'||d.win!=null;
     h+=`<div class="p2-ansl">${d.an.map((t,k)=>{const m=d.mt[k],o=d.ow[k];const ok=shown&&m===o;
       return `<div class="p2-an ${sel===k&&iA&&!shown?'sel':''} ${shown?(ok?'ok':'no'):''}" data-k="an${d.k}_${k}"><${iA&&!shown?'button':'span'} class="p2-ant" ${iA&&!shown?`data-ga="qsel" data-i="${k}"`:''}>${escH(t)}</${iA&&!shown?'button':'span'}>
-        <div class="p2-anw">${shown?`<i style="--c:${col(d,o)}">✍️ ${nm(d,o)}</i>${m>=0&&m!==o?`<i class="x" style="--c:${col(d,m)}">قال ${nm(d,m)}</i>`:''}`:m>=0?`<i style="--c:${col(d,m)}">${nm(d,m)}</i>`:'<i class="q">؟</i>'}</div></div>`;}).join('')}</div>`;
+        <div class="p2-anw">${shown?`<i style="--c:${col(d,o)}">✍️ ${nm(d,o)}</i>${m>=0&&m!==o?`<i class="xo" style="--c:${col(d,m)}">قال ${nm(d,m)}</i>`:''}`:m>=0?`<i style="--c:${col(d,m)}">${nm(d,m)}</i>`:'<i class="q">؟</i>'}</div></div>`;}).join('')}</div>`;
     if(d.ph==='match'){if(iA){h+=sel>=0?`<p class="p2-lead small">مين كتب «${escH(d.an[sel])}»؟</p><div class="p2-row">${ws.map(s=>`<button class="p2-gsr" style="--c:${col(d,s)}" data-ga="mt" data-i="${sel*8+s}">${nm(d,s)}</button>`).join('')}</div>`:'<p class="note">اضغط على جواب وبعدها على اللي تتوقعه كتبه</p>';
         h+=`<button class="big red" data-ga="done" ${d.mt.every(x=>x>=0)?'':'disabled'}>اكشف ✓</button>`;}
       else h+='<p class="note">يوزّع الأجوبة…</p>';}
@@ -380,7 +386,7 @@ GAMES.p_qa={name:'سؤال وجواب',cat:'party',lbc:'#117864',teams:'none',mi
   next(d){const k=d.k+1;if(k>=d.K)return {...d,ph:'end',win:mostPts(d.pts,d)};return p2QaAsk(d,k);},
   resolve(d,picks){const got=[];picks.forEach((p,s)=>{if(s!==d.a&&typeof p==='string'&&p.trim())got.push([s,p2T(p,30)]);});
     if(got.length<2)return GAMES.p_qa.next({...d,res:'ما وصل أجوبة كفاية'});const sh=p2Sh(got);
-    return {...d,ph:'match',an:sh.map(x=>x[1]),ow:sh.map(x=>x[0]),mt:sh.map(()=>-1),turn:d.a};},
+    return {...d,ph:'match',ws:aliveSeats(d).filter(s=>s!==d.a),an:sh.map(x=>x[1]),ow:sh.map(x=>x[0]),mt:sh.map(()=>-1),turn:d.a};},
   host(d){if(d.ph==='show'&&Date.now()-d.ts>12000)return GAMES.p_qa.next(d);return null;},
   botPick(d,s,lv){if(s===d.a)return 1;const Q=d.q>=0&&!d.qc?P2QAQ[d.q]:null;return Q?p2Pick(Q.a):p2Pick(P2QAG);},
   // a bot asker knows the answers bots like to give: those go to the bots, the rest to the people

@@ -57,7 +57,7 @@ function luPairAt(d,tk,g,s){const T=luT(d);for(let o=0;o<d.pl.length;o++){if(o==
 function luMovable(d,s,r){const T=luT(d),F=T+4,o=[];for(let k=0;k<d.T;k++){const p=d.tk[s*d.T+k];let to;if(p<0){if(r!==6)continue;to=0;}else if(p<F&&p+r<=F)to=p+r;else continue;
     if(d.vr&&to<=T-2&&luPairAt(d,d.tk,luCell(d,s,to),s))continue;o.push(k);}return o;}
 function luApply(d,s,k,r){const n=d.pl.length,T=luT(d),F=T+4,tk=[...d.tk],i=s*d.T+k,from=tk[i],to=from<0?0:from+r;tk[i]=to;const cap=[];
-  if(to<=T-2){const g=(armOf(n,s)*13+8+to)%T;if(g%13!==3&&g%13!==8)for(let o=0;o<n;o++){if(o===s)continue;for(let kk=0;kk<d.T;kk++){const q=tk[o*d.T+kk];if(q>=0&&q<=T-2&&(armOf(n,o)*13+8+q)%T===g){cap.push([o,kk,q]);tk[o*d.T+kk]=-1;}}}}
+  if(to<=T-2){const g=(armOf(n,s)*13+8+to)%T;if(g%13!==3&&g%13!==8)for(let o=0;o<n;o++){if(sameTeam(d,o,s))continue;for(let kk=0;kk<d.T;kk++){const q=tk[o*d.T+kk];if(q>=0&&q<=T-2&&(armOf(n,o)*13+8+q)%T===g){cap.push([o,kk,q]);tk[o*d.T+kk]=-1;}}}}
   let done=true;for(let kk=0;kk<d.T;kk++)if(tk[s*d.T+kk]!==F)done=false;
   const extra=!done&&(r===6||cap.length>0||to===F);
   const msg=`${nm(d,s)} ${from<0?'طلّع قطعة جديدة':'مشى '+r}`+(cap.length?`، وأكل قطعة ${cap.map(c=>nm(d,c[0])).join(' و')} 💥`:'')+(to===F?'، ووصّل قطعة للبيت 🏁':'')+(extra?'، ويلعب مرة ثانية':'');
