@@ -144,7 +144,7 @@ function penEnd(x){const n=x.pl.length,al=aliveSeats(x);
 // the goal from behind the kicker: six zones to aim at, the keeper (in the dive of the replayed kick) and the ball
 const PEN_ZC=[[93,66],[160,66],[227,66],[93,122],[160,122],[227,122]];
 function penScene(d,fe,zsel,pick){const dive=fe?fe[4]:1,r=fe?fe[5]:-1,z=fe?fe[2]:-1;
-  const kt=dive===0?'translate(-62px,-18px) rotate(-68deg)':dive===2?'translate(62px,-18px) rotate(68deg)':'translateY(-6px)';
+  const kt=dive===0?'translate(-40px,-18px) rotate(-68deg)':dive===2?'translate(40px,-18px) rotate(68deg)':'translateY(-6px)';
   let bx=160,by=176,bs=1;if(fe&&z>=0){[bx,by]=PEN_ZC[z];if(r===2){if(z<3)by=22;else bx=z%3===0?40:z%3===2?280:160;if(z===4){bx=262;by=142;}}
     if(r===1){bx=PEN_ZC[z][0]*.55+(dive===0?38:dive===2?262:160)*.45;by=by+18;}bs=.8;}
   const zones=pick?PEN_ZC.map(([x,y],k)=>`<rect class="pn-z ${zsel===k?'on':''}" x="${x-33}" y="${y-28}" width="66" height="56" rx="6" data-ga="pz" data-i="${k}"/>`).join(''):'';
