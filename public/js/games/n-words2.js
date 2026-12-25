@@ -547,7 +547,9 @@ GAMES.w_chain={name:'سلسلة الكلمات',cat:'words',lbc:'#2E7D5B',noTime
   winExtra:d=>`طول السلسلة: ${d.w.length} ${d.w.length>10?'كلمة':'كلمات'}`,
   host(d){if(d.dl&&Date.now()>d.dl+400)return w2ChMiss(d,'time');return null;},
   onSkip:(nd,d)=>({...nd,dl:Date.now()+w2ChT(nd)}),
-  render(d,ctx){const C=W2CATS[d.cat],end=d.win!=null;const my=ctx.my&&!end;const draft=my?String(S.draft.wch||''):'';
+  render(d,ctx){const C=W2CATS[d.cat],end=d.win!=null;const my=ctx.my&&!end;
+    // a word half typed when the time ran out goes with its turn (the next player on this phone starts empty)
+    const tk=d.gid+':'+d.turn+':'+d.w.length;if(S.wchT!==tk){S.wchT=tk;S.draft.wch='';}const draft=my?String(S.draft.wch||''):'';
     const tail=d.w.slice(-6);const off=d.w.length-tail.length;
     let h=`<div class="w2-root w2ch"><div class="w2ch-top"><span class="w2chip"><i>${C[1]}</i>${C[0]}</span><span class="w2need ${d.need?'':'free'}" id="wn${d.w.length}"><small>${d.need?'تبدأ بـ':'الحرف'}</small><b>${d.need||'أي حرف'}</b></span></div>`;
     h+=`<div class="w2chain">${tail.length?tail.map((w,k)=>{const j=off+k,s=d.by[j];const L=w2Last(w);return `<span class="w2lk ${j===d.w.length-1?'new':''}" style="--c:${col(d,s)}" data-k="c${j}">${escH(w.slice(0,-1))}<b>${escH(w.slice(-1))}</b></span>`;}).join('<i class="w2arw">←</i>'):''}</div>`;
