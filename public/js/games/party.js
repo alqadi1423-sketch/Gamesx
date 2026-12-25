@@ -19,7 +19,7 @@ function catLetter(w){w=normAr(w).replace(/[ً-ْـ]/g,'');if(!w)return '';if(w.
 const catOkL=(w,L,k)=>{const n=normAr(w);if(!n)return false;if(catLetter(n)===L)return true;return k===0&&n[0]===L;};
 const inDict=(k,w)=>typeof DICT!=='undefined'&&DICT[CATF[k]]&&DICT[CATF[k]].has(normW(w));
 const cKey=d=>d.gid+':'+d.r;
-const cHumans=d=>d.pl.map((_,s)=>s).filter(s=>!isBot(d,s));
+const cHumans=d=>d.pl.map((_,s)=>s).filter(s=>!isBot(d,s)&&d.out[s]!=='1');
 function cAns(d,s){if(d.bt&&d.bt[s])return d.bt[s].a;const p=S.priv[d.pl[s]];return p&&p.ca&&p.ca.k===cKey(d)?p.ca.a:['','','','',''];}
 // every round one column is the golden one ⭐ (gd): its points count double, so it is worth filling first
 function cRound(d,r){const used=(d.used||[]).slice(-10);const ok=[...CATL].filter(l=>!used.includes(l));const L=ok[rnd(ok.length)];
@@ -50,6 +50,8 @@ function cScore(d){const n=d.pl.length,rs=d.pl.map(()=>[0,0,0,0,0]);const solo=S
   const pts=[...d.pts];rs.forEach((r,s)=>pts[s]+=r.reduce((a,b)=>a+b,0));
   const fin=d.r+1>=d.R;return {...d,ph:'score',ts:Date.now(),rs,pts,rejF:d.pl.map((_,s)=>[0,1,2,3,4].map(k=>d.sa[s][k]===1&&!ok(s,k)?1:0)),win:fin?mostPts(pts):null};}
 const cLeft=d=>{if(d.stop)return Math.max(0,Math.ceil((d.stop.at+10000-Date.now())/1000));return Math.max(0,Math.ceil(d.T-(Date.now()-d.t0)/1000));};
+// one phone: the next one writes, or the round is collected
+function cPass(d){const done=[...d.done,d.wr],hs=cHumans(d).filter(s=>!done.includes(s));return hs.length?{...d,done,wr:hs[0],turn:hs[0],t0:Date.now()}:cCollect({...d,done});}
 let cSaveT=null;
 // a player's own part for this game (answers ca, objections ob), always tagged with the game's id
 const cMine=(d,r)=>{const p=S.priv[r];return p&&p.gid===d.gid?p:{gid:d.gid};};
@@ -72,6 +74,8 @@ GAMES.cats={name:'إنسان حيوان جماد',cat:'quiz',lbc:'#8A5A2B',noTim
   net:{local:['stop','done','ob','ok']},
   noTurn:d=>!(d.seq&&d.ph==='write'),
   viewer:d=>d.seq&&d.ph==='write'&&d.wr!=null?d.wr:null,
+  // one phone: the one writing left, so the paper goes to the next
+  onSkip:nd=>nd.win==null&&nd.seq&&nd.ph==='write'&&nd.wr!=null&&nd.out[nd.wr]==='1'?cPass(nd):nd,
   coverMsg:d=>`حرف «${d.L}» • عندك ${d.T} ثانية`,
   winExtra:d=>'النقاط: '+d.pl.map((r,s)=>`${nm(d,s)} ${d.pts[s]}`).join('، '),
   status(d,ctx){const rd=`<small>الجولة ${d.r+1} من ${d.R}</small><br>`;
@@ -104,7 +108,7 @@ GAMES.cats={name:'إنسان حيوان جماد',cat:'quiz',lbc:'#8A5A2B',noTim
     let s=`<div class="cletter small"><span>الحرف</span><b>${d.L}</b></div>`;
     s+=CATF.map((c,k)=>`<div class="ccat ${k===d.gd?'gold':''}"><h4>${CATI[k]} ${c}${k===d.gd?' <em class="cgold">⭐ ×2</em>':''}</h4><div class="cans">${d.pl.map((_,x)=>{const w=d.ans[x][k];const st=d.sa[x][k];const key=x+'_'+k;
         const rej=sc?d.rejF[x][k]:cRejected(d,x,k);const mine=myOb&&myOb.includes(key);const pts=sc?d.rs[x][k]:null;
-        const icon=!w?'—':st===0?'✗':rej?'👎':st===2?'✓':'؟';const tap=canVote&&st===1&&x!==v;
+        const icon=!w?'—':st===0?'✗':rej?'👎':st===2?'✓':'؟';const tap=canVote&&st===1&&(d.seq||x!==v);
         return `<${tap?'button':'span'} class="ca cs${st} ${w?'':'none'} ${rej?'rej':''} ${mine?'mine':''}" style="--c:${col(d,x)}" ${tap?`data-ga="ob" data-i="${x*5+k}"`:''}><small>${nm(d,x)}</small><b>${w?escH(w):'ما كتب'}</b><i>${icon}${pts!=null?` ${pts?'+'+pts:'0'}`:''}</i></${tap?'button':'span'}>`;}).join('')}</div></div>`).join('');
     if(!sc){const done=d.seq||S.mode==='local'?false:(()=>{const p=v>=0?S.priv[d.pl[v]]:null;return !!(p&&p.ob&&p.ob.k===cKey(d)&&p.ob.ok);})();
       s+=d.seq||S.mode==='local'?`<button class="btn red wide" data-ga="calc">احسب النقاط ✓</button>`:v>=0?`<button class="btn red wide" data-ga="ok" ${done?'disabled':''}>${done?'✓ ننتظر الباقين':'تمام، احسبوا ✓'}</button>`:'';}
@@ -126,7 +130,7 @@ GAMES.cats={name:'إنسان حيوان جماد',cat:'quiz',lbc:'#8A5A2B',noTim
       const ans=CATF.map((_,k)=>String(S.draft[`c${d.r}_${me}_${k}`]??cAns(d,me)[k]??'').trim().slice(0,18));
       if(a==='stop'&&!ans.every(w=>catOkL(w,d.L,0)||catOkL(w,d.L,1))){toast('عبّ الخمس خانات أول');return;}
       S.priv[r]={...p,ca:{k:cKey(d),a:ans,stop:true}};
-      if(d.seq){const done=[...d.done,me];const hs=cHumans(d).filter(x=>!done.includes(x));if(hs.length){act({...d,done,wr:hs[0],turn:hs[0],t0:Date.now()});return;}act(cCollect({...d,done}));return;}
+      if(d.seq){act(cPass(d));return;}
       setPriv(r,S.priv[r]);return;}
     if(d.ph==='review'&&a==='ob'){const s=Math.floor(i/5),k=i%5,key=s+'_'+k;
       if(d.seq||S.mode==='local'){act({...d,rej:{...d.rej,[key]:!d.rej[key]}});return;}
@@ -141,7 +145,9 @@ GAMES.cats={name:'إنسان حيوان جماد',cat:'quiz',lbc:'#8A5A2B',noTim
         for(let s=0;s<d.pl.length;s++){if(isBot(d,s)){const b=d.bt&&d.bt[s];if(b&&b.stop&&now>=b.at){x={...x,stop:{by:s,at:now}};break;}continue;}
           const p=S.priv[d.pl[s]];if(p&&p.ca&&p.ca.k===cKey(d)&&p.ca.stop){x={...x,stop:{by:s,at:now}};break;}}}
       const end=x.stop?x.stop.at+11200:x.t0+x.T*1000+1200;
-      if(d.seq){if(now>=x.t0+x.T*1000+800){const done=[...x.done,x.wr];const hs=cHumans(x).filter(s=>!done.includes(s));return hs.length?{...x,done,wr:hs[0],turn:hs[0],t0:now}:cCollect({...x,done});}return x===d?null:x;}
+      if(d.seq){// the writer's 90 seconds start when he uncovers the phone, not while it is being handed to him
+        const k=cKey(d)+':'+d.wr;if(S.cOpen!==k){if(app.querySelector('.cover')||S.browse)return null;S.cOpen=k;return {...x,t0:now};}
+        return now>=x.t0+x.T*1000+800?cPass(x):null;}
       if(now>=end)return cCollect(x);
       // everyone finished early: no need to wait for the clock
       const allIn=d.pl.every((_,s)=>isBot(d,s)?(d.bt[s]&&now>=d.bt[s].at):(()=>{const p=S.priv[d.pl[s]];return goneLong(d.pl[s])||!!(p&&p.ca&&p.ca.k===cKey(d)&&p.ca.stop);})());
