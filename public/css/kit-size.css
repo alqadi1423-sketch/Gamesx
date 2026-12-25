@@ -25,7 +25,7 @@ svg[data-std] .std text{transform-box:fill-box;transform-origin:center;transform
 
 /* 3. questions: the question fills a panel in the game's colour, the answers are four big tiles under it */
 #app.gframe>.board :is(.qz):not(#_):not(:has(>.qz-opts.xl)){container-type:size}
-#app.gframe>.board .qz>.qz-card:not(#_){flex:1 0 auto;margin:0;display:flex;flex-direction:column;color:#fff;background:linear-gradient(170deg,color-mix(in srgb,var(--qc) 86%,#fff),color-mix(in srgb,var(--qc) 88%,#101c2c))}
+#app.gframe>.board .qz>.qz-card:not(#_){flex:1 0 auto;margin:0;display:flex;flex-direction:column;color:#fff;background:linear-gradient(170deg,rgba(16,28,44,.16),rgba(16,28,44,.32)),var(--qc)}
 #app.gframe>.board .qz>.qz-card:not(#_)::before{display:none}
 #app.gframe>.board .qz>.qz-card:not(#_)>.qz-q{flex:1 1 auto;color:#fff}
 #app.gframe>.board .qz>.qz-card:not(#_) :is(.qz-n,.qz-n b){color:#fff}
