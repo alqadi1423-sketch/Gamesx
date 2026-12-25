@@ -391,7 +391,7 @@ GAMES.wasla={name:'وصلة',cat:'mind',lbc:'#2E7D5B',noTimer:false,
   mask:(d,seat)=>d.win!=null?d:{...d,ans:-1,gs:d.gs&&d.gs.map((x,s)=>s===seat?x:x.map(w=>'?'.repeat(w.length)))},
   net:{local:['k','del','ent','hint']},
   points:d=>d.pl.map((_,s)=>{const g=(d.gs||[])[s]||[];return d.solved&&d.solved[s]?`✓ ${g.length}`:`${g.length}/6`;}),
-  winText(d){return d.win==='d'?`ما أحد عرفها! الكلمة: ${WASLA[d.ans]}`:null;},
+  winText(d){return d.win==='d'?'ما أحد عرفها!':null;},
   winExtra:d=>`الكلمة: ${WASLA[d.ans]}`,
   // the five boxes, the six rows and the strip's n/6 already say the length and the try
   status(d,ctx){return 'اكتب كلمة';},
@@ -400,6 +400,8 @@ GAMES.wasla={name:'وصلة',cat:'mind',lbc:'#2E7D5B',noTimer:false,
     // a hint row (one per player, it costs a try) shows one letter in its place and blanks for the rest
     const row=(w,sc,hide,c)=>{const h=!hide&&w&&w.includes('·');return `<div class="wrow ${c||''} ${h?'whn':''}">${[...Array(5)].map((_,i)=>`<i class="${sc?(h&&w[i]==='·'?'wh':'w'+sc[i]):''} ${w&&w[i]&&!sc?'typed':''}" style="--i:${i}">${hide||(w&&w[i])==='·'?'':(w&&w[i])||''}</i>`).join('')}</div>`;};
     const won=s=>d.solved&&d.solved[s]&&(gs[s]||[]).length===d.solved[s];
+    // the end on one phone has no viewer: every player's rows with their letters, side by side
+    if(d.win!=null&&(v==null||v<0||ctx.local))return `<div class="wasla wend ${d.pl.length>4?'many':''}"><div class="wothers">${d.pl.map((_,s)=>`<div class="wo"><b style="color:${col(d,s)}">${nm(d,s)}</b>${gs[s].map((g,r)=>row(g,sc(s,r),false)).join('')||'<small>ما لعب</small>'}</div>`).join('')}</div></div>`;
     if(v==null||v<0)return '<p class="note">ننتظر الباقين…</p>';
     const mine=gs[v]||[];const draft=ctx.my?wDraft(v):'';
     // the newest scored row flips in; the row being typed is marked
