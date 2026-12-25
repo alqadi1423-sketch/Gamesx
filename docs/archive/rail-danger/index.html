@@ -10,14 +10,13 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
 </head>
 <body>
-<nav id="count" aria-label="عدد اللاعبين"><span>اللاعبين</span></nav>
 <ul id="score"></ul>
 <main id="stage">
   <canvas id="c"></canvas>
   <span class="tag" id="t0">بوابتك</span><span class="tag" id="t1">محطتك</span><span class="tag" id="t2">المخرج</span>
   <p id="say" role="status"></p>
 </main>
-<footer><button id="auto">ارسم لي</button><button id="go">انطلق</button></footer>
+<footer><select id="count" aria-label="عدد اللاعبين"></select><button id="auto">ارسم لي</button><button id="go">انطلق</button></footer>
 <script type="module" src="game.js"></script>
 </body>
 </html>

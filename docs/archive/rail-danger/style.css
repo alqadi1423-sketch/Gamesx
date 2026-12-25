@@ -4,23 +4,22 @@ html,body{height:100%;margin:0;overflow:hidden}
 body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:600 16px/1.3 'Baloo Bhaijaan 2',Tahoma,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 button:focus-visible{outline:3px solid var(--on);outline-offset:2px}
-nav{display:flex;align-items:center;gap:4px;padding:6px 12px 2px;max-width:640px;width:100%;margin:0 auto}
-nav span{flex:none;margin-inline-end:4px;font-size:15px}
-nav button{background:none;border-radius:12px;padding:4px 0;min-height:44px;flex:1;font-size:18px;font-weight:800}
-#score{display:flex;gap:4px;padding:2px 12px 6px;max-width:640px;width:100%;margin:0 auto;list-style:none}
-#score li{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:3px 0;border-radius:10px;background:#FFF4DA;box-shadow:inset 0 0 0 2px var(--ink);font-size:13px;line-height:1.2;overflow:hidden;white-space:nowrap}
+#score{display:flex;gap:4px;padding:6px 8px;max-width:640px;width:100%;margin:0 auto;list-style:none}
+#score li{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 4px;height:26px;border-radius:10px;background:color-mix(in srgb,var(--c) 45%,#FFF4DA);box-shadow:inset 0 0 0 2px var(--ink);font-size:13px;line-height:1.2;overflow:hidden;white-space:nowrap}
 #score li.off{opacity:.45}
 #score i{display:flex;gap:3px}
 #score u{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ink)}
 #score u.on{background:var(--c)}
-#score b{width:100%;text-align:center;background:var(--c);color:#221C33;margin-top:-3px;padding:2px 0}
+#score b{font-size:13px}
 nav button[aria-pressed=true]{background:var(--on);color:var(--onink)}
 main{position:relative;flex:1;overflow:hidden;touch-action:none}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #say{position:absolute;inset-inline:0;top:8px;margin:0 auto;width:max-content;max-width:calc(100% - 20px);padding:6px 16px;border-radius:99px;background:var(--on);color:var(--onink);text-align:center;font-size:15px;pointer-events:none}
 .tag{position:absolute;left:0;top:0;padding:2px 9px;border-radius:9px;background:var(--on);color:var(--onink);font-size:13px;pointer-events:none;white-space:nowrap}
-footer{display:flex;gap:8px;padding:8px 12px 12px;max-width:640px;width:100%;margin:0 auto}
-footer button{flex:1;min-height:50px;border-radius:15px;font-size:18px;font-weight:800;box-shadow:inset 0 0 0 2.5px var(--on)}
+footer{display:flex;gap:8px;padding:6px 8px 8px;max-width:640px;width:100%;margin:0 auto}
+footer button{flex:1;min-height:46px;border-radius:15px;font-size:18px;font-weight:800;box-shadow:inset 0 0 0 2.5px var(--on)}
 #go{flex:2;background:var(--on);color:var(--onink)}
 footer button:disabled{opacity:.38;cursor:default}
 [hidden]{display:none!important}
+select{font:inherit;color:inherit;background:none;border:0;flex:1;min-height:46px;border-radius:15px;padding:0 10px;box-shadow:inset 0 0 0 2.5px var(--on)}
+#score li:first-child:not(:nth-last-child(-n+4)){flex:1.9}

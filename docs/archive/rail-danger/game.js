@@ -2,10 +2,14 @@
 // 2 players drive two trains each; 3 and 4 share the small field, 5 to 8 the big one. Every gate has the same shortest way.
 import {makeLook,COLORS} from './look.js';
 {
-const SPEED=2.1,GAP=.86,CARS=3,DRAW=20,HOLD=1.1,GOAL=3;
+const SPEED=2.5,GAP=.86,CARS=3,DRAW=20,HOLD=1.1,GOAL=3;
 const NAMES=['أنت','الأزرق','الأصفر','الأخضر','البنفسجي','البرتقالي','الوردي','الفيروزي'],AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
-const FIELDS=[{W:7,H:11,gates:[[1,10],[5,10],[1,0],[5,0]],blocks:[[[3,2],[3,8],[0,5],[6,5]],[[3,1],[3,9],[0,3],[6,3],[0,7],[6,7]]]},
-  {W:9,H:13,gates:[[2,12],[6,12],[2,0],[6,0],[0,2],[8,2],[0,10],[8,10]],blocks:[[[4,2],[4,10],[1,6],[7,6]],[[4,1],[4,11],[2,4],[6,4],[2,8],[6,8]]]}];
+// this game's own map: as many cells as the finger can follow, tall on a phone and wide on a computer (the same map, turned)
+const all4=(W,H,L)=>[...new Map(L.flatMap(([x,y])=>[[x,y],[W-1-x,y],[x,H-1-y],[W-1-x,H-1-y]]).map(c=>[c+'',c])).values()];
+const FIELDS=[{W:9,H:13,gates:[[2,12],[6,12],[2,0],[6,0]],blocks:[[[4,2],[1,6],[1,3]],[[4,3],[0,5],[2,6]],[[3,3],[0,2],[1,6]]]},
+  {W:11,H:17,gates:[[2,16],[8,16],[2,0],[8,0],[0,2],[10,2],[0,14],[10,14]],blocks:[[[5,3],[1,8],[3,5]],[[5,1],[5,4],[2,8],[1,5]],[[4,3],[3,8],[1,6]]]}]
+  .map(f=>({...f,blocks:f.blocks.map(b=>all4(f.W,f.H,b))}));
+const turned=f=>({W:f.H,H:f.W,gates:f.gates.map(([x,y])=>[y,x]),blocks:f.blocks.map(b=>b.map(([x,y])=>[y,x]))});
 const $=i=>document.getElementById(i),key=c=>c[0]+','+c[1],same=(a,b)=>a[0]===b[0]&&a[1]===b[1],far=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]),pick=a=>a[Math.floor(Math.random()*a.length)];
 let S,F,EXIT,look,players=4,wins=[],last=0,clock=0;
 
@@ -27,15 +31,15 @@ function plan(s,wild,round,w0){// round: by way of a cell on the side, later but
     for(const v of [...(o?[o]:[]),...(w.some(c=>same(c,S.stops[s]))?[]:[S.stops[s]]),EXIT]){const q=route(s,w[w.length-1],v,new Set(w.slice(0,-1).map(key)),wild);if(!q){w=null;break;}w.push(...q.slice(1));}if(w)return w;}return null;}
 
 function field(n){// the gates in use, a set of blocks, and stations that make every shortest way equally long
-  F=FIELDS[n>4?1:0];EXIT=[(F.W-1)/2,(F.H-1)/2];const mir=(c,x,y)=>[x?F.W-1-c[0]:c[0],y?F.H-1-c[1]:c[1]];
+  F=FIELDS[n>4?1:0];{const s=$('stage');if(s.clientWidth>s.clientHeight)F=turned(F);}EXIT=[(F.W-1)/2,(F.H-1)/2];const mir=(c,x,y)=>[x?F.W-1-c[0]:c[0],y?F.H-1-c[1]:c[1]];
   // some gates have more neighbours: the seats are drawn by lot every round, so nobody is better off
   const all=[...F.gates.keys()],ids=n===4?all:all.map(i=>[Math.random(),i]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(x=>x[1]);
   for(;;){const blocks=pick(F.blocks),gates=ids.map(i=>F.gates[i]);S={blocks,gates:F.gates,stops:[]};
     const rand=()=>[Math.floor(Math.random()*F.W),Math.floor(Math.random()*F.H)],ok=c=>!blocks.some(b=>same(b,c))&&!F.gates.some(g=>far(g,c)<2)&&far(c,EXIT)>1;
     const a=rand(),b=rand();if(!ok(a)||!ok(b))continue;// a: for the gates above and below, b: for those on the sides, each with its three mirrors
-    const stops=gates.map(g=>{const side=g[0]===0||g[0]===F.W-1;return mir(side?b:a,g[0]>EXIT[0],g[1]>EXIT[1]);});
+    const stops=gates.map(g=>{const side=(g[0]===0||g[0]===F.W-1)&&n>4;return mir(side?b:a,g[0]>EXIT[0],g[1]>EXIT[1]);});
     if(stops.some((s,i)=>stops.some((t,j)=>j<i&&far(s,t)<(n>4?1:2))))continue;
-    S={W:F.W,H:F.H,blocks,gates,stops};const len=gates.map((g,i)=>(plan(i,0)||[]).length);if(!len[0]||len.some(l=>l!==len[0])||len[0]>(n>4?14:13))continue;return;}}
+    S={W:F.W,H:F.H,blocks,gates,stops};const len=gates.map((g,i)=>(plan(i,0)||[]).length);if(!len[0]||len.some(l=>l!==len[0])||len[0]>(n>4?18:14))continue;return;}}
 function start(){const n=players===2?4:players;field(n);if(wins.length!==players||wins.some(x=>x>=GOAL))wins=Array(players).fill(0);
   const who=players===2?[0,0,1,1]:[...Array(n).keys()];// whose train; with two players the second train is a lighter mix of its own
   Object.assign(S,{who,hue:players===2?[0,5,1,7]:who,mine:who.map((w,i)=>w===0?i:-1).filter(i=>i>=0),exit:EXIT,way:S.gates.map((g,i)=>who[i]?null:[g]),halt:Array(n).fill(null),phase:'draw',reveal:0,trains:null,crash:[],time:0,rev:0,win:null});
@@ -88,9 +92,9 @@ function run(dt){S.time+=dt;S.reveal=Math.min(1,S.time/.9);if(S.time<1.1)return;
     if(S.trains.every(t=>t.out)){S.phase='end';S.endAt=S.time;say('الكل طلع، تنعاد الجولة');ui();return;}}}
 
 /* ---------- the page ---------- */
-$('count').insertAdjacentHTML('beforeend',[2,3,4,5,6,7,8].map(n=>`<button data-n="${n}">${AR(n)}</button>`).join(''));
-function seats(n){players=n;wins=[];document.querySelectorAll('#count button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===n));start();}
-$('count').addEventListener('click',e=>{const b=e.target.closest('button');if(b)seats(+b.dataset.n);});
+$('count').innerHTML=[2,3,4,5,6,7,8].map(n=>`<option value="${n}">${n===2?'لاعبين':AR(n)+' لاعبين'}</option>`).join('');
+function seats(n){players=n;wins=[];$('count').value=n;start();}
+$('count').addEventListener('change',e=>seats(+e.target.value));
 $('go').addEventListener('click',()=>{if(S.phase==='end')start();else if(S.phase==='draw'&&done())launch();});
 $('auto').addEventListener('click',()=>{for(const s of S.mine){S.way[s]=plan(s,1.6,Math.random()<.5)||plan(s,0);S.halt[s]=null;}S.rev++;clock||=.001;say('المس سكتك إذا تبي وقفة سرية');ui();});
 function tags(){const on=S.phase==='draw'&&S.mine.every(s=>S.way[s].length<2)&&players>2;[S.gates[0],S.stops[0],EXIT].forEach((c,i)=>{const t=$('t'+i);t.hidden=!on;if(!on)return;
@@ -99,7 +103,7 @@ function frame(now){const real=Math.min(2,(now-last)/1000),dt=Math.min(.05,real)
   if(S.phase==='draw'&&clock){const a=Math.ceil(DRAW-clock);clock+=real;if(clock>=DRAW)launch();else if(Math.ceil(DRAW-clock)!==a)ui();}
   if(S.phase==='run')run(dt);else if(S.phase==='end')S.time+=dt;look.draw(S,dt,now/1000);tags();requestAnimationFrame(frame);}
 look=makeLook($('c'),pos,out);
-const size=()=>{const r=stage.getBoundingClientRect();look.size(r.width,r.height,Math.min(2,devicePixelRatio||1));};
+let wide=null;const size=()=>{const r=stage.getBoundingClientRect(),w=r.width>r.height;if(wide!==null&&w!==wide){wide=w;start();}wide=w;look.size(r.width,r.height,Math.min(2,devicePixelRatio||1));};
 self.demo={plan:s=>plan(s,1.6),get S(){return S;},get look(){return look;},seats,sim(n){const l=look;look={setup(){}};players=n;wins=[];start();for(const s of S.mine)S.way[s]=plan(s,1.6,Math.random()<.7)||plan(s,0);launch();while(S.phase==='run')run(.05);const r=S.win==null?-1:S.who[S.win];look=l;return r;}};
 seats(4);size();new ResizeObserver(size).observe(stage);requestAnimationFrame(frame);
 }
