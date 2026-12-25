@@ -20,7 +20,6 @@ svg[data-std] .std text{transform-box:fill-box;transform-origin:center;transform
 #app.gframe>.board>svg.bd-tv:not(#_){--ar:1.243;--low:112px}
 #app.gframe>.board>svg.bd-tv[data-std]:not(#_){--ar:.805}
 #app.gframe>.board>svg.b2mb:not(#_){--low:176px}
-#app.gframe>.board>.bd-tr:not(#_){--low:88px}
 #app.gframe>.board>.r2pl:has(>svg[data-std]):not(#_){--ar:.5536}
 
 /* 3. questions: the question fills a panel in the game's colour, the answers are four big tiles under it */
