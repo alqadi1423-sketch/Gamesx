@@ -145,6 +145,7 @@ button.b2pt{cursor:pointer}
 
 /* ---------- zones (fixed screen): morris, seega, halma, mahbusa: the board centred in the play area, the stones to place, dice and buttons at the bottom ----------
    these boards are square or wider than tall, so the column's width is their limit; the free height goes around the board, not under the buttons */
+#app.gframe>.board:is(:has(>.b2bd),:has(>.b2ow)){width:auto;margin-inline:-10px;padding-inline:10px}
 #app.gframe>.board>.b2bd:is(.b2m9,.b2m3,.b2sg,.b2hm),#app.gframe>.board>svg.b2mb{margin-top:auto;margin-bottom:auto}
 #app.gframe>.board>.b2bd:is(.b2m9,.b2m3,.b2sg)~.b2hand{margin:12px 0 0}
 #app.gframe>.board>.b2bd:is(.b2m9,.b2m3,.b2sg)~.b2hand .b2-stone{width:30px;height:30px}

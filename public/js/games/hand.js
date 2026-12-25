@@ -97,7 +97,7 @@ GAMES.hand={name:'هند',cat:'cards',lbc:'#5A2D82',
   redeal:d=>d.win!=null||d.ph==='sum'?d:{...hNewRound(d),last:`انعادت الجولة ${d.r} من جديد`},
   viewer:d=>d.win!=null?null:d.turn,
   coverMsg:d=>d.last||'',
-  points:d=>d.pl.map((_,s)=>`${cardsOf(d.hands[s]).length} ورقة${d.tot[s]?` • ${d.tot[s]}`:''}`),
+  points:d=>d.pl.map((_,s)=>`${cardsOf(d.hands[s]).length} ورقة${d.tot[s]?` • ‎${d.tot[s]}`:''}`),
   winText:d=>d.win!=null?`فاز ${(d.wins||[d.win]).map(s=>nm(d,s)).join(' و')} بأقل مجموع`:null,
   winExtra:d=>d.pl.map((_,s)=>`${nm(d,s)} ${d.tot[s]}`).join('، '),
   onTimeout(d){

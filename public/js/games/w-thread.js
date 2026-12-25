@@ -55,7 +55,7 @@ function wthTeams(d){const fin=d.win!=null;
   return `<div class="wth-teams">${card(0)}${card(1)}</div>`;}
 // the clue form, for the clue-giver in the clue phase
 function wthForm(d){const v=(S.draft&&S.draft.wthc)||'',n=Number.isInteger(S.wthN)?S.wthN:1,e=WT.clueErr(v,WT.openWords(d));
-  return `<div class="wth-form"><span class="wth-lab">تلميحك: كلمة وحدة ورقم</span><div class="wth-row">${gkBox('wthc',{ph:'مثلًا: بحر',max:15,cls:'wth-in'})}<button class="wth-send" data-ga="clue" ${e?'disabled':''}>أرسل</button></div>
+  return `<div class="wth-form" style="--wa:${WTH.col(d,d.sd)}"><span class="wth-lab">تلميحك: كلمة وحدة ورقم</span><div class="wth-row">${gkBox('wthc',{ph:'مثلًا: بحر',max:15,cls:'wth-in'})}<button class="wth-send" data-ga="clue" ${e?'disabled':''}>أرسل</button></div>
     <span class="wth-chk ${v.trim()?(e?'no':'ok'):''}" aria-live="polite">${v.trim()?(e?WTH.ERR[e]:'✓ تمام'):''}</span>
     <div class="wth-nums" role="group" aria-label="كم كلمة؟">${[1,2,3,4,5,6,7,8,9,0,10].map(k=>`<button class="wth-n${k===n?' on':''}" data-ga="wn" data-i="${k}" aria-pressed="${k===n}" aria-label="${k===10?'بلا حد':k===0?'صفر: ولا كلمة':k}">${WTH.num(k)}</button>`).join('')}</div>${gkb({ok:'clue'})}</div>`;}
 // the line under the board

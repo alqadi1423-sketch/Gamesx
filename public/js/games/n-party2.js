@@ -6,8 +6,9 @@
 // text a player typed: no markup characters, one line, short
 const p2T=(t,n)=>String(t==null?'':t).replace(/[<>"&'`\\{}~]/g,'').replace(/\s+/g,' ').trim().slice(0,n||40);
 // spelling-tolerant form: hamza, ta marbuta, alef maqsura, «ال» and spaces do not matter
-const p2N=t=>String(t||'').replace(/[ً-ْـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
-  .replace(/[^ء-يa-z0-9 ]/gi,' ').replace(/\s+/g,' ').trim().split(' ').map(x=>x.length>3&&x.startsWith('ال')?x.slice(2):x).join('');
+// one word with its letters unified (its «ال» stays)
+const p2W=t=>String(t||'').replace(/[ً-ْـ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي');
+const p2N=t=>p2W(t).replace(/[^ء-يa-z0-9 ]/gi,' ').replace(/\s+/g,' ').trim().split(' ').map(x=>x.length>3&&x.startsWith('ال')?x.slice(2):x).join('');
 function p2Lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=[...Array(n+1).keys()];
   for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c;}return p[n];}
 // 2 = right, 1 = close, 0 = wrong
@@ -222,8 +223,10 @@ function p2GtGo(d){const now=Date.now();return p2GtWord({...d,ph:'act',t0:now,go
 function p2GtDone(d,r,more){const P=[...d.pts];const also=(more||[]).filter(s=>s>=0&&s!==r);if(r>=0){P[r]++;P[d.ac]++;also.forEach(s=>P[s]++);}else if(r===-2)P[d.ac]=Math.max(0,P[d.ac]-1);
   const x={...d,pts:P,got:[...d.got,also.length?[d.w,r,...also]:[d.w,r]],used:[...d.used,d.w].slice(-90),feed:[]};delete x.fq;
   return Date.now()-d.t0>=P2GTT*1000?p2GtSum(x):p2GtWord(x,Date.now());}
+// how many words were right, as Arabic counts: كلمة، كلمتين، 3 كلمات، 11 كلمة
+const p2Ws=n=>n===0?'ولا كلمة صح':n===1?'كلمة وحدة صح':n===2?'كلمتين صح':`${n} ${n<=10?'كلمات':'كلمة'} صح`;
 function p2GtSum(d){const x={...d,ph:'sum',ts:Date.now(),w:-1,turn:d.ac};delete x.bt;return x;}
-function p2GtNext(d){const k=d.k+1;if(k>=d.K)return {...d,k,ph:'end',win:mostPts(d.pts)};const ac=p2GtTurnSeat(d,k);const x={...d,k,ac,turn:ac,ph:'ready',w:-1,got:[],feed:[],last:''};delete x.bt;return x;}
+function p2GtNext(d){const k=d.k+1;if(k>=d.K)return {...d,k,ph:'end',win:mostPts(d.pts,d)};const ac=p2GtTurnSeat(d,k);const x={...d,k,ac,turn:ac,ph:'ready',w:-1,got:[],feed:[],last:''};delete x.bt;return x;}
 const p2GtKey=d=>d.gid+':'+d.k+':'+d.wn;
 /* the race to a word is timed on each guesser's own phone (fair.js): from when the word came up on his screen to his guess.
    A right guess goes into the open window (fq: seat, counted time, arrival); when it closes the smallest counted time
@@ -251,7 +254,7 @@ function p2GtMake(kd,def){return {name:def.name,cat:'party',lbc:def.lbc,noTimer:
   status(d,ctx){const who=ctx.v===d.ac&&!ctx.local?'<b class="yt">أنت</b>':nameTag(d,d.ac);const verb=p2GtF(d)?'يوصف':'يمثّل';const turn=`<small>الدور ${d.k+1} من ${d.K}${d.last?' • '+d.last:''}</small><br>`;
     if(d.ph==='ready')return turn+`${who} ${verb} الحين${d.tm?` لـ${teamName(d.tm[d.ac])}`:''}`;
     if(d.ph==='act')return turn+`${who} ${verb}`;
-    return turn+`خلص دور ${nameTag(d,d.ac)}: ${d.got.filter(g=>g[1]>=0).length} كلمات صح`;},
+    return turn+`خلص دور ${nameTag(d,d.ac)}: ${p2Ws(d.got.filter(g=>g[1]>=0).length)}`;},
   render(d,ctx){return `<div class="p2-root p2-gt ${kd==='f'?'forbid':'mime'}">${GAMES['p_'+(kd==='f'?'forbid':'mime')].view(d,ctx)}</div>`;},
   view(d,ctx){const v=ctx.v,E=p2WbOf(d.w),ac=d.ac,iAc=v===ac&&!isBot(d,ac);const gs=p2GtGuessers(d),js=p2GtJudges(d);const verb=p2GtF(d)?'توصف':'تمثّل';
     if(d.ph==='ready'){const ppl=`<div class="p2-row">${gs.map(s=>`<span class="p2-tag" style="--c:${col(d,s)}">${nm(d,s)}</span>`).join('')}</div>`;
@@ -280,7 +283,7 @@ function p2GtMake(kd,def){return {name:def.name,cat:'party',lbc:def.lbc,noTimer:
     // the turn's words, then the next actor
     const rows=d.got.map(([w,r,...rest])=>`<li class="${r>=0?'ok':r===-2?'bz':r===-3?'to':''}"><span>${P2W[w]?P2W[w].em:''}</span><b>${P2W[w]?P2W[w].w:''}</b><em>${r>=0?'✓ '+[r,...rest].map(s=>nm(d,s)).join('، '):r===-2?'🚨 ممنوعة':r===-3?'⏱ انتهى الوقت':'⏭ تخطاها'}</em></li>`).join('');
     const can=ctx.local||ctx.v===d.turn;
-    return `<div class="p2-sum"><h3>${nm(d,ac)}: ${d.got.filter(g=>g[1]>=0).length} كلمات صح</h3><ul>${rows||'<li>ما لحق كلمة</li>'}</ul>${d.win==null?(can?`<button class="big" data-ga="next">${d.k+1>=d.K?'النتيجة 🏆':'الدور اللي بعده ←'}</button>`:'<p class="note">الدور الجاي يبدأ بعد شوي</p>'):''}</div>`;},
+    return `<div class="p2-sum"><h3>${nm(d,ac)}: ${p2Ws(d.got.filter(g=>g[1]>=0).length)}</h3><ul>${rows||'<li>ما لحق كلمة</li>'}</ul>${d.win==null?(can?`<button class="big" data-ga="next">${d.k+1>=d.K?'النتيجة 🏆':'الدور اللي بعده ←'}</button>`:'<p class="note">الدور الجاي يبدأ بعد شوي</p>'):''}</div>`;},
   click(a,i,d,ctx){const v=ctx.v,ac=d.ac;const iAc=(ctx.local||v===ac)&&!isBot(d,ac);
     if(a==='go'&&d.ph==='ready'&&iAc){act(p2GtGo(d));return;}
     if(a==='next'&&d.ph==='sum'&&(ctx.local||v===d.turn)){act(p2GtNext(d));return;}
@@ -405,7 +408,7 @@ function p2Q20Ch(d){const cs=p2Sh(P2Q.map((_,c)=>c)).slice(0,3);return cs.map(c=
 function p2Q20Hold(d,k){let h=(d.st+k)%d.pl.length;for(let j=0;j<d.pl.length&&d.out[h]==='1';j++)h=(h+1)%d.pl.length;return {...d,ph:'pick',k,h,turn:h,it:-1,ch:p2Q20Ch(d),qn:0,ql:[],cq:null,ak:h,gw:-1,last:''};}
 function p2Q20After(d,e){const ql=[...d.ql,e],qn=d.qn+1;const x={...d,ql,qn,cq:null};if(qn>=P2Q20)return p2Q20Show(x,-1);const ak=p2Q20Asker(x,d.ak);return {...x,ph:'ask',ak,turn:ak};}
 function p2Q20Show(d,gw){const P=[...d.pts];if(gw>=0){P[gw]+=3+(d.qn<10?1:0);if(d.qn>=10)P[d.h]+=1;}else P[d.h]+=3;return {...d,ph:'show',gw,pts:P,ts:Date.now(),turn:d.h,cq:null};}
-function p2Q20Next(d){const k=d.k+1;if(k>=d.H)return {...d,ph:'end',win:mostPts(d.pts)};return p2Q20Hold(d,k);}
+function p2Q20Next(d){const k=d.k+1;if(k>=d.H)return {...d,ph:'end',win:mostPts(d.pts,d)};return p2Q20Hold(d,k);}
 // a question as text: «هو حيوان؟», a kind's own question, a typed one or a guess
 function p2Q20Txt(k,v){if(k==='c')return `هو ${P2Q[v]?P2Q[v].c:''}؟`;if(k==='a'){const C=P2Q[v>>4];return C?C.q[v&15]:'';}if(k==='g'){const I=p2TqIt(v);return I?`هو ${I.w}؟ ${I.em}`:'';}return escH(v);}
 function p2Q20Bot(d,s,lv){const cands=p2Q20Cands(d);const kn=p2Q20Known(d);
@@ -483,7 +486,7 @@ GAMES.p_20q={name:'عشرين سؤال',cat:'party',lbc:'#16A085',
     if(d.ph==='show'&&s===d.turn)return p2Q20Next(d);return d;},
   botDelay:(d,s,lv)=>d.ph==='show'?3500:d.ph==='ans'?900:1400+rnd(1200),
   host(d){if(d.ph==='show'&&Date.now()-d.ts>12000)return p2Q20Next(d);return null;}};
-HELP.p_20q='واحد يمسك شي سري (حيوان، أكل، غرض من البيت، وسيلة مواصلات، مكان أو مهنة) يختاره من ثلاث. الباقين يسألون بالدور أسئلة جوابها نعم أو لا: أول شي اسألوا عن النوع («هو حيوان؟»)، ولما ينعرف النوع تنفتح أسئلته الخاصة، وتقدر تكتب سؤال من عندك. اللي ماسك الشي يجاوب بالأزرار: نعم، لا، أحيانًا، ما أدري. في أي دور تقدر تخمّن الشي بدل السؤال، والتخمين الغلط ينحسب سؤال. اللي يعرفه ياخذ 3 نقاط (و4 لو قبل السؤال العاشر)، ولو خلصت العشرين سؤال بدون ما يعرفونه ياخذ الماسك 3 نقاط. كل واحد يمسك مرة (ومرتين لو كنتوا اثنين). مع الفرق: نقاط الفريق تنجمع.';
+HELP.p_20q='واحد يمسك شي سري (حيوان، أكل، غرض من البيت، وسيلة مواصلات، مكان أو مهنة) يختاره من ثلاث. الباقين يسألون بالدور أسئلة جوابها نعم أو لا: أول شي اسألوا عن النوع («هو حيوان؟»)، ولما ينعرف النوع تنفتح أسئلته الخاصة، وتقدر تكتب سؤال من عندك. اللي ماسك الشي يجاوب بالأزرار: نعم، لا، أحيانًا، ما أدري. في أي دور تقدر تخمّن الشي بدل السؤال، والتخمين الغلط ينحسب سؤال. اللي يعرفه ياخذ 3 نقاط (و4 لو قبل السؤال العاشر)، ولو عرفوه بعد عشرة أسئلة أو أكثر ياخذ الماسك نقطة، ولو خلصت العشرين سؤال بدون ما يعرفونه ياخذ الماسك 3 نقاط. كل واحد يمسك مرة (ومرتين لو كنتوا اثنين). مع الفرق: نقاط الفريق تنجمع.';
 
 /* =====================================================================================================
    مين أنا (p_who): every player has a card everyone can see but its owner. In your turn ask one yes/no question

@@ -34,10 +34,10 @@ const qzOpt=(t,k,cls,dis,extra)=>`<button class="opt ${cls||''}" data-ga="m" dat
 const RPS=['✊','✋','✌️'],RPSN=['حجرة','ورقة','مقص'];
 // hand a beats hand b when b is (a+2)%3: rock beats scissors, paper beats rock, scissors beat paper
 const rpsBeats=(a,b)=>(a+2)%3===b;
-// last round read back from d.res ("name ✊ +1، name ✌️"): the hand and the points of each seat
-function rpsLast(d){if(!d.res)return null;const es=d.res.split('، ');const out=[];
-  for(const s of seatsOf(d)){const n=nm(d,s)+' ';const e=es.find(x=>x.startsWith(n));if(!e)continue;const r=e.slice(n.length);const k=RPS.findIndex(h=>r.startsWith(h));if(k<0)continue;
-    out.push({s,k,got:+((/\+(\d+)/.exec(r)||[0,0])[1])});}
+// the last round, from the hands kept in d.hs (never from the names in d.res: two players may share a name or a first word)
+function rpsLast(d){if(!d.res)return null;const hs=(d.hs||[]).map(h=>/[012]$/.test(h||'')?+h[h.length-1]:null);const out=[];
+  for(const s of seatsOf(d)){const k=hs[s];if(k==null)continue;const beat=hs.filter(x=>x!=null&&rpsBeats(k,x)).length;
+    out.push({s,k,got:beat*(k===d.pg?2:1)});}
   return out.length?out:null;}
 function rpsDuel(d){const L=rpsLast(d);if(!L)return '';const mx=Math.max(...L.map(x=>x.got));const two=L.length===2;const pg=d.pg;
   const hand=(x,j)=>`<div class="rps-p ${mx>0?(x.got===mx?'w':'l'):'t'}" style="--c:${col(d,x.s)};--j:${j}"><span class="rps-h k${x.k} ${two&&j===1?'mir':''} ${x.k===pg?'gold':''}">${RPS[x.k]}</span><b>${nm(d,x.s)}</b>${x.got?`<em>+${x.got}</em>`:''}</div>`;
@@ -148,7 +148,7 @@ function makeQuiz(o){const deep=!!o.deep;return {name:o.name,cat:'quiz',lbc:o.lb
       if(k===Q.a){stk[s]++;const g=t*(dbl?2:1)+(stk[s]>=3?1:0);gain[s]=g;pts[s]+=g;ok.push(nm(d,s));}
       else{stk[s]=0;if(dbl){const g=-Math.min(t,pts[s]);gain[s]=g;pts[s]+=g;}}});
     const res=`الجواب: ${String(Q.o[Q.a]).replace(/<[^>]+>/g,'')} • ${ok.length?'✓ '+ok.join('، '):'محد جابها'}`;
-    const rd=d.rd+1;return {...d,pts,rd,res,...(deep?{x2,stk,gain,dx}:{}),win:rd>=ROUNDS?mostPts(pts):null};}
+    const rd=d.rd+1;return {...d,pts,rd,res,...(deep?{x2,stk,gain,dx}:{}),win:rd>=ROUNDS?mostPts(pts,d):null};}
 };}
 function withOptions(R,right,wrongs){const opts=[right,...wrongs];for(let i=opts.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[opts[i],opts[j]]=[opts[j],opts[i]];}return {o:opts,a:opts.indexOf(right)};}
 
@@ -653,7 +653,7 @@ QB.sci=qbParse(`
 ما العضو الذي يفرز هرمون الإنسولين؟|البنكرياس|الكبد|الكلية|المعدة
 كم قلبًا للأخطبوط؟|3|1|2|4
 ما اسم الصبغة الخضراء في أوراق النبات؟|الكلوروفيل|الهيموجلوبين|الميلانين|الكيراتين
-ماذا تسمى صغار الضفادع؟|أبو ذنيبة|اليرقة|الحوصلة|الشرنقة
+ماذا تسمى صغار الضفادع؟|أبو ذنيبة|الشبل|الحوصلة|الشرنقة
 ما وحدة قياس الطاقة؟|الجول|النيوتن|الواط|الفولت
 ما وحدة قياس القدرة الكهربائية؟|الواط|الجول|الأمبير|الأوم
 ما وحدة قياس شدة التيار الكهربائي؟|الأمبير|الفولت|الأوم|الواط
@@ -791,7 +791,6 @@ QB.geo=qbParse(`
 في أي دولة يقع تاج محل؟|الهند|باكستان|إيران|بنغلاديش
 أي دولة يشبه شكلها الحذاء؟|إيطاليا|اليونان|إسبانيا|تشيلي
 أي دولة تسمى بلاد الشمس المشرقة؟|اليابان|الصين|كوريا الجنوبية|تايلاند
-كم عدد دول مجلس التعاون الخليجي؟|6|5|7|8
 في أي قارة تقع الأرجنتين؟|أمريكا الجنوبية|أفريقيا|أوروبا|أمريكا الشمالية
 ما أعلى قمة جبلية في العالم؟|إيفرست|كي 2|كليمنجارو|مون بلان
 ما أكبر صحراء حارة في العالم؟|الصحراء الكبرى|صحراء غوبي|صحراء كالاهاري|صحراء أتاكاما
@@ -1055,7 +1054,7 @@ QB.islam=qbParse(`
 ما اسم الكتاب الذي نزل على عيسى عليه السلام؟|الإنجيل|التوراة|الزبور|القرآن
 ما قبلة المسلمين في الصلاة؟|الكعبة المشرفة|المسجد الأقصى|المسجد النبوي|مسجد قباء
 ما اسم العيد الذي يأتي بعد صيام رمضان؟|عيد الفطر|عيد الأضحى|يوم عرفة|يوم عاشوراء
-من والدة نبي الله عيسى عليه السلام؟|مريم|آسيا|هاجر|سارة
+من والدة نبي الله عيسى عليه السلام؟|مريم|آسية|هاجر|سارة
 من خاتم الأنبياء والمرسلين؟|محمد ﷺ|عيسى عليه السلام|موسى عليه السلام|إبراهيم عليه السلام
 من أول زوجات النبي ﷺ؟|خديجة بنت خويلد|عائشة بنت أبي بكر|حفصة بنت عمر|سودة بنت زمعة
 ما أول كلمة نزلت من القرآن الكريم؟|اقرأ|الحمد|قل|سبّح
@@ -1122,7 +1121,7 @@ QB.islam=qbParse(`
 أي نبي أُرسل إلى قوم ثمود؟|صالح|هود|شعيب|نوح
 أي نبي أُرسل إلى أهل مدين؟|شعيب|هود|صالح|لوط
 ما معجزة نبي الله صالح عليه السلام؟|الناقة|العصا|السفينة|الحوت
-ما اسم امرأة فرعون المؤمنة؟|آسيا|مريم|سارة|هاجر
+ما اسم امرأة فرعون المؤمنة؟|آسية|مريم|سارة|هاجر
 كم عدد أبواب الجنة؟|8|7|6|10
 ما اسم الباب الذي يدخل منه الصائمون الجنة؟|الريان|الفردوس|السلام|الرحمة
 ما الصلاة التي ليس فيها ركوع ولا سجود؟|صلاة الجنازة|صلاة العيد|صلاة الاستسقاء|صلاة الكسوف
@@ -1157,7 +1156,7 @@ QB.islam=qbParse(`
 أي نبي سُخّرت له الريح؟|سليمان|داود|موسى|هود
 من والد نبي الله يوسف عليه السلام؟|يعقوب|إسحاق|إبراهيم|إسماعيل
 من والد نبي الله يعقوب عليه السلام؟|إسحاق|إبراهيم|إسماعيل|يوسف
-من والدة نبي الله إسماعيل عليه السلام؟|هاجر|سارة|مريم|آسيا
+من والدة نبي الله إسماعيل عليه السلام؟|هاجر|سارة|مريم|آسية
 ما اسم أخي موسى الذي كان نبيًا معه؟|هارون|يوشع|شعيب|يوسف
 في أي سورة وردت قصة ذي القرنين؟|الكهف|مريم|طه|الأنبياء
 كم عدد آيات سورة الإخلاص؟|4|3|5|6
