@@ -38,10 +38,10 @@ const u2Left=t=>{const l=Math.max(0,Math.ceil((t-Date.now())/1000));return Math.
 setInterval(()=>{if(typeof document!=='undefined')for(const e of document.querySelectorAll('[data-u2end]')){const t=u2Left(+e.dataset.u2end);if(e.textContent!==t)e.textContent=t;}},1000);
 setInterval(()=>{try{const st=S.u2,d=S.st.d,G=GAMES[S.st.g];if(!st||st.ph!=='go'||!d||!G||!G.u2||d.win!=null||d.ph!=='go')return;
   if(!st.key.startsWith(d.gid+':'+d.rd+':'))return;if(Date.now()>st.t0+st.cap){const v=+st.key.split(':')[2];u2Send(d,v,{s:'',ms:st.cap});toast('خلص الوقت');render();}}catch(e){}},1000);
-// the winner: most points, then the least time spent on solved puzzles; with teams the team totals
+// the winner: most points, then the least time spent on solved puzzles; with teams the team totals. A seat that left cannot win
 function u2Win(d,pts,tt){const tm=d.tm&&GAMES[S.st.g]&&GAMES[S.st.g].teams!=='none'?d.tm:null;
-  const key=tm?[...new Set(tm)].map(t=>{const ss=d.pl.map((_,s)=>s).filter(s=>tm[s]===t);return {s:ss[0],p:ss.reduce((a,s)=>a+pts[s],0),t:Math.min(...ss.map(s=>tt[s]))};})
-    :d.pl.map((_,s)=>({s,p:pts[s],t:tt[s]})).filter(x=>d.out[x.s]!=='1'||x.p>0);
+  const key=tm?[...new Set(tm)].map(t=>{const ss=d.pl.map((_,s)=>s).filter(s=>tm[s]===t&&d.out[s]!=='1');return {s:ss[0],p:ss.reduce((a,s)=>a+pts[s],0),t:Math.min(...ss.map(s=>tt[s]))};}).filter(x=>x.s!=null)
+    :d.pl.map((_,s)=>({s,p:pts[s],t:tt[s]})).filter(x=>d.out[x.s]!=='1');
   key.sort((a,b)=>b.p-a.p||a.t-b.t);if(!key.length)return 'd';if(key.length>1&&key[0].p===key[1].p&&key[0].t===key[1].t)return 'd';return key[0].s;}
 // last round, a row per seat, fastest right answer first
 function u2Board(d){if(!Array.isArray(d.lr))return '';const rows=d.pl.map((_,s)=>({s,t:d.lr[s]})).filter(r=>r.t!==-2||d.out[r.s]!=='1');

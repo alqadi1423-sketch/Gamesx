@@ -36,7 +36,7 @@ GAMES.war={name:'حرب الأوراق',cat:'cards',lbc:'#3A5F8F',
     if(top.length===1)pts[top[0]]+=val;
     const res=`جائزة ${val}: `+d.pl.map((r,s)=>picks[s]==null?'':`${nm(d,s)} ${picks[s]}`).filter(Boolean).join('، ')+(top.length===1?`، أخذها ${nm(d,top[0])}`:fin?'، تعادل وراحت':'، تعادل والجائزة تنتقل للجولة الجاية');
     const nx=d.left.length?d.left[rnd(d.left.length)]:null;
-    return {...d,pts,rd,res,used,lp:v,lw:top.length===1?top[0]:-1,pot:top.length===1||fin?0:val,prize:nx,left:d.left.filter(x=>x!==nx),win:fin?mostPts(pts):null};}
+    return {...d,pts,rd,res,used,lp:v,lw:top.length===1?top[0]:-1,pot:top.length===1||fin?0:val,prize:nx,left:d.left.filter(x=>x!==nx),win:fin?mostPts(pts,d):null};}
 };
 // the bots: match the prize's rank among the prizes left with a card of the same rank among their own, throw the lowest card
 // on a cheap prize, and when a card can no longer be beaten (every other player's cards are public) spend the cheapest such card
@@ -74,7 +74,7 @@ GAMES.lowu={name:'أصغر رقم فريد',cat:'quiz',lbc:'#2E6F73',
     const val=(d.prize||1)+(d.pot||0),rd=d.rd+1,fin=rd>=d.rounds;if(u.length){w=picks.indexOf(u[0]);pts[w]+=val;}
     const used=d.pl.map((_,s)=>[...((d.used||[])[s]||[]),...(picks[s]!=null?[picks[s]]:[])]);
     return {...d,pts,rd,used,lp:picks.map(x=>x==null?-1:x),lw:w,pot:w>=0||fin?0:val,prize:LUP[rnd(LUP.length)],
-      res:d.pl.map((r,s)=>picks[s]==null?'':`${nm(d,s)} ${picks[s]}`).filter(Boolean).join('، ')+(w>=0?`. ${nm(d,w)} أخذ ${val} بالرقم ${u[0]}`:fin?'. ما فيه رقم فريد':'. ما فيه رقم فريد، والجائزة تنتقل'),win:fin?mostPts(pts):null};}
+      res:d.pl.map((r,s)=>picks[s]==null?'':`${nm(d,s)} ${picks[s]}`).filter(Boolean).join('، ')+(w>=0?`. ${nm(d,w)} أخذ ${val} بالرقم ${u[0]}`:fin?'. ما فيه رقم فريد':'. ما فيه رقم فريد، والجائزة تنتقل'),win:fin?mostPts(pts,d):null};}
 };
 // the bots: the hard one plays the round out a few hundred times with the others picking low numbers more often, then
 // weighs each number's chance to win against what keeping it is worth for the rounds left
@@ -111,7 +111,7 @@ GAMES.two3={name:'ثلثين المتوسط',cat:'quiz',lbc:'#5D4E9E',
     const diff=picks.map(x=>x==null?Infinity:Math.abs(f[1]*vals.length*x-f[0]*sum));const mn=Math.min(...diff);const pts=[...d.pts];const w=[],lw=[];
     const hit=isFinite(mn)&&mn<=f[1]*vals.length;diff.forEach((x,s)=>{if(x===mn&&isFinite(x)){pts[s]+=hit?2:1;w.push(nm(d,s));lw.push(s);}});
     const rd=d.rd+1,pool=T3F.filter(x=>x[0]!==x[1]||aliveSeats(d).length>2);
-    return {...d,pts,rd,lp:picks.map(x=>x==null?-1:x),tg:Math.min(100,tg),lw,fr:pool[rnd(pool.length)],res:`${t3Txt(f)}: المتوسط ${Math.round(avg*10)/10}، والهدف ${tg}. `+d.pl.map((r,s)=>picks[s]==null?'':`${nm(d,s)} ${picks[s]}`).filter(Boolean).join('، ')+`. الأقرب: ${w.join('، ')}${hit?' (إصابة! +2)':''}`,win:rd>=d.rounds?mostPts(pts):null};}
+    return {...d,pts,rd,lp:picks.map(x=>x==null?-1:x),tg:Math.min(100,tg),lw,fr:pool[rnd(pool.length)],res:`${t3Txt(f)}: المتوسط ${Math.round(avg*10)/10}، والهدف ${tg}. `+d.pl.map((r,s)=>picks[s]==null?'':`${nm(d,s)} ${picks[s]}`).filter(Boolean).join('، ')+`. الأقرب: ${w.join('، ')}${hit?' (إصابة! +2)':''}`,win:rd>=d.rounds?mostPts(pts,d):null};}
 };
 // the bots: the best reply to what the others are expected to pick (last round's picks drifting down, or a naive guess):
 // x = f·S/(n−f) where S is the others' sum. Between two players with f < 1 the lower number always wins, so the hard bot goes low
