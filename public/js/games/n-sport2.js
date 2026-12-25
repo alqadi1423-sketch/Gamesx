@@ -61,6 +61,8 @@ function r2Anim(el,frames,ms,delay,ease){if(!el||!el.animate||liteFx())return;tr
 function r2Play(ms,f){if(liteFx())return;ms=Math.min(ms,1200);S.holdRender=true;try{f(ms);}catch(e){console.error(e);}
   clearTimeout(S.r2PlT);S.r2PlT=setTimeout(()=>{S.holdRender=false;if(S.renderPending)render();},ms+40);}
 const r2Seg=(ga,opts,cur,on,cls)=>`<div class="segs r2seg ${cls||''}">${opts.map((t,k)=>`<button class="seg ${cur===k?'on':''}" data-ga="${ga}" data-i="${k}" ${on?'':'disabled'}>${t}</button>`).join('')}</div>`;
+// a counted noun: 1, 2, 3 to 10, more
+const r2Cnt=(n,one,two,few)=>n===1?one:n===2?two:n>2&&n<11?`${n} ${few}`:`${n} ${one}`;
 // a draft choice of this phone, read as a whole number in [a,b] (else the default)
 const r2Dr=(k,a,b,def)=>{const v=S.draft&&S.draft[k]!=null?Math.round(+S.draft[k]):NaN;return Number.isFinite(v)&&v>=a&&v<=b?v:def;};
 
@@ -367,7 +369,7 @@ function glStart(d,h){const c=glHole(d.gid,h);return {...d,hl:h,bx:d.pl.map(()=>
 // one stroke on the host: a little tremor in the aim and the power
 function glPlay(d,t,a,v){const c=glHole(d.gid,d.hl),aa=a+r2N()*.7,pp=r2Clamp(v*(1+r2N()*.015),0,1000);
   const r=glSim(c,d.bx[t],d.by[t],aa,pp,true);const bx=[...d.bx],by=[...d.by],sk=[...d.sk];let hin=d.hin,tx;sk[t]++;
-  if(r.wat){sk[t]++;tx=`${nm(d,t)}: طاحت الكرة بالماي 💦 (+1)`;}else{bx[t]=r.x;by[t]=r.y;tx=r.in?`${nm(d,t)} دخّلها! ⛳ (${sk[t]} ${sk[t]===1?'ضربة':'ضربات'})`:`${nm(d,t)} ضرب`;}
+  if(r.wat){sk[t]++;tx=`${nm(d,t)}: طاحت الكرة بالماي 💦 (+1)`;}else{bx[t]=r.x;by[t]=r.y;tx=r.in?`${nm(d,t)} دخّلها! ⛳ (${r2Cnt(sk[t],'ضربة','ضربتين','ضربات')})`:`${nm(d,t)} ضرب`;}
   if(!r.in&&sk[t]>=6){sk[t]=7;hin=setAt(hin,t,'1');tx+=' • خلصت ضرباته (7)';}if(r.in)hin=setAt(hin,t,'1');
   const lx={s:t,path:r.path,id:(d.sid||0)+1};let x={...d,bx,by,sk,hin,lx,sid:(d.sid||0)+1,last:tx};
   if(hin[t]==='1')x={...x,sc:x.sc.map((q,s)=>s===t?[...q,sk[t]]:q)};
@@ -489,7 +491,7 @@ GAMES.r_hoops={name:'السلة',cat:'sport',lbc:'#D9662B',
       s+=d.ph==='match'?`<p class="r2lbl">🏀 لازم تدخّلها من <b>${HP_S[d.ch][0]}</b> وإلا تاخذ حرف</p>`:`${ok?`<p class="r2lbl">🏀 الرمية من <b>${HP_S[sp][0]}</b></p>`:''}${d.ls>=0?`<small class="r2tip">ما تقدر تعيد ${HP_S[d.ls][0]} مرتين ورا بعض</small>`:''}`;
       if(ok){const c=hpC(d),w=HP_S[sp][3]/2,m=r2mPar(key,HP_S[sp][4]);
         s+=`${r2Meter(key,m,[[0,1000,'z0'],[r2Clamp(c-w*1.6,0,1000),r2Clamp(c+w*1.6,0,1000),'z1'],[r2Clamp(c-w,0,1000),r2Clamp(c+w,0,1000),'z2']],sv==null,sv,'وقّف المؤشر في الأخضر')}${r2Stop(key,'shoot','🏀 ارمِ',sv==null)}`;}}
-    return s+'</div>';},
+    return s+'</div></div>';},
   click(a,i,d,ctx){if(!ctx.my||d.win!=null)return;
     if(a==='hs'){if(d.ph==='set'&&hpOk(d,i)){S.draft.hs=String(i);render();}return;}
     if(a!=='shoot')return;const sp=d.ph==='match'?d.ch:r2Dr('hs',0,HP_S.length-1,-1);if(!hpOk(d,sp))return;const v=r2Read(i);r2Hold(d.gid+':'+(d.sid||0),v,ctx);if(d.ph==='set')S.draft.hs=undefined;act(hpShoot(d,d.turn,sp,v));},

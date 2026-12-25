@@ -26,7 +26,7 @@ GAMES.r_horse={name:'سباق الخيل',cat:'sport',lbc:'#7B4A2A',
   start:d=>({...d,...hrNew(d,0)}),
   privOk:(d,r,o,p)=>{if(p.pick==null||p.pick===NOPICK)return true;const s=d.pl.indexOf(r),x=hrDec(p.pick);return !!x&&x.h<6&&(x.a===0?d.co[s]<1:x.a>=hrMin(d.co[s])&&x.a<=d.co[s]);},
   viewer:d=>simulViewer(d),coverMsg:d=>d.last||'',
-  points:d=>d.co.map(c=>c+'🪙'),
+  points:d=>d.co.map(c=>c+' 🪙'),
   status:(d,ctx)=>r2SimStat({...d,last:''},ctx,`<small>الشوط ${Math.min(d.rd+1,d.R)} من ${d.R} • الأرض ${HR_G[d.tc]}</small><br>`,'تراهن'),
   winExtra:d=>d.pl.map((r,s)=>`${nm(d,s)} ${d.co[s]} 🪙`).join('، '),
   render(d,ctx){const v=ctx.v,me=v!=null&&v>=0&&d.out[v]!=='1',my=ctx.my&&d.win==null,L=d.lr;const k=d.gid+':'+d.rd+':'+v;if(!S.r2hr||S.r2hr.k!==k)S.r2hr={k,h:null,t:0,a:10};const U=S.r2hr;
@@ -165,7 +165,7 @@ GAMES.r_fish={name:'الحداق',cat:'sport',lbc:'#1F6F8B',
   net:{host:['cast','pull'],local:['fsp','fsb']},redeal:d=>d,
   points:d=>d.kg,
   status:(d,ctx)=>r2StatL(d,ctx,d.win==null?`<small>الطُعم الباقي ${d.ba[d.turn].reduce((a,b)=>a+b,0)}</small><br>`:''),
-  winExtra:d=>d.pl.map((r,s)=>`${nm(d,s)} ${d.kg[s]} (${d.nc[s]} سمكة)`).join('، '),
+  winExtra:d=>d.pl.map((r,s)=>`${nm(d,s)} ${d.kg[s]} (${r2Cnt(d.nc[s],'سمكة','سمكتين','سمكات')})`).join('، '),
   render(d,ctx){const t=d.turn,my=ctx.my&&d.win==null,key=d.gid+':'+(d.sid||0),sv=r2Stopped(key),L=d.lx,p=r2Dr('fsp',0,2,0),b0=r2Dr('fsb',0,2,0),b=d.ba[t][b0]>0?b0:d.ba[t].findIndex(x=>x>0);
     const SX=[60,150,240],hk=d.ph==='bite'?d.fp:L?L.p:p,fsh=(f,x,y,sc)=>`<g class="fs-f" style="transform:translate(${x}px,${y}px) scale(${sc})"><path d="M-14 0q12-10 24 0q-12 10-24 0zM10 0l8-6v12z" fill="${['#C0603A','#E0A04A','#8FA86B','#7C93A8','#B9C2C8','#C8C0B0'][f]}"/><circle cx="-8" cy="-1.5" r="1.4" fill="#111"/></g>`;
     let s=`<div class="r2-root r2fs"><svg class="fs-svg" viewBox="0 0 300 170" data-k="fss" data-key="${L?d.gid+L.id:''}"><defs><linearGradient id="fsw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B9ACB"/><stop offset="1" stop-color="#0F4566"/></linearGradient><linearGradient id="fss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ED7F0"/><stop offset="1" stop-color="#E3F4FB"/></linearGradient></defs>
@@ -230,7 +230,7 @@ GAMES.r_dhow={name:'سباق السفن الشراعية',cat:'sport',lbc:'#1D6F
       ${me&&my?`<path d="M${b[0].toFixed(1)} ${b[1].toFixed(1)}l${(Math.sin(h*Math.PI/6)*12).toFixed(1)} ${(-Math.cos(h*Math.PI/6)*12).toFixed(1)}" stroke="#FFD84D" stroke-width=".8" stroke-dasharray="1.6 1"/>`:''}
       ${d.bt.map((bb,s)=>d.out[s]==='1'?'':boat(s,bb,s===v?'me':'')).join('')}</svg>`;
     if(my){const m=r2mPar(key,1150),cur=b[2];
-      s+=`<p class="r2lbl">${b[4]?'ارجع لخط النهاية تحت':'روح للمنارة فوق ودور حولها'}: اختر اتجاهك</p><div class="dh-rose">${[...Array(12).keys()].map(k=>{const tw=Math.abs(dhDiff(k*30,d.wd)),sp=dhPol(tw),sd=dhDiff(k*30,d.wd)>=0?1:-1,tk=b[3]&&sd!==b[3];
+      s+=`<p class="r2lbl">${b[4]?'ارجع لخط النهاية تحت':'روح للمنارة فوق ومرّ جنبها'}: اختر اتجاهك</p><div class="dh-rose">${[...Array(12).keys()].map(k=>{const tw=Math.abs(dhDiff(k*30,d.wd)),sp=dhPol(tw),sd=dhDiff(k*30,d.wd)>=0?1:-1,tk=b[3]&&sd!==b[3];
         return `<button class="dh-h ${k===h?'on':''} ${sp<.3?'dead':''}" data-ga="dh" data-i="${k}" style="--a:${k*30}deg;--q:${Math.round(sp*100)}%"><i></i><small>${tw<30?'✋':Math.round(sp*10)}${tk?'↺':''}</small></button>`;}).join('')}<div class="dh-mid"><b>${h===cur?'نفس الاتجاه':'اتجاه جديد'}</b><small>↺ = تغيير جهة الشراع (يبطّي)</small></div></div>
         ${r2Meter(key,m,[[0,1000,'z0'],[220,780,'z1'],[380,620,'z2']],sv==null,sv,'ضبط الشراع: كل ما قربت للنص أسرع')}${r2Stop(key,'sail','⛵ أبحر',sv==null)}`;}
     else if(me&&d.win==null)s+=`<p class="note">${hasPicked(d,v)?'اخترت، ننتظر الباقين…':''}</p>`;
@@ -298,9 +298,9 @@ GAMES.r_jump={name:'قفز الحواجز',cat:'sport',lbc:'#6E8B3D',
   init:n=>({cs:[],fx:0,ft:Array(n).fill(0),tt:Array(n).fill(0),rf:Array(n).fill(0),sid:0,lx:null,last:''}),
   start:d=>({...d,cs:sjCourse(d.gid)}),
   net:{host:['jump'],local:['jp']},redeal:d=>d,
-  points:d=>d.ft.map((f,s)=>d.out[s]==='1'?'خرج':(f+sjTF(d.tt[s]))+(d.tt[s]?' • '+(d.tt[s]/10).toFixed(1)+'ث':'')),
+  points:d=>d.ft.map((f,s)=>d.out[s]==='1'?'خرج':f+sjTF(d.tt[s])),
   status:(d,ctx)=>r2StatL(d,ctx,`<small>الوقت المسموح ${SJ_TA/10} ث</small><br>`),
-  winExtra:d=>d.pl.map((r,s)=>`${nm(d,s)} ${d.out[s]==='1'?'خرج':`${d.ft[s]+sjTF(d.tt[s])} أخطاء، ${(d.tt[s]/10).toFixed(1)} ث`}`).join('، '),
+  winExtra:d=>d.pl.map((r,s)=>`${nm(d,s)} ${d.out[s]==='1'?'خرج':`${r2Cnt(d.ft[s]+sjTF(d.tt[s]),'خطأ','خطأين','أخطاء')}، ${(d.tt[s]/10).toFixed(1)} ث`}`).join('، '),
   render(d,ctx){const t=d.turn,my=ctx.my&&d.win==null,key=d.gid+':'+(d.sid||0),sv=r2Stopped(key),L=d.lx,pc=r2Dr('jp',0,2,1);
     const fi=L&&L.f!==d.fx&&!my?L.f:d.fx,ty=d.cs[fi],[tn,,tc]=SJ_T[ty],r=L&&L.f===fi?L.r:-1;
     const rail=(y,k)=>`<rect class="${r===1&&k===0?'sj-down':''}" x="118" y="${y}" width="64" height="5" rx="2" fill="${tc}" stroke="#fff" stroke-width="1"/>`;
@@ -311,11 +311,11 @@ GAMES.r_jump={name:'قفز الحواجز',cat:'sport',lbc:'#6E8B3D',
       <rect width="300" height="140" fill="url(#sjsk)"/><path d="M0 52h300v24H0z" fill="#5E7A8C" opacity=".5"/>${[...Array(15)].map((_,k)=>`<circle cx="${10+k*20}" cy="60" r="3" fill="${['#EC6158','#F0B429','#fff','#4AB1E8'][k%4]}" opacity=".5"/>`).join('')}<rect y="72" width="300" height="4" fill="#fff" opacity=".8"/>
       <rect y="76" width="300" height="64" fill="#E2C48E"/><path d="M0 126h300" stroke="#CBA66A" stroke-width="1"/>${fence}
       <g class="sj-h" style="transform:translate(${hx}px,${hy}px) rotate(${rot}deg)"><path d="M-30 20q4-18 26-18l12-14 7 5-4 9q14 4 16 18l-9 2-5-8-22 4-10 16-8-2 6-14q-6 2-9 2z" fill="#6B3E1F"/><path d="M-30 20l-6 14M-22 22l-3 14M2 24l2 12M10 22l6 12" stroke="#4A2E16" stroke-width="3" stroke-linecap="round"/><path d="M-8 -6l8-8 8 4-3 6z" fill="${col(d,L&&L.f===fi?L.s:t)}"/><circle cx="-2" cy="-16" r="4.4" fill="#F2C9A0"/><path d="M-6-19h8v-3h-8z" fill="#1E2328"/></g>
-      ${r>=0?`<text class="sj-tag ${r===0?'ok':'no'}" x="150" y="38" text-anchor="middle">${r===0?'نظيف!':r===1?(ty===3?'في الماي!':'طاح العارض!'):'رفض!'}</text>`:''}
+      ${r>=0?`<text class="sj-tag ${r===0?'ok':'no'}" x="60" y="40" text-anchor="middle">${r===0?'نظيف!':r===1?(ty===3?'في الماي!':'طاح العارض!'):'رفض!'}</text>`:''}
       <text x="150" y="14" text-anchor="middle" class="sj-n">${fi+1}. ${tn}</text></svg></div>`;
     s+=`<div class="sj-course">${d.cs.map((c,k)=>`<i class="${k<d.fx?'done':k===d.fx?'on':''}" style="--c:${SJ_T[c][2]}">${k+1}</i>`).join('')}</div>`;
     if(my){const w=SJ_T[d.cs[d.fx]][1]*SJ_P[pc][1]/2,c=sjC(d),m=r2mPar(key,[1300,1100,900][pc]);
-      s+=`<p class="r2lbl">اختر سرعتك${d.rf[t]?' (عندك رفض، الثاني يطلّعك)':''}</p>${r2Seg('jp',SJ_P.map(p=>`${p[0]} ${(p[2]/10).toFixed(1)}ث`),pc,true)}
+      s+=`<p class="r2lbl">اختر سرعتك${d.tt[t]?` • وقتك ${(d.tt[t]/10).toFixed(1)} من ${SJ_TA/10} ث`:''}${d.rf[t]?' (عندك رفض، الثاني يطلّعك)':''}</p>${r2Seg('jp',SJ_P.map(p=>`${p[0]} ${(p[2]/10).toFixed(1)}ث`),pc,true)}
         ${r2Meter(key,m,[[0,1000,'z0'],[r2Clamp(c-w*2.3,0,1000),r2Clamp(c+w*2.3,0,1000),'z1'],[r2Clamp(c-w,0,1000),r2Clamp(c+w,0,1000),'z2']],sv==null,sv,'لحظة النطّة: وقّف المؤشر في الأخضر')}${r2Stop(key,'jump','🐎 انقز',sv==null)}`;}
     return s+'</div>';},
   click(a,i,d,ctx){if(!ctx.my||d.win!=null)return;
@@ -361,7 +361,7 @@ GAMES.r_hop={name:'الحجلة',cat:'sport',lbc:'#C2577A',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#B9C3CC"/><rect width="100" height="100" fill="#A9B4BE" opacity=".5"/>${[[38,78,24,18,'1'],[38,60,24,18,'2'],[26,42,24,18,'3'],[50,42,24,18,'4'],[38,24,24,18,'5']].map(([x,y,w,h,t])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#fff" stroke-width="2.4"/><text x="${x+w/2}" y="${y+13}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${t}</text>`).join('')}<path d="M38 24a12 10 0 0 1 24 0" fill="none" stroke="#fff" stroke-width="2.4"/><ellipse cx="62" cy="51" rx="5" ry="3.4" fill="#C2577A"/><path d="M70 92q2-12 8-14q4 6-2 14z" fill="#EC6158"/></svg>`,
   init:n=>({pr:Array(n).fill(0),hs:Array(n).fill(0),ph:'throw',tg:0,ok:0,jc:-1,tn:0,sid:0,lx:null,last:''}),
   net:{host:['throw','hop','house'],local:['hb']},redeal:d=>d,
-  points:d=>d.pr.map(p=>p+'/10'),
+  points:d=>d.pr,
   status:(d,ctx)=>r2StatL(d,ctx,d.win==null?`<small>${d.ph==='hop'?`انقز للمربع ${d.tg} وارجع`:`ارمِ الحجر`} • نجاحات هالدور ${d.ok} من 2</small><br>`:''),
   winExtra:d=>d.pl.map((r,s)=>`${nm(d,s)} ${d.pr[s]}/10`).join('، '),
   render(d,ctx){const t=d.turn,my=ctx.my&&d.win==null,key=d.gid+':'+(d.sid||0),sv=r2Stopped(key),L=d.lx,bold=r2Dr('hb',0,1,0)===1&&d.pr[t]<=8,tg=d.ph==='hop'?d.tg:hsTg(d,t,bold);
