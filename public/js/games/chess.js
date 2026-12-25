@@ -59,7 +59,10 @@ function chApply(d,m){let b=[...d.b];const p=b[m.f],s=chSide(p),cap=b[m.t]!=='.'
   let cr=d.cr;const strip=ch=>{cr=cr.replace(ch,'');};
   if(p==='K'){strip('K');strip('Q');}if(p==='k'){strip('k');strip('q');}
   for(const [sq,ch] of [[63,'K'],[56,'Q'],[7,'k'],[0,'q']])if(m.f===sq||m.t===sq)strip(ch);
-  return {b:b.join(''),cr,ep:m.dbl?(m.f+m.t)/2:-1,hm:(p.toLowerCase()==='p'||cap)?0:d.hm+1,cap};}
+  // en passant is part of the position only when an enemy pawn stands beside the one that ran, so the same position
+  // is counted as the same (threefold) after a two-step move
+  const by=x=>x>=0&&x<64&&(x>>3)===(m.t>>3)&&b[x]===(s?'P':'p');
+  return {b:b.join(''),cr,ep:m.dbl&&(by(m.t-1)||by(m.t+1))?(m.f+m.t)/2:-1,hm:(p.toLowerCase()==='p'||cap)?0:d.hm+1,cap};}
 function chLegal(d,s){return chPseudo(d,s).filter(m=>!chCheck(chApply(d,m).b,s));}
 function chKey(b,sd,cr,ep){let h=2166136261;const t=b+sd+cr+ep;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);}
 function chNoMate(b){const p=[...b].filter(x=>x!=='.'&&x.toLowerCase()!=='k');
@@ -237,7 +240,7 @@ GAMES.dama={teams:'native',teamsOk:z=>z.length===2&&Math.abs(z[0]-z[1])<=1,name:
   onSkip:tmSkip,
   onTimeout(d){const ms=dmMoves(d.b,d.sd);return dmDo(d,ms[rnd(ms.length)]);},
   points:d=>d.pl.map((_,s)=>(s%2?'الأسود ':'الأبيض ')+dmCount(d.b,s%2)),
-  winText(d){if(d.win==='d')return d.end==='km'?'تعادل: شيخ ضد قطعة وحدة':d.end==='q'?'تعادل: 50 نقلة بدون أكل':'تعادل';return `فاز ${d.win%2?'الأسود':'الأبيض'}${d.end==='block'?'، الخصم ما عنده حركة':''}${d.end==='resign'?' بالاستسلام':''}${d.end==='left'?'، الخصم طلع':''}`;},
+  winText(d){if(d.win==='d')return d.end==='q'?'تعادل: 50 نقلة بدون أكل':'تعادل';return `فاز ${d.win%2?'الأسود':'الأبيض'}${d.end==='block'?'، الخصم ما عنده حركة':''}${d.end==='km'?'، شيخ ضد قطعة وحدة':''}${d.end==='resign'?' بالاستسلام':''}${d.end==='left'?'، الخصم طلع':''}`;},
   status(d,ctx){let s=d.last?`<small>${d.last}</small><br>`:'';s+=`${ctx.local||d.turn!==ctx.v?`دور ${tmName(d,d.sd)}`:'<b class="yt">دورك</b>'}`;
     const ms=dmMoves(d.b,d.sd);if(ms[0]&&ms[0].caps.length)s+=`<br><small>الأكل إجباري${ms[0].caps.length>1?`، وبأكبر عدد (${ms[0].caps.length})`:''}</small>`;return s;},
   render(d,ctx){const my=ctx.my,s=d.sd,flip=!ctx.local&&tmMySide(d,ctx)===1;
@@ -279,7 +282,9 @@ function dmDo(d,m){const s=d.sd,a=dmApply(d,m),ns=1-s;const to=m.path[m.path.len
   const nd={...d,b:a.b,sd:ns,lm:[m.f,...m.path],lc:m.caps.map(x=>[x,d.b[x]]),mvn:(d.mvn||0)+1,quiet,...tmPass(d,s),last:`${tmName(d,s)}${m.caps.length?` أكل ${m.caps.length}`:' تحرك'}${a.crown?' وصار عنده شيخ':''}`};
   if(!dmMoves(a.b,ns).length)return {...nd,...tmWin(d,s),end:dmCount(a.b,ns)?'block':'all'};
   const pc=s=>[...a.b].filter(p=>dmSide(p)===s);const w=pc(0),k=pc(1);
-  if((w.length===1&&k.length===1)&&(dmKing(w[0])!==dmKing(k[0])))return {...nd,win:'d',end:'km'};
+  if((w.length===1&&k.length===1)&&(dmKing(w[0])!==dmKing(k[0]))){
+    // a king against one man wins at once, unless the man's side is to move and can take the king
+    const ks=dmKing(w[0])?0:1;if(ns===ks||!dmMoves(a.b,ns)[0].caps.length)return {...nd,...tmWin(d,ks),end:'km'};}
   if(quiet>=100)return {...nd,win:'d',end:'q'};
   return nd;}
 
