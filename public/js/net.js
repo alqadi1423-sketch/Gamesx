@@ -290,7 +290,9 @@ function applyHost(pr,cf,view,P){
   if(rs&&S.me!=null&&d&&rs.gid===d.gid&&!jsEq(S.priv[S.me],rs)&&!S.outQ.some(x=>x.m.t==='pv')){S.priv[S.me]=rs;queueIntent({t:'pv',p:rs});}
   // the host started another game: everyone goes to it. Not on the first message after coming in: a player who came back to the
   // room's list (reload, «ارجع لغرفتك») stays there, even when the game he had saved is not the one on now
-  if(S.st.g!==oldG){resetUI();if(S.synced)S.browse=false;S.showResult=false;}else if((S.st.d&&S.st.d.gid)!==oldGid){resetUI();S.showResult=false;}
+  if(S.st.g!==oldG){resetUI();if(S.synced)S.browse=false;S.showResult=false;}else if((S.st.d&&S.st.d.gid)!==oldGid){resetUI();S.showResult=false;
+    // whoever withdrew and waits in the list is back for the next round
+    if(S.synced&&S.st.d&&S.me!=null&&S.st.d.pl.includes(S.me))S.browse=false;}
   S.synced=true;
   // a game whose players show their own part (selfPub): a new round changes what this phone shows of it
   const G=GAMES[S.st.g];if(G&&G.selfPub&&S.me!=null&&S.st.d){let x=null;try{x=S.priv[S.me]?privFor(G,S.st.d,-1,S.me,S.priv[S.me]):null;}catch(e){}if(!jsEq(x,S.selfPubLast))publish();}

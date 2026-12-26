@@ -319,7 +319,7 @@ class Run {
   }
   async aSetup(g, setup) {
     // leave to the list, change the table, then come back (resume or start again)
-    await this.ev(() => { const b = app.querySelector('.top .ib[data-a=grid], .top .ib[data-a=browse]'); if (b) b.click(); });
+    await this.ev(() => { const b = app.querySelector('.top .ib[data-a=grid], .top .ib[data-a=browse]'); if (b) b.click();  const q = app.querySelector('[data-a=ffgo]') || document.querySelector('[data-a=ffgo]'); if (q) q.click(); });
     await this.settle(50);
     const ops = [];
     for (let k = 0; k < 1 + Math.floor(this.r() * 3); k++) {

@@ -494,6 +494,15 @@ function skipAbsent(slack){const d=S.st.d;if(!d||d.win!=null)return;const G=GAME
 function forfeitSeat(){const d=S.st.d;if(!d||d.win!=null)return -1;if(S.mode==='online')return S.me==null?-1:d.pl.indexOf(S.me);
   if(S.mode!=='local')return -1;const v=mkCtx().v;return v!=null&&v>=0&&!isBot(d,v)?v:-1;}
 const canForfeit=()=>{const d=S.st.d,s=forfeitSeat();return s>=0&&d.out[s]!=='1'&&aliveSeats(d).length>=2;};
+// a round in play is left only by withdrawing (owner's rule): the back arrow, the phone's back button and leaving the room all ask
+// first. A phone that lost the room, a watcher, someone already out and a broken screen are never held
+const localHumans=d=>aliveSeats(d).filter(s=>!isBot(d,s));
+const mustQuit=()=>{const d=S.st.d;if(!S.st.g||!d||d.win!=null||S.rErr)return false;
+  return S.mode==='online'?!S.offline&&canForfeit():S.mode==='local'&&localHumans(d).length>0&&aliveSeats(d).length>1;};
+function askQuit(){S.modal='ff';S.ffOut=true;S.showResult=false;render();}
+// out of the round and back to the list. One phone: with the last person gone the round is over
+function quitOut(){S.modal=null;S.ffOut=false;if(S.mode==='online'){askForfeit();S.browse=true;render();return;}
+  const d=S.st.d,h=d?localHumans(d):[];if(d&&d.win==null&&h.length===1)forfeit(h[0]);setGame(null);}
 function forfeit(s){const d=S.st.d;if(!d||d.win!=null||!(s>=0)||d.out[s]==='1')return;act(outSeats(d,[s],`🏳️ ${nm(d,s)} انسحب`));}
 function askForfeit(){const d=S.st.d,s=forfeitSeat();if(!d||s<0||d.out[s]==='1')return;if(netDown())return;
   if(S.mode==='online'&&!amHost()){if(queueIntent({t:'out',gid:d.gid}))toast('انسحبت، اللعب يكمل للباقين');return;}
@@ -606,14 +615,14 @@ function render(){
   if(S.holdRender){if(S.holdVK==null)S.holdVK=S.lastVK;if(vk===S.holdVK){S.renderPending=true;return;}S.holdRender=false;}
   S.holdVK=null;S.renderPending=false;S.lastVK=vk;
   const ae=document.activeElement,fid=ae&&ae.dataset&&ae.dataset.draft,cs=fid&&ae.selectionStart;
-  OUT='';try{
+  OUT='';S.rErr=false;try{
   if(S.mode===null)renderHome();
   else if(S.mode==='lobby')renderLobby();
   else if(S.mode==='stats')renderStats();
   else if(S.mode==='near')renderNear();
   else if(!S.st.g||!GAMES[S.st.g]||!S.st.d||S.browse)renderGrid();
   else renderGame();}
-  catch(e){console.error(e);const inGame=S.st.g&&S.st.d&&!S.browse&&(S.mode==='online'||S.mode==='local');OUT=`${topBar('ألعابنا',inGame?'browse':S.mode==='online'?'leave':'home')}${roomBar()}<p class="err">صار خطأ في عرض الشاشة.</p>`;}
+  catch(e){console.error(e);const inGame=S.st.g&&S.st.d&&!S.browse&&(S.mode==='online'||S.mode==='local');S.rErr=true;OUT=`${topBar('ألعابنا',inGame?'browse':S.mode==='online'?'leave':'home')}${roomBar()}<p class="err">صار خطأ في عرض الشاشة.</p>`;}
   // the screen is patched in place: only what changed is touched, so the page does not jump and typing is not lost
   const screen=S.mode+'|'+(S.mode==='online'||S.mode==='local'?(S.st.g&&!S.browse&&S.st.d?'g:'+S.st.g:'grid'):'');
   // a new screen slides in once (style.css #app.scr-in); later patches of the same screen do not animate
@@ -962,10 +971,14 @@ function modalHTML(){
       ${players().filter(r=>r!==S.me&&S.ids[r]).map(r=>{const hid=hideSet().has(S.ids[r]);return `<div class="cpr" style="--c:${COLS[r]};--ci:${tcolR(r)}"><i class="cav">${chatFace(r)}</i><b>${pname(r)}</b><button class="sm ${hid?'go':''}" data-a="chathide" data-i="${r}">${hid?'أظهر رسائله':'اخفِ رسائله'}</button></div>`;}).join('')||'<p class="note">ما فيه أحد غيرك في الغرفة</p>'}
       </div>`:'';
     return `<div class="sheet-bg" data-a="closemodal"><div class="sheet chat"><div class="sh-head"><h2>المحادثة</h2><div class="sh-acts"><button class="x ${S.chatPpl?'on':''}" data-a="chatppl" aria-label="الأشخاص والإخفاء" aria-pressed="${!!S.chatPpl}">👥</button><button class="x" data-a="closemodal" aria-label="إغلاق">✕</button></div></div>${ppl}${chatHTML()}</div></div>`;}
-  else if(m==='ff'){if(!canForfeit()){S.modal=null;return '';}const n=aliveSeats(S.st.d).length;
+  else if(m==='ff'){if(!(S.ffOut?mustQuit():canForfeit())){S.modal=null;S.ffOut=false;return '';}const n=aliveSeats(S.st.d).length,all=S.ffOut&&S.mode==='local'&&localHumans(S.st.d).length>1;
+    // one phone, several people: one of them withdraws and the rest go on, or they all stop
+    if(all)return `<div class="sheet-bg" data-a="closemodal"><div class="sheet ff" role="dialog" aria-modal="true"><div class="sh-head"><h2>تنهون اللعبة؟</h2><button class="x" data-a="closemodal" aria-label="إغلاق">✕</button></div>
+      <p>ما تطلعون للرئيسية إلا إذا انسحبتوا كلكم، والجولة تنتهي بدون فايز.</p>
+      <div class="acts"><button class="btn red" data-a="ffgo">إيه، ننسحب كلنا</button><button class="btn soft" data-a="closemodal">لا، نكمل</button></div></div></div>`;
     return `<div class="sheet-bg" data-a="closemodal"><div class="sheet ff" role="dialog" aria-modal="true"><div class="sh-head"><h2>🏳️ تنسحب؟</h2><button class="x" data-a="closemodal" aria-label="إغلاق">✕</button></div>
       <p>${n>2?'بتطلع من هالجولة، واللعب يكمل للباقين. وتلعب معهم الجولة الجاية.':'بتطلع من هالجولة، والفوز يروح للي قدامك.'}</p>
-      <div class="acts"><button class="btn red" data-a="ff">إيه، انسحب</button><button class="btn soft" data-a="closemodal">لا، بكمل</button></div></div></div>`;}
+      <div class="acts"><button class="btn red" data-a="${S.ffOut?'ffgo':'ff'}">إيه، انسحب</button><button class="btn soft" data-a="closemodal">لا، بكمل</button></div></div></div>`;}
   else if(m==='switch'){const g=S.switchTo,d=S.st.d,cur=GAMES[S.st.g];if(!g||!GAMES[g]||!cur||!d||d.win!=null){S.modal=null;S.switchTo=null;return '';}
     return `<div class="sheet-bg" data-a="closemodal"><div class="sheet ff" role="dialog" aria-modal="true"><div class="sh-head"><h2>تغيّر اللعبة؟</h2><button class="x" data-a="closemodal" aria-label="إغلاق">✕</button></div>
       <p>«${cur.name}» شغالة الحين. إذا غيّرتها تنتهي${S.mode==='online'?' عند الكل':''}، وتبدأ «${GAMES[g].name}».</p>
@@ -1043,6 +1056,7 @@ function backAction(exit){
   if(S.modal){S.modal=null;S.chatPpl=false;render();return;}
   if(S.showResult&&app.querySelector('.sheet.result')){S.showResult=false;render();return;}
   const b=app.querySelector('.top .ib');const a=b&&b.dataset.a;
+  if(a==='leave'&&mustQuit()){askQuit();return;}
   if(S.mode===null||a==='leave'){if(!exit&&a!=='leave')return;if(Date.now()-backAt<2000){if(a==='leave')leaveRoom();else exit();return;}backAt=Date.now();toast(a==='leave'?'اضغط رجوع مرة ثانية للخروج من الغرفة':'اضغط رجوع مرة ثانية للخروج');return;}
   if(b)b.click();else{S.mode=null;render();}}
 // in a browser one history step stands for "inside the app": back pops it (popstate), and it is pushed again while still inside
@@ -1097,10 +1111,10 @@ function shellAct(t){const i=t.dataset.i!=null?+t.dataset.i:null;
       const sv=loadSaved();const same=sv&&sv.code===c;
       enterRoom(c,false,same?sv:null);break;}
     case 'resume':{const sv=loadSaved();if(sv)enterRoom(sv.code,false,sv);break;}
-    case 'leave':leaveRoom();break;
-    case 'grid':if(S.mode==='local'&&S.st.d&&S.st.d.win==null&&!S.browse){S.browse=true;S.showResult=false;render();break;}setGame(null);break;
+    case 'leave':if(mustQuit()){askQuit();break;}leaveRoom();break;
+    case 'grid':if(mustQuit()&&!S.browse){askQuit();break;}if(S.mode==='local'&&S.st.d&&S.st.d.win==null&&!S.browse){S.browse=true;S.showResult=false;render();break;}setGame(null);break;
     case 'lresume':localResume();if(!(S.mode==='local'&&S.st.d)){toast('اللعبة ما عادت محفوظة');render();}break;
-    case 'browse':S.browse=true;S.showResult=false;render();break;
+    case 'browse':if(mustQuit()){askQuit();break;}S.browse=true;S.showResult=false;render();break;
     case 'resumegame':S.browse=false;render();break;
     case 'gcat':S.gcat=t.dataset.v||'';if(S.draft.q)S.draft.q='';render();{const m=app.querySelector('.gsent');if(m&&scrollY>m.offsetTop)window.scrollTo(0,m.offsetTop);}break;
     case 'qclear':S.draft.q='';render();{const el=app.querySelector('[data-draft="q"]');if(el)el.focus({preventScroll:true});}break;
@@ -1147,7 +1161,8 @@ function shellAct(t){const i=t.dataset.i!=null?+t.dataset.i:null;
     case 'rx':{S.modal=null;if(!emoOk(i))break;if(!rxRateOk()){toast('شوي شوي على الردود ✋');render();break;}const rx={e:i,t:Date.now()};S.rxSeen[S.me]=rx.t;render();floatRx(S.me,i);publish(rx);break;}
     case 'cfg':{if(!isHost())return;let v=t.dataset.v;v=v==='true'?true:v==='false'?false:/^\d+$/.test(v)?+v:v;const p={[t.dataset.k]:v};if(t.dataset.k==='lock'&&v)p.members=players().map(r=>S.ids[r]).filter(Boolean);setCfg(p);if(t.dataset.k==='chat')toast(v?'المحادثة انفتحت 💬':'المحادثة انقفلت للكل 🔇');break;}
     case 'kick':{if(!isHost())return;const r=i,fp=S.ids[r];if(!fp||fp===SEAL.fp)return;S.ids[r]=null;recomputeRoles();setCfg({kick:[...new Set([...(cfg().kick||[]),fp])]});const d=S.st.d;if(d&&d.win==null&&d.pl.includes(r)&&d.out[d.pl.indexOf(r)]!=='1')act(outSeats(d,[d.pl.indexOf(r)]));toast(pnameText(r)+' طلع من الغرفة');break;}
-    case 'm-ff':if(canForfeit()){S.modal='ff';render();}break;
+    case 'm-ff':if(canForfeit()){S.modal='ff';S.ffOut=false;render();}break;
+    case 'ffgo':quitOut();break;
     case 'ff':S.modal=null;askForfeit();render();break;
     // back from being away: the bot gives the seat back
     case 'abstop':if(S.mode!=='online'||S.me==null)break;if(amHost()){if(S.ab[S.me]){delete S.ab[S.me];publish();}}else{if(netDown())break;if(queueIntent({t:'me'}))S.abR=(S.abR||[]).filter(r=>r!==S.me);}toast('رجعت! العب أنت 👍');render();break;
