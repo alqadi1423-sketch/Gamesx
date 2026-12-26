@@ -42,7 +42,7 @@ button.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 va
 .key:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
 .key:disabled{opacity:.35;box-shadow:none}
 .key[style*="background"]{color:#2D4763;opacity:.75}
-.wl{width:40px;height:50px;border-radius:var(--r-s);background:linear-gradient(#fff,#F4F8FC);color:#2D4763;border-bottom:4px solid #2D4763;display:grid;place-items:center;font-size:26px;font-weight:800;box-shadow:0 2px 6px rgba(29,52,84,.10);animation:qz-pop var(--t2) var(--spring) both}
+.wl{width:40px;height:50px;border-radius:var(--r-s);background:#FAFCFE;color:#2D4763;border-bottom:4px solid #2D4763;display:grid;place-items:center;font-size:26px;font-weight:800;box-shadow:0 2px 6px rgba(29,52,84,.10);animation:qz-pop var(--t2) var(--spring) both}
 .wl:empty{background:var(--surface-2);border-bottom-color:var(--mut);box-shadow:none;animation:none}
 .qbox .wordbox{margin:4px 0 8px}
 
@@ -104,7 +104,7 @@ button.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 va
 .rpsb.sel,.rpsb.sel:disabled{opacity:1;transform:translateY(-4px);box-shadow:var(--ring),0 7px 0 var(--line),0 12px 22px rgba(29,52,84,.16)}
 .rps.picked .rpsb:not(.sel){opacity:.4}
 /* the hand token: a glossy disc per choice */
-.rps-h{display:grid;place-items:center;border-radius:50%;line-height:1;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.9),rgba(255,255,255,0) 45%),var(--hb,#e9eef4);box-shadow:inset 0 -5px 0 rgba(0,0,0,.12),0 2px 0 rgba(0,0,0,.08)}
+.rps-h{display:grid;place-items:center;border-radius:50%;line-height:1;background:var(--pc-hl),var(--hb,#e9eef4);box-shadow:inset 0 -5px 0 rgba(0,0,0,.12),0 2px 0 rgba(0,0,0,.08)}
 .rps-h.k0{--hb:#D9C7B2}.rps-h.k1{--hb:#BFE3F7}.rps-h.k2{--hb:#F8C9C4}
 .rpsb.k0 .rps-h{--hb:#D9C7B2}.rpsb.k1 .rps-h{--hb:#BFE3F7}.rpsb.k2 .rps-h{--hb:#F8C9C4}
 .rps-h.mir{transform:scaleX(-1)}
@@ -176,7 +176,7 @@ button.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 va
 .rpad.wait{background:radial-gradient(120% 90% at 50% 0%,#E25545,#B0322A);box-shadow:0 7px 0 #7e2119,0 14px 28px rgba(176,50,42,.3)}
 .rpad.go{background:radial-gradient(120% 90% at 50% 0%,#47D07E,#1E9E55);box-shadow:0 7px 0 #136b37,0 14px 28px rgba(30,158,85,.35);animation:rp-go var(--t2) var(--spring) both;color:var(--on-ok)}
 .rpad.go .rp-i{animation:qz-pop var(--t2) var(--spring) both}
-.rpad::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.22),transparent 60%);pointer-events:none}
+.rpad::after{content:none}
 .rpad:active{transform:scale(.97)}
 @keyframes rp-go{from{transform:scale(.92)}}
 /* remember the number */
@@ -233,7 +233,7 @@ button.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 va
 .fk-bar{display:flex;height:10px;border-radius:5px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden;direction:rtl}
 .fk-bar i{background:var(--c);color:var(--on-c)}
 .fk-bar u{background:repeating-linear-gradient(45deg,var(--gold) 0 6px,#F7CF6A 6px 12px);color:var(--on-gold)}
-.fk-felt{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 10px 12px;border-radius:var(--r-xl);background:var(--felt-tx),radial-gradient(130% 100% at 50% 0%,var(--felt-1),var(--felt-2));box-shadow:inset 0 2px 10px rgba(0,0,0,.25),0 0 0 4px var(--wood-2),0 4px 0 4px var(--wood-3)}
+.fk-felt{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 10px 12px;border-radius:var(--r-xl);background:var(--felt);box-shadow:inset 0 0 0 6px #A8693A,inset 0 0 0 8.5px var(--ol),var(--bd-ol),var(--bd-sh)}
 .fk-row{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;min-height:56px}
 .fk-row .dice{width:50px;height:50px;padding:0;transition:transform var(--t2) var(--spring),box-shadow var(--t2) var(--ease),opacity var(--t2)}
 .fk-row .dice.held{transform:translateY(-6px) scale(1.06);box-shadow:0 0 0 3px var(--sel),0 8px 0 #b9c6d3,0 12px 16px rgba(0,0,0,.3)}
@@ -334,20 +334,20 @@ button.opt:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 va
  .opt.ok .ol{background:#fff;color:#1b5a2e}.opt.no .ol{background:#fff;color:#7d2924}
  .key[style*="background"]{color:#111923}
  .qz-rev.ok .qz-rl{color:#6fd08b}.qz-rev.no .qz-rl{color:#f08a83}
- .qz-chip.ok{background:#2f8a4a}.qz-chip.no{background:#c2453e}
+
  .rpsb{box-shadow:0 5px 0 var(--line),0 8px 18px rgba(0,0,0,.3)}
- .rps-hd span{background:#2a3a4b}
+ .rps-hd span{background:#2a3a4b;color:#fff}
  .spd-me b,.ty-ok{color:#6fd08b}
- .spbar{box-shadow:none;background:#2a3a4b}
- .spr-m,.spr-bar,.spd-rd,.fk-tot,.fk-bar{background:#2a3a4b}
+ .spbar{box-shadow:none;background:#2a3a4b;color:#fff}
+ .spr-m,.spr-bar,.spd-rd,.fk-tot,.fk-bar{background:#2a3a4b;color:#fff}
  .spr-r.w{background:rgba(240,180,41,.14)}
- .cgrid span{background:#243241}
+ .cgrid span{background:#243241;color:#fff}
  .sudo{border-color:#0b1118}
  .qz-lv{background:#1f3d2a;color:#8fe0a6}.qz-lv.l2{background:#3d3214;color:#ffd977}.qz-lv.l3{background:#4a1f1c;color:#ff9d95}
  .qz-stk{background:#3d2a17;color:#ffc48a}
  .qz-x2.on{background:#FFE27A;color:#3a2900}.qz-x2.on small{color:#5a4300}
  .su-lv span,.rps-hr,.fk-bk{background:var(--surface)}
- .qz-g{background:#2a3a4b}.qz-g b{color:#6fd08b}.qz-g.dn b{color:#f08a83}
+ .qz-g{background:#2a3a4b;color:#fff}.qz-g b{color:#6fd08b}.qz-g.dn b{color:#f08a83}
 }
 
 /* polish B: count the shapes (two pictures in one question) and the odd one out (letters, turned pictures) */

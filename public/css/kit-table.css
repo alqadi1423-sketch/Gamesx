@@ -3,7 +3,7 @@
 #app.gframe>.board{--k-hand:60px;--k-lay:clamp(38px,min(18cqw,20cqh),64px);--k-pile:clamp(54px,min(24cqw,30cqh),84px);--k-low:206px}
 #app.gframe>.board :is(.hilo,.utable,.omt:not(.omarr),.wtab,.ftab,.n9tab,.btable,.c2felt,.htable,.fs-floor,.sh-tab,.k2okt,.k2dtab,.k2dut,.k2pit,.k2rmt):not(#_),
 #app.gframe>.board>.table:has(~.dhand):not(#_){flex:0 1 calc(100% - var(--k-low));min-height:150px;margin:0 0 6px;border:7px solid transparent;border-radius:28px;
-  background:var(--felt-tx),radial-gradient(130% 100% at 50% 40%,var(--felt-1) 0%,var(--felt-2) 72%,#11432A 100%) padding-box,linear-gradient(160deg,#A8743F,#6E4522 45%,#8A5A2B 70%,#5C391B) border-box;
+  background:linear-gradient(var(--felt),var(--felt)) padding-box,#A8693A border-box;
   --cw:var(--k-lay);--cwb:var(--k-pile)}
 #app.gframe>.board :is(.btable,.c2felt):not(#_){flex-basis:calc(100% - var(--k-low) - 40px)}
 #app.gframe>.board .c2felt.many:not(#_){--cw:clamp(34px,min(12cqw,15cqh),48px)}

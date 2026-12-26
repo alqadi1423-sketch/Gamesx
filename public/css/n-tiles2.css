@@ -14,8 +14,8 @@
 .k2seat.on i{background:#fff;color:var(--ci,var(--c))}
 .k2seat.done{opacity:.5}
 .k2felt{position:relative;border-radius:var(--r-xl);padding:12px 10px;margin:0 0 8px;color:#fff;
-  background:var(--felt-tx),radial-gradient(90% 80% at 50% 30%,rgba(255,255,255,.12),transparent 70%) padding-box,radial-gradient(130% 110% at 50% 35%,var(--felt-1),var(--felt-2) 75%,#11432A) padding-box,linear-gradient(160deg,#A8743F,#6E4522 45%,#8A5A2B 70%,#5C391B) border-box;
-  border:6px solid transparent;box-shadow:inset 0 0 30px rgba(0,0,0,.35),0 6px 14px rgba(14,28,46,.2)}
+  background:linear-gradient(var(--felt),var(--felt)) padding-box,#A8693A border-box;
+  border:6px solid transparent;box-shadow:inset 0 0 0 2.5px var(--ol),var(--bd-ol),var(--bd-sh)}
 .k2acts{margin:8px 0}
 .k2acts .btn{min-height:46px;padding:0 16px;font-size:16px}
 .k2-root .btn.green,.k2go{background:var(--ok);color:var(--on-ok)}
@@ -37,10 +37,10 @@
 /* ---------- أوكي: plastic tiles, a wooden rack ---------- */
 .k2t{--tw:30px;width:var(--tw);height:calc(var(--tw)*1.4);padding:0;flex:none;border-radius:5px;background:none;position:relative;transition:transform var(--t2) var(--ease)}
 .k2t .k2tf{display:block;width:100%;height:100%}
-.k2tf .fc{fill:#FFF9EA;stroke:#D8C59C;stroke-width:1}
-.k2tf .bk{fill:#2F6E57;stroke:#1E4A3A;stroke-width:1}.k2tf .bk2{fill:none;stroke:#8CC5AE;stroke-width:1.2}
+.k2tf .fc{fill:#FFF9EA;stroke:#17233A;stroke-width:1.3}
+.k2tf .bk{fill:#2F6E57;stroke:#17233A;stroke-width:1.3}.k2tf .bk2{fill:none;stroke:#8CC5AE;stroke-width:1.2}
 .k2tf text{font-family:'Baloo Bhaijaan 2',system-ui,sans-serif;direction:ltr;unicode-bidi:bidi-override}
-.k2t::after{content:'';position:absolute;left:1px;right:1px;bottom:-3px;height:5px;border-radius:0 0 5px 5px;background:#D2BE92;z-index:-1;color:var(--on-gold)}
+.k2t::after{content:'';position:absolute;inset:2.5px -2.5px -3px 2.5px;border-radius:5px;background:rgba(11,21,34,.28);z-index:-1}
 .k2t.sm{--tw:24px}
 .k2rack .k2t{--tw:min(40px,calc((calc(100 * var(--uvw)) - 60px)/10))}
 .k2rack button.k2t{cursor:pointer}

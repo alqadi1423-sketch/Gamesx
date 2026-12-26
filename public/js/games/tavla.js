@@ -134,12 +134,12 @@ function tvBoard(d,flip,srcs,sel,dests,my){
   const stroke=['#6E5A3E','#0E151F'],ink=['#2D4763','#F4F0E6'];
   const sy=(bottom,j)=>bottom?H-TOP-CR-.5-j*21:TOP+CR+.5+j*21;// centre of the j-th checker of a stack
   let g=`<svg viewBox="0 0 ${W} ${H}" class="tvb bd-tv"><defs>`+
-    `<linearGradient id="tvw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A5530"/><stop offset=".5" stop-color="#6E3F20"/><stop offset="1" stop-color="#5A3218"/></linearGradient>`+
-    `<linearGradient id="tvf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2DDB4"/><stop offset="1" stop-color="#E2C48F"/></linearGradient>`+
-    `<linearGradient id="tvr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D2564B"/><stop offset=".5" stop-color="#B93E35"/><stop offset="1" stop-color="#A3352D"/></linearGradient>`+
-    `<linearGradient id="tvn" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#47698A"/><stop offset=".5" stop-color="#34536F"/><stop offset="1" stop-color="#2A455D"/></linearGradient>`+
-    `<radialGradient id="tvc0" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#F1EADB"/><stop offset="1" stop-color="#CDBF9F"/></radialGradient>`+
-    `<radialGradient id="tvc1" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#5D7491"/><stop offset=".55" stop-color="#2D4058"/><stop offset="1" stop-color="#18222F"/></radialGradient></defs>`;
+    `<linearGradient id="tvw" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#6E3F20"/></linearGradient>`+
+    `<linearGradient id="tvf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#F2DDB4"/></linearGradient>`+
+    `<linearGradient id="tvr" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#B93E35"/></linearGradient>`+
+    `<linearGradient id="tvn" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#34536F"/></linearGradient>`+
+    `<radialGradient id="tvc0" cx=".38" cy=".32" r=".75"><stop stop-color="#F1EADB"/></radialGradient>`+
+    `<radialGradient id="tvc1" cx=".38" cy=".32" r=".75"><stop stop-color="#2D4058"/></radialGradient></defs>`;
   // frame, the two fields, the bar and the tray
   const fw=6*PW,offX=L+12*PW+BAR+8;
   g+=`<rect width="${W}" height="${H}" rx="12" fill="url(#tvw)"/><rect x="1.5" y="1.5" width="${W-3}" height="${H-3}" rx="11" fill="none" stroke="rgba(255,255,255,.14)"/>`;
@@ -149,7 +149,7 @@ function tvBoard(d,flip,srcs,sel,dests,my){
   for(let q=1;q<=24;q++){const x=xOf(q),bottom=q<=12,y0=bottom?H-TOP:TOP,y1=bottom?H-TOP-TH:TOP+TH;
     g+=`<path d="M${x+.8} ${y0}L${x+PW/2} ${y1}L${x+PW-.8} ${y0}Z" fill="url(#${q%2?'tvr':'tvn'})"/>`;}
   // a checker: drop shadow, glossy body, the turned rim and its count
-  const chk=(cx,cy,side,n,cls,q)=>`<g class="tvk ${cls||''}"${q!=null?` data-q="${q}"`:''}><circle cx="${cx}" cy="${cy+1.6}" r="${CR}" fill="rgba(0,0,0,.28)"/><circle cx="${cx}" cy="${cy}" r="${CR}" fill="url(#tvc${side})" stroke="${stroke[side]}" stroke-width="1"/><circle cx="${cx}" cy="${cy}" r="${CR-3.4}" fill="none" stroke="${side?'rgba(255,255,255,.16)':'rgba(110,90,62,.32)'}" stroke-width="1.2"/>${n?`<text x="${cx}" y="${cy+4.3}" font-size="12" font-weight="800" text-anchor="middle" fill="${ink[side]}">${n}</text>`:''}</g>`;
+  const chk=(cx,cy,side,n,cls,q)=>`<g class="tvk ${cls||''}"${q!=null?` data-q="${q}"`:''}><circle cx="${cx+1.4}" cy="${cy+1.7}" r="${CR}" fill="#0B1522" opacity=".3"/><circle cx="${cx}" cy="${cy}" r="${CR}" fill="url(#tvc${side})" stroke="#17233A" stroke-width="1.5"/><circle cx="${cx}" cy="${cy}" r="${CR-3.4}" fill="none" stroke="${side?'rgba(255,255,255,.16)':'rgba(110,90,62,.32)'}" stroke-width="1.2"/>${n?`<text x="${cx}" y="${cy+4.3}" font-size="12" font-weight="800" text-anchor="middle" fill="${ink[side]}">${n}</text>`:''}</g>`;
   const lmTo=d.lm?d.lm[1]:null,lmFrom=d.lm?d.lm[0]:null;
   for(let p=1;p<=24;p++){const v=d.pts[p-1];if(!v)continue;const side=v>0?0:1,n=Math.abs(v),q=view(p),x=xOf(q)+PW/2,bottom=q<=12;
     const shown=Math.min(n,5);for(let j=0;j<shown;j++){const top=j===shown-1;
@@ -160,7 +160,7 @@ function tvBoard(d,flip,srcs,sel,dests,my){
       g+=chk(bx,cy,side,top&&n>1?n:0,top&&side===d.sd?(sel===0?'sel':my&&srcs.has(0)&&sel==null?'mv':''):'',top?'b'+side:null);}}
   // borne off: chips seen from the side, stacked in the tray
   for(const side of [0,1]){const n=d.off[side];if(!n)continue;const low=(side===0)!==flip;const ox=offX+(OFF-6)/2;
-    for(let j=0;j<n;j++){const y=low?H-TOP-6-j*7:TOP+2+j*7;g+=`<rect ${j===n-1?`data-q="o${side}" `:''}x="${ox-8.5}" y="${y}" width="17" height="5.4" rx="2.2" fill="url(#tvc${side})" stroke="${stroke[side]}" stroke-width=".8"/>`;}}
+    for(let j=0;j<n;j++){const y=low?H-TOP-6-j*7:TOP+2+j*7;g+=`<rect ${j===n-1?`data-q="o${side}" `:''}x="${ox-8.5}" y="${y}" width="17" height="5.4" rx="2.2" fill="url(#tvc${side})" stroke="#17233A" stroke-width="1"/>`;}}
   // last move: a faint ring where the checker came from
   if(lmFrom>=1&&lmFrom<=24&&!d.pts[lmFrom-1]){const q=view(lmFrom),bottom=q<=12;g+=`<circle cx="${xOf(q)+PW/2}" cy="${sy(bottom,0)}" r="${CR-1}" fill="none" stroke="#F0B429" stroke-width="1.6" stroke-dasharray="3 2.4" opacity=".75"/>`;}
   // what can be tapped: the whole half-column of a point, the bar or the tray
