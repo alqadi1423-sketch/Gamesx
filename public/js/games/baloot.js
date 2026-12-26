@@ -206,7 +206,7 @@ GAMES.baloot={minP:4,maxP:4,teams:'native',teamsOk:z=>z.length===2&&Math.abs(z[0
     let h=`<div class="blt"><div class="bsc"><span class="bmode" style="flex:1;justify-content:center">${d.md?`${d.md==='h'?`حكم <em class="${'hd'.includes(d.tr)?'rs':''}">${BSN[d.tr]}</em>`:d.bt==='a'?'أشكل':'صن'}${d.mult>1?` <u>${({2:'دبل',3:'ثري',4:'فور',5:'قهوة'})[d.mult]}${d.lock?' مقفول':''}</u>`:''}`:`<em class="${'hd'.includes(d.pub[1])?'rs':''}">${BSN[d.pub[1]]}</em> الشراء`}</span></div>`;
     h+='<div class="btable">';
     for(let k=0;k<4;k++){const p=pos(k);const isMine=mine.includes(k);const cnt=cardsOf(d.hands[k]).length;
-      h+=`<div class="bseat ${p} ${ah===k&&d.ph!=='sum'?'on':''} ${d.decl===k?'decl':''}" style="--c:${col(d,d.ctl[k])}"><span class="bnm">${bName(d,k)}${d.decl===k?' 👑':''}${d.dl===k?' <small>موزّع</small>':''}</span>`;
+      h+=`<div class="bseat ${p} ${ah===k&&d.ph!=='sum'?'on':''} ${d.decl===k?'decl':''}" style="--c:${col(d,d.ctl[k])};--ci:${tcol(d,d.ctl[k])}"><span class="bnm">${bName(d,k)}${d.decl===k?' 👑':''}${d.dl===k?' <small>موزّع</small>':''}</span>`;
       if(p!=='b')h+=isMine?`<div class="bmini">${cardsOf(d.hands[k]).map(miniCard).join('')}</div>`:`<div class="bbacks">${'<i></i>'.repeat(Math.min(cnt,8))}</div>`;
       if(d.ph==='play'&&d.pj[k].length&&cardsOf(d.pd).length<8)h+=`<span class="bpj">${d.pj[k].map(bPName).join(' + ')}</span>`;
       h+='</div>';}

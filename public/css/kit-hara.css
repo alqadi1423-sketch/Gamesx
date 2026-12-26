@@ -4,7 +4,7 @@
 .kh-banner{background:#2D4763;color:#fff;font-size:15px}
 .kh-banner>i,.kh-card>i{font-style:normal;font-size:20px;flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.14)}
 .kh-card{background:#FFF4D6;color:#17233A;font-size:14px;box-shadow:0 3px 0 rgba(0,0,0,.28),0 0 0 2px #17233A}
-.kh-card>i{background:#F0B429}
+.kh-card>i{background:#F0B429;color:var(--on-gold)}
 .kh-card span{min-width:0}
 .kh-card b{display:block;font-size:14.5px}
 .kh-card small{display:block;font-size:12.5px;font-weight:600;color:#5F7590}

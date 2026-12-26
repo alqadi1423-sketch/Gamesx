@@ -1,28 +1,29 @@
 'use strict';
 /* n-sport2: sport and skill games: ركلات الترجيح، السهام، البولينج، الغولف الصغير، السلة، الرماية بالقوس، البلياردو الصغير.
    (n-sport2b.js has the horse race, falconry, fishing, the dhow race, show jumping and hopscotch, and uses the helpers here.)
-   Fair online: every shot is played on the host's phone from the player's input (the reading of the stop meter, the aim
-   or the picks), and the luck in it (wind, a tremor, the pins, the race) is drawn there. The stop meter moves the same way
-   on every phone: its pace comes from a seed in the state. */
+   Fair online: every shot is played on the host's phone from the player's input (the pull, the aim, the moment of a tap
+   or the picks), and the luck in it (wind, a tremor, the pins, the race) is drawn there. A piece that moves by itself moves
+   the same way on every phone: its pace comes from a seed in the state. The scenes are drawn with SCN (kit-scene.js). */
 
-/* ---------- shared: the stop meter ---------- */
-// the needle sweeps 0..1000 and back; its pace wobbles in a pattern drawn from the seed (counted from when the meter shows)
+/* ---------- shared: a piece of the scene that moves by itself, and a tap that stops it ---------- */
+// its reading sweeps 0..1000 and back; the pace wobbles in a pattern drawn from the seed (counted from when it shows), so it
+// moves the same way on every phone
 function r2mPar(seed,ms){const R=mulberry(seedOf(seed));return {p:Math.round((ms||1200)*(.85+.3*R())),a:+(.05+.1*R()).toFixed(3),q:+(2.2+1.2*R()).toFixed(2),f:+(R()*6.28).toFixed(2)};}
 function r2mVal(m,t){const u=t/m.p+m.a*(Math.sin(2*Math.PI*t/(m.p*m.q)+m.f)-Math.sin(m.f));const x=((u%2)+2)%2;return Math.round(1000*(x<1?x:2-x));}
-// zones: [from,to,class] on the track; run: the needle moves; else it rests at v
-function r2Meter(key,m,zones,run,v,lbl){
-  return `<div class="r2m ${run?'run':''}" data-k="m${key}" data-mk="${key}" data-p="${m.p}" data-a="${m.a}" data-q="${m.q}" data-f="${m.f}">${lbl?`<small class="r2m-l">${lbl}</small>`:''}<div class="r2m-tr">${zones.map(([a,b,c])=>`<i class="${c}" style="left:${(a/10).toFixed(1)}%;width:${((b-a)/10).toFixed(1)}%"></i>`).join('')}</div><i class="r2m-nd"${run?'':` style="transform:translateX(${((v||0)/10).toFixed(1)}%)"`}></i></div>`;}
-// the button that stops the meter: data-i is the reading, kept up to date while the needle moves
-const r2Stop=(key,ga,txt,on)=>`<button class="btn red r2go" data-ga="${ga}" data-mkb="${key}" data-i="0" ${on?'':'disabled'}>${txt}</button>`;
+// a pull's colour, from a soft one to a full one
+const r2Heat=p=>p<.5?`hsl(${Math.round(140-p*180)} 62% 46%)`:`hsl(${Math.round(50-(p-.5)*96)} 88% 54%)`;
+/* the moving piece is an element .sc-run.run in the scene: data-mk the shot's key, data-p/pa/q/f its pace (r2mPar; not data-a, which is the shell's own attribute), data-sc the
+   name of its mover in SCN.mover (it puts the piece where the reading says). data-w: one way, 0..1000 and again, from data-o
+   of the way. The scene's hidden button (SCN.go with the same key) carries the reading, so a tap sends it like any press */
 let r2Raf=0;
-function r2Spin(){if(r2Raf||!app.querySelector('.r2m.run'))return;
-  const f=now=>{r2Raf=0;const ms=app.querySelectorAll('.r2m.run');if(!ms.length)return;
-    for(const el of ms){const k=el.dataset.mk;if(el._k!==k){el._k=k;el._t0=now;el._m={p:+el.dataset.p||1200,a:+el.dataset.a||0,q:+el.dataset.q||3,f:+el.dataset.f||0};}
-      const v=r2mVal(el._m,now-el._t0),nd=el.lastElementChild;if(nd)nd.style.transform=`translateX(${v/10}%)`;
+function r2Spin(){if(r2Raf||!app.querySelector('.sc-run.run'))return;
+  const f=now=>{r2Raf=0;const ms=app.querySelectorAll('.sc-run.run');if(!ms.length)return;
+    for(const el of ms){const k=el.dataset.mk;if(el._k!==k){el._k=k;el._t0=now;el._m={p:+el.dataset.p||1200,a:+el.dataset.pa||0,q:+el.dataset.q||3,f:+el.dataset.f||0};}
+      if(S.holdRender)el._t0=now;const mv=SCN.mover[el.dataset.sc],v=el.dataset.w?Math.round(((now-el._t0)/el._m.p+(+el.dataset.o||0))%1*1000):r2mVal(el._m,now-el._t0);if(mv)mv(el,v,now);
       const b=app.querySelector(`[data-mkb="${k}"]`);if(b&&b.dataset.i!==String(v))b.dataset.i=String(v);}
     r2Raf=requestAnimationFrame(f);};
   r2Raf=requestAnimationFrame(f);}
-// a stopped meter shows where it stopped while the host plays the shot (this phone only)
+// where this phone stopped the piece, shown while the host plays the shot (this phone only)
 const r2Stopped=k=>S.r2stop&&S.r2stop.k===k?S.r2stop.v:null;
 const r2Hold=(k,v,ctx)=>{if(ctx&&!ctx.bot&&Number.isFinite(v))S.r2stop={k,v};};
 const r2Clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -38,6 +39,8 @@ function r2Ord(d,out){const n=d.pl.length,st=d.st||0;return aliveSeats(d,out).so
 // the seat after t in the round; past the last one a new round starts
 function r2Adv(d,t,out){const n=d.pl.length,st=d.st||0,o=r2Ord(d,out);if(!o.length)return {turn:t,nr:false};const rel=s=>(s-st+n)%n;
   const nx=o.find(s=>rel(s)>rel(t));return nx==null?{turn:o[0],nr:true}:{turn:nx,nr:false};}
+// a player leaves in the middle of a turn: the turn ends as it would have (f), so the next one starts a clean turn in the right round
+const r2Gone=f=>(nd,d)=>nd.win!=null||nd.turn===d.turn?nd:f({...nd,turn:d.turn},d.turn);
 // a side: the team when teams are on, else the seat
 const r2Side=(d,s)=>d.tm?d.tm[s]:s;
 // every side's value: the average of its seats (the same order as the team total when the teams are even); null = cannot win
@@ -57,9 +60,36 @@ const r2StatL=(d,ctx,extra)=>(d.last?`<small>${d.last}</small><br>`:(extra||''))
 const R2TM=' ولو لعبتوا فرق، كل فريق يجمع نقاط لاعبينه (ولو الفرق مو متساوية ينحسب المعدّل)، والفريق الأعلى يفوز.';
 // a small one-off move (transform/opacity only, 450 ms at most); light mode skips it
 function r2Anim(el,frames,ms,delay,ease){if(!el||!el.animate||liteFx())return;try{el.animate(frames,{duration:Math.min(ms||380,450),delay:delay||0,easing:ease||'cubic-bezier(.2,.8,.2,1)',fill:'backwards'});}catch(e){}}
-// a hand-driven playback (ball paths): holds the screen for at most 1.2 s, and always lets it go
-function r2Play(ms,f){if(liteFx())return;ms=Math.min(ms,1200);S.holdRender=true;try{f(ms);}catch(e){console.error(e);}
-  clearTimeout(S.r2PlT);S.r2PlT=setTimeout(()=>{S.holdRender=false;if(S.renderPending)render();},ms+40);}
+// a hand-driven playback (a ball's path, a roll, a jump): it tells what happened, so it is not dropped in light mode (it runs
+// shorter there). With «reduce motion» nothing moves, the outcome only stands for a moment. el (the scene) carries the
+// class r2-re meanwhile: a scene that keeps the last shot and the next one side by side shows the last one then.
+// Holds the screen for at most 1.2 s, and always lets it go
+const r2Buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n);}catch(e){}};
+// the falconer's glove with nothing on it: the kit's own 'glove' has the falcon sitting on it, and here the falcon is a piece of
+// the scene that flies off (the kit holds an accessory in one hand only, so the keeper wears none)
+if(typeof KH!=='undefined')KH.extend({acc:{'r2-mitt':{h:`<path d="M-4.6 1.4l-1.6 7h12.4l-1.6-7z" fill="#8A6A4A" stroke="#17233A" stroke-width="1.2" stroke-linejoin="round"/><path d="M-3.6 -3q-1-7 4.4-9.6q5.6 1.4 4.6 9.6q-4.400 2-9 0z" fill="#9A7350" stroke="#17233A" stroke-width="1.2" stroke-linejoin="round"/><path d="M-2 -6q2 2 5 0" fill="none" stroke="#6E5038" stroke-width="1"/>`}}});
+// a kid of the cast for seat s, in the player's colour
+const r2Kid=(d,s,p)=>KH.kid({who:KH.kidOf(d.pl[s]),c:col(d,s),...p});
+const r2Rm=fxStill,r2Lite=fxLite;
+function r2Play(ms,f,el){const rm=r2Rm();ms=Math.round(Math.min(rm?700:r2Lite()?ms*.7:ms,1200));S.holdRender=true;if(el)el.classList.add('r2-re');try{if(!rm)f(ms);}catch(e){console.error(e);}
+  clearTimeout(S.r2PlT);S.r2PlT=setTimeout(()=>{if(el&&el.isConnected)el.classList.remove('r2-re');S.holdRender=false;if(S.renderPending)render();},ms+40);}
+/* hold to aim, drag to move the sight (.sc-aim), let go to shoot: the hand settles in o.rdy ms and shakes when it holds past
+   o.tire ms. The sight is kept in S[uk] for the shot `key`; o.shoot(x,y,v) gets where it was and how steady (v: 500 the best) */
+function r2Aim(el,uk,key,o){const aim=el.querySelector('.sc-aim');if(!aim)return;if(!S[uk]||S[uk].k!==key)S[uk]={k:key,x:o.x,y:o.y,t0:0};const U=S[uk],rdy=o.rdy||750,tire=o.tire||1900;
+  const at=now=>{const h=U.t0?now-U.t0:0,m=o.m*(1+Math.max(0,h-tire)*.0041+Math.max(0,rdy-h)*.0045);return [U.x+Math.sin(now/210)*m+Math.sin(now/83)*m*.4,U.y+Math.cos(now/260)*m];};
+  const show=()=>{const n=performance.now(),[x,y]=U.t0?at(n):[U.x,U.y],p=U.t0?Math.min(1,(n-U.t0)/rdy):0;aim.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${(1.35-p*.6).toFixed(2)})`;aim.classList.toggle('rdy',p===1&&n-U.t0<tire);if(o.show)o.show(p,x,y);};
+  const tick=()=>{if(!U.t0||!aim.isConnected||S[uk]!==U)return;show();requestAnimationFrame(tick);};show();
+  SCN.grab(el,el.classList.contains('can')?{down:q=>{U.d=q;U.b=[U.x,U.y];U.t0=performance.now();tick();},off:()=>{U.t0=0;show();},
+    move:q=>{if(!U.t0)return;U.x=r2Clamp(U.b[0]+(q.x-U.d.x)*.7,-o.lim,o.lim);U.y=r2Clamp(U.b[1]+(q.y-U.d.y)*.7,-o.lim,o.lim);},
+    up:()=>{const n=performance.now(),h=n-U.t0;if(!U.t0)return;if(h<300){U.t0=0;show();return;}const [x,y]=at(n);U.t0=0;r2Buzz(20);o.shoot(x,y,500+Math.min(450,Math.max(0,rdy-h)*.5+Math.max(0,h-tire)*.12));}}:null);}
+// the sight, sized by u (a tenth of the ring it is aimed at)
+const r2Sight=u=>`<g class="sc-aim"><circle r="${2*u}" fill="none" stroke="#17233A" stroke-width="${.6*u}"/><circle r="${2*u}" fill="none" stroke="#fff" stroke-width="${.3*u}"/><path d="M${-2*u} 0h${.9*u}M${2*u} 0h${-.9*u}M0 ${-2*u}v${.9*u}M0 ${2*u}v${-.9*u}" stroke="#fff" stroke-width="${.3*u}" stroke-linecap="round"/><circle r="${.26*u}" fill="#EC6158" stroke="#17233A" stroke-width="${.1*u}"/></g>`;
+// an arrow or a dart stuck where it hit, leaning out of the face, with its shadow on the face
+const r2Shaft=(c,k=1)=>`<g transform="scale(${k})"><path d="M7 9L-22 53" stroke="#0B1522" stroke-width="12" stroke-linecap="round" opacity=".22"/><path d="M0 0L-29 44" stroke="#17233A" stroke-width="12" stroke-linecap="round"/><path d="M0 0L-29 44" stroke="#E9B872" stroke-width="6" stroke-linecap="round"/><path d="M-20 29l-18 3-7 15 10 10 15-6 6-15z" fill="${c}" stroke="#17233A" stroke-width="5" stroke-linejoin="round"/></g>`;
+// it flies in from the hand (fromY, under the face) to where it stuck, and its score pops up beside it
+function r2Fly(el,g,txt,fromY){const T=g.style.transform,[x,y]=T.match(/-?[\d.]+/g).map(Number),pop=el.querySelector('.sc-pop');
+  r2Play(900,()=>{g.animate([{transform:`translate(0px,${fromY}px) scale(2.6)`},{transform:`translate(${x/2}px,${(y+fromY)/2-fromY*.18}px) scale(1.7)`},{transform:T}],{duration:300,easing:'ease-in'});setTimeout(()=>r2Buzz(15),300);
+    if(pop){pop.textContent=txt;pop.setAttribute('x',x);pop.setAttribute('y',y-fromY*.12);pop.animate([{opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.85},{opacity:0}],{duration:600,delay:300});}},el);}
 const r2Seg=(ga,opts,cur,on,cls)=>`<div class="segs r2seg ${cls||''}">${opts.map((t,k)=>`<button class="seg ${cur===k?'on':''}" data-ga="${ga}" data-i="${k}" ${on?'':'disabled'}>${t}</button>`).join('')}</div>`;
 // a counted noun: 1, 2, 3 to 10, more
 const r2Cnt=(n,one,two,few)=>n===1?one:n===2?two:n>2&&n<11?`${n} ${few}`:`${n} ${one}`;
@@ -96,7 +126,7 @@ GAMES.r_pen={name:'ركلات الترجيح',cat:'sport',lbc:'#2E8B57',outDone:
     const L=d.lr||[],fe=L.find(x=>x[0]===v)||L[0];
     let s=`<div class="r2-root r2pen">`;
     // (the goals are in the players' strip above and this phone's last kick is played in the goal: a result is said once)
-    const scene=penScene(d,fe,pick?U.z:null,pick);
+    const scene=penScene(d,fe,pick?U.z:null,pick,pick&&pr?pr[1]:null);
     // the kick is one zone: whom you kick at, the goal to aim at and the power beside it (under it on a tall screen); then the dive
     if(pick&&pr){const t=(a,arr)=>arr.map((x,j)=>`${a[j]} ${x}`).join(' • '),hk=[0,1,2].map(j=>kp.reduce((q,k)=>q+d.kc[k][j],0));
       s+=`<p class="r2lbl">⚽ ركلتك على ${nm(d,pr[1])}</p>
@@ -142,27 +172,33 @@ function penEnd(x){const n=x.pl.length,al=aliveSeats(x);
   let out=x.out;for(let s=0;s<n;s++)if(out[s]!=='1'&&!top.includes(r2Side(x,s)))out=setAt(out,s,'1');
   return {...x,out,sd:x.sd+1,last:x.last+(x.sd?'':' • تعادل! ركلات الموت المفاجئ للمتصدرين')};}
 // the goal from behind the kicker: six zones to aim at, the keeper (in the dive of the replayed kick) and the ball
+// a street goal of 3.6 m by 2 m (0.555 px a centimetre): the keeper is a kid of 125 cm in it, the wall of the street
+// behind, the frame throws its shadow on the ground
+function penBg(P,nt){const S=SCN,o=S.o,w=`fill="none" stroke-linejoin="round" stroke-linecap="round"`;let s=S.sky(320,40,P,{sun:false,clouds:false})+S.wallF(-20,146,360,.5,P,{win:[36,304]})+`<rect y="146" width="320" height="44" fill="${P.earth}"/>`+S.foot(-20,146,360,.5);
+  for(let k=0;k<12;k++)s+=`<ellipse cx="${(k*157)%320}" cy="${158+(k*11)%28}" rx="7" ry="2.4" fill="${P.earth2}"/>`;
+  s+=S.kidAt(24,151,.5,{who:3,pose:'cheer',mood:'g'})+S.kidAt(297,152,.5,{who:6,pose:'stand',mood:'k'})+`<path d="M40 152h240" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".9"/><ellipse cx="160" cy="180" rx="6" ry="2.2" fill="#fff" opacity=".9"/>`;
+  // the frame: its shadow, the net that runs back to the ground, then the posts
+  s+=`<path d="M60 152l66 11h200l-66-11" ${w} stroke="#0B1522" stroke-width="5" opacity=".2"/><path d="M60 40l14 12h172l14-12M74 52V146M246 52V146" ${w} stroke="#fff" stroke-width="1.6" opacity=".7"/>`;
+  s+=`<defs><pattern id="pnn" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 0L9 9M9 0L0 9" stroke="#fff" stroke-width=".7" opacity=".5"/></pattern></defs><rect x="60" y="40" width="200" height="110" fill="url(#pnn)"/>`;
+  return s+`<path d="M60 152V40h200v112" ${w} stroke="${KH.OL}" stroke-width="9"/><path d="M60 152V40h200v112" ${w} stroke="#fff" stroke-width="5.4"/>`+(nt?S.lights(-6,6,326,6,12,14):'');}
 const PEN_ZC=[[93,66],[160,66],[227,66],[93,122],[160,122],[227,122]];
-function penScene(d,fe,zsel,pick){const dive=fe?fe[4]:1,r=fe?fe[5]:-1,z=fe?fe[2]:-1;
-  const kt=dive===0?'translate(-40px,-18px) rotate(-68deg)':dive===2?'translate(40px,-18px) rotate(68deg)':'translateY(-6px)';
+// ks: the seat in goal (the keeper of the kick shown, or the one this phone kicks at)
+function penScene(d,fe,zsel,pick,ks){const dive=fe?fe[4]:1,r=fe?fe[5]:-1,z=fe?fe[2]:-1,S1=1.196;
+  const kt=dive===0?'translate(-40px,-18px) rotate(-68deg)':dive===2?'translate(40px,-18px) rotate(68deg)':'translateY(0px)';
   let bx=160,by=176,bs=1;if(fe&&z>=0){[bx,by]=PEN_ZC[z];if(r===2){if(z<3)by=22;else bx=z%3===0?40:z%3===2?280:160;if(z===4){bx=262;by=142;}}
     if(r===1){bx=PEN_ZC[z][0]*.55+(dive===0?38:dive===2?262:160)*.45;by=by+18;}bs=.8;}
   const zones=pick?PEN_ZC.map(([x,y],k)=>`<rect class="pn-z ${zsel===k?'on':''}" x="${x-33}" y="${y-28}" width="66" height="56" rx="6" data-ga="pz" data-i="${k}"/>`).join(''):'';
-  const key=d.gid+'s'+(d.sid||0);
-  return `<svg class="pn-svg" viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" data-k="pns" data-key="${key}" aria-hidden="true"><defs><linearGradient id="pnsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F3B5A"/><stop offset="1" stop-color="#335A80"/></linearGradient><pattern id="pnnet" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 0L9 9M9 0L0 9" stroke="#fff" stroke-width=".7" opacity=".42"/></pattern></defs>
-    <rect width="320" height="190" fill="url(#pnsky)"/><path d="M0 30h320v20H0z" fill="#2A4766"/>${[...Array(16)].map((_,k)=>`<circle cx="${10+k*20}" cy="40" r="3.4" fill="${['#EC6158','#F0B429','#fff','#4AB1E8'][k%4]}" opacity=".55"/>`).join('')}
-    ${[0,1,2,3].map(k=>`<rect x="0" y="${150+k*10}" width="320" height="10" fill="${k%2?'#3FA466':'#46B070'}"/>`).join('')}<rect x="0" y="150" width="320" height="2" fill="#fff" opacity=".7"/>
-    <rect x="60" y="40" width="200" height="110" fill="url(#pnnet)"/><rect x="60" y="40" width="200" height="110" fill="#fff" opacity=".06"/>
-    <path d="M60 152V40h200v112" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
-    <g class="pn-kp" style="transform:${kt};transform-origin:160px 150px"><rect x="150" y="104" width="20" height="30" rx="6" fill="#F0B429"/><rect x="151" y="132" width="8" height="18" rx="3" fill="#2D4763"/><rect x="161" y="132" width="8" height="18" rx="3" fill="#2D4763"/><path d="M151 110l-14-16M169 110l14-16" stroke="#F0B429" stroke-width="6" stroke-linecap="round"/><circle cx="136" cy="92" r="4.5" fill="#4CB97F"/><circle cx="184" cy="92" r="4.5" fill="#4CB97F"/><circle cx="160" cy="96" r="8" fill="#E8B88E"/><path d="M152 93q8-9 16 0" fill="#3A2A1E"/></g>
-    <g class="pn-ball" style="transform:translate(${bx}px,${by}px) scale(${bs})"><circle r="8" fill="#fff" stroke="#2D4763" stroke-width="1"/><path d="M0-4l4 3-1.5 4.5h-5L-4-1z" fill="#2D4763"/></g>
+  const key=d.gid+'s'+(d.sid||0),kp=ks!=null&&ks>=0?ks:fe?fe[1]:0;
+  return `<svg class="pn-svg ${SCN.bg('pen','2',320,190,penBg,'cover')}" viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" data-k="pns" data-key="${key}" aria-hidden="true">
+    <g class="pn-kp" style="transform:${kt};transform-origin:160px 150px">${SCN.kidSh(160,150,S1,'front')}${r2Kid(d,kp,{x:160,y:150,s:S1,pose:'cheer',mood:'hm',outfit:'sport'})}</g>
+    <g class="pn-ball" style="transform:translate(${bx}px,${by}px) scale(${bs})">${by>140?'<ellipse cx="3" cy="6.4" rx="8" ry="2.6" fill="#0B1522" opacity=".26"/>':''}<circle r="7.4" fill="#fff" stroke="#17233A" stroke-width="1.4"/><path d="M0-3.6l3.6 2.6-1.4 4.2h-4.4L-3.6-1z" fill="#17233A"/></g>
     ${zones}
-    ${fe&&r>=0?`<text class="pn-tag ${r===0?'ok':'no'}" x="160" y="24" text-anchor="middle">${r===0?'هدف!':r===1?'صدّها!':'برّا!'}</text>`:''}</svg>`;}
-GAMES.r_pen.after=function(d){r2Spin();const el=app.querySelector('.pn-svg');if(!el||!d.lr)return;const key=el.dataset.key;if(!once('pn'+key))return;
+    ${fe&&r>=0?`<text class="sc-say pn-tag ${r===0?'ok':'no'}" x="160" y="26" text-anchor="middle">${r===0?'هدف!':r===1?'صدّها!':'برّا!'}</text>`:''}</svg>`;}
+GAMES.r_pen.after=function(d){const el=app.querySelector('.pn-svg');if(!el||!d.lr)return;const key=el.dataset.key;if(!once('pn'+key))return;
   const b=el.querySelector('.pn-ball'),kp=el.querySelector('.pn-kp'),t=el.querySelector('.pn-tag');
-  r2Anim(b,[{transform:'translate(160px,176px) scale(1.25)'},{transform:b.style.transform}],420);
-  r2Anim(kp,[{transform:'translateY(0)'},{transform:kp.style.transform}],360,90);
-  if(t)r2Anim(t,[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'none'}],300,420);};
+  r2Play(560,ms=>{b.animate([{transform:'translate(160px,176px) scale(1.25)'},{transform:b.style.transform}],{duration:ms*.75,easing:'cubic-bezier(.2,.8,.2,1)'});
+    kp.animate([{transform:'translateY(0px)'},{transform:kp.style.transform}],{duration:ms*.6,delay:ms*.15,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'});
+    if(t)t.animate([{opacity:0},{opacity:0,offset:.7},{opacity:1}],{duration:ms});},el);};
 HELP.r_pen='ركلات ترجيح للكل مع بعض: كل جولة كل لاعب يسدد ركلة على حارس، ويكون حارس قدام ركلة لاعب ثاني (الأزواج تتبدل كل جولة). اختر الزاوية من المرمى (فوق أو تحت، يسار أو وسط أو يمين) وقوة الركلة، واختر وين ترمي نفسك وأنت حارس، وثبّت. الكل يختار بالسر، وبعدين تنكشف الركلات. الركلة القوية صعب تنصد بس ممكن تطلع برّا، والهادية مضمونة على المرمى بس الحارس يمسكها لو عرف مكانها، والزوايا الفوق أصعب على الحارس وأسهل تطلع. تحت كل اسم تشوف وين يسدد ووين يرمي نفسه، استغلها. كل لاعب يسدد 5 ركلات، واللي يسجل أكثر يفوز، ولو تعادل المتصدرين يكملون ركلات موت مفاجئ لين يتقدم واحد، وإذا بعد 10 جولات موت مفاجئ ما تقدم أحد تنتهي تعادل.'+R2TM;
 
 /* =================================================================
@@ -188,10 +224,15 @@ function dtThrow(d,t,a,v){const [ax,ay]=dtAimPt(a),sg=dtSig(v),x=ax+r2N()*sg,y=a
   const left=d.rem[t]-p,dar=[...d.dar,[+x.toFixed(1),+y.toFixed(1),p,lb]],sid=(d.sid||0)+1;const side=dtSide(d,t);
   const setRem=val=>d.rem.map((r,s)=>dtSide(d,s)===side?val:r);
   if(left<0||left===1||(left===0&&!dbl)){const rem=setRem(d.ts);return dtNext({...d,rem,dar,sid,last:`${nm(d,t)}: ${lb}… تجاوز! يرجع ${d.ts}`});}
-  if(left===0)return {...d,rem:setRem(0),dar,sid,win:t,last:`${nm(d,t)} قفل بـ${lb}! 🎯`};
+  if(left===0)return dtNext({...d,rem:setRem(0),dar,sid,last:`${nm(d,t)} قفل بـ${lb}! 🎯`});
   const x2={...d,rem:setRem(left),dar,sid,last:`${nm(d,t)}: ${lb}${p?` (${p})`:''}`};
   return dar.length>=3?dtNext(x2):x2;}
-function dtNext(d){const nx=r2Adv(d,d.turn),rn=d.rn+(nx.nr?1:0);
+// a side that closed waits for the sides that have not thrown this time round (a team throws once a time round), then the closed ones win
+function dtNext(d){const fn=aliveSeats(d).filter(s=>d.rem[s]===0);
+  if(fn.length){const n=d.pl.length,L=d.tm?new Set(d.tm).size:n,lap=s=>Math.floor(((s-(d.st||0)+n)%n)/L);let t=d.turn,e;
+    do{e=r2Adv(d,t);if(e.nr||lap(e.turn)!==lap(t))return {...d,turn:e.turn,...shareWin(d,fn)};t=e.turn;}while(d.rem[t]===0);
+    return {...d,turn:t,dar:[],ts:d.rem[t],last:d.last+' • يكمّل الباقين دورهم'};}
+  const nx=r2Adv(d,d.turn),rn=d.rn+(nx.nr?1:0);
   if(rn>=d.RN){const w=r2Best(d,d.rem.map((r,s)=>d.out[s]==='1'?null:r),true);return {...d,turn:nx.turn,rn,win:w,last:d.last+' • خلصت الجولات، الأقل باقي يفوز'};}
   return {...d,turn:nx.turn,rn,dar:[],ts:d.rem[nx.turn]};}
 // the checkout a careful player would aim at with r left (null: score big)
@@ -200,17 +241,21 @@ function dtPlan(r){if(r===50)return 80;if(r<=40&&r%2===0)return DT_N.indexOf(r/2
   if(r<=60){for(const dd of [40,32,36,24,16]){const x=r-dd;if(x>=1&&x<=20)return DT_N.indexOf(x)*4+2;}}
   if(r<=100&&r-60>=2&&r-60<=40&&(r-60)%2===0)return 1;if(r<=100&&r-57>=2&&r-57<=40&&(r-57)%2===0)return DT_N.indexOf(19)*4+1;
   return 1;}
+// the board hangs on the mud wall and throws its shadow on it. A unit is a millimetre: the board is life-size
 let R2_DT_SVG=null;
 function r2DtBoard(){if(R2_DT_SVG)return R2_DT_SVG;const P=(r0,r1,a0,a1)=>{const c=Math.cos,s=Math.sin,f=x=>x.toFixed(1);a0*=Math.PI/180;a1*=Math.PI/180;
     return `M${f(r0*c(a0))} ${f(r0*s(a0))}L${f(r1*c(a0))} ${f(r1*s(a0))}A${r1} ${r1} 0 0 1 ${f(r1*c(a1))} ${f(r1*s(a1))}L${f(r0*c(a1))} ${f(r0*s(a1))}A${r0} ${r0} 0 0 0 ${f(r0*c(a0))} ${f(r0*s(a0))}Z`;};
   const RG=[[15.9,99],[99,107],[107,162],[162,170]];let s='';
-  for(let k=0;k<20;k++){const a0=-99+18*k,a1=a0+18,dk=k%2===0;
-    RG.forEach(([r0,r1],g)=>{const c=g%2?(dk?'#D64541':'#2E9A62'):(dk?'#1E2328':'#F3E6C8');s+=`<path class="dt-s" d="${P(r0,r1,a0,a1)}" fill="${c}" data-ga="aim" data-i="${k*4+g}"/>`;});
-    const t=(-90+18*k)*Math.PI/180;s+=`<text x="${(188*Math.cos(t)).toFixed(1)}" y="${(188*Math.sin(t)+6).toFixed(1)}" text-anchor="middle" class="dt-n">${DT_N[k]}</text>`;}
-  s+=`<circle r="15.9" fill="#2E9A62" data-ga="aim" data-i="80" class="dt-s"/><circle r="6.35" fill="#D64541" data-ga="aim" data-i="80" class="dt-s"/>`;
-  return R2_DT_SVG=s;}
+  for(let k=0;k<20;k++){const a0=-99+18*k,a1=a0+18,dk=k%2===0;RG.forEach(([r0,r1],g)=>{s+=`<path d="${P(r0,r1,a0,a1)}" fill="${g%2?(dk?'#EC6158':'#4CB97F'):(dk?'#22374F':'#F6EBD0')}" stroke="#17233A" stroke-width=".9"/>`;});}
+  return R2_DT_SVG=s+`<circle r="15.9" fill="#4CB97F" stroke="#17233A" stroke-width=".9"/><circle r="6.35" fill="#EC6158" stroke="#17233A" stroke-width=".9"/>`;}
+function dtScene(P){const o=SCN.o;let s=`<rect width="460" height="460" fill="${P.wall}"/>`;
+  for(let k=0;k<30;k++)s+=`<path d="M${(k*173)%460} ${(k*97)%460}l${6+k%5} ${k%3-1}" stroke="${P.wall2}" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>`;
+  return s+`<circle cx="243" cy="247" r="205" fill="#0B1522" opacity=".28"/><g transform="translate(230 230)"><circle r="204" fill="#2D4763"${o(3)}/><circle r="172" fill="#17233A"/>${r2DtBoard()}</g><path d="M230 8v20" stroke="#17233A" stroke-width="5" stroke-linecap="round"/><circle cx="230" cy="8" r="5" fill="#C9D5E2"${o(2)}/>`;}
+// the region under a point of the board (the sight), as an aim: 80 the bull, else segment*4 + ring
+const dtAt=(x,y)=>{const r=Math.hypot(x,y);if(r<=15.9)return 80;const sg=((Math.round((Math.atan2(y,x)*180/Math.PI+90)/18)%20)+20)%20;return sg*4+(r<99?0:r<107?1:r<162?2:3);};
 GAMES.r_darts={name:'السهام',cat:'sport',lbc:'#8E3B2F',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#3B2A22"/><circle cx="50" cy="52" r="38" fill="#1E2328"/>${[...Array(20)].map((_,k)=>{const a=(k*18-99)*Math.PI/180,b=a+18*Math.PI/180,c=k%2?'#F3E6C8':'#1E2328',r=33;return `<path d="M50 52L${(50+r*Math.cos(a)).toFixed(1)} ${(52+r*Math.sin(a)).toFixed(1)}A${r} ${r} 0 0 1 ${(50+r*Math.cos(b)).toFixed(1)} ${(52+r*Math.sin(b)).toFixed(1)}Z" fill="${c}"/>`;}).join('')}<circle cx="50" cy="52" r="33" fill="none" stroke="#D64541" stroke-width="4" stroke-dasharray="10.4 10.4"/><circle cx="50" cy="52" r="20" fill="none" stroke="#2E9A62" stroke-width="3.5" stroke-dasharray="6.3 6.3"/><circle cx="50" cy="52" r="5" fill="#D64541"/><path d="M53 49L82 16" stroke="#F0B429" stroke-width="3" stroke-linecap="round"/><path d="M80 13l9-2-3 8z" fill="#4AB1E8"/><path d="M78 19l10-1-6 7z" fill="#EC6158"/></svg>`,
+  onSkip:r2Gone(dtNext),
   init:n=>({rem:Array(n).fill(301),ts:301,dar:[],rn:0,RN:15,sid:0,last:''}),
   start:d=>({...d,ts:d.rem[d.turn]}),
   net:{host:['throw'],local:['aim']},redeal:d=>d,
@@ -220,23 +265,22 @@ GAMES.r_darts={name:'السهام',cat:'sport',lbc:'#8E3B2F',
   render(d,ctx){const t=d.turn,my=ctx.my&&d.win==null,a=r2Dr('da',0,80,1),key=d.gid+':'+(d.sid||0),sv=r2Stopped(key);
     const [ax,ay]=dtAimPt(a),r=d.rem[t],plan=r<=170?dtPlan(r):null;
     let s=`<div class="r2-root r2fit r2dt"><div class="dt-top"><div class="dt-turn">${[0,1,2].map(k=>{const x=d.dar[k];return `<span class="${x?'on':''}">${x?x[3]:'—'}</span>`;}).join('')}</div></div>`;
-    s+=`<div class="r2sc"><svg class="dt-svg ${my?'can':''}" viewBox="-205 -205 410 410" data-k="dts"><circle r="204" fill="#3B2A22"/><circle r="200" fill="#1E2328"/>${r2DtBoard()}
-      ${d.dar.map((x,k)=>`<g class="dt-dart ${k===d.dar.length-1?'last':''}" data-k="dd${d.sid}-${k}" style="transform:translate(${cssV(x[0])}px,${cssV(x[1])}px)"><circle r="5" fill="#fff" stroke="#111" stroke-width="2"/><path d="M0 0l22-22" stroke="#F0B429" stroke-width="4"/><path d="M18-26l12-4-4 12z" fill="${col(d,t)}"/></g>`).join('')}
-      ${my?`<g class="dt-aim" style="transform:translate(${ax.toFixed(1)}px,${ay.toFixed(1)}px)"><circle r="13" fill="none" stroke="#FFD84D" stroke-width="3"/><path d="M-20 0h12M8 0h12M0-20v12M0 8v12" stroke="#FFD84D" stroke-width="3"/></g>`:''}</svg></div>`;
-    if(my){const m=r2mPar(key,1150);
-      s+=`<p class="r2lbl">🎯 تصوّب على: <b>${dtAimTx(a)}</b>${plan!=null&&plan!==a?` <button class="sm" data-ga="aim" data-i="${plan}">اقتراح: ${dtAimTx(plan)}</button>`:''}</p>
-        ${r2Meter(key,m,[[0,1000,'z0'],[330,670,'z1'],[430,570,'z2']],sv==null,sv,'ثبات اليد: وقّف المؤشر في النص')}
-        ${r2Stop(key,'throw','🎯 ارمِ',sv==null)}`;}
+    s+=`<div class="r2sc"><svg class="dt-svg ${SCN.bg('darts','1',460,460,dtScene)} ${my&&sv==null?'can sc-grab':''}" viewBox="-230 -230 460 460" data-k="dts" data-aim="${a}">${DT_N.map((n,k)=>{const t=(-90+18*k)*Math.PI/180;return `<text x="${(188*Math.cos(t)).toFixed(1)}" y="${(188*Math.sin(t)+6).toFixed(1)}" text-anchor="middle" class="dt-n">${n}</text>`;}).join('')}
+      ${d.dar.map((x,k)=>`<g class="dt-dart ${k===d.dar.length-1?'last':''}" data-k="dd${d.sid}-${k}" data-p="${x[3]}" style="transform:translate(${cssV(x[0])}px,${cssV(x[1])}px)">${r2Shaft(col(d,t),1.25)}</g>`).join('')}
+      <text class="sc-say top sc-pop dt-pop" text-anchor="middle" opacity="0"></text>${my?r2Sight(13):''}</svg></div>`;
+    if(my)s+=`<p class="r2lbl">امسك وصوّب، وأفلت للرمي: <b class="dt-at">${dtAimTx(a)}</b>${plan!=null&&plan!==a?` <button class="sm" data-ga="aim" data-i="${plan}">اقتراح: ${dtAimTx(plan)}</button>`:''}</p>${sv==null?SCN.go('throw',620,'ارمِ'):''}`;
     return s+'</div>';},
   click(a,i,d,ctx){if(!ctx.my||d.win!=null)return;
-    if(a==='aim'){if(!(Number.isInteger(i)&&i>=0&&i<=80))return;S.draft.da=String(i);render();return;}
+    if(a==='aim'){if(!(Number.isInteger(i)&&i>=0&&i<=80))return;S.draft.da=String(i);S.r2dt=null;render();return;}
     if(a!=='throw')return;const v=r2Read(i);r2Hold(d.gid+':'+(d.sid||0),v,ctx);act(dtThrow(d,d.turn,r2Dr('da',0,80,1),v));},
   bot(d,s,lv){const r=d.rem[s];let a=lv===1&&!(r<=40&&Math.random()<.5)?(Math.random()<.6?2:rnd(20)*4+2):dtPlan(r);
     if(lv===2&&r>60&&Math.random()<.4)a=2;return dtThrow(d,s,a,r2BotStop(500,lv));},
   onTimeout:d=>{const rem=d.rem.map((r,s)=>dtSide(d,s)===dtSide(d,d.turn)?d.ts:r);return dtNext({...d,rem,last:`${nm(d,d.turn)} ما رمى`});},
-  after(d){r2Spin();const g=app.querySelector('.dt-dart.last');if(g&&once('dt'+g.dataset.k))r2Anim(g,[{opacity:0,transform:g.style.transform+' scale(2.2)'},{opacity:1,transform:g.style.transform}],300);}
+  after(d){const el=app.querySelector('.dt-svg');if(!el)return;const key=d.gid+':'+(d.sid||0),[x0,y0]=dtAimPt(+el.dataset.aim||0),lb=app.querySelector('.dt-at');
+    r2Aim(el,'r2dt',key,{x:x0,y:y0,lim:200,m:3,show:(p,x,y)=>{if(lb&&S.r2dt.t0){const tx=dtAimTx(dtAt(x,y));if(lb.textContent!==tx)lb.textContent=tx;}},shoot:(x,y,v)=>{S.draft.da=String(dtAt(x,y));SCN.fire('throw',v);}});
+    const g=el.querySelector('.dt-dart.last');if(g&&once('dt'+g.dataset.k))r2Fly(el,g,g.dataset.p,330);}
 };
-HELP.r_darts='سهام 301: كل لاعب يبدأ من 301 وينقص منها اللي يجيبه. بدورك 3 سهام: اضغط على المكان اللي تبي تصوّب عليه في اللوحة (الحلقة الرفيعة البرّانية دبل ×2، والداخلية تربل ×3، والنص بُل 25 و50)، وبعدين وقّف مؤشر ثبات اليد: كل ما وقّفته أقرب للنص كان سهمك أقرب للمكان اللي تبيه. لازم تقفل على صفر بالضبط وبآخر سهم على دبل (أو البُل 50). لو نزلت تحت الصفر أو بقى معك 1 أو وصلت صفر بدون دبل «تتجاوز» ويرجع رقمك مثل ما كان أول الدور. أول واحد يقفل يفوز، ولو خلصت 15 جولة يفوز الأقل باقي. فيه زر اقتراح يعطيك التشطيب المناسب. ولو لعبتوا فرق، الفريق يتشارك رقم واحد ويرمون بالتناوب.';
+HELP.r_darts='سهام 301: كل لاعب يبدأ من 301 وينقص منها اللي يجيبه. بدورك 3 سهام: امسك الشاشة وحرّك إصبعك عشان تصوّب على المكان اللي تبيه في اللوحة (الحلقة الرفيعة البرّانية دبل ×2، والداخلية تربل ×3، والنص بُل 25 و50)، وأفلت للرمي. لا تفلت بدري ولا تطوّل، لأن يدك تهتز: كل ما كانت يدك أثبت كان سهمك أقرب للمكان اللي تبيه. لازم تقفل على صفر بالضبط وبآخر سهم على دبل (أو البُل 50). لو نزلت تحت الصفر أو بقى معك 1 أو وصلت صفر بدون دبل «تتجاوز» ويرجع رقمك مثل ما كان أول الدور. إذا قفل واحد يكمّل الباقين دورهم بنفس الجولة، وبعدها يفوز اللي قفل (ولو قفل أكثر من واحد يتقاسمون الفوز). ولو خلصت 15 جولة يفوز الأقل باقي. فيه زر اقتراح يعطيك التشطيب المناسب. ولو لعبتوا فرق، الفريق يتشارك رقم واحد ويرمون بالتناوب.';
 
 /* =================================================================
    البولينج: 10 frames with strikes, spares and the bonus balls of the 10th. Each ball: where to aim on the lane, how much
@@ -278,13 +322,39 @@ function bwPlay(d,t,aim,spin,v){const res=bwRoll(d.pn,aim,spin,v,Math.random),k=
   const rolls=d.rolls.map((x,s)=>s===t?[...x,k]:x),F=bwFrames(rolls[t]),f=d.fr,x=F[f]||[];
   const pnLeft=[...d.pn].map((c,j)=>c==='1'&&res.down[j]!=='1'?'1':'0').join(''),full=d.pn==='1111111111';
   const tx=res.gut?'في القناة 😬':full&&k===10?'سترايك! 🎳':!pnLeft.includes('1')?'سبير! ✨':`${k} ${k===1?'قارورة':'قوارير'}`;
-  const lx={e:res.e,down:res.down,pn:d.pn,aim,gut:res.gut?1:0,id:(d.sid||0)+1};
+  const lx={s:t,e:res.e,down:res.down,pn:d.pn,aim,sp:spin,gut:res.gut?1:0,id:(d.sid||0)+1};
   const nd={...d,rolls,sid:(d.sid||0)+1,lx,last:`${nm(d,t)}: ${tx}`};
   if(!bwDone(F,f)){let pn=pnLeft;if(f===9){const a=x[0],b=x[1];if(x.length===1&&a===10)pn='1111111111';if(x.length===2&&((a===10&&b===10)||(a!==10&&a+b===10)))pn='1111111111';}
     return {...nd,pn};}
-  const nx=r2Adv(d,t),fr=d.fr+(nx.nr?1:0);
+  return bwNext(nd,t);}
+function bwNext(nd,t){const nx=r2Adv(nd,t),fr=nd.fr+(nx.nr?1:0);
   if(fr>=10)return {...nd,pn:'1111111111',win:r2Best(nd,nd.rolls.map((r,s)=>nd.out[s]==='1'?null:bwTotal(r)))};
   return {...nd,turn:nx.turn,fr,pn:'1111111111'};}
+// the lane in perspective: x -1..1 across, y 0..12 along → the scene's units; and back again for a finger
+const BW_HW=34,bwP=y=>1/(1+y*.13),bwSX=(x,y)=>50+x*BW_HW*bwP(y),bwSY=y=>136-(1-bwP(y))/(1-bwP(12))*122;
+const bwLane=(X,Y)=>{const w=Math.max(.3,1-(136-Y)/122*(1-bwP(12))),y=(1/w-1)/.13;return [(X-50)/BW_HW/w,y];};
+const BW_U=.225,bwPX=k=>BW_X[k]*BW_U,bwPY=k=>10.1+BW_Y[k]*.46;
+const BW_PIN=`<path d="M-11 0C-25-32-9-54-8-66C-13-88 13-88 8-66C9-54 25-32 11 0z" fill="#fff"/><path d="M-8.6-62h17.2l1.2 6h-19.6z" fill="#EC6158"/><path d="M-11 0C-25-32-9-54-8-66C-13-88 13-88 8-66C9-54 25-32 11 0z" fill="none" stroke="#17233A" stroke-width="3.4" stroke-linejoin="round"/><path d="M-11-22q-1-14 5-24" fill="none" stroke="#C9D5E2" stroke-width="3.4" stroke-linecap="round"/>`;
+// the lane is 105 cm wide (2*BW_HW units, 4 px a unit): K(y) is the pixels a centimetre has at the depth y of the lane, and
+// every piece is that size
+function bwScene(P,nt){const W=400,S=SCN,o=S.o,X=(x,y)=>(bwSX(x,y)*4).toFixed(1),Y=y=>(bwSY(y)*4).toFixed(1),K=y=>BW_HW*8/105*bwP(y);
+  // the camera looks down the lane: past the pins only the foot of the wall behind them is in sight, with the dark pit
+  const by=+Y(12.9),k=K(12.9);let s=S.ground(W,0,568,P.earth,P.earth2,34)+S.wallF(-20,by,440,k,P,{band:false})+`<rect x="${(200-78*k).toFixed(1)}" y="-9" width="${(156*k).toFixed(1)}" height="${(by+9).toFixed(1)}" rx="5" fill="#2A1A12"${o()}/>`+S.foot(-20,by,440,k);
+  const q=(a,b,y0,y1,f,e='')=>`<path d="M${X(a,y0)} ${Y(y0)}L${X(a,y1)} ${Y(y1)}L${X(b,y1)} ${Y(y1)}L${X(b,y0)} ${Y(y0)}z" fill="${f}"${e}/>`;
+  s+=q(-1.36,1.36,-.6,12.6,P.wall2,o())+q(-1.24,1.24,-.6,12.6,'#5B4030',o(2))+q(-1,1,-.6,12.6,P.lane,o());
+  for(let k=1;k<10;k+=2)s+=q(-1+k*.2,-.8+k*.2,-.6,12.6,P.lane2);
+  for(const [a,b] of [[-.62,3],[.4,6],[-.2,8.4],[.75,1.9]])s+=q(a,a+.18,b,b+.04,P.dark);
+  s+=q(-1,1,1.24,1.36,'#EC6158');for(let k=-3;k<4;k++){const x=k*.26,y=4-Math.abs(k)*.2;s+=`<path d="M${X(x-.06,y)} ${Y(y)}L${X(x+.06,y)} ${Y(y)}L${X(x,y+.45)} ${Y(y+.45)}z" fill="#EC6158"${o(1.6)}/>`;}
+  s+=q(-1,1,-.6,12.6,'none',o());
+  // two kids of the street beside the lane, as tall as a kid is by a lane this wide: a kid is taller than the lane is wide
+  for(const [who,x,y,pose,mood] of [[2,-1.92,5.2,'cheer','g'],[5,1.92,4.6,'wave','g']])s+=S.kidAt(+X(x,y),+Y(y)+2,K(y),{who,pose,mood});
+  return s;}
+// a pin on its spot, standing or lying where it was knocked
+const BW_PSH=SCN.cast('M-11 0C-25-32-9-54-8-66C-13-88 13-88 8-66C9-54 25-32 11 0z',0,0,1,'front',.2);
+// (a pin is 38 cm on a lane of 105 cm, 88 units of its own drawing)
+const bwPin=(k,dn)=>{const x=bwPX(k),y=bwPY(k),s=bwP(y)*BW_HW*.008225;return `<g class="bw-pin ${dn?'dn':''}" style="transform:translate(${bwSX(x,y).toFixed(1)}px,${bwSY(y).toFixed(1)}px) scale(${s.toFixed(3)})${dn?` rotate(${(BW_X[k]<0||(!BW_X[k]&&k%2)?-1:1)*(74+k*7%31)}deg)`:''}">${dn?'<ellipse cx="8" cy="-40" rx="20" ry="46" fill="#0B1522" opacity=".16"/>':BW_PSH}${BW_PIN}</g>`;};
+const bwBallP=(x,y)=>{const r=BW_HW*.215*bwP(y);return [+bwSX(x,y).toFixed(1),+(bwSY(y)-r*.78).toFixed(1),+(r/94).toFixed(4)];},bwBallTf=(x,y)=>{const [a,b,c]=bwBallP(x,y);return `translate(${a}px,${b}px) scale(${c})`;};
+const bwBall=(cls,c,x,y)=>{const [tx,ty,sc]=bwBallP(x,y);return `<g class="bw-ball ${cls}" style="transform:translate(${cssV(tx)}px,${cssV(ty)}px) scale(${cssV(sc)})"><ellipse cx="40" cy="84" rx="100" ry="32" fill="#0B1522" opacity=".26"/><circle r="94" fill="${c}" stroke="#17233A" stroke-width="10"/><g class="bw-roll"><path d="M-86-28a90 90 0 0 0 128 104a94 94 0 0 1-128-104z" fill="#17233A" opacity=".16"/><circle cx="-14" cy="-34" r="9" fill="#17233A"/><circle cx="20" cy="-36" r="9" fill="#17233A"/><circle cx="4" cy="-4" r="9" fill="#17233A"/></g><path d="M-56-50q14-22 40-28" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="13" stroke-linecap="round"/></g>`;};
 const bwAim=()=>r2Dr('ba',0,16,9),bwSpin=()=>r2Dr('bs',0,2,1);
 // a bot tries every aim and hook on its own guess of how steady it is, and keeps the best (a strike counts extra on a full rack)
 function bwBot(d,s,lv){if(lv===1)return [8+rnd(3),rnd(3)];const R=mulberry(seedOf(d.gid+s+':'+(d.sid||0))),full=d.pn==='1111111111',N=lv===3?14:5;let best=null;
@@ -295,30 +365,23 @@ function bwBot(d,s,lv){if(lv===1)return [8+rnd(3),rnd(3)];const R=mulberry(seedO
   return [best[1],best[2]];}
 GAMES.r_bowl={name:'البولينج',cat:'sport',lbc:'#5B3FA0',
   icon:`<svg viewBox="0 0 100 100"><defs><linearGradient id="r2bw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9C48C"/><stop offset="1" stop-color="#C9955A"/></linearGradient></defs><rect width="100" height="100" fill="#4A3290"/><path d="M28 100L40 0h20l12 100z" fill="url(#r2bw)"/>${[[50,22],[44,30],[56,30],[38,38],[50,38],[62,38]].map(([x,y])=>`<ellipse cx="${x}" cy="${y+5}" rx="4.6" ry="2" fill="rgba(0,0,0,.2)"/><path d="M${x-3} ${y+4}q-1-7 1.6-9.5q-1.2-3 1.4-4.5q2.6 1.5 1.4 4.5q2.6 2.5 1.6 9.5z" fill="#fff"/><rect x="${x-2.2}" y="${y-3}" width="4.4" height="1.4" fill="#E5534B"/>`).join('')}<circle cx="52" cy="78" r="13" fill="#2F80ED"/><circle cx="48" cy="73" r="2" fill="#173F78"/><circle cx="54" cy="72" r="2" fill="#173F78"/><circle cx="52" cy="78" r="2" fill="#173F78"/><circle cx="47" cy="72" r="6" fill="#fff" opacity=".18"/></svg>`,
+  onSkip:r2Gone(bwNext),
   init:n=>({rolls:Array(n).fill(0).map(()=>[]),fr:0,pn:'1111111111',sid:0,lx:null,last:''}),
   net:{host:['roll'],local:['ba','bs']},redeal:d=>d,
   points:d=>d.rolls.map(r=>bwTotal(r)),
   status:(d,ctx)=>r2Stat(d,ctx,`<small>الإطار ${Math.min(d.fr+1,10)} من 10</small><br>`),
   winExtra:d=>d.pl.map((r,s)=>`${nm(d,s)} ${bwTotal(d.rolls[s])}`).join('، '),
   render(d,ctx){const t=d.turn,my=ctx.my&&d.win==null,a=bwAim(),sp=bwSpin(),key=d.gid+':'+(d.sid||0),sv=r2Stopped(key),L=d.lx;
-    const X=x=>70+x*9,PY=k=>40+BW_Y[k]*13;
-    // pins: the rack as it stood for the last ball, the ones it knocked shown lying down, the others standing
-    const showPn=L&&L.pn&&!(my&&d.pn==='1111111111'&&L.pn!==d.pn)?L.pn:d.pn,fall=showPn===(L&&L.pn)?L.down:'0000000000';
-    const pin=(k,dn)=>`<g class="bw-pin ${dn?'dn':''}" style="transform:translate(${X(BW_X[k])}px,${PY(k)}px)${dn?` rotate(${BW_X[k]<0?-70:70}deg)`:''}"><ellipse cx="0" cy="2.4" rx="4.6" ry="2.2" fill="rgba(0,0,0,.18)"/><circle r="4.4" fill="#fff" stroke="#C9D3DE" stroke-width=".8"/><circle r="2.5" fill="none" stroke="#E5534B" stroke-width="1.1"/></g>`;
-    let s=`<div class="r2-root r2fit r2bw"><div class="bw-mid">${my?`<div class="bw-side"><span class="r2lbl">التصويب</span><div class="r2row"><button class="btn soft" data-ga="ba" data-i="${a-1}" ${a>0?'':'disabled'}>◀</button><button class="btn soft" data-ga="ba" data-i="${a+1}" ${a<16?'':'disabled'}>▶</button></div></div>`:''}<div class="r2sc"><svg class="bw-svg" viewBox="0 0 140 250" data-k="bws" data-key="${L?d.gid+L.id:''}"><defs><linearGradient id="bwl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D9A86A"/><stop offset=".5" stop-color="#EBCB95"/><stop offset="1" stop-color="#D9A86A"/></linearGradient></defs>
-      <rect width="140" height="250" fill="#2B2440"/><rect x="21" y="8" width="98" height="242" fill="#3E3557"/><rect x="21" y="8" width="9" height="242" fill="#575073"/><rect x="110" y="8" width="9" height="242" fill="#575073"/>
-      <rect x="30" y="8" width="80" height="242" fill="url(#bwl)"/>${[...Array(9)].map((_,k)=>`<path d="M${38+k*8} 8V250" stroke="#B9874E" stroke-width=".5" opacity=".6"/>`).join('')}
-      <rect x="30" y="8" width="80" height="16" fill="#1E1A2E" opacity=".5"/>${[-3,-2,-1,0,1,2,3].map(x=>`<path d="M${X(x)} 168l-2.4 5h4.8z" fill="#5B3FA0" opacity=".75"/>`).join('')}<path d="M30 222h80" stroke="#8B2E2E" stroke-width="1.4"/>
-      ${my?`<path class="bw-line" d="M${X((a-8)/2)} 222V40" stroke="#FFD84D" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M${X((a-8)/2)} 228l-4 7h8z" fill="#FFD84D"/>`:''}
-      ${[...Array(10).keys()].filter(k=>showPn[k]==='1'&&fall[k]!=='1').map(k=>pin(k,false)).join('')}${[...Array(10).keys()].filter(k=>fall[k]==='1').map(k=>pin(k,true)).join('')}
-      ${L&&showPn===L.pn?`<g class="bw-ball" style="transform:translate(${r2Clamp(X(L.e),26,114)}px,${L.gut?100:26}px)"><circle r="6.2" fill="#2F80ED"/><circle cx="-1.6" cy="-2" r="1" fill="#173F78"/><circle cx="1.4" cy="-2.3" r="1" fill="#173F78"/><circle cx="0" cy=".4" r="1" fill="#173F78"/></g>`:''}</svg></div>${my?`<div class="bw-side">${r2Seg('bs',BW_SP,sp,true)}</div>`:''}</div>`;
+    // the last ball's rack (what it knocked down lies there) and the rack that waits now; one of them shows, the replay shows the first
+    const rack=(pn,dn)=>[9,8,7,6,5,4,3,2,1,0].filter(k=>pn[k]==='1').map(k=>bwPin(k,dn[k]==='1')).join(''),x0=(a-8)/2*BW_U;
+    let s=`<div class="r2-root r2fit r2bw"><div class="r2sc"><svg class="bw-svg ${SCN.bg('bowl','3',400,568,bwScene)} ${my?'sc-grab':''}" viewBox="0 0 100 142" data-k="bws" data-key="${L?d.gid+L.id:''}">
+      ${L?`<g class="bw-old ${my?'off':''}">${rack(L.pn,L.down)}${bwBall('gone',col(d,L.s??t),L.gut?Math.sign(L.e)*1.1:L.e*BW_U,11.8)}</g>`:''}<g class="bw-new ${L&&!my?'off':''}">${rack(d.pn,'')}
+      ${my?`${sv==null?[0,1,2].map(k=>`<path d="M${(bwSX(x0,.55)-4).toFixed(1)} ${(bwSY(.55)-15-k*5).toFixed(1)}l4-3.5 4 3.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="${.85-k*.25}"/>`).join(''):''}${bwBall('wait',col(d,t),x0,.55)}`:''}</g></svg></div>`;
     // the frames (one row per bowler, the pins of every ball): kept under the controls so the throw never needs a scroll. The totals
     // are in the players' strip
     let sh=`<div class="bw-sheet">${d.pl.map((_,i)=>{const F=bwFrames(d.rolls[i]);
-      return `<div class="bw-row ${i===t&&d.win==null?'on':''}" style="--c:${col(d,i)}"><b>${nm(d,i)}</b>${[...Array(10).keys()].map(f=>{const x=F[f]||[],m=bwMarks(x,f);return `<span class="${f===9?'ten':''}"><i>${[0,1,2].slice(0,f===9?3:2).map(j=>`<u>${m[j]||''}</u>`).join('')}</i></span>`;}).join('')}</div>`;}).join('')}</div>`;
-    if(my){const m=r2mPar(key,1100);
-      s+=`${r2Meter(key,m,[[0,1000,'z0'],[300,700,'z1'],[410,590,'z2']],sv==null,sv,'الإطلاق: وقّف المؤشر في النص')}
-        ${r2Stop(key,'roll','🎳 ارمِ الكرة',sv==null)}`;}
+      return `<div class="bw-row ${i===t&&d.win==null?'on':''}" style="--c:${col(d,i)};--ci:${tcol(d,i)}"><b>${nm(d,i)}</b>${[...Array(10).keys()].map(f=>{const x=F[f]||[],m=bwMarks(x,f);return `<span class="${f===9?'ten':''}"><i>${[0,1,2].slice(0,f===9?3:2).map(j=>`<u>${m[j]||''}</u>`).join('')}</i></span>`;}).join('')}</div>`;}).join('')}</div>`;
+    if(my)s+=`<p class="r2lbl">حرّك الكرة يمين ويسار، وادفعها بإصبعك لقدام</p>${sv==null?SCN.go('roll',500,'ارمِ الكرة'):''}`;
     return s+sh+'</div>';},
   click(a,i,d,ctx){if(!ctx.my||d.win!=null)return;
     if(a==='ba'){if(Number.isInteger(i)&&i>=0&&i<=16){S.draft.ba=String(i);render();}return;}
@@ -326,11 +389,21 @@ GAMES.r_bowl={name:'البولينج',cat:'sport',lbc:'#5B3FA0',
     if(a!=='roll')return;const v=r2Read(i);r2Hold(d.gid+':'+(d.sid||0),v,ctx);act(bwPlay(d,d.turn,(bwAim()-8)/2,bwSpin(),v));},
   bot(d,s,lv){const [a,sp]=bwBot(d,s,lv);return bwPlay(d,s,(a-8)/2,sp,r2BotStop(500,lv));},
   onTimeout:d=>bwPlay(d,d.turn,0,0,0),
-  after(d){r2Spin();const el=app.querySelector('.bw-svg');if(!el||!el.dataset.key||!once('bw'+el.dataset.key))return;const L=d.lx;if(!L)return;
-    const b=el.querySelector('.bw-ball');if(b)r2Anim(b,[{transform:`translate(${70+L.aim*9}px,236px) scale(1.15)`},{transform:b.style.transform}],420,0,'cubic-bezier(.35,.1,.5,1)');
-    el.querySelectorAll('.bw-pin.dn').forEach((p,k)=>r2Anim(p,[{opacity:1,transform:p.style.transform.replace(/ rotate\(.*$/,'')},{opacity:.4,transform:p.style.transform}],300,300+k*12));}
+  after(d,ctx){r2Spin();const el=app.querySelector('.bw-svg');if(!el)return;
+    // the ball follows the finger across; a push up the lane sends it: the slant is the drift, a bent push is a hook
+    const G=el._g||(el._g={}),put=x=>{const a=r2Clamp(Math.round(x/BW_U*2)+8,0,16);S.draft.ba=String(a);const b=el.querySelector('.bw-ball.wait');if(b)b.style.transform=bwBallTf((a-8)/2*BW_U,.55);};
+    SCN.grab(el,el.classList.contains('sc-grab')&&r2Stopped(d.gid+':'+(d.sid||0))==null?{down:q=>{G.tr=[q];},move:q=>{const T=G.tr;if(!T)return;T.push(q);if(T.length>40)T.shift();if(q.y>104)put(bwLane(q.x,132)[0]);},off:()=>{G.tr=null;},
+      up:e=>{const T=G.tr;G.tr=null;if(!T)return;const r=T.filter(p=>e.t-p.t<150),a=r[0]||T[0],dt=Math.max(16,e.t-a.t);if(a.y-e.y<6||(a.y-e.y)/dt<.05)return;
+        const m=T[Math.max(0,T.length-1-(r.length>>1))],k1=(m.x-a.x)/Math.max(2,a.y-m.y),k2=(e.x-m.x)/Math.max(2,m.y-e.y),bend=Math.abs(k2-k1);
+        S.draft.bs=String(m===a||bend<.22?0:bend<.6?1:2);r2Buzz(15);SCN.fire('roll',500+r2Clamp((e.x-a.x)/Math.max(6,a.y-e.y)*2.2,-1,1)*500);}}:null);
+    if(!el.dataset.key||!once('bw'+el.dataset.key))return;const L=d.lx,old=el.querySelector('.bw-old'),b=old&&old.querySelector('.bw-ball');if(!L||!b)return;
+    r2Play(1150,ms=>{const x0=L.aim*BW_U,x1=L.gut?Math.sign(L.e)*1.35:L.e*BW_U,cv=[0,.1,.2][L.sp||0]*-Math.sign(L.e-L.aim||1),N=12,run=ms*.55,F=[];
+      for(let j=0;j<=N;j++){const u=j/N,x=r2Clamp(x0+(x1-x0)*u+cv*Math.sin(Math.PI*u),-1.1,1.1);F.push({transform:bwBallTf(x,.55+11.25*u)});}
+      b.animate([...F.map((f,j)=>({...f,opacity:1,offset:j/N*.94})),{transform:F[N].transform,opacity:0}],{duration:run,fill:'both'});b.querySelector('.bw-roll').animate([{transform:'rotate(0deg)'},{transform:'rotate(1080deg)'}],{duration:run});
+      old.querySelectorAll('.bw-pin.dn').forEach((p,k)=>{const up=p.style.transform.replace(/ rotate\(.*$/,' rotate(0deg)');p.animate([{transform:up},{transform:p.style.transform}],{duration:240,delay:run*.86+k*16,easing:'cubic-bezier(.3,0,.6,1.3)',fill:'backwards'});});
+      if(L.down.includes('1'))setTimeout(()=>r2Buzz(30),run*.86);},el);}
 };
-HELP.r_bowl='بولينج 10 إطارات. في كل إطار عندك رميتين تطيّح فيها العشر قوارير. قبل الرمية حرّك مكان التصويب بالأسهم، واختر الكرة: مستقيمة (أدق، زينة للسبير) أو بلفّة (تطيّح قوارير أكثر لما تضرب «الجيب» بين القارورة الأولى والثالثة، بس تميل أكثر)، وبعدين وقّف مؤشر الإطلاق في النص: كل ما بعد عن النص راحت الكرة يمين أو يسار عن تصويبك. سترايك (العشر من أول رمية) = 10 + الرميتين اللي بعدها، وسبير (العشر برميتين) = 10 + الرمية اللي بعدها. في الإطار العاشر لو جبت سترايك أو سبير تاخذ رميات زيادة. كل لاعب يلعب إطاره كامل وبعدين اللي بعده، والأعلى مجموع بعد 10 إطارات يفوز.'+R2TM;
+HELP.r_bowl='بولينج 10 إطارات. في كل إطار عندك رميتين تطيّح فيها العشر قوارير. حرّك الكرة بإصبعك يمين ويسار، وبعدين ادفعها لقدام: لو مالت دفعتك مالت الكرة معها. الدفعة المستقيمة أدق وزينة للسبير، والدفعة المقوّسة تعطيها لفّة تطيّح قوارير أكثر لما تضرب «الجيب» بين القارورة الأولى والثالثة، بس تميل أكثر. سترايك (العشر من أول رمية) = 10 + الرميتين اللي بعدها، وسبير (العشر برميتين) = 10 + الرمية اللي بعدها. في الإطار العاشر لو جبت سترايك أو سبير تاخذ رميات زيادة. كل لاعب يلعب إطاره كامل وبعدين اللي بعده، والأعلى مجموع بعد 10 إطارات يفوز.'+R2TM;
 
 /* =================================================================
    الغولف الصغير: a few generated holes with walls, sand and water. Aim (tap the green or turn the arrow), then stop the
@@ -385,6 +458,14 @@ function glBot(d,s,lv){const c=glHole(d.gid,d.hl),x=d.bx[s],y=d.by[s],a0=glAng(x
   for(const da of [0,-3,3,-8,8,-15,15,-25,25,-40,40,-60,60,-90,90,-120,120,180])for(const f of [1,.8,1.25,1.6,.6,2.2])tryS((a0+da+360)%360,r2Clamp(pd*f,0,1000));
   if(lv>1)for(let k=0;k<60&&cap.c<=max;k++)tryS((best[1]+r2N()*4+360)%360,r2Clamp(best[2]*(1+r2N()*.1),0,1000));
   const er=[0,7,3,1.2][lv];return [Math.round((best[1]+r2N()*er+720)%360),r2BotStop(best[2],lv)];}
+// the course in the look of the street games, seen from above. A unit of the hole is 5 cm (the green is 5 m by 6.5 m), so
+// K = 0.8 pixels a centimetre: the kerb is 15 cm high, the flag 90 cm. Only the ball and the hole are larger than life
+const GL_K=.8;
+function glScene(c,P,nt){const S=SCN,X=v=>v*4+24,cl=r=>[X(r[0]),X(r[1]),r[2]*4,r[3]*4];let s=S.turf(24,24,400,520,P);
+  for(const r of c.SA)s+=S.sand(...cl(r),P);for(const r of c.WA){const e=r[0]<1?20:0,f=r[0]+r[2]>99?20:0;s+=S.water(X(r[0])-e,X(r[1]),r[2]*4+e+f,r[3]*4,P);}
+  s+=`<rect x="${X(c.tee[0]-7)}" y="${X(c.tee[1]-4.5)}" width="56" height="36" rx="7" fill="${P.grd}"${S.o(2)}/>`+S.mud(-6,-6,460,30,P)+S.mud(-6,10,30,560,P,0)+S.mud(424,10,30,560,P,0);
+  for(const r of c.W)s+=S.mud(...cl(r),P,r[2]>r[3]?10:12);
+  const x=X(c.cup[0]),y=X(c.cup[1]);return s+S.cupT(x,y,12)+S.flagT(x,y,GL_K)+S.mud(-6,544,460,30,P,0)+(nt?S.lights(14,14,434,14,26,13):'');}
 const glA=(d,t)=>{const c=glHole(d.gid,d.hl);return r2Dr('ga',0,359,glAng(d.bx[t],d.by[t],c.cup));};
 GAMES.r_golf={name:'الغولف الصغير',cat:'sport',lbc:'#3E9D4A',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#2E7D3A"/><rect x="10" y="10" width="80" height="80" rx="10" fill="#5CC27E"/><path d="M10 50h44v8H10z" fill="#9B6B3D"/><rect x="58" y="22" width="22" height="12" rx="6" fill="#E9D7A6"/><circle cx="30" cy="28" r="5" fill="#173A1E"/><path d="M30 28V8" stroke="#fff" stroke-width="2.4"/><path d="M30 8l14 5-14 5z" fill="#EC6158"/><circle cx="66" cy="76" r="5" fill="#fff" stroke="#C9D3DE"/><path d="M66 76L38 34" stroke="#fff" stroke-width="2" stroke-dasharray="4 3" opacity=".8"/></svg>`,
@@ -395,25 +476,16 @@ GAMES.r_golf={name:'الغولف الصغير',cat:'sport',lbc:'#3E9D4A',
   status:(d,ctx)=>r2Stat(d,ctx,`<small>الحفرة ${d.hl+1} من ${d.H}${d.win==null?` • الضربة ${(d.sk[d.turn]||0)+1}`:''}</small><br>`),
   winExtra:d=>'الضربات: '+d.pl.map((r,s)=>`${nm(d,s)} ${d.sc[s].reduce((p,q)=>p+q,0)}`).join('، '),
   render(d,ctx){const t=d.turn,my=ctx.my&&d.win==null,c=glHole(d.gid,d.hl),key=d.gid+':'+(d.sid||0),sv=r2Stopped(key),a=glA(d,t),L=d.lx;
-    // the aim arrows sit at the sides of the course (left: turn left, right: turn right)
-    const gs=k=>`<div class="r2side">${(k?[[2,'2 ⟳'],[10,'10 ⟳']]:[[-10,'⟲ 10'],[-2,'⟲ 2']]).map(([q,tx])=>`<button class="btn soft" data-ga="ga" data-i="${(a+q+360)%360}">${tx}</button>`).join('')}</div>`;
-    let s=`<div class="r2-root r2fit r2gl"><div class="r2mid">${my?gs(0):''}<div class="r2sc"><svg class="gl-svg ${my?'can':''}" viewBox="-4 -4 108 138" data-k="gls${d.hl}" data-key="${L?d.gid+L.id:''}"><defs><linearGradient id="glg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#63C77F"/><stop offset="1" stop-color="#47A862"/></linearGradient><pattern id="glw" width="8" height="5" patternUnits="userSpaceOnUse"><path d="M0 3q2-2 4 0t4 0" stroke="#fff" stroke-width=".5" fill="none" opacity=".5"/></pattern></defs>
-      <rect x="-4" y="-4" width="108" height="138" rx="5" fill="#8A5A2B"/><rect x="-2" y="-2" width="104" height="134" rx="4" fill="#A8743F"/><rect width="100" height="130" fill="url(#glg)"/>${[0,1,2,3,4,5,6].map(k=>`<rect y="${k*20}" width="100" height="10" fill="#fff" opacity=".05"/>`).join('')}
-      ${c.SA.map(r=>`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="5" fill="#E9D7A6" stroke="#D2BA7F" stroke-width=".6"/>`).join('')}
-      ${c.WA.map(r=>`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" fill="#3C8DCB"/><rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" fill="url(#glw)"/>`).join('')}
-      ${c.W.map(r=>`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="1" fill="#9B6B3D"/><rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="1.4" fill="#C49261"/>`).join('')}
-      <rect x="${c.tee[0]-6}" y="${c.tee[1]-4}" width="12" height="8" rx="2" fill="#2E8B57" opacity=".7"/>
-      <circle cx="${c.cup[0]}" cy="${c.cup[1]}" r="2.6" fill="#173A1E"/><path d="M${c.cup[0]} ${c.cup[1]}V${c.cup[1]-13}" stroke="#fff" stroke-width=".9"/><path d="M${c.cup[0]} ${c.cup[1]-13}l8 2.6-8 2.6z" fill="#EC6158"/>
-      ${my?`<path class="gl-aim" d="M${d.bx[t]} ${d.by[t]}l${(Math.sin(a*Math.PI/180)*26).toFixed(1)} ${(-Math.cos(a*Math.PI/180)*26).toFixed(1)}" stroke="#fff" stroke-width="1" stroke-dasharray="2.4 2" stroke-linecap="round"/>`:''}
+    // the golfer stands by the ball on the side away from the hole, as tall as a kid is on this green, and throws a shadow
+    const ks=+(SCN.kidS(GL_K)/4).toFixed(3),kid=(i,x,y,p)=>{let sd=c.cup[0]<x?1:-1;if(x+sd*9>93)sd=-1;else if(x+sd*9<7)sd=1;const kx=x+sd*9,ky=Math.min(y+3,128);return SCN.kidSh(kx,ky,ks)+r2Kid(d,i,{x:kx,y:ky,s:ks,flip:sd>0,...p});};
+    let s=`<div class="r2-root r2fit r2gl"><div class="r2sc"><svg class="gl-svg ${SCN.bg('golf',d.gid+':'+d.hl,448,568,(P,nt)=>glScene(c,P,nt))} ${my&&sv==null?'can sc-grab':''}" viewBox="-6 -6 112 142" data-k="gls${d.hl}" data-key="${L?d.gid+L.id:''}">
+      ${d.win==null?kid(t,+d.bx[t],+d.by[t],{pose:'hold',acc:'club',mood:'hm'}):''}<g class="gl-pull"></g>
       ${d.pl.map((_,i)=>{const done=d.hin[i]==='1';if(d.hin[i]==='x'||(done&&!(L&&L.s===i)))return '';
-        return `<g class="gl-ball ${i===t&&d.win==null?'on':''} ${L&&L.s===i?'mv':''}" style="transform:translate(${cssV(done?c.cup[0]:d.bx[i])}px,${cssV(done?c.cup[1]:d.by[i])}px)">${i===t&&d.win==null?'<circle r="3.6" fill="none" stroke="#FFD84D" stroke-width=".8"/>':''}<circle r="${GL_BR}" fill="#fff" stroke="${col(d,i)}" stroke-width="1"/></g>`;}).join('')}</svg></div>${my?gs(1):''}</div>`;
+        return `<g class="gl-ball ${i===t&&d.win==null?'on':''} ${L&&L.s===i?'mv':''}" style="transform:translate(${cssV(done?c.cup[0]:d.bx[i])}px,${cssV(done?c.cup[1]:d.by[i])}px)">${i===t&&d.win==null?'<circle r="4.4" fill="none" stroke="#FFD84D" stroke-width=".9"/>':''}<ellipse cx="1.2" cy="1.5" rx="2.7" ry="1.3" fill="#0B1522" opacity=".3"/><circle r="2.3" fill="#fff" stroke="#17233A" stroke-width=".7"/><circle r="1.15" fill="${col(d,i)}"/></g>`;}).join('')}</svg></div>`;
     // the strokes of every hole, under the controls so the shot never needs a scroll (their sum is in the players' strip)
     const card=`<div class="gl-card" style="--h:${cssV(d.H)}"><span></span>${[...Array(d.H).keys()].map(h=>`<span class="hd ${h===d.hl?'on':''}">${h+1}</span>`).join('')}
-      ${d.pl.map((_,i)=>`<b style="color:${col(d,i)}">${nm(d,i)}</b>${[...Array(d.H).keys()].map(h=>`<span class="${h===d.hl?'on':''}">${d.sc[i][h]!=null?d.sc[i][h]:h===d.hl&&d.sk[i]?`<i>${d.sk[i]}</i>`:''}</span>`).join('')}`).join('')}</div>`;
-    if(my){const m=r2mPar(key,1500);
-      s+=`<p class="r2lbl">اضغط على الملعب عشان تصوّب، أو عدّل بالأسهم</p>
-        ${r2Meter(key,m,[[0,1000,'zl'],[0,250,'z2'],[250,550,'z1'],[550,1000,'z0']],sv==null,sv,'القوة: وقّف المؤشر على القوة اللي تبيها')}
-        ${r2Stop(key,'hit','⛳ اضرب',sv==null)}`;}
+      ${d.pl.map((_,i)=>`<b style="color:${tcol(d,i)}">${nm(d,i)}</b>${[...Array(d.H).keys()].map(h=>`<span class="${h===d.hl?'on':''}">${d.sc[i][h]!=null?d.sc[i][h]:h===d.hl&&d.sk[i]?`<i>${d.sk[i]}</i>`:''}</span>`).join('')}`).join('')}</div>`;
+    if(my)s+=`<p class="r2lbl">اسحب للخلف عكس الهدف، وأفلت</p>${sv==null?SCN.go('hit',400,'اضرب'):''}`;
     return s+card+'</div>';},
   click(a,i,d,ctx){if(!ctx.my||d.win!=null)return;
     if(a==='ga'){if(Number.isInteger(i)&&i>=0&&i<360){S.draft.ga=String(i);render();}return;}
@@ -422,14 +494,19 @@ GAMES.r_golf={name:'الغولف الصغير',cat:'sport',lbc:'#3E9D4A',
   onTimeout:d=>{const t=d.turn,sk=[...d.sk];sk[t]++;let x={...d,sk,last:`${nm(d,t)} ما ضرب (+1)`};if(sk[t]>=6){sk[t]=7;x={...x,sk,hin:setAt(d.hin,t,'1'),sc:x.sc.map((q,s)=>s===t?[...q,7]:q)};}return glNext(x,t);},
   onSkip:(nd,d)=>{let hin=nd.hin;for(let s=0;s<nd.pl.length;s++)if(nd.out[s]==='1'&&hin[s]==='.')hin=setAt(hin,s,'x');const x={...nd,hin};if(x.win!=null)return x;return hin[x.turn]==='.'?x:glNext(x,x.turn);},
   after(d,ctx){r2Spin();const el=app.querySelector('.gl-svg');if(!el)return;
-    // aiming by touch: the arrow turns toward the finger (this phone only, until the stroke)
-    if(!el._b){el._b=1;el.addEventListener('pointerdown',e=>{const d=S.st.d,c=mkCtx();if(!d||d.win!=null||!c.my||!el.classList.contains('can')||!d.bx)return;const m=el.getScreenCTM();if(!m)return;const p=el.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(m.inverse()),t=d.turn;
-      S.draft.ga=String(((Math.round(Math.atan2(q.x-d.bx[t],-(q.y-d.by[t]))*180/Math.PI)%360)+360)%360);render();});}
+    // pull back from anywhere: the arrow shows where the ball goes and how hard; let go to hit
+    const c0=d.bx&&[+d.bx[d.turn],+d.by[d.turn]],G=el._g||(el._g={p:0,a:0});
+    const draw=()=>{const g=el.querySelector('.gl-pull'),p=G.p;if(!g)return;if(!p){g.innerHTML='';return;}const L=9+p*34,ux=Math.sin(G.a*Math.PI/180),uy=-Math.cos(G.a*Math.PI/180),f=n=>n.toFixed(1),[x,y]=c0,
+        ar=`M${f(x+ux*4)} ${f(y+uy*4)}L${f(x+ux*L)} ${f(y+uy*L)}M${f(x+ux*L-ux*3.4-uy*3)} ${f(y+uy*L-uy*3.4+ux*3)}L${f(x+ux*L)} ${f(y+uy*L)}L${f(x+ux*L-ux*3.4+uy*3)} ${f(y+uy*L-uy*3.4-ux*3)}`;
+      g.innerHTML=`<path d="M${f(x-ux*3)} ${f(y-uy*3)}L${f(x-ux*(4+p*22))} ${f(y-uy*(4+p*22))}" stroke="#fff" stroke-width="1.1" stroke-linecap="round" stroke-dasharray=".1 2.6"/><path d="${ar}" fill="none" stroke="#17233A" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="${ar}" fill="none" stroke="${r2Heat(p)}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;};
+    SCN.grab(el,el.classList.contains('can')&&c0?{down:q=>{G.from=q;G.p=0;},off:()=>{G.from=null;G.p=0;draw();},
+      move:q=>{if(!G.from)return;const dx=G.from.x-q.x,dy=G.from.y-q.y,l=Math.hypot(dx,dy),was=G.p;G.p=l<4?0:Math.min(1,(l-4)/42);if(G.p)G.a=((Math.round(Math.atan2(dx,-dy)*180/Math.PI)%360)+360)%360;if(G.p===1&&was<1)r2Buzz(12);draw();},
+      up:()=>{const v=G.p,was=G.from;G.from=null;G.p=0;draw();if(!was||v<.03)return;S.draft.ga=String(G.a);r2Buzz(18);SCN.fire('hit',v*1000);}}:null);if(G.from)draw();
     const L=d.lx;if(!L||!L.path||!el.dataset.key||!once('gl'+el.dataset.key))return;const b=el.querySelector('.gl-ball.mv');if(!b)return;const P=L.path;
     const k=Math.max(1,Math.ceil(P.length/28)),fr=P.filter((_,j)=>j%k===0||j===P.length-1).map(([x,y])=>({transform:`translate(${x}px,${y}px)`}));
-    r2Play(Math.min(1200,180+P.length*14),ms=>{b.animate(fr,{duration:ms,easing:'cubic-bezier(.2,.6,.4,1)'});});}
+    r2Play(Math.min(1200,180+P.length*14),ms=>{b.animate(fr,{duration:ms,easing:'cubic-bezier(.2,.6,.4,1)'});},el);}
 };
-HELP.r_golf='غولف صغير على حفر جديدة كل مرة، فيها جدران تقدر ترتد عليها، ورمل يبطّي الكرة، ومويه لو طاحت فيها الكرة تنحسب عليك ضربة زيادة وترجع مكانك. بدورك صوّب: اضغط على الملعب بالاتجاه اللي تبيه أو عدّل بالأسهم، وبعدين وقّف مؤشر القوة على القوة اللي تبيها (الكرة السريعة تمر فوق الحفرة وما تدخل). اللاعبين يضربون بالتناوب، واللي دخّل كرته يستنى الباقين. أكثر شي 6 ضربات بالحفرة، ولو ما دخلت تنحسب 7. بعد آخر حفرة الأقل ضربات يفوز، ولو تعادلوا يفوز الأحسن في الحفر الأخيرة. ولو لعبتوا فرق، الفريق اللي معدّل ضرباته أقل يفوز.';
+HELP.r_golf='غولف صغير على حفر جديدة كل مرة، فيها جدران تقدر ترتد عليها، ورمل يبطّي الكرة، ومويه لو طاحت فيها الكرة تنحسب عليك ضربة زيادة وترجع مكانك. بدورك اسحب إصبعك للخلف عكس الهدف وأفلت: كل ما سحبت أكثر صارت الضربة أقوى (الكرة السريعة تمر فوق الحفرة وما تدخل). اللاعبين يضربون بالتناوب، واللي دخّل كرته يستنى الباقين. أكثر شي 6 ضربات بالحفرة، ولو ما دخلت تنحسب 7. بعد آخر حفرة الأقل ضربات يفوز، ولو تعادلوا يفوز الأحسن في الحفر الأخيرة. ولو لعبتوا فرق، الفريق اللي معدّل ضرباته أقل يفوز.';
 
 /* =================================================================
    السلة (عصفور): the leader picks a spot and shoots; if it goes in, every other player must make the same shot or take a
@@ -468,6 +545,19 @@ function hpBotSpot(d,s,lv){const ok=HP_S.map((_,k)=>k).filter(k=>hpOk(d,k));if(l
   for(const k of ok){const ps=hpP(k,me);let gain=0;for(const o of opp){const so=isBot(d,o)?R2SIG[botLv(d,o)]:60;gain+=(1-hpP(k,so))*(1+Math.max(0,d.lt[o]-2)*.5)*(sameTeam(d,s,o)?-1:1);}
     const ev=ps*gain-(1-ps)*.6+(lv===2?Math.random()*.4:0);if(!best||ev>best[0])best=[ev,k];}
   return best[1];}
+// half a court painted on the ground of the street, seen from above: 15 m wide, so 3 px a unit is 0.4 px a centimetre.
+// The board is 3 m up on its pole: it throws its shadow far to the lower right, and that is what says how high it is.
+// Behind the half-way line is the street, where the others wait their turn
+const HP_K=.4,HP_H=[100,20];
+function hpScene(P,nt){const S=SCN,o=S.o,w=`fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"`,[sx,sy]=S.SHV.top,dx=sx*305*HP_K,dy=sy*305*HP_K;let s=S.ground(600,0,645,P.earth,P.earth2,56);
+  s+=`<rect x="201" y="0" width="198" height="252" fill="#EC6158" opacity=".82"/><rect x="3" y="3" width="594" height="510" ${w}/><rect x="201" y="0" width="198" height="252" ${w}/><circle cx="300" cy="252" r="60" ${w}/><path d="M60 0V66A240 240 0 0 0 540 66V0M252 513a48 48 0 0 1 96 0" ${w}/>`;
+  // the pole behind the line, the board on it, the ring: first their shadow on the ground
+  s+=`<g fill="#0B1522" opacity=".24"><path d="M297 14l${dx.toFixed(1)} ${dy.toFixed(1)}h6l${(-dx).toFixed(1)} ${(-dy).toFixed(1)}z"/><rect x="${(264+dx).toFixed(1)}" y="${(26+dy).toFixed(1)}" width="72" height="9" rx="2"/><circle cx="${(300+dx).toFixed(1)}" cy="${(60+dy).toFixed(1)}" r="17" fill="none" stroke="#0B1522" stroke-width="5"/></g>`;
+  s+=`<circle cx="300" cy="14" r="7" fill="#8FA3B8"${o(2)}/><rect x="264" y="26" width="72" height="9" rx="2" fill="#fff"${o()}/><path d="M300 35v9" stroke="${KH.OL}" stroke-width="6"/><circle cx="300" cy="60" r="16.5" fill="none" stroke="${KH.OL}" stroke-width="8"/><circle cx="300" cy="60" r="16.5" fill="none" stroke="#F2874B" stroke-width="4"/><path d="M289 50l22 20M311 50l-22 20M300 44v32M284 60h32" stroke="#fff" stroke-width="1.4" opacity=".8"/>`;
+  return s;}
+// the ball's way to the ring while the hand swings: v is where it would come down (c: in the ring)
+SCN.mover.hoop=(el,v)=>{const c=+el.dataset.c,w=+el.dataset.h,x0=+el.dataset.x,y0=+el.dataset.y,dx=HP_H[0]-x0,dy=HP_H[1]-y0,l=Math.hypot(dx,dy)||1,t=(v-c)/1000*120,x=HP_H[0]+dx/l*t,y=HP_H[1]+dy/l*t,e=Math.abs(v-c);
+  el.firstElementChild.setAttribute('d',`M${x0} ${y0-9}L${x.toFixed(1)} ${y.toFixed(1)}`);el.lastElementChild.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;el.dataset.z=e<=w?'in':e<=w*1.6?'rim':'';};
 GAMES.r_hoops={name:'السلة',cat:'sport',lbc:'#D9662B',
   icon:`<svg viewBox="0 0 100 100"><defs><linearGradient id="r2hp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8B074"/><stop offset="1" stop-color="#C98446"/></linearGradient></defs><rect width="100" height="100" fill="url(#r2hp)"/>${[0,1,2,3,4].map(k=>`<path d="M${k*22} 0v100" stroke="#B87536" stroke-width="1" opacity=".5"/>`).join('')}<rect x="28" y="10" width="44" height="28" rx="3" fill="#fff" stroke="#2D4763" stroke-width="2.5"/><rect x="41" y="20" width="18" height="12" fill="none" stroke="#EC6158" stroke-width="2"/><ellipse cx="50" cy="40" rx="11" ry="3" fill="none" stroke="#E5534B" stroke-width="3"/><path d="M40 41l4 12h12l4-12M45 41l2 12M55 41l-2 12" stroke="#fff" stroke-width="1.4" fill="none"/><circle cx="68" cy="70" r="14" fill="#E8742B"/><path d="M54 70h28M68 56v28M58 60q10 10 0 20M78 60q-10 10 0 20" stroke="#5A2A0E" stroke-width="1.8" fill="none"/></svg>`,
   init:n=>({lt:Array(n).fill(0),ph:'set',ch:-1,ls:-1,ldr:0,q:[],sid:0,shots:0,lx:null,last:''}),
@@ -478,19 +568,18 @@ GAMES.r_hoops={name:'السلة',cat:'sport',lbc:'#D9662B',
   winExtra:d=>d.pl.map((r,s)=>`${nm(d,s)}: ${HP_W.slice(0,d.lt[s]).join('')||'نظيف'}`).join('، '),
   render(d,ctx){const t=d.turn,my=ctx.my&&d.win==null,key=d.gid+':'+(d.sid||0),sv=r2Stopped(key),L=d.lx;
     const sel=d.ph==='match'?d.ch:r2Dr('hs',0,HP_S.length-1,-1),sp=hpOk(d,sel)?sel:-1;
-    let s=`<div class="r2-root r2hp"><svg class="hp-svg" viewBox="0 0 200 172" data-k="hps" data-key="${L?d.gid+L.id:''}"><defs><linearGradient id="hpw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9B97E"/><stop offset="1" stop-color="#D49A5A"/></linearGradient></defs>
-      <rect width="200" height="172" fill="url(#hpw)"/>${[...Array(10)].map((_,k)=>`<path d="M${k*20+10} 0V172" stroke="#C08447" stroke-width=".6" opacity=".55"/>`).join('')}
-      <rect x="67" y="0" width="66" height="84" fill="#C9463D" opacity=".85"/><g fill="none" stroke="#fff" stroke-width="1.6"><rect x="1" y="1" width="198" height="170"/><rect x="67" y="0" width="66" height="84"/><circle cx="100" cy="84" r="20"/><path d="M20 0V22A80 80 0 0 0 180 22V0"/><path d="M84 170a16 16 0 0 1 32 0"/></g>
-      <rect x="84" y="9" width="32" height="3" fill="#fff"/><circle cx="100" cy="20" r="5.5" fill="none" stroke="#E8742B" stroke-width="2"/>
-      ${HP_S.map(([n0,x,y],k)=>{const ok=my&&d.ph==='set'&&hpOk(d,k),on=k===sp||(d.ph==='match'&&k===d.ch);return `<g class="hp-sp ${on?'on':''} ${ok?'can':''} ${d.ph==='set'&&k===d.ls?'ban':''}" ${ok?`data-ga="hs" data-i="${k}"`:''}><circle cx="${x}" cy="${y}" r="${ok?9:6.5}" fill="${on?'#FFD84D':'rgba(255,255,255,.75)'}" stroke="#2D4763" stroke-width="1.2"/><text x="${x}" y="${y+3.4}" text-anchor="middle">${k+1}</text></g>`;}).join('')}
-      ${L?`<g class="hp-ball" style="transform:translate(${L.made?100:L.rim?109:118}px,${L.made?24:L.rim?17:30}px)"><circle r="5" fill="#E8742B"/><path d="M-5 0h10M0-5v10" stroke="#5A2A0E" stroke-width=".8"/></g>`:''}</svg>`;
-    // the tools' room is kept even when they are not there, so the court never moves
-    s+='<div class="hp-tools">';
+    const ks=+(SCN.kidS(HP_K)/3).toFixed(3),at=sp>=0?sp:d.ph==='set'?-1:d.ch,who=d.win==null?t:L?L.s:t;
+    let s=`<div class="r2-root r2fit r2hp"><div class="r2sc"><svg class="hp-svg ${SCN.bg('hoops','2',600,645,hpScene)} ${my&&sp>=0&&sv==null?'can':''}" viewBox="0 0 200 215" data-k="hps" data-key="${L?d.gid+L.id:''}">
+      ${HP_S.map(([n0,x,y],k)=>{const ok=my&&d.ph==='set'&&hpOk(d,k),on=k===sp||(d.ph==='match'&&k===d.ch);return `<g class="hp-sp ${on?'on':''} ${ok?'can':''} ${d.ph==='set'&&k===d.ls?'ban':''}" ${ok?`data-ga="hs" data-i="${k}"`:''}><circle cx="${x}" cy="${y}" r="${ok?9:6.5}" fill="${on?'#FFD84D':'rgba(255,255,255,.8)'}" stroke="#17233A" stroke-width="1.1"/><text x="${x}" y="${y+3.4}" text-anchor="middle">${k+1}</text></g>`;}).join('')}
+      ${at>=0?SCN.kidSh(HP_S[at][1],HP_S[at][2]+3,ks)+r2Kid(d,who,{x:HP_S[at][1],y:HP_S[at][2]+3,s:ks,pose:'hold',acc:'bball',mood:'hm'}):''}
+      ${(()=>{const W=d.pl.map((_,i)=>i).filter(i=>!(at>=0&&i===who)&&d.out[i]!=='1'),g=Math.min(24,150/Math.max(1,W.length));return W.map((i,k)=>{const x=+(100+(k-(W.length-1)/2)*g).toFixed(1);return SCN.kidSh(x,204,ks)+r2Kid(d,i,{x,y:204,s:ks,pose:L&&L.s===i&&L.made?'cheer':'stand',mood:'g'});}).join('');})()}`;
+    if(my&&sp>=0){const c=hpC(d),w=HP_S[sp][3]/2,m=r2mPar(key,HP_S[sp][4]);
+      s+=`<g class="sc-run ${sv==null?'run':''} hp-way" data-sc="hoop" data-mk="${key}" data-p="${m.p}" data-pa="${m.a}" data-q="${m.q}" data-f="${m.f}" data-c="${c}" data-h="${w}" data-x="${HP_S[sp][1]}" data-y="${HP_S[sp][2]}"><path d="" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray=".1 3.4" stroke-linecap="round"/><g><ellipse cx="1.6" cy="2" rx="4.4" ry="2.2" fill="#0B1522" opacity=".26"/><circle r="4" fill="#F2874B" stroke="#17233A" stroke-width="1"/><path d="M-4 0h8M0-4v8" stroke="#17233A" stroke-width=".7"/></g></g>`;}
+    s+=`${L?`<g class="hp-ball" data-sp="${L.sp}" style="transform:translate(${L.made?100:L.rim?109:118}px,${L.made?24:L.rim?17:30}px)"><ellipse cx="1.6" cy="2" rx="4.4" ry="2.2" fill="#0B1522" opacity=".26"/><circle r="4" fill="#F2874B" stroke="#17233A" stroke-width="1"/><path d="M-4 0h8M0-4v8" stroke="#17233A" stroke-width=".7"/></g>`:''}</svg></div>`;
     if(my){const ok=sp>=0;
-      s+=d.ph==='match'?`<p class="r2lbl">🏀 لازم تدخّلها من <b>${HP_S[d.ch][0]}</b> وإلا تاخذ حرف</p>`:`${ok?`<p class="r2lbl">🏀 الرمية من <b>${HP_S[sp][0]}</b></p>`:''}${d.ls>=0?`<small class="r2tip">ما تقدر تعيد ${HP_S[d.ls][0]} مرتين ورا بعض</small>`:''}`;
-      if(ok){const c=hpC(d),w=HP_S[sp][3]/2,m=r2mPar(key,HP_S[sp][4]);
-        s+=`${r2Meter(key,m,[[0,1000,'z0'],[r2Clamp(c-w*1.6,0,1000),r2Clamp(c+w*1.6,0,1000),'z1'],[r2Clamp(c-w,0,1000),r2Clamp(c+w,0,1000),'z2']],sv==null,sv,'وقّف المؤشر في الأخضر')}${r2Stop(key,'shoot','🏀 ارمِ',sv==null)}`;}}
-    return s+'</div></div>';},
+      s+=d.ph==='match'?`<p class="r2lbl">لازم تدخّلها من <b>${HP_S[d.ch][0]}</b> وإلا تاخذ حرف: اضغط لما توصل الكرة السلة</p>`:ok?`<p class="r2lbl">من <b>${HP_S[sp][0]}</b>: اضغط لما توصل الكرة السلة</p>`:`<p class="r2lbl">اختر مكان الرمية${d.ls>=0?` (غير ${HP_S[d.ls][0]})`:''}</p>`;
+      if(ok&&sv==null)s+=SCN.go('shoot',0,'ارمِ',key);}
+    return s+'</div>';},
   click(a,i,d,ctx){if(!ctx.my||d.win!=null)return;
     if(a==='hs'){if(d.ph==='set'&&hpOk(d,i)){S.draft.hs=String(i);render();}return;}
     if(a!=='shoot')return;const sp=d.ph==='match'?d.ch:r2Dr('hs',0,HP_S.length-1,-1);if(!hpOk(d,sp))return;const v=r2Read(i);r2Hold(d.gid+':'+(d.sid||0),v,ctx);if(d.ph==='set')S.draft.hs=undefined;act(hpShoot(d,d.turn,sp,v));},
@@ -499,10 +588,13 @@ GAMES.r_hoops={name:'السلة',cat:'sport',lbc:'#D9662B',
   onSkip:(nd,d)=>{if(nd.win!=null)return nd;let x={...nd,q:(nd.q||[]).filter(s=>nd.out[s]!=='1')};
     if(x.ph==='match'&&!x.q.length){const L=x.out[x.ldr]!=='1'?x.ldr:nextSeat(x,x.ldr);x={...x,ph:'set',ch:-1,ldr:L,turn:L};}
     else if(x.ph==='match')x={...x,turn:x.q[0]};else if(x.out[x.ldr]==='1')x={...x,ldr:x.turn};return x;},
-  after(d){r2Spin();const el=app.querySelector('.hp-svg');if(!el||!el.dataset.key||!once('hp'+el.dataset.key))return;const L=d.lx,b=el.querySelector('.hp-ball');if(!L||!b)return;
-    const [,x,y]=HP_S[L.sp];r2Anim(b,[{transform:`translate(${x}px,${y}px) scale(1)`},{transform:`translate(${(x+100)/2}px,${Math.min(y,24)-26}px) scale(1.5)`,offset:.55},{transform:b.style.transform}],440,0,'linear');}
+  after(d){r2Spin();const el=app.querySelector('.hp-svg');if(!el)return;SCN.grab(el,el.classList.contains('can')?{down:()=>{r2Buzz(12);SCN.fire('shoot');}}:null);
+    if(!el.dataset.key||!once('hp'+el.dataset.key))return;const L=d.lx,b=el.querySelector('.hp-ball');if(!L||!b)return;const [,x,y]=HP_S[L.sp],sh=b.firstElementChild,up=Math.max(26,Math.hypot(x-100,y-20)*.45);
+    // the ball goes up and comes down on the ring: its shadow keeps to the ground under it
+    r2Play(700,ms=>{const N=10,F=[],G=[];for(let j=0;j<=N;j++){const u=j/N,h=Math.sin(Math.PI*u)*up,px=x+(100-x)*u,py=y-9+(20-(y-9))*u;F.push({transform:`translate(${px.toFixed(1)}px,${(py-h).toFixed(1)}px) scale(${(1+h/90).toFixed(2)})`,offset:u*.8});G.push({transform:`translate(${(h*.45).toFixed(1)}px,${(h*1.25).toFixed(1)}px)`,offset:u*.8});}
+      b.animate([...F,{transform:b.style.transform}],{duration:ms,easing:'linear'});sh.animate([...G,{transform:'none'}],{duration:ms,easing:'linear'});},el);}
 };
-HELP.r_hoops='تحدي السلة على كلمة «عصفور». اللي معه القيادة 👑 يختار مكان من الملعب (1 تحت السلة سهل، و8 من نص الملعب صعبة) ويرمي: يوقّف المؤشر في الأخضر يدخل، وفي الأصفر تلمس الحلقة وممكن تدخل وممكن لا. لو دخّلها لازم كل الباقين يرمون من نفس المكان، واللي يضيّعها ياخذ حرف (ع ثم ص ثم ف ثم و ثم ر). لو ضيّعها صاحب القيادة تروح القيادة للي بعده. ما تقدر تختار نفس المكان مرتين ورا بعض. اللي يكمل «عصفور» يطلع، وآخر واحد يبقى يفوز. الحيلة: اختر رمية تضمنها أنت ويصعب على غيرك، خصوصًا على اللي قرّب يطلع. ولو لعبتوا فرق، الفريق اللي يبقى منه أحد آخر شي يفوز.';
+HELP.r_hoops='تحدي السلة على كلمة «عصفور». اللي معه القيادة 👑 يختار مكان من الملعب (1 تحت السلة سهل، و8 من نص الملعب صعبة) ويرمي: الكرة تروح وتجي على خط الرمية، واضغط لما توصل السلة بالضبط عشان تدخل. لو ضغطت وهي قريبة تلمس الحلقة، وممكن تدخل وممكن لا. لو دخّلها لازم كل الباقين يرمون من نفس المكان، واللي يضيّعها ياخذ حرف (ع ثم ص ثم ف ثم و ثم ر). لو ضيّعها صاحب القيادة تروح القيادة للي بعده. ما تقدر تختار نفس المكان مرتين ورا بعض. اللي يكمل «عصفور» يطلع، وآخر واحد يبقى يفوز. الحيلة: اختر رمية تضمنها أنت ويصعب على غيرك، خصوصًا على اللي قرّب يطلع. ولو لعبتوا فرق، الفريق اللي يبقى منه أحد آخر شي يفوز.';
 
 /* =================================================================
    الرماية بالقوس: 4 ends of 3 arrows, one arrow each in turn. The wind is shown before the shot (it drifts the arrow);
@@ -512,43 +604,55 @@ HELP.r_hoops='تحدي السلة على كلمة «عصفور». اللي مع�
 const AR_N=12;
 const arPts=(x,y)=>{const r=Math.hypot(x,y);return r>100?0:Math.min(10,11-Math.ceil(r/10||1));};
 const arSig=v=>{const e=Math.abs(v-500)/500;return 4+40*Math.pow(e,1.4);};
-function arShoot(d,t,ax,v,miss){const w=d.w+r2N()*.8,sg=arSig(v),x=miss?200:ax+w*9+r2N()*sg,y=miss?0:r2N()*sg,p=arPts(x,y),X=Math.hypot(x,y)<=5;
+// ax, ay: where the sight was when the string was let go; v: how steady the bow was (500 the best)
+function arShoot(d,t,ax,v,miss,ay=0){const w=d.w+r2N()*.8,sg=arSig(v),x=miss?200:ax+w*9+r2N()*sg,y=miss?0:ay+r2N()*sg,p=arPts(x,y),X=Math.hypot(x,y)<=5;
   const ar=d.ar.map((q,s)=>s===t?[...q,[+x.toFixed(1),+y.toFixed(1),p,X?1:0]]:q),sid=(d.sid||0)+1;
-  const nw=r2Clamp(Math.round(d.w+r2N()*1.4),-5,5),nx=r2Adv(d,t),rn=d.rn+(nx.nr?1:0);
-  const x2={...d,ar,sid,w:nw,last:miss?`${nm(d,t)} ما أطلق`:`${nm(d,t)}: ${p===0?'برّا الهدف':X?'X 🎯':p}`};
-  if(rn>=AR_N)return {...x2,turn:nx.turn,rn,win:r2Best(x2,ar.map((q,s)=>x2.out[s]==='1'?null:arKey(q)))};
-  return {...x2,turn:nx.turn,rn};}
+  return arNext({...d,ar,sid,w:r2Clamp(Math.round(d.w+r2N()*1.4),-5,5),last:miss?`${nm(d,t)} ما أطلق`:`${nm(d,t)}: ${p===0?'برّا الهدف':X?'X 🎯':p}`},t);}
+function arNext(x,t){const nx=r2Adv(x,t),rn=x.rn+(nx.nr?1:0);
+  return {...x,turn:nx.turn,rn,...(rn>=AR_N?{win:r2Best(x,x.ar.map((q,s)=>x.out[s]==='1'?null:arKey(q)))}:{})};}
 const arTot=q=>q.reduce((a,b)=>a+b[2],0),arX=q=>q.filter(b=>b[3]).length,arKey=q=>arTot(q)*10000+q.filter(b=>b[2]===10).length*100+arX(q);// World Archery: ties go to more 10s (X counts as 10), then more X
+// the target face is 122 cm (2.36 pixels a centimetre where it stands, 10 m away). The wall of the range is 40 m away:
+// a quarter of that scale, its foot on the ground line 244, the palms and the kids by it as small as that far makes them
+function arScene(P,nt){const S=SCN,o=S.o,kf=.59,gy=244;let s=S.sky(400,gy,P,{sun:false})+S.palmF(44,gy,kf,P)+S.palmF(360,gy,kf,P,{lean:-1})+S.wallF(-10,gy,420,kf,P,{win:[24,396]});
+  s+=`<rect y="${gy}" width="400" height="${520-gy}" fill="${P.gr}"/>`+S.foot(-10,gy,420,kf);for(let k=0;k<34;k++)s+=S.tuft((k*139)%400,gy+22+(k*59)%(520-gy-28),P);
+  s+=S.kidAt(20,gy+9,kf,{who:2,pose:'cheer',mood:'g'})+S.kidAt(381,gy+11,kf,{who:5,pose:'stand',mood:'k'});
+  const lg=(a,b,c,d)=>`<path d="M${a} ${b}L${c} ${d}" stroke="${KH.OL}" stroke-width="17" stroke-linecap="round"/><path d="M${a} ${b}L${c} ${d}" stroke="#A86F3C" stroke-width="12" stroke-linecap="round"/><path d="M${a-2} ${b}L${c-2} ${d}" stroke="#C98F56" stroke-width="3" stroke-linecap="round"/>`;
+  s+=S.cast('M-152-248a152 152 0 1 0 304 0a152 152 0 1 0-304 0M-88 0L-40-150h14L-72 0zM88 0L40-150h-14L72 0z',200,448,1,'front',.2)+lg(120,448,166,300)+lg(280,448,234,300)+lg(150,398,250,398)+`<circle cx="200" cy="200" r="162" fill="#E5BE6E"${o(3)}/>`;
+  for(let k=0;k<40;k++){const a=k*Math.PI/20;s+=`<path d="M${(200+Math.cos(a)*147).toFixed(1)} ${(200+Math.sin(a)*147).toFixed(1)}L${(200+Math.cos(a+.05)*158).toFixed(1)} ${(200+Math.sin(a+.05)*158).toFixed(1)}" stroke="#B98A3E" stroke-width="3.4" stroke-linecap="round"/>`;}
+  ['#fff','#fff','#2D4763','#2D4763','#4AB1E8','#4AB1E8','#EC6158','#EC6158','#F6C445','#F6C445'].forEach((c,k)=>{s+=`<circle cx="200" cy="200" r="${144-k*14.4}" fill="${c}"${k%2?` stroke="${KH.OL}" stroke-width="1" stroke-opacity=".35"`:o(2.6)}/>`;});
+  return s+`<circle cx="200" cy="200" r="7.2" fill="none" stroke="${KH.OL}" stroke-width="1" stroke-opacity=".45"/>`+(nt?S.lights(-6,14,406,14,24,14):'');}
+// the bow in the hand at a quarter of the pull k (0..3)
+const arBow=k=>{const p=k/3,e=70+p*46,n=104+p*96,L=52+p*14,R=748-p*14,t=26-p*4,c=`M${L} ${e+34}C${L+130} ${e-18} 320 ${t} 400 ${t}S${R-130} ${e-18} ${R} ${e+34}`,st=`M${L} ${e+34}L400 ${n}L${R} ${e+34}`,l=(d,w,q)=>`<path d="${d}" fill="none" stroke="${q}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return `<g class="ar-b${k}">${l(st,9,'#17233A')}${l(st,4,'#fff')}${l(c,35,'#17233A')}${l(c,24,'#B0713A')}<g transform="translate(0 -5)">${l(c,6,'#D79C5F')}</g><rect x="356" y="6" width="88" height="40" rx="12" fill="#2F9E8F" stroke="#17233A" stroke-width="6"/>${l(`M400 ${n}V-30`,19,'#17233A')}${l(`M400 ${n}V-30`,10,'#E9B872')}<path d="M400-62l17 40h-34z" fill="#DCE6F0" stroke="#17233A" stroke-width="6" stroke-linejoin="round"/><path class="ar-fl" d="M400 ${n-6}l-24 10v-44l24-22 24 22v44z" stroke="#17233A" stroke-width="6" stroke-linejoin="round"/></g>`;};
+const AR_BOW=[0,1,2,3].map(arBow).join('');
+// the wind on the flag: the stronger it is the straighter the cloth
+const arFlag=w=>{const k=Math.min(3,Math.ceil(Math.abs(w)/1.7)),L=[30,62,82,104][k],d=[60,44,22,4][k],sd=w>0?-1:1;return `<g transform="translate(${sd*124} -124) scale(.46)"><path d="M0 0v150" stroke="#17233A" stroke-width="14" stroke-linecap="round"/><path d="M0 0v150" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path transform="scale(${-sd} 1)" d="M5 6q${L*.3}-12 ${L*.55} ${d*.4}T${L+14} ${d+10}l-12 18 8 20q${-L*.3} 8 ${-L*.5} ${d*.2-8}T5 66z" fill="#EC6158" stroke="#17233A" stroke-width="6" stroke-linejoin="round"/><circle r="9" fill="#F6C445" stroke="#17233A" stroke-width="5"/></g><text x="${sd*112}" y="-62" text-anchor="middle" class="sc-say ar-wt">${w===0?'':Math.abs(w)}</text>`;};
+const arAx=()=>r2Dr('ax',-95,95,0),arAy=()=>r2Dr('ay',-95,95,0);
 GAMES.r_arch={name:'الرماية بالقوس',cat:'sport',lbc:'#B23A48',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#8FCB72"/><rect width="100" height="46" fill="#9BD3F0"/>${[['#fff',40],['#1E2328',32],['#3B8FD9',24],['#E5534B',16],['#F2C230',8]].map(([c,r])=>`<circle cx="50" cy="50" r="${r}" fill="${c}"/>`).join('')}<path d="M50 50L86 18" stroke="#6B3E1F" stroke-width="3"/><path d="M84 13l9 1-6 8zM80 17l8 2-6 6z" fill="#EC6158"/><circle cx="50" cy="50" r="2.4" fill="#1E2328"/></svg>`,
+  onSkip:r2Gone(arNext),
   init:n=>({ar:Array(n).fill(0).map(()=>[]),rn:0,w:0,sid:0,last:''}),
   start:d=>({...d,w:rnd(7)-3}),
-  net:{host:['shot'],local:['ax']},redeal:d=>d,
+  net:{host:['shot'],local:[]},redeal:d=>d,
   points:d=>d.ar.map(q=>arTot(q)),
   status:(d,ctx)=>r2Stat(d,ctx,`<small>الجولة ${Math.min(Math.floor(d.rn/3)+1,4)} من 4 • السهم ${d.rn%3+1} من 3</small><br>`),
   winExtra:d=>d.pl.map((r,s)=>`${nm(d,s)} ${arTot(d.ar[s])} (X ${arX(d.ar[s])})`).join('، '),
-  render(d,ctx){const t=d.turn,my=ctx.my&&d.win==null,key=d.gid+':'+(d.sid||0),sv=r2Stopped(key),ax=r2Dr('ax',-60,60,0),end=Math.floor(Math.min(d.rn,AR_N-1)/3);
-    const RC=['#fff','#fff','#1E2328','#1E2328','#3B8FD9','#3B8FD9','#E5534B','#E5534B','#F2C230','#F2C230'],w=d.w;
-    let s=`<div class="r2-root r2fit r2ar"><div class="r2mid">${my?`<div class="r2side"><button class="btn soft" data-ga="ax" data-i="${ax-9}" ${ax>-60?'':'disabled'}>◀◀</button><button class="btn soft" data-ga="ax" data-i="${ax-3}" ${ax>-60?'':'disabled'}>◀</button></div>`:''}<div class="r2sc"><svg class="ar-svg" viewBox="-120 -112 240 238" data-k="ars"><defs><linearGradient id="arsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8CC9EE"/><stop offset="1" stop-color="#D7EEF9"/></linearGradient></defs>
-      <rect x="-120" y="-112" width="240" height="238" fill="url(#arsk)"/><path d="M-120 40q40-18 80-6t80-4 80 2V126h-240z" fill="#7DBE62"/><path d="M-120 70q60-12 120 0t120-4V126h-240z" fill="#69AD52"/>
-      <path d="M-74 100l14-60M74 100l-14-60" stroke="#8A5A2B" stroke-width="5"/><rect x="-106" y="-106" width="212" height="212" rx="10" fill="#D8C49A"/>
-      ${RC.map((c,k)=>`<circle r="${100-k*10}" fill="${c}" stroke="${k<2?'#C9D3DE':k<4?'#fff':'rgba(0,0,0,.25)'}" stroke-width=".7"/>`).join('')}<circle r="5" fill="none" stroke="rgba(0,0,0,.3)" stroke-width=".6"/><path d="M-3 0h6M0-3v6" stroke="#1E2328" stroke-width=".8"/>
-      ${d.pl.map((_,i)=>d.ar[i].slice(end*3,end*3+3).map((b,k)=>`<g class="ar-hit ${i===d.lxS&&k===d.ar[i].length-1-end*3?'last':''}" data-k="ah${i}-${end}-${k}" style="transform:translate(${r2Clamp(b[0],-115,115)}px,${r2Clamp(b[1],-108,120)}px)"><circle r="3.4" fill="${col(d,i)}" stroke="#fff" stroke-width="1.2"/></g>`).join('')).join('')}
-      ${my?`<g class="ar-aim" style="transform:translateX(${ax}px)"><circle r="9" fill="none" stroke="#1E2328" stroke-width="1.6"/><path d="M-15 0h10M5 0h10M0-15v10M0 5v10" stroke="#1E2328" stroke-width="1.6"/></g>`:''}
-      <g transform="translate(-112 -100)"><rect width="66" height="22" rx="11" fill="rgba(255,255,255,.88)"/><text x="33" y="15.5" text-anchor="middle" class="ar-wt">💨 ${w===0?'هادي':(w>0?'→ ':'← ')+Math.abs(w)}</text></g>
-      <g transform="translate(96 -98)"><path d="M0 0v34" stroke="#555" stroke-width="2"/><path d="M0 2l${w*3.4||1} ${3+Math.abs(w)*.4}l${-(w*3.4||1)} ${3+Math.abs(w)*.4}z" fill="#EC6158"/></g></svg></div>${my?`<div class="r2side"><button class="btn soft" data-ga="ax" data-i="${ax+3}" ${ax<60?'':'disabled'}>▶</button><button class="btn soft" data-ga="ax" data-i="${ax+9}" ${ax<60?'':'disabled'}>▶▶</button></div>`:''}</div>`;
-    if(my){const m=r2mPar(key,1100);
-      s+=`<p class="r2lbl">${w?'صوّب عكس الريح ':''}<button class="sm" data-ga="ax" data-i="0">⊙</button></p>
-        ${r2Meter(key,m,[[0,1000,'z0'],[320,680,'z1'],[430,570,'z2']],sv==null,sv,'ثبات القوس: وقّف المؤشر في النص')}${r2Stop(key,'shot','🏹 أطلق',sv==null)}`;}
+  render(d,ctx){const t=d.turn,my=ctx.my&&d.win==null,key=d.gid+':'+(d.sid||0),sv=r2Stopped(key),end=Math.floor(Math.min(d.rn,AR_N-1)/3),w=d.w;
+    let s=`<div class="r2-root r2fit r2ar"><div class="r2sc"><svg class="ar-svg ${SCN.bg('arch','1',400,520,arScene)} ${my&&sv==null?'can sc-grab':''}" viewBox="-139 -139 278 361" data-k="ars">${arFlag(w)}
+      ${d.pl.map((_,i)=>d.ar[i].slice(end*3,end*3+3).map((b,k)=>`<g class="ar-hit ${i===d.lxS&&k===d.ar[i].length-1-end*3?'last':''}" data-k="ah${i}-${end}-${k}" data-p="${b[2]}" style="transform:translate(${cssV(r2Clamp(b[0],-132,132))}px,${cssV(r2Clamp(b[1],-128,120))}px)">${r2Shaft(col(d,i))}</g>`).join('')).join('')}
+      <text class="sc-say top sc-pop ar-pop" text-anchor="middle" opacity="0"></text>
+      ${my?`<g class="ar-bow" style="--c:${col(d,t)};--ci:${tcol(d,t)}" data-p="0"><g transform="translate(-139 166) scale(.3475)">${AR_BOW}</g></g>${r2Sight(10)}`:''}</svg></div>`;
+    if(my)s+=`<p class="r2lbl">امسك وصوّب${w?' عكس الريح':''}، وأفلت للرمي</p>${sv==null?SCN.go('shot',620,'أطلق'):''}`;
     return s+'</div>';},
   click(a,i,d,ctx){if(!ctx.my||d.win!=null)return;
-    if(a==='ax'){if(Number.isInteger(i)){S.draft.ax=String(r2Clamp(i,-60,60));render();}return;}
-    if(a!=='shot')return;const v=r2Read(i);r2Hold(d.gid+':'+(d.sid||0),v,ctx);act({...arShoot(d,d.turn,r2Dr('ax',-60,60,0),v),lxS:d.turn});},
+    if(a!=='shot')return;const v=r2Read(i);r2Hold(d.gid+':'+(d.sid||0),v,ctx);act({...arShoot(d,d.turn,arAx(),v,false,arAy()),lxS:d.turn});},
   bot(d,s,lv){const comp=[0,.3,.8,1][lv]+r2N()*[0,.25,.12,.05][lv];return {...arShoot(d,s,r2Clamp(Math.round(-d.w*9*comp/3)*3,-60,60),r2BotStop(500,lv)),lxS:s};},
   onTimeout:d=>({...arShoot(d,d.turn,0,500,true),lxS:d.turn}),
-  after(d){r2Spin();const g=app.querySelector('.ar-hit.last');if(g&&once('ar'+d.gid+(d.sid||0)))r2Anim(g,[{opacity:0,transform:g.style.transform+' scale(3)'},{opacity:1,transform:g.style.transform}],320);}
+  after(d){const el=app.querySelector('.ar-svg');if(!el)return;const key=d.gid+':'+(d.sid||0),bow=el.querySelector('.ar-bow');
+    r2Aim(el,'r2ar',key,{x:0,y:62,lim:95,m:2.2,show:p=>{if(bow)bow.dataset.p=Math.round(p*3);},shoot:(x,y,v)=>{S.draft.ax=String(r2Clamp(Math.round(x),-95,95));S.draft.ay=String(r2Clamp(Math.round(y),-95,95));SCN.fire('shot',v);}});
+    const g=el.querySelector('.ar-hit.last');if(g&&once('ar'+key))r2Fly(el,g,+g.dataset.p||'برّا',190);}
 };
-HELP.r_arch='رماية بالقوس: 4 جولات، في كل جولة كل لاعب يطلق 3 أسهم، سهم سهم بالدور. الهدف 10 حلقات: الأصفر 10 و9، الأحمر 8 و7، الأزرق 6 و5، الأسود 4 و3، والأبيض 2 و1، والدائرة الصغيرة في النص X (تنحسب 10 وتفيد بالتعادل). فوق تشوف الريح واتجاهها وقوتها: الريح تدفع السهم، فحرّك التصويب بالأسهم عكسها، وبعدين وقّف مؤشر ثبات القوس في النص. الريح تتغير بعد كل سهم، وفيها هبّات ما تنعرف. الأعلى مجموع يفوز، ولو تعادلوا يفوز اللي عنده 10 أكثر (والـX تنحسب 10)، وبعدها اللي عنده X أكثر.'+R2TM;
+HELP.r_arch='رماية بالقوس: 4 جولات، في كل جولة كل لاعب يطلق 3 أسهم، سهم سهم بالدور. الهدف 10 حلقات: الأصفر 10 و9، الأحمر 8 و7، الأزرق 6 و5، الأسود 4 و3، والأبيض 2 و1، والدائرة الصغيرة في النص X (تنحسب 10 وتفيد بالتعادل). العلم يوريك اتجاه الريح، والرقم تحته قوتها: الريح تدفع السهم، فصوّب عكسها. امسك الشاشة وحرّك إصبعك للتصويب، وأفلت لما ينشد القوس كامل. لا تفلت بدري ولا تطوّل، لأن يدك تهتز. الريح تتغير بعد كل سهم، وفيها هبّات ما تنعرف. الأعلى مجموع يفوز، ولو تعادلوا يفوز اللي عنده 10 أكثر (والـX تنحسب 10)، وبعدها اللي عنده X أكثر.'+R2TM;
 
 /* =================================================================
    البلياردو الصغير: rotation with nine balls. You must hit the lowest ball on the table first; every ball you pot then
@@ -625,6 +729,13 @@ function plBot(d,s,lv){const bl=d.bl,c=bl[0],low=plLow(bl),L=bl[low];const cap={
     tryS(deg(L[0],L[1]),500);if(lv===3)for(let k=0;k<10&&cap.c<=max;k++)tryS((deg(L[0],L[1])+r2N()*6+360)%360,300+rnd(500));
     if(!best)best=[0,deg(L[0],L[1]),550];}
   const er=[0,2.6,1,.35][lv];return [Math.round(((best[1]+r2N()*er+360)%360)*10)%3600,r2BotStop(best[2],lv)];}
+// the guide of a shot: where the white goes first, which way the ball it meets leaves, and the cue, pulled back as far as
+// the shot is hard, with its shadow on the cloth
+function plGuide(d,a,p){const c=d.bl[0];if(!c)return '';const g=plGhost(d.bl,a),ux=Math.cos(a*Math.PI/180),uy=Math.sin(a*Math.PI/180),ok=g[2]===plLow(d.bl),f=n=>n.toFixed(1),b0=5.5+p*24,col2=g[2]<0?'#fff':ok?'#7CE19B':'#FF8A80';
+  let s=`<path d="M${f(c[0])} ${f(c[1])}L${f(g[0])} ${f(g[1])}" stroke="#fff" stroke-width=".8" stroke-dasharray=".1 2.2" stroke-linecap="round" opacity=".9"/><circle cx="${f(g[0])}" cy="${f(g[1])}" r="${PL_R}" fill="none" stroke="${col2}" stroke-width=".8"/>`;
+  if(g[2]>0){const b=d.bl[g[2]],nx=b[0]-g[0],ny=b[1]-g[1],l=Math.hypot(nx,ny)||1;s+=`<path d="M${f(b[0])} ${f(b[1])}l${f(nx/l*16)} ${f(ny/l*16)}" stroke="${col2}" stroke-width=".9" stroke-dasharray="1.2 1" stroke-linecap="round"/>`;}
+  const x0=c[0]-ux*b0,y0=c[1]-uy*b0,x1=c[0]-ux*(b0+74),y1=c[1]-uy*(b0+74),cue=(dx,dy,st,w,k=0)=>`<path d="M${f(x0+dx-ux*k)} ${f(y0+dy-uy*k)}L${f(x1+dx)} ${f(y1+dy)}" stroke="${st}" stroke-width="${w}" stroke-linecap="round"/>`;
+  return s+`<g opacity=".24">${cue(1.8,2.2,'#0B1522',2.8)}</g>`+cue(0,0,'#17233A',3)+cue(0,0,'#E3B878',1.8)+cue(0,0,'#7A4220',1.8,52)+`<path d="M${f(x0)} ${f(y0)}l${f(-ux*2.4)} ${f(-uy*2.4)}" stroke="#4AB1E8" stroke-width="1.8"/>`;}
 GAMES.r_pool={name:'البلياردو الصغير',cat:'sport',lbc:'#1F7A4A',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#6E4522"/><rect x="8" y="16" width="84" height="68" rx="6" fill="#2E9A62"/>${[[8,16],[50,14],[92,16],[8,84],[50,86],[92,84]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="#111"/>`).join('')}${[[60,44,'#F2C230'],[66,40,'#2F6FD6'],[66,48,'#E5483F'],[72,36,'#7A4FC9'],[72,44,'#1E2328'],[72,52,'#F28C28']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="4" fill="${c}"/>`).join('')}<circle cx="30" cy="50" r="4" fill="#fff"/><path d="M26 52L4 62" stroke="#E8C48C" stroke-width="3" stroke-linecap="round"/></svg>`,
   init:n=>({bl:[],pts:Array(n).fill(0),sid:0,shots:0,lx:null,last:''}),
@@ -634,22 +745,19 @@ GAMES.r_pool={name:'البلياردو الصغير',cat:'sport',lbc:'#1F7A4A',
   status:(d,ctx)=>r2Stat(d,ctx),
   winExtra:d=>d.pl.map((r,s)=>`${nm(d,s)} ${d.pts[s]}`).join('، '),
   render(d,ctx){const t=d.turn,my=ctx.my&&d.win==null,key=d.gid+':'+(d.sid||0),sv=r2Stopped(key),a=plAim(d)/10,L=d.lx,low=plLow(d.bl);
-    const ball=(k,x,y,cls)=>`<g class="pl-b ${cls||''}" data-b="${k}" style="transform:translate(${x}px,${y}px)"><circle r="${PL_R}" fill="${PL_C[k]}" stroke="rgba(0,0,0,.35)" stroke-width=".3"/>${k===9?`<path d="M-4-1.7h8v3.4h-8z" fill="#fff" opacity=".9"/>`:''}${k?`<circle r="3" fill="#fff"/><text y="1.75" text-anchor="middle">${k}</text>`:'<circle cx="-1" cy="-1" r=".8" fill="#fff" opacity=".8"/>'}</g>`;
-    let s=`<svg class="pl-svg ${my?'can':''}" viewBox="-12 -12 224 124" data-k="pls" data-key="${L?d.gid+L.id:''}"><defs><linearGradient id="plf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33A86B"/><stop offset="1" stop-color="#23854F"/></linearGradient></defs>
-      <rect x="-12" y="-12" width="224" height="124" rx="7" fill="#7A4A22"/><rect x="-10" y="-10" width="220" height="120" rx="6" fill="#94602F"/><rect x="-4" y="-4" width="208" height="108" rx="2" fill="#1C6B43"/><rect width="200" height="100" fill="url(#plf)"/>
-      ${[25,50,75,125,150,175].map(x=>`<circle cx="${x}" cy="-7" r=".9" fill="#F3E6C8"/><circle cx="${x}" cy="107" r=".9" fill="#F3E6C8"/>`).join('')}${[25,50,75].map(y=>`<circle cx="-7" cy="${y}" r=".9" fill="#F3E6C8"/><circle cx="207" cy="${y}" r=".9" fill="#F3E6C8"/>`).join('')}
+    // a ball is drawn larger than life on a table of 2.5 m; each throws its shadow on the cloth, to the lower right
+    const ball=(k,x,y,cls)=>`<g class="pl-b ${cls||''}" data-b="${k}" style="transform:translate(${x}px,${y}px)"><ellipse cx="1.6" cy="2" rx="${PL_R}" ry="${PL_R*.82}" fill="#0B1522" opacity=".28"/><circle r="${PL_R}" fill="${PL_C[k]}" stroke="#17233A" stroke-width=".7"/>${k===9?`<path d="M-4-1.7h8v3.4h-8z" fill="#fff" opacity=".9"/>`:''}${k?`<circle r="2.6" fill="#fff"/><text y="1.75" text-anchor="middle">${k}</text>`:'<circle cx="-1.3" cy="-1.4" r=".9" fill="#fff" opacity=".85"/>'}</g>`;
+    const OLs=`stroke="#17233A" stroke-width="1.2" stroke-linejoin="round"`;
+    let s=`<svg class="pl-svg ${my&&sv==null?'can sc-grab':''}" viewBox="-12 -12 224 124" data-k="pls" data-key="${L?d.gid+L.id:''}">
+      <rect x="-11.4" y="-11.4" width="222.8" height="122.8" rx="7" fill="#A8693A" ${OLs}/><path d="M-6 -8.5h212M-6 108.5h212" stroke="#C98F56" stroke-width="1.2" stroke-linecap="round" opacity=".7"/><rect x="-4" y="-4" width="208" height="108" rx="3" fill="#2A7F52" ${OLs}/><rect width="200" height="100" fill="#3FA466"/>
+      <path d="M0 1.3h200M1.3 0v100" stroke="#0B1522" stroke-width="2.6" opacity=".2"/>
+      ${[25,50,75,125,150,175].map(x=>`<circle cx="${x}" cy="-7.6" r=".9" fill="#F3E6C8"/><circle cx="${x}" cy="107.6" r=".9" fill="#F3E6C8"/>`).join('')}${[25,50,75].map(y=>`<circle cx="-7.6" cy="${y}" r=".9" fill="#F3E6C8"/><circle cx="207.6" cy="${y}" r=".9" fill="#F3E6C8"/>`).join('')}
       <path d="M50 0V100" stroke="#fff" stroke-width=".3" opacity=".25"/><circle cx="150" cy="50" r=".7" fill="#fff" opacity=".5"/>
-      ${PL_P.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#0E1A12"/>`).join('')}`;
-    if(my&&d.bl[0]){const g=plGhost(d.bl,a),c=d.bl[0],ux=Math.cos(a*Math.PI/180),uy=Math.sin(a*Math.PI/180),ok=g[2]===low;
-      s+=`<path d="M${c[0].toFixed(1)} ${c[1].toFixed(1)}L${g[0].toFixed(1)} ${g[1].toFixed(1)}" stroke="#fff" stroke-width=".5" stroke-dasharray="1.6 1.2" opacity=".85"/><circle cx="${g[0].toFixed(1)}" cy="${g[1].toFixed(1)}" r="${PL_R}" fill="none" stroke="${g[2]<0?'#fff':ok?'#7CE19B':'#FF8A80'}" stroke-width=".6"/>`;
-      if(g[2]>0){const b=d.bl[g[2]],nx=b[0]-g[0],ny=b[1]-g[1],l=Math.hypot(nx,ny)||1;s+=`<path d="M${b[0].toFixed(1)} ${b[1].toFixed(1)}l${(nx/l*16).toFixed(1)} ${(ny/l*16).toFixed(1)}" stroke="${ok?'#7CE19B':'#FF8A80'}" stroke-width=".6" stroke-dasharray="1.2 1"/>`;}
-      s+=`<path d="M${(c[0]-ux*4).toFixed(1)} ${(c[1]-uy*4).toFixed(1)}L${(c[0]-ux*70).toFixed(1)} ${(c[1]-uy*70).toFixed(1)}" stroke="#E8C48C" stroke-width="1.6" stroke-linecap="round"/><path d="M${(c[0]-ux*4).toFixed(1)} ${(c[1]-uy*4).toFixed(1)}l${(-ux*2).toFixed(1)} ${(-uy*2).toFixed(1)}" stroke="#4AB1E8" stroke-width="1.7"/>`;}
+      ${PL_P.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#0E1A12" stroke="#17233A" stroke-width="1"/><path d="M${(x-r*.2).toFixed(1)} ${(y+r*.72).toFixed(1)}a${r*.75} ${r*.75} 0 0 0 ${(r*.92).toFixed(1)} ${(-r*.92).toFixed(1)}" fill="none" stroke="#3B5A48" stroke-width="1.1" stroke-linecap="round"/>`).join('')}<g class="pl-guide">${my&&sv==null?plGuide(d,a,0):''}</g>`;
     d.bl.forEach((b,k)=>{if(b)s+=ball(k,b[0],b[1],k===low&&d.win==null?'low':'');});
     if(L&&L.pot)for(const k of L.pot)if(!d.bl[k]){const tr=L.tr&&L.tr[k],e=tr&&tr.filter(Boolean).pop();if(e&&!d.bl[k])s+=ball(k,e[0],e[1],'gone');}
     s=`<div class="r2-root r2pl">${standUp(s+'</svg>')}<div class="pl-rack">${[1,2,3,4,5,6,7,8,9].map(k=>`<i class="${d.bl[k]?'':'off'} ${k===low&&d.win==null?'low':''}" style="--c:${PL_C[k]}">${k}</i>`).join('')}</div>`;
-    if(my){const m=r2mPar(key,1400);
-      s+=`<p class="r2lbl">اضغط على الطاولة أو عدّل بالأسهم</p><div class="r2row pl-fine">${[[-50,'⟲5'],[-10,'⟲1'],[-2,'⟲.2'],[2,'.2⟳'],[10,'1⟳'],[50,'5⟳']].map(([k,tx])=>`<button class="btn soft" data-ga="pa" data-i="${(plAim(d)+k+3600)%3600}">${tx}</button>`).join('')}</div>
-        ${r2Meter(key,m,[[0,1000,'zl'],[0,300,'z2'],[300,650,'z1'],[650,1000,'z0']],sv==null,sv,'قوة الضربة: وقّف المؤشر على القوة اللي تبيها')}${r2Stop(key,'cue','🎱 اضرب',sv==null)}`;}
+    if(my)s+=`<p class="r2lbl">اسحب العصا للخلف عكس الهدف، وأفلت</p>${sv==null?SCN.go('cue',500,'اضرب'):''}`;
     return s+'</div>';},
   click(a,i,d,ctx){if(!ctx.my||d.win!=null)return;
     if(a==='pa'){if(Number.isInteger(i)&&i>=0&&i<3600){S.draft.pa=String(i);render();}return;}
@@ -657,11 +765,14 @@ GAMES.r_pool={name:'البلياردو الصغير',cat:'sport',lbc:'#1F7A4A',
   bot(d,s,lv){const [a,v]=plBot(d,s,lv);return plPlay(d,s,a/10,v);},
   onTimeout:d=>({...d,turn:nextSeat(d,d.turn),shots:(d.shots||0)+1,last:`${nm(d,d.turn)} ما ضرب`}),
   after(d){r2Spin();const el=app.querySelector('.pl-svg');if(!el)return;
-    if(!el._b){el._b=1;el.addEventListener('pointerdown',e=>{const d=S.st.d,c=mkCtx();if(!d||d.win!=null||!c.my||!el.classList.contains('can')||!d.bl||!d.bl[0])return;const m=(el.querySelector('g.std')||el).getScreenCTM();if(!m)return;const p=el.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(m.inverse()),b=d.bl[0];
-      S.draft.pa=String(((Math.round(Math.atan2(q.y-b[1],q.x-b[0])*1800/Math.PI)%3600)+3600)%3600);render();});}
+    // pull the cue back from anywhere on the table: the line shows where the white goes, the cue how hard; let go to shoot
+    const G=el._g||(el._g={p:0}),draw=()=>{const g=el.querySelector('.pl-guide'),x=S.st.d;if(g&&x&&x.bl)g.innerHTML=plGuide(x,plAim(x)/10,G.p);};
+    SCN.grab(el,el.classList.contains('can')?{down:q=>{G.from=q;G.p=0;},off:()=>{G.from=null;G.p=0;draw();},
+      move:q=>{if(!G.from)return;const dx=G.from.x-q.x,dy=G.from.y-q.y,l=Math.hypot(dx,dy),was=G.p;G.p=l<5?0:Math.min(1,(l-5)/60);if(G.p)S.draft.pa=String(((Math.round(Math.atan2(dy,dx)*1800/Math.PI)%3600)+3600)%3600);if(G.p===1&&was<1)r2Buzz(12);draw();},
+      up:()=>{const v=G.p,was=G.from;G.from=null;G.p=0;if(!was||v<.04){draw();return;}r2Buzz(18);SCN.fire('cue',v*1000);}}:null);
     const L=d.lx;if(!L||!L.tr||!el.dataset.key||!once('pl'+el.dataset.key))return;const n=Math.max(...Object.values(L.tr).map(t=>t.length),2);
     r2Play(Math.min(1200,250+n*40),ms=>{for(const k in L.tr){const g=el.querySelector(`.pl-b[data-b="${k}"]`);if(!g)continue;const T=L.tr[k];let last=T.find(Boolean);
       const fr=T.map(q=>{if(q)last=q;return {transform:`translate(${(q||last)[0]}px,${(q||last)[1]}px)`,opacity:q?1:0};});fr.push({transform:g.style.transform,opacity:g.classList.contains('gone')?0:1});
-      g.animate(fr,{duration:ms,easing:'cubic-bezier(.25,.6,.45,1)'});}});}
+      g.animate(fr,{duration:ms,easing:'cubic-bezier(.25,.6,.45,1)'});}},el);}
 };
-HELP.r_pool='بلياردو بتسع كرات بنظام «الروتيشن». بدورك صوّب العصا (اضغط على الطاولة بالاتجاه اللي تبيه أو عدّل بالأسهم، والخط المتقطع يوريك وين بتضرب البيضاء: أخضر يعني صح)، وبعدين وقّف مؤشر القوة. لازم البيضاء تلمس أول شي أصغر رقم على الطاولة. لو ضربتها صح ودخلت أي كرة، تاخذ نقاط بعدد رقم كل كرة دخلت وتكمل. لو ما دخلت شي يروح الدور للي بعدك. والخطأ (لمست كرة ثانية قبل المطلوبة، أو ما لمست شي، أو طاحت البيضاء) ما يحسب لك شي، والكرات اللي دخلت ترجع على الطاولة، والدور يروح. لما تخلص الكرات، الأكثر نقاط يفوز.'+R2TM;
+HELP.r_pool='بلياردو بتسع كرات بنظام «الروتيشن». بدورك اسحب العصا للخلف عكس الهدف وأفلت: كل ما سحبت أكثر صارت الضربة أقوى، والخط المتقطع يوريك وين بتضرب البيضاء (أخضر يعني صح). لازم البيضاء تلمس أول شي أصغر رقم على الطاولة. لو ضربتها صح ودخلت أي كرة، تاخذ نقاط بعدد رقم كل كرة دخلت وتكمل. لو ما دخلت شي يروح الدور للي بعدك. والخطأ (لمست كرة ثانية قبل المطلوبة، أو ما لمست شي، أو طاحت البيضاء) ما يحسب لك شي، والكرات اللي دخلت ترجع على الطاولة، والدور يروح. لما تخلص الكرات، الأكثر نقاط يفوز.'+R2TM;

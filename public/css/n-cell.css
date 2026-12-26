@@ -5,7 +5,7 @@
 .qc-teams{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px}
 .qc-tm{display:flex;align-items:center;gap:6px;height:48px;padding:0 8px;border-radius:12px;background:var(--card);box-shadow:var(--e1);border-bottom:4px solid var(--c);min-width:0}
 .qc-tm.qc-on{box-shadow:0 0 0 2.5px var(--sel),var(--e1)}
-.qc-hx{width:15px;height:17px;flex:none;color:var(--c)}
+.qc-hx{width:15px;height:17px;flex:none;color:var(--ci,var(--c))}
 /* the side's kids, overlapping a little: the colour says the team, the faces say who is in it */
 .qc-fcs{display:flex;flex:none;min-width:0}
 .qc-fc{display:block;width:28px;height:28px;border-radius:50%;background:var(--surface-2);box-shadow:0 0 0 2px var(--c);overflow:hidden;font-style:normal}
@@ -13,12 +13,12 @@
 .qc-fc svg{width:100%;height:100%;display:block}
 .qc-tm .qc-more{font-size:11px;font-weight:800;color:var(--mut);align-self:center;margin-inline-start:3px}
 .qc-tm b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.qc-dir{display:inline-flex;align-items:center;color:var(--c);flex:none}
+.qc-dir{display:inline-flex;align-items:center;color:var(--ci,var(--c));flex:none}
 .qc-ar{height:13px;width:auto}
 .qc-bell{width:26px;height:26px;margin-inline-end:8px}
 .qc-rw{display:flex;gap:3px;margin-inline-start:auto;flex:none}
 .qc-rw u{display:block;width:11px;height:11px;border-radius:50%;border:2px solid var(--c);text-decoration:none}
-.qc-rw u.on{background:var(--c)}
+.qc-rw u.on{background:var(--c);color:var(--on-c)}
 .qc-mid{display:flex;flex-direction:column;align-items:center;line-height:1.15;max-width:110px;min-width:0}
 @media (max-width:380px){.qc-mid{max-width:84px}.qc-tm{padding:0 6px;gap:4px}.qc-fc{width:24px;height:24px}}
 .qc-mid b{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
@@ -42,11 +42,11 @@
 .qc-o1 span{background:var(--cb);color:#fff}
 .qc-tap{cursor:pointer}
 .qc-tap span{background:var(--surface-2)}
-.qc-tap:active span{background:var(--sel)}
+.qc-tap:active span{background:var(--sel);color:var(--on-gold)}
 .qc-c:disabled{opacity:1}
-.qc-cur{background:#C99A00}
+.qc-cur{background:#C99A00;color:var(--on-gold)}
 .qc-cur span{background:var(--sel);color:#2D4763}
-.qc-hl{background:var(--gold)}
+.qc-hl{background:var(--gold);color:var(--on-gold)}
 /* the winning path lights up cell after cell (--k: its place on the path), then keeps a soft pulse */
 .qc-hl{animation:qc-lit .45s var(--ease) both;animation-delay:calc(var(--k,0) * 120ms)}
 .qc-hl span{animation:qc-pulse 1s var(--ease) infinite alternate;animation-delay:calc(var(--k,0) * 120ms + .45s)}
@@ -78,19 +78,19 @@
 .qc-type{display:flex;gap:6px}
 .qc-in{flex:1;min-width:0;min-height:48px;display:flex;align-items:center;gap:1px;border-radius:14px;border:2px solid var(--sel);background:var(--surface-2);color:var(--ink);font-size:20px;font-weight:800;padding:0 12px;overflow:hidden;white-space:nowrap}
 .qc-dock .gkb{margin-top:6px}
-.qc-send{min-height:48px;padding:0 16px;border-radius:14px;border:0;background:var(--ok);color:#fff;font-family:inherit;font-size:17px;font-weight:800}
-.qc-bz{display:flex;align-items:center;justify-content:center;width:100%;min-height:72px;border-radius:24px;border:0;background:var(--c);color:#fff;font-family:inherit;font-size:26px;font-weight:800;box-shadow:0 5px 0 rgba(0,0,0,.22);cursor:pointer}
+.qc-send{min-height:48px;padding:0 16px;border-radius:14px;border:0;background:var(--ok);color:var(--on-ok);font-family:inherit;font-size:17px;font-weight:800}
+.qc-bz{display:flex;align-items:center;justify-content:center;width:100%;min-height:72px;border-radius:24px;border:0;background:var(--c);color:var(--on-c);font-family:inherit;font-size:26px;font-weight:800;box-shadow:0 5px 0 rgba(0,0,0,.22);cursor:pointer}
 .qc-bz:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.22)}
 .qc-bz.qc-bzd{opacity:.62;transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.22);cursor:default}
 .qc-note{margin:0;text-align:center;color:var(--mut);font-weight:700;font-size:13px}
-.qc-who{margin:0;font-weight:800;font-size:16px;color:var(--c)}
+.qc-who{margin:0;font-weight:800;font-size:16px;color:var(--ci,var(--c))}
 .qc-miss{margin:0;padding:4px 10px;border-radius:12px;background:var(--surface-2);font-weight:700;font-size:13.5px}
 .qc-ans{margin:0;padding:8px 12px;border-radius:14px;background:#EAF7EE;color:#1f7a41;font-size:18px;font-weight:700}
 .qc-pr{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .qc-pr .btn{width:100%;min-height:48px;font-size:15.5px;padding:0 8px}
 .qc-pr2{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .qc-last{margin:0;padding:0;font-weight:700;font-size:14px;text-align:center;color:var(--mut)}
-.qc-hint{margin:0;text-align:center;font-weight:800;font-size:17px;color:var(--c)}
+.qc-hint{margin:0;text-align:center;font-weight:800;font-size:17px;color:var(--ci,var(--c))}
 .qc-rend{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:16px;background:var(--card);box-shadow:var(--e2);border-inline-start:5px solid var(--c)}
 .qc-rend b{font-size:17px}
 /* the choices before the first cell */

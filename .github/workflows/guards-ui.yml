@@ -1,6 +1,7 @@
 name: Guards (interface)
 
-# No new place writes raw HTML, a player's text is always escaped, and no new left/right in the styles (docs/rules.md).
+# No new place writes raw HTML, a player's text is always escaped, no new left/right in the styles, and every style
+# declaration is one the browser takes (docs/rules.md).
 on:
   pull_request:
   push:
@@ -13,7 +14,7 @@ jobs:
   ui:
     name: interface rules
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,4 +22,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
+          cache-dependency-path: tools/package-lock.json
       - run: node tools/guards/check-ui.js
+      # a style the browser refuses is dropped without a word, and what it painted is gone (a table lost its felt that way)
+      - name: Test tools
+        run: |
+          npm ci --prefix tools --ignore-scripts --no-audit --no-fund
+          npx --prefix tools playwright install --with-deps chromium
+      - name: The browser takes every style
+        run: node tools/test/css-valid.js
+      # the moves a finger makes in a scene, with real pointer events (the other tests press the scene's hidden button)
+      - name: A finger's move in a scene makes a move of the game
+        run: node tools/test/gestures.js

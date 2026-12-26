@@ -18,8 +18,8 @@ function erClose(G,x){const y=G.erSettle(x);if(y.win!=null)return y;const st=nex
 const erSkip=(G,nd,d)=>{if(nd.win!=null||!d.er&&!nd.er)return nd;const er=erOf(nd);if(nd.turn===d.turn&&nd.out[nd.turn]!=='1'&&er.k[nd.turn]==null)return nd;
   const nx=erNext(nd,er,d.turn);return nx>=0?{...nd,er,turn:nx}:erClose(G,{...nd,er});};
 const erTime=(G,d,last)=>erMove(G,d,d.turn,'x',{last:`${nm(d,d.turn)} خلص وقته`+(last||'')});
-// this round's move of a seat (null when none)
-const erMv=(d,s)=>{const k=erOf(d).k[s];return k==null||k==='x'||k==='h'?null:k;};
+// this round's move of a seat (null when none, or when the player has left since)
+const erMv=(d,s)=>{const k=erOf(d).k[s];return d.out[s]==='1'||k==null||k==='x'||k==='h'?null:k;};
 // what seat `seat` may see of the round: its own move, and of the others only that they moved
 const erHide=(d,seat)=>d.win!=null||!d.er?d:{...d,er:{...d.er,k:d.er.k.map((k,s)=>s===seat||k==null?k:'h')}};
 // the round's own row under the status (core gameParts leaves it out: the strip's marks show who has moved): the round, and one
@@ -27,7 +27,7 @@ const erHide=(d,seat)=>d.win!=null||!d.er?d:{...d,er:{...d.er,k:d.er.k.map((k,s)
 // players; with more the colours (the same as the bar) tell who is who, and the row's label reads them all out.
 // sub: the status already has its quiet line (the last move); when not, that line says how the round goes
 const erLine=(d,sub=!!d.last)=>{const e=erOf(d),n=d.pl.length,mv=s=>e.k[s]!=null,on=d.pl.map((_,s)=>s).filter(s=>d.out[s]!=='1'),who=on.filter(mv).map(s=>nm(d,s));
-  const chips=on.map(s=>`<span class="st-erp${mv(s)?' on':''}" style="--c:${col(d,s)}"><i></i>${n<=3?`<b>${nm(d,s)}</b>`:''}</span>`).join('');
+  const chips=on.map(s=>`<span class="st-erp${mv(s)?' on':''}" style="--c:${col(d,s)};--ci:${tcol(d,s)}"><i></i>${n<=3?`<b>${nm(d,s)}</b>`:''}</span>`).join('');
   return (sub?'':'<small>كل واحد يلعب مرة، والنتيجة آخر الجولة</small><br>')+
     `<div class="st-er" role="note" aria-label="الجولة ${e.r}، ${who.length?'لعبوا: '+who.join('، '):'ما أحد لعب بعد'}"><span>الجولة ${e.r}</span>${chips}</div>`;};
 
@@ -81,7 +81,7 @@ GAMES.word={name:'خمّن الكلمة',cat:'mind',lbc:'#3E7C59',
     let s=`<div class="gm-root gm-word"><p class="wcat"><span>التصنيف</span><b>${d.cat}</b></p><div class="wordbox" style="--n:${cssV(W.length)}">${W.map(ch=>{const o=d.g.includes(ch),sh=o||end;return `<div class="wl ${o?'on':sh?(sol?'sol':'miss'):''}" data-k="${sh?'o':''}">${sh?ch:''}</div>`;}).join('')}</div>`;
     const solve=ctx.my&&!end&&hid>1,typing=solve&&S.gkOn==='wsol';
     // the letters, or (the solve box tapped) the game's keyboard that types the whole word
-    if(!typing)s+=`<div class="kb">${[...ALPHA].map((ch,i)=>{const u=d.g.includes(ch),pk=!end&&erMv(d,ctx.v)==='L:'+ch?ctx.v:-1;return `<button class="key ${u?(d.w.includes(ch)?'hit':'miss'):pk>=0?'pend':''}" data-ga="k" data-i="${i}" ${pk>=0?`style="--c:${col(d,pk)}"`:''} ${ctx.my&&!u?'':'disabled'}>${ch}</button>`;}).join('')}</div>`;
+    if(!typing)s+=`<div class="kb">${[...ALPHA].map((ch,i)=>{const u=d.g.includes(ch),pk=!end&&erMv(d,ctx.v)==='L:'+ch?ctx.v:-1;return `<button class="key ${u?(d.w.includes(ch)?'hit':'miss'):pk>=0?'pend':''}" data-ga="k" data-i="${i}" ${pk>=0?`style="--c:${col(d,pk)};--ci:${tcol(d,pk)}"`:''} ${ctx.my&&!u?'':'disabled'}>${ch}</button>`;}).join('')}</div>`;
     // solving: type the whole word (the game's keyboard opens when the box is tapped). Right gives a point for every letter hidden at the round's start plus 3 and ends the game, wrong costs 2
     if(solve)s+=`<div class="wsolve">${gkBox('wsol',{ph:'تعرف الكلمة؟ اكتبها',max:16,on:typing,cls:'field'})}<button class="btn red" data-ga="sol">حلّها (+${hid+3})</button></div>`+(typing?gkb({ok:'sol',hide:true}):'');
     return s+'</div>';},
@@ -141,10 +141,10 @@ GAMES.num={name:'خمّن الرقم',cat:'mind',lbc:'#6B4FA0',
     if(fresh)s+=`<div class="segs numv">${[['0','🎯 كلاسيكية'],['1','💣 القنبلة']].map(([v,t])=>`<button class="seg ${+v===(d.vr||0)?'on':''}" data-ga="vr" data-i="${v}" ${ctx.my?'':'disabled'}>${t}</button>`).join('')}</div>`;
     s+=`<div class="nrng"><b class="ltr">${L}</b><div class="nbar"><i style="inset-inline-start:${(L-1)/T*100}%;width:${(H-L+1)/T*100}%"></i></div><b class="ltr">${H}</b></div>`;
     const pend=d.vr?[]:d.pl.map((_,s)=>s===ctx.v?erMv(d,s):null),rr=!d.vr&&Array.isArray(d.rr)?d.rr:null;
-    s+=rr?`<p class="nrr" data-k="r${L}-${H}">${rr.map((v,k)=>v==null?'':`<span style="--c:${col(d,k)}"><b class="ltr">${v}</b>${typeof d.sec==='number'?(v===d.sec?'🎯':v<d.sec?'▲':'▼'):v<L?'▲':v>H?'▼':''}</span>`).join('')}</p>`:lg?`<p class="nhint ${lg[2]==='أكبر'?'up':'dn'}" data-k="h${L}-${H}"><b class="ltr">${lg[1]}</b><span>${lg[2]==='أكبر'?'▲ أكبر':'▼ أصغر'}</span></p>`:boom?`<p class="nhint nboom" data-k="b${d.nb}">💥 <span>انفجرت!</span></p>`:'';
+    s+=rr?`<p class="nrr" data-k="r${L}-${H}">${rr.map((v,k)=>v==null?'':`<span style="--c:${col(d,k)};--ci:${tcol(d,k)}"><b class="ltr">${v}</b>${typeof d.sec==='number'?(v===d.sec?'🎯':v<d.sec?'▲':'▼'):v<L?'▲':v>H?'▼':''}</span>`).join('')}</p>`:lg?`<p class="nhint ${lg[2]==='أكبر'?'up':'dn'}" data-k="h${L}-${H}"><b class="ltr">${lg[1]}</b><span>${lg[2]==='أكبر'?'▲ أكبر':'▼ أصغر'}</span></p>`:boom?`<p class="nhint nboom" data-k="b${d.nb}">💥 <span>انفجرت!</span></p>`:'';
     s+=`<div class="ngrid ${T<100?'g30':''} ${boom?'nboom':''}" data-k="g${d.nb||0}">`;
     for(let n=1;n<=T;n++){const ok=n>=L&&n<=H,pk=pend.indexOf(n);const c=end&&n===d.sec&&!d.vr?'sec':pk>=0?'pend':ok?'':n===L-1?'out gs up':n===H+1?'out gs dn':'out';
-      s+=`<button class="nc ${c}" data-ga="m" data-i="${n}" ${pk>=0?`style="--c:${col(d,pk)}"`:''} ${ctx.my&&ok?'':'disabled'}>${n}</button>`;}
+      s+=`<button class="nc ${c}" data-ga="m" data-i="${n}" ${pk>=0?`style="--c:${col(d,pk)};--ci:${tcol(d,pk)}"`:''} ${ctx.my&&ok?'':'disabled'}>${n}</button>`;}
     s+='</div>';
     // the bomb: one pass per player for every bomb
     if(d.vr&&ctx.my&&!end){const used=(d.ps||'')[d.turn]==='1';s+=`<div class="acts"><button class="btn navy" data-ga="pass" ${used?'disabled':''}>⏭ ${used?'استخدمت التمريرة':'مرّر الدور (مرة لكل قنبلة)'}</button></div>`;}
@@ -217,10 +217,10 @@ GAMES.mm={name:'كسر الشفرة',cat:'mind',lbc:'#2D4763',
     const fb=(b,w)=>`<span class="fb">${Array(4).fill(0).map((_,k)=>`<i class="${k<b?'b':k<b+w?'w':''}"></i>`).join('')}</span>`;
     let s=`<div class="gm-root gm-mm"><div class="mmb">`;
     s+=`<div class="mmr code ${end?'open':''}"><span class="fbl">الشفرة</span><span class="pegs">${end?pegs(d.code):'<i class="hole q">؟</i>'.repeat(4)}</span><span class="lock">${end?'🔓':'🔒'}</span></div><div class="mmh" id="mmh">`;
-    s+=d.h.map((x,i)=>{const [b,w]=mmFb(d,x);return `<div class="mmr ${b===4?'win':''}" data-k="h${i}"><b class="n">${i+1}</b><i class="who" style="--c:${col(d,x.s)}"></i><span class="pegs">${pegs(x.g)}</span>${fb(b,w)}</div>`;}).join('');
+    s+=d.h.map((x,i)=>{const [b,w]=mmFb(d,x);return `<div class="mmr ${b===4?'win':''}" data-k="h${i}"><b class="n">${i+1}</b><i class="who" style="--c:${col(d,x.s)};--ci:${tcol(d,x.s)}"></i><span class="pegs">${pegs(x.g)}</span>${fb(b,w)}</div>`;}).join('');
     // this round's tries wait for their pins
-    let pc=0;if(!end){const e=erOf(d),n=d.pl.length;for(let j=0;j<n;j++){const q=(e.st+j)%n,g=q===ctx.v?erMv(d,q):null;if(typeof g==='string'&&++pc)s+=`<div class="mmr pend" data-k="p${e.r}-${q}"><b class="n">…</b><i class="who" style="--c:${col(d,q)}"></i><span class="pegs">${pegs(g)}</span><span class="mmwait">⏳</span></div>`;}}
-    if(ctx.my)s+=`<div class="mmr cur" data-k="cur" style="--c:${col(d,d.turn)}"><b class="n">${d.h.length+pc+1}</b><i class="who"></i><span class="pegs">${[0,1,2,3].map(k=>S.mm[k]!=null?`<span class="peg" style="--pc:${MMC[S.mm[k]]}"></span>`:hole).join('')}</span>${fb(0,0)}</div>`;
+    let pc=0;if(!end){const e=erOf(d),n=d.pl.length;for(let j=0;j<n;j++){const q=(e.st+j)%n,g=q===ctx.v?erMv(d,q):null;if(typeof g==='string'&&++pc)s+=`<div class="mmr pend" data-k="p${e.r}-${q}"><b class="n">…</b><i class="who" style="--c:${col(d,q)};--ci:${tcol(d,q)}"></i><span class="pegs">${pegs(g)}</span><span class="mmwait">⏳</span></div>`;}}
+    if(ctx.my)s+=`<div class="mmr cur" data-k="cur" style="--c:${col(d,d.turn)};--ci:${tcol(d,d.turn)}"><b class="n">${d.h.length+pc+1}</b><i class="who"></i><span class="pegs">${[0,1,2,3].map(k=>S.mm[k]!=null?`<span class="peg" style="--pc:${MMC[S.mm[k]]}"></span>`:hole).join('')}</span>${fb(0,0)}</div>`;
     if(!end)for(let i=d.h.length+pc+(ctx.my?1:0);i<5;i++)s+=`<div class="mmr ghost" data-k="g"><b class="n">${i+1}</b><i class="who"></i><span class="pegs">${hole.repeat(4)}</span>${fb(0,0)}</div>`;
     s+=`</div></div><div class="mmleg"><span><i class="b"></i>بمكانها</span><span><i class="w"></i>بغير مكانها</span></div>`;
     if(ctx.my)s+=`<div class="mmpal">${MMC.map((c,k)=>`<button class="peg pbig" style="--pc:${c}" data-ga="add" data-i="${k}" ${S.mm.length>=4?'disabled':''} aria-label="لون"></button>`).join('')}</div>
@@ -248,7 +248,7 @@ GAMES.c31={name:'لا تقول 31',cat:'mind',lbc:'#C0392B',
   status:(d,ctx)=>(d.last?`<small>${d.last}</small><br>`:'')+turnTxt(d,ctx)+(d.vr?'<br><small>ممنوع تزيد نفس الرقم اللي زاده اللي قبلك</small>':''),
   // a counter in the colour of the player on turn; each step shows the number it would say, the losing one in red
   render(d,ctx){const ok=c31Steps(d),fresh=!d.last;
-    return `<div class="gm-root gm-c31" style="--c:${col(d,d.turn)}">${fresh?`<div class="segs c31v">${[['0','🔢 كلاسيكية'],['1','🚫 لا تكرر']].map(([v,t])=>`<button class="seg ${+v===(d.vr||0)?'on':''}" data-ga="vr" data-i="${v}" ${ctx.my?'':'disabled'}>${t}</button>`).join('')}</div>`:''}<div class="cdial"><b class="cnum ltr" data-k="${d.n}">${d.n}</b><div class="ctrack"><i style="width:${d.n/d.tgt*100}%"></i><u style="inset-inline-start:${(d.tgt-3)/d.tgt*100}%"></u></div>${d.tgt!==31?`<p class="lbl">اللي يقول ${d.tgt} يخسر</p>`:''}</div>
+    return `<div class="gm-root gm-c31" style="--c:${col(d,d.turn)};--ci:${tcol(d,d.turn)}">${fresh?`<div class="segs c31v">${[['0','🔢 كلاسيكية'],['1','🚫 لا تكرر']].map(([v,t])=>`<button class="seg ${+v===(d.vr||0)?'on':''}" data-ga="vr" data-i="${v}" ${ctx.my?'':'disabled'}>${t}</button>`).join('')}</div>`:''}<div class="cdial"><b class="cnum ltr" data-k="${d.n}">${d.n}</b><div class="ctrack"><i style="width:${d.n/d.tgt*100}%"></i><u style="inset-inline-start:${(d.tgt-3)/d.tgt*100}%"></u></div>${d.tgt!==31?`<p class="lbl">اللي يقول ${d.tgt} يخسر</p>`:''}</div>
     <div class="csteps">${[1,2,3].map(k=>{const ban=d.n+k<=d.tgt&&!ok.includes(k);return `<button class="cstep ${d.n+k===d.tgt?'lose':''} ${ban?'ban':''}" data-ga="m" data-i="${k}" ${ctx.my&&ok.includes(k)?'':'disabled'}><b class="ltr">+${k}</b><small class="ltr">${ban?'🚫':d.n+k<=d.tgt?d.n+k:'—'}</small></button>`;}).join('')}</div></div>`;},
   click(a,k,d,ctx){
     if(!ctx.my)return;

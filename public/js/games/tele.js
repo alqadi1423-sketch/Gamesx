@@ -142,7 +142,7 @@ GAMES.tele={name:'ارسم وخمّن',cat:'quiz',lbc:'#D35400',noTimer:true,
       return `<div class="pwait"><div class="pen">✏️</div><p>${nameTag(d,dr)} يختار كلمة</p></div>`;}
     if(d.ph==='show'||d.win!=null){const st=pStrokes(d,ctx);if(!E)return '';
       return `<div class="pshow"><div class="pem">${E.em}</div><h3>${E.w}${d.wm>100?` <small class="ptier t${d.wm>150?2:1}">×${d.wm/100}</small>`:''}</h3>
-        <div class="pres">${d.got.length?d.got.map(([s,p])=>`<span style="--c:${col(d,s)}">${nm(d,s)} <b>+${p}</b></span>`).join(''):'<span class="none">ما أحد عرفها</span>'}${d.dp?`<span class="dr" style="--c:${col(d,dr)}">✏️ ${nm(d,dr)} <b>+${d.dp}</b></span>`:''}</div>
+        <div class="pres">${d.got.length?d.got.map(([s,p])=>`<span style="--c:${col(d,s)};--ci:${tcol(d,s)}">${nm(d,s)} <b>+${p}</b></span>`).join(''):'<span class="none">ما أحد عرفها</span>'}${d.dp?`<span class="dr" style="--c:${col(d,dr)};--ci:${tcol(d,dr)}">✏️ ${nm(d,dr)} <b>+${d.dp}</b></span>`:''}</div>
         ${st.length?`<div class="polar"><svg viewBox="0 0 63 63" class="drw small">${st.map(pdSVG).join('')}</svg></div>`:''}${d.win==null?'<div class="pnext"><i></i></div>':''}</div>`;}
     // drawing
     const gotMe=v>=0&&d.got.some(g=>g[0]===v);const peek=S.pPeek&&Date.now()-S.pPeek<2500;
@@ -160,9 +160,9 @@ GAMES.tele={name:'ارسم وخمّن',cat:'quiz',lbc:'#D35400',noTimer:true,
       <button class="sm" data-ga="undo">↶ تراجع</button><button class="sm" data-ga="clr">🗑 مسح</button><button class="sm" data-ga="skip">تخطي</button></div>`;}
     let low='',typ=false;
     if(d.tap&&(iDraw||isBot(d,dr))){const hs=pGuessers(d).filter(s=>!isBot(d,s));
-      low=`<p class="lbl" style="text-align:center;margin:8px 0 4px">مين عرفها؟ اضغط على اسمه</p><div class="ptap">${hs.map(s=>{const g=d.got.find(x=>x[0]===s);return `<button class="${g?'on':''}" style="--c:${col(d,s)}" data-ga="tap" data-i="${s}" ${g?'disabled':''}>${g?'✓ ':''}${nm(d,s)}${g?` +${g[1]}`:''}</button>`;}).join('')}</div>`;}
+      low=`<p class="lbl" style="text-align:center;margin:8px 0 4px">مين عرفها؟ اضغط على اسمه</p><div class="ptap">${hs.map(s=>{const g=d.got.find(x=>x[0]===s);return `<button class="${g?'on':''}" style="--c:${col(d,s)};--ci:${tcol(d,s)}" data-ga="tap" data-i="${s}" ${g?'disabled':''}>${g?'✓ ':''}${nm(d,s)}${g?` +${g[1]}`:''}</button>`;}).join('')}</div>`;}
     else if(!iDraw&&v>=0&&!gotMe&&!d.tap){typ=true;low=`<div class="pguess">${gkBox('pg',{ph:'اكتب تخمينك',max:24,cls:'field'})}<button class="btn red send" data-ga="send">خمّن</button></div>`;}
-    const fd=d.tap?d.feed.filter(f=>f[2]!==1):d.feed;const feed=fd.length?`<div class="pfeed">${fd.slice().reverse().map(([s,t,k])=>`<p class="${k===1?'ok':k===2?'cl':''}"><b style="color:${col(d,s)}">${nm(d,s)}</b> ${k===1?'عرفها! 🎉':k===2?'قرّب 🔥':escH(t)}</p>`).join('')}</div>`:'';
+    const fd=d.tap?d.feed.filter(f=>f[2]!==1):d.feed;const feed=fd.length?`<div class="pfeed">${fd.slice().reverse().map(([s,t,k])=>`<p class="${k===1?'ok':k===2?'cl':''}"><b style="color:${tcol(d,s)}">${nm(d,s)}</b> ${k===1?'عرفها! 🎉':k===2?'قرّب 🔥':escH(t)}</p>`).join('')}</div>`:'';
     // a guesser types on the game's keyboard, under the drawing
     return top+pad+tools+low+feed+(typ?gkb({ok:'send',space:true}):'');},
   click(a,i,d,ctx){const dr=pDrawer(d),v=ctx.v,iDraw=v===dr&&!isBot(d,dr);
@@ -250,7 +250,7 @@ GAMES.cups={...spdBase({name:'وين شخصيتك؟',lbc:'#6C3483',icon:`<svg vi
     const dbl=P.swaps.some(w=>w.length>2);
     return `<div class="cupsw"><div class="cups ${st.phase==='show'&&st.lift?'lift':''}" id="cups" style="--sp:${P.speed}ms">${Array(m).fill(0).map((_,k)=>{const ch=k<d.pl.length?d.pl[k]:-1;
       return `<button class="cupb" data-ga="pick" data-i="${k}" style="width:${100/m}%;transform:translateX(${pos[k]*100}%)" ${st.phase==='go'?'':'disabled'}><span class="cupc">${ch>=0?`<i style="background:${COLS[ch]}">${shapeW(ch).replace('<svg ','<svg style="width:18px;height:18px" ')}</i>`:''}</span><span class="cup"></span></button>`;}).join('')}</div></div>
-      <p class="note">${st.phase==='go'?'اختار الكوب اللي تحته شخصيتك':'ركّز على شخصيتك'} <b style="color:${col(d,ctx.v)}">●</b>${st.phase!=='go'&&dbl?'<br><small>⚠️ هالجولة فيها تبديلتين مع بعض</small>':''}</p>
+      <p class="note">${st.phase==='go'?'اختار الكوب اللي تحته شخصيتك':'ركّز على شخصيتك'} <b style="color:${tcol(d,ctx.v)}">●</b>${st.phase!=='go'&&dbl?'<br><small>⚠️ هالجولة فيها تبديلتين مع بعض</small>':''}</p>
       ${st.phase==='go'?`<button class="cupx ${st.x?'on':''}" data-ga="sure">🎯 ${st.x?'متأكد! صح ×2، غلط −1':'متأكد؟ اضغط قبل تختار'}</button>`:''}`;},
   click(a,k,d,ctx,st){if(st.phase!=='go')return;if(a==='sure'){st.x=!st.x;render();return;}if(a!=='pick')return;
     // like spdSubmit, with the «متأكد» mark

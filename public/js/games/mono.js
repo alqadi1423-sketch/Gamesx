@@ -114,7 +114,7 @@ const MSIDE=i=>i%10===0?'k':i<10?'b':i<20?'l':i<30?'t':'r';
 const MICO={go:'⬅️',cc:'📦',ch:'❓',tax:'💸',rr:'🚆',jail:'🚔',fp:'☕',gtj:'👮'};
 const money=v=>`<span class="mny">${v}</span>`;
 function mCellHTML(d,i,bought){const q=MP[i],t=q[0],side=MSIDE(i),[r,c]=MPOS(i),o=d.own[i],oc=o!=='.'?COLS[d.pl[+o]]:'';const h=+d.hs[i];
-  const toks=d.pl.map((rr,s)=>d.out[s]!=='1'&&d.pos[s]===i?`<i id="mt${s}" class="${d.jail[s]&&i===10?'jl':''} ${s===d.turn?'cur':''}" style="--c:${col(d,s)}"></i>`:'').join('');
+  const toks=d.pl.map((rr,s)=>d.out[s]!=='1'&&d.pos[s]===i?`<i id="mt${s}" class="${d.jail[s]&&i===10?'jl':''} ${s===d.turn?'cur':''}" style="--c:${col(d,s)};--ci:${tcol(d,s)}"></i>`:'').join('');
   // a bought place shows its owner (colour and shape) where the price was
   const pr=o!=='.'?`<span class="pr ow" style="--o:${oc}"><svg viewBox="0 0 40 40">${SHP[d.pl[+o]]('#fff')}</svg></span>`:`<span class="pr">${q[2]}</span>`;
   let inner='';
@@ -171,7 +171,7 @@ GAMES.mono={maxP:6,name:'عقارات الحارة',cat:'board',lbc:'#C0392B',no
       if(d.card)c+=`<div class="mcard ${fresh?'in':''}">🃏 ${d.card}</div>`;
       const canR=d.win==null&&my&&d.ph==='roll';if(fresh)S.moDieAt=Date.now();
       if(d.ph!=='auc')c+=`<${canR?'button data-ga="roll" aria-label="ارمِ"':'div'} class="mdice ${canR?'can':''}">${(d.dice[0]?d.dice:[6,6]).map(x=>`<span class="dice ${fresh?'land':''}">${diceSVG(x)}</span>`).join('')}</${canR?'button':'div'}>`;
-      if(d.ph!=='auc'&&(d.jail[s]||d.free[s]))c+=`<div class="mwho" style="--c:${col(d,s)}"><i></i>${[d.jail[s]?'🚔 في السجن':'',d.free[s]?'🎫':''].filter(Boolean).join(' • ')}</div>`;
+      if(d.ph!=='auc'&&(d.jail[s]||d.free[s]))c+=`<div class="mwho" style="--c:${col(d,s)};--ci:${tcol(d,s)}"><i></i>${[d.jail[s]?'🚔 في السجن':'',d.free[s]?'🎫':''].filter(Boolean).join(' • ')}</div>`;
       if(d.ph==='auc'){const i=d.auc;c+=`<div class="mbuy">🔨 مزاد: <b>${MP[i][1]}</b> (سعره ${MP[i][2]})</div>`;
         if(ctx.my&&ctx.v!=null&&ctx.v>=0){const b=Math.max(0,Math.min(+(S.draft.bid||0),d.cash[ctx.v]));
           c+=`<div class="mbid"><button class="sm" data-ga="bidm" data-i="50">−50</button><button class="sm" data-ga="bidm" data-i="10">−10</button><b>${b}</b><button class="sm" data-ga="bidp" data-i="10">+10</button><button class="sm" data-ga="bidp" data-i="50">+50</button></div><div class="macts"><button class="btn red" data-ga="bidgo" ${b>0?'':'disabled'}>زايد بـ ${b}</button><button class="btn navy" data-ga="bidno">ما أبي</button></div>`;}
@@ -220,12 +220,12 @@ GAMES.mono={maxP:6,name:'عقارات الحارة',cat:'board',lbc:'#C0392B',no
     if(a==='mrt'&&mCanMort(d,s,i)){const cash=[...d.cash];cash[s]+=mPrice(i)/2;act({...d,cash,mg:setAt(d.mg,i,'1'),last:`${nm(d,s)} رهن ${MP[i][1]}`});return;}
     if(a==='unm'&&mCanUnm(d,s,i)){const cash=[...d.cash];cash[s]-=mUnmCost(i);act({...d,cash,mg:setAt(d.mg,i,'0'),last:`${nm(d,s)} فك رهن ${MP[i][1]}`});}},
   // the token walks square by square once the dice have landed; a card that sends it far (or to jail) makes one long hop
-  after(d){const m=d.mv;if(!m||!once('mo'+d.gid+'_'+m.sid))return;if(liteFx())return;const bd=document.getElementById('mboard'),tok=document.getElementById('mt'+m.s);if(!bd||!tok)return;
+  after(d){const m=d.mv;if(!m||!once('mo'+d.gid+'_'+m.sid))return;if(fxStill())return;const bd=document.getElementById('mboard'),tok=document.getElementById('mt'+m.s);if(!bd||!tok)return;
     S.holdRender=true;const br=bd.getBoundingClientRect();const cell=i=>bd.querySelector(`[data-c="${i}"]`).getBoundingClientRect();
     tok.style.visibility='hidden';const f=document.createElement('div');f.className='mfly';f.style.setProperty('--c',col(d,m.s));bd.appendChild(f);
-    const place=(i,ms)=>{const r=cell(i);f.style.transition=ms?`transform ${ms}ms cubic-bezier(.3,.7,.4,1)`:'none';f.style.transform=`translate(${r.left-br.left+r.width/2-9}px,${r.top-br.top+r.height/2-9}px)`;};
+    const place=(i,ms)=>{const r=cell(i);fxTr(f,ms);f.style.transform=`translate(${r.left-br.left+r.width/2-9}px,${r.top-br.top+r.height/2-9}px)`;};
     const jumps=m.path.slice(1).filter((x,k)=>(x-m.path[k]+40)%40>1).length,walk=m.path.length-1-jumps;
-    const st=Math.max(45,Math.min(110,Math.round((760-jumps*300)/Math.max(1,walk))));place(m.path[0],0);void f.offsetWidth;let k=1;
+    const st=fxMs(Math.max(45,Math.min(110,Math.round((760-jumps*300)/Math.max(1,walk)))));place(m.path[0],0);void f.offsetWidth;let k=1;
     const end=()=>{f.remove();tok.style.visibility='';sfx('pop');S.holdRender=false;if(S.renderPending)render();};
     const step=()=>{if(k<m.path.length){const prev=m.path[k-1],nx=m.path[k++],far=(nx-prev+40)%40>1;place(nx,far?280:st-8);setTimeout(step,far?290:st);}else setTimeout(end,80);};
     setTimeout(step,Math.max(40,300-(Date.now()-(S.moDieAt||0))));}

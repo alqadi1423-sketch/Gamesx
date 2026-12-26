@@ -9,11 +9,11 @@ function lineWin(b,sz,k){const R=b.length/sz;for(let r=0;r<R;r++)for(let c=0;c<s
 function bdLast(key,d,b){const L=S.bdL||(S.bdL={});const o=L[key];
   if(!o||o.gid!==d.gid||o.b.length!==b.length){L[key]={gid:d.gid,b,i:-1};return -1;}
   if(o.b!==b){let k=-1,n=0;for(let j=0;j<b.length;j++)if(b[j]!==o.b[j]){k=j;n++;}o.i=n===1?k:-1;o.b=b;}return o.i;}
-// look only: no hand-driven motion in light mode or when the phone asks for less motion
-const bdStill=()=>{try{return document.documentElement.classList.contains('lite')||matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return true;}};
+// a piece's way is information: it is shown in light mode too (shorter), and not at all when the phone asks for less motion
+const bdStill=()=>fxStill();
 /* look only: a piece already drawn on its new square slides there from the earlier squares `via` (elements, first = where it
    started), moving by transform only. Its square is lifted above the others while it flies. Nothing waits for it */
-function bdFly(el,via,ms){if(!el||!el.animate||!via.length||bdStill())return;const b=el.getBoundingClientRect();if(!b.width)return;
+function bdFly(el,via,ms){if(!el||!el.animate||!via.length||bdStill())return;ms=fxMs(ms);const b=el.getBoundingClientRect();if(!b.width)return;
   const fr=via.map(v=>{const a=v.getBoundingClientRect();return `translate(${(a.left+a.width/2-b.left-b.width/2).toFixed(1)}px,${(a.top+a.height/2-b.top-b.height/2).toFixed(1)}px) scale(1.1)`;});
   const host=el.parentElement;if(host&&host.classList){host.classList.add('bd-fly');setTimeout(()=>host.classList.remove('bd-fly'),ms+60);}
   try{el.animate([...fr.map(transform=>({transform})),{transform:'none'}],{duration:ms,easing:'cubic-bezier(.3,.75,.35,1)'});}catch(e){}}
@@ -29,7 +29,7 @@ GAMES.ttt={maxP:4,name:'إكس أو',cat:'board',lbc:'#B9483F',
     let h=fresh?`<div class="segs tttv">${[['0','كلاسيكية'],['1','تختفي القديمة']].map(([v,t])=>`<button class="seg ${+v===(d.vr||0)?'on':''}" data-ga="vr" data-i="${v}" ${ctx.my?'':'disabled'}>${t}</button>`).join('')}</div>`:'';
     let ln='';if(d.ln){const [x0,y0]=[d.ln[0]%d.sz,Math.floor(d.ln[0]/d.sz)],[x1,y1]=[d.ln[d.ln.length-1]%d.sz,Math.floor(d.ln[d.ln.length-1]/d.sz)];
       ln=`<svg class="tln" viewBox="0 0 ${d.sz} ${d.b.length/d.sz}" preserveAspectRatio="none" aria-hidden="true"><line x1="${x0+.5}" y1="${y0+.5}" x2="${x1+.5}" y2="${y1+.5}" pathLength="1" stroke="${col(d,d.win)}" stroke-width="${.16}" stroke-linecap="round"/></svg>`;}
-    return h+`<div class="ttt bd-ttt ${ctx.my?'my':''}" style="--ar:${(d.sz*d.sz/d.b.length).toFixed(3)};grid-template-columns:repeat(${cssV(d.sz)},minmax(0,1fr));gap:${g}px;--c:${col(d,d.turn)}">${[...d.b].map((c,i)=>`<button class="tc ${d.ln&&d.ln.includes(i)?'hl':''} ${i===lm?'lm':''} ${i===old?'old':''}" ${c!=='.'?`style="--c:${col(d,+c)}"`:''} data-ga="m" data-i="${i}" ${c!=='.'||!ctx.my?'disabled':''}>${c!=='.'?shape(d.pl[+c]):''}</button>`).join('')}${ln}</div>`;},
+    return h+`<div class="ttt bd-ttt ${ctx.my?'my':''}" style="--ar:${(d.sz*d.sz/d.b.length).toFixed(3)};grid-template-columns:repeat(${cssV(d.sz)},minmax(0,1fr));gap:${g}px;--c:${col(d,d.turn)};--ci:${tcol(d,d.turn)}">${[...d.b].map((c,i)=>`<button class="tc ${d.ln&&d.ln.includes(i)?'hl':''} ${i===lm?'lm':''} ${i===old?'old':''}" ${c!=='.'?`style="--c:${col(d,+c)};--ci:${tcol(d,+c)}"`:''} data-ga="m" data-i="${i}" ${c!=='.'||!ctx.my?'disabled':''}>${c!=='.'?shape(d.pl[+c]):''}</button>`).join('')}${ln}</div>`;},
   click(a,i,d,ctx){
     if(!ctx.my)return;
     if(a==='vr'){if(/[0-9]/.test(d.b)||d.pl.length!==2)return;TTTV=i?1:0;act({...d,vr:TTTV,q:TTTV?d.pl.map(()=>[]):null});return;}
@@ -70,7 +70,7 @@ GAMES.dots={maxP:6,name:'نقاط ومربعات',cat:'board',lbc:'#8F86C9',
     for(let r=0;r<R;r++)for(let c=0;c<=B;c++){const k=r*(B+1)+c;segs+=seg(P(c),P(r),P(c),P(r+1),d.v[k],'v',k);}
     for(let r=0;r<=R;r++)for(let c=0;c<=B;c++)dots+=`<circle cx="${P(c)}" cy="${P(r)}" r="${B>4?1.9:2.3}" class="dt" pointer-events="none"/>`;
     const fresh=!ctx.bot&&!/[0-9]/.test(d.h+d.v)&&d.win==null;
-    return `${fresh?`<div class="segs tttv">${[['0','صغيرة'],['1','عادية'],['2','كبيرة']].map(([k,t])=>`<button class="seg ${+k===(d.sz??1)?'on':''}" data-ga="sz" data-i="${k}" ${ctx.my?'':'disabled'}>${t}</button>`).join('')}</div>`:''}<svg class="dots bd-dots" viewBox="0 0 100 ${+(20+st*R).toFixed(2)}" style="--ar:${+(100/(20+st*R)).toFixed(4)};--c:${col(d,d.turn)}">${bx}${segs}${dots}</svg>`;
+    return `${fresh?`<div class="segs tttv">${[['0','صغيرة'],['1','عادية'],['2','كبيرة']].map(([k,t])=>`<button class="seg ${+k===(d.sz??1)?'on':''}" data-ga="sz" data-i="${k}" ${ctx.my?'':'disabled'}>${t}</button>`).join('')}</div>`:''}<svg class="dots bd-dots" viewBox="0 0 100 ${+(20+st*R).toFixed(2)}" style="--ar:${+(100/(20+st*R)).toFixed(4)};--c:${col(d,d.turn)};--ci:${tcol(d,d.turn)}">${bx}${segs}${dots}</svg>`;
   },
   click(a,i,d,ctx){
     if(!ctx.my)return;
@@ -127,7 +127,7 @@ GAMES.snakes={name:'السلم والثعبان',cat:'board',lbc:'#A8743F',
     let foot;
     if(d.vr&&d.ph==='pick'&&d.dd){const t=d.turn;
       foot=`<div class="row snpick">${d.dd.map((v,j)=>{const to=snLand(d.pos[t],v);const tag=to.to>to.land?'🪜':to.to<to.land?'🐍':'';
-        return `<button class="snd" data-ga="use" data-i="${j}" ${ctx.my?'':'disabled'} style="--c:${col(d,t)}"><span class="tapd ${anim?'roll':''}">${diceSVG(v)}</span><b>${to.stay?'ما يمشي':`إلى ${to.to} ${tag}`}</b></button>`;}).join('')}</div>`;}
+        return `<button class="snd" data-ga="use" data-i="${j}" ${ctx.my?'':'disabled'} style="--c:${col(d,t)};--ci:${tcol(d,t)}"><span class="tapd ${anim?'roll':''}">${diceSVG(v)}</span><b>${to.stay?'ما يمشي':`إلى ${to.to} ${tag}`}</b></button>`;}).join('')}</div>`;}
     else foot=`<div class="row">${tapDie(d.dice,ctx.my&&d.win==null,col(d,d.turn),anim?'roll':'')}</div>`;
     return `${fresh?`<div class="segs tttv">${[['0','زهرة وحدة'],['1','زهرتين وتختار']].map(([v,t])=>`<button class="seg ${+v===(d.vr||0)?'on':''}" data-ga="vr" data-i="${v}" ${ctx.my?'':'disabled'}>${t}</button>`).join('')}</div>`:''}<div class="sl bd-sl"><div class="cells">${cells}</div><svg viewBox="0 0 100 100">${ov}</svg></div>
       ${off.length?`<div class="start">قبل البداية: ${off.map(s=>`<span class="mini" style="background:${col(d,s)}">${nm(d,s)}</span>`).join('')}</div>`:''}
@@ -196,8 +196,8 @@ GAMES.cw={maxP:6,name:'حرب الألوان',cat:'board',lbc:'#4B3A62',
     // the dots a cell sends to its neighbours when it bursts (the first few bursts only, so a long chain stays light)
     const fly=new Set((d.ex||[]).slice(0,10)),dir={[-Z]:[0,-1],[Z]:[0,1],[-1]:[-1,0],[1]:[1,0]},by=d.xb!=null?d.xb:d.turn;
     const h=fresh?`<div class="segs tttv">${[['0','كلاسيكية'],['1','تفاعل متسلسل']].map(([v,tx])=>`<button class="seg ${+v===(d.vr||0)?'on':''}" data-ga="vr" data-i="${v}" ${ctx.my?'':'disabled'}>${tx}</button>`).join('')}</div>`:'';
-    return h+`<div class="cw bd-cw ${d.vr?'cr':''}" style="--ar:${(Z*Z/d.o.length).toFixed(3)};grid-template-columns:repeat(${cssV(Z)},minmax(0,1fr));gap:${Z>6?4:6}px;--c:${col(d,d.turn)}">${[...d.o].map((o,i)=>{const can=ctx.my&&(d.vr?o==='.'||o===t:first?o==='.':o===t);
-      const sp=fly.has(i)?NB(i,Z,d.o.length/Z).map((b,k)=>{const [x,y]=dir[b-i]||[0,0];return `<i class="cwo" data-k="o${d.xn}_${k}" style="--x:${x*100}%;--y:${y*100}%;--c:${col(d,by)}"></i>`;}).join(''):'';
+    return h+`<div class="cw bd-cw ${d.vr?'cr':''}" style="--ar:${(Z*Z/d.o.length).toFixed(3)};grid-template-columns:repeat(${cssV(Z)},minmax(0,1fr));gap:${Z>6?4:6}px;--c:${col(d,d.turn)};--ci:${tcol(d,d.turn)}">${[...d.o].map((o,i)=>{const can=ctx.my&&(d.vr?o==='.'||o===t:first?o==='.':o===t);
+      const sp=fly.has(i)?NB(i,Z,d.o.length/Z).map((b,k)=>{const [x,y]=dir[b-i]||[0,0];return `<i class="cwo" data-k="o${d.xn}_${k}" style="--x:${x*100}%;--y:${y*100}%;--c:${col(d,by)};--ci:${tcol(d,by)}"></i>`;}).join(''):'';
       return `<button class="cc ${can?'can':''} ${o!=='.'?'own':''} ${d.vr&&o!=='.'&&+d.n[i]===cwCap(i,d)-1?'hot':''}" style="${o!=='.'?`background:${lit(d,+o)}`:''}" data-ga="m" data-i="${i}" ${can?'':'disabled'}>${o!=='.'?cwCell(col(d,+o),+d.n[i]):''}${ex.has(i)?`<i class="cwx" data-k="x${d.xn}"></i>`:''}${sp}</button>`;}).join('')}</div>`;
   },
   click(a,i,d,ctx){
@@ -292,6 +292,9 @@ GAMES.sea={name:'معركة السفن',cat:'board',lbc:'#245F8C',
   canAct:(d,pr)=>allReady(d,pr),
   // two players take turns and a hit shoots again; three or more fire together, one shot for every ship still afloat
   simulNow:d=>seaSalvo(d)&&allReady(d,S.priv),
+  // while the fleets are laid out nobody is «on turn» yet: the strip would name the one who shoots first (a bot, after a
+  // new round) while the game waits for the people to say ready
+  noTurn:d=>!allReady(d,S.priv),
   /* online, the others see a fleet only as «ready» plus the ships already sunk and how many still float (all of it once its owner is out
      or the game ends); a salvo stays secret until the round lands (only «picked»). Shots are checked on the host */
   privShow:(d,seat,role,p,own)=>{const s=d.pl.indexOf(role);if(own||d.win!=null)return p;

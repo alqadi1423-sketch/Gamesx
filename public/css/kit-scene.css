@@ -1,0 +1,11 @@
+/* kit-scene: the drawn scenes (js/kit-scene.js). The scene itself is a background made by SCN.bg (.sc-<family>). */
+.sc-grab{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.sc-grab:active{cursor:grabbing}
+/* the button a scene's gesture presses: out of sight, there for the keyboard and screen readers */
+.sc-go{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.sc-say{font-weight:800;fill:#fff;paint-order:stroke;stroke:#17233A;stroke-linejoin:round;pointer-events:none}
+.sc-say.ok{fill:#7CE19B}.sc-say.no{fill:#FFB4AC}.sc-say.top{fill:#FFD84D}
+.sc-aim{pointer-events:none}
+.sc-aim.rdy circle:nth-child(2){stroke:#38E07B}
+/* a piece that moves by itself is never a target: a tap on it is a tap on the scene */
+.sc-run{pointer-events:none}

@@ -1,7 +1,7 @@
 /* «خمّن…» (js/games/n-guess.js): every rule is scoped to gsx- classes that no other file uses, so no generic class can ever
    change the board's layout (the guess-mode bug: a shared .gm column made each card a whole row). The board panels keep the
    night look of «غميضة الحارة» in both themes. Animations: transform/opacity only, finite, each ≤450 ms. */
-.gsx{--gn1:#16223A;--gn2:#22304C;--gn3:#2B3852;--gink:#F4F6FA;--gmut:#A9BBD3;--ggold:#F0B429;--gok:#3FAE5C;--gno:#E5534B;
+.gsx{--gn1:#16223A;--gn2:#22304C;--gn3:#2B3852;--gink:#F4F6FA;--gmut:#A9BBD3;--ggold:#F0B429;--gok:#3FAE5C;--gno:#EC6158;
   position:relative;display:block;width:100%;min-width:0;font-weight:700}
 .gsx *{box-sizing:border-box}
 /* mode choice before the first question */
@@ -21,7 +21,7 @@
 .gsx-sw{flex:none;display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:99px;background:rgba(255,255,255,.08);color:var(--gmut);font-size:12px;font-weight:800;min-height:34px}
 .gsx-sw i{position:relative;width:28px;height:16px;border-radius:99px;background:#45567A;flex:none}
 .gsx-sw i::after{content:'';position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform var(--t2,.22s) var(--ease,ease)}
-.gsx-sw.on{color:var(--gink)}.gsx-sw.on i{background:var(--gok)}.gsx-sw.on i::after{transform:translateX(-12px)}
+.gsx-sw.on{color:var(--gink)}.gsx-sw.on i{background:var(--gok);color:var(--on-ok)}.gsx-sw.on i::after{transform:translateX(-12px)}
 .gsx-rv{margin:-2px 0 8px;text-align:center;font-size:13px;color:var(--mut)}
 /* the answer moment */
 .gsx-scene{position:relative;margin:0 0 8px;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 130%,#3B4C70 0,var(--gn3) 55%,#1B2537 100%);color:var(--gink);box-shadow:0 3px 0 #0B1222}
@@ -36,8 +36,8 @@
 .gsx-ans{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:7px}
 .gsx-ans span{display:flex;flex-direction:column;align-items:center;min-width:58px;padding:4px 4px 5px;border-radius:12px;background:rgba(255,255,255,.07);font-size:12px;animation:gsx-pop .3s var(--dl,0s) var(--spring,ease) both}
 .gsx-ans span em{font-style:normal;max-width:72px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.gsx-ans b,.gsx-hist b{border-radius:99px;padding:0 8px;font-size:12px;color:#fff;background:var(--gno)}
-.gsx-ans b.y,.gsx-hist b.y{background:var(--gok)}
+.gsx-ans b,.gsx-hist b{border-radius:99px;padding:0 8px;font-size:12px;color:var(--on-bad);background:var(--gno)}
+.gsx-ans b.y,.gsx-hist b.y{background:var(--gok);color:var(--on-ok)}
 /* rival tabs (each with what is left on your board for them) */
 .gsx-ot{display:flex;gap:5px;margin:0 0 7px;overflow-x:auto;scrollbar-width:none}
 .gsx-ot::-webkit-scrollbar{display:none}
@@ -45,7 +45,7 @@
 .gsx-ot button span{max-width:64px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .gsx-ot button b{font-size:11.5px;border-radius:99px;padding:0 6px;background:var(--surface-2)}
 .gsx-ot button.on{background:#2D4763;color:#fff;box-shadow:0 2px 0 #17233A}.gsx-ot button.on b{background:rgba(255,255,255,.18)}
-.gsx-ot button.ok b{background:var(--gok);color:#fff}
+.gsx-ot button.ok b{background:var(--gok);color:var(--on-ok)}
 /* the night panel and the board: six cards a row, always (the grid is set here and nowhere else) */
 .gsx-pan{background:linear-gradient(180deg,var(--gn2),var(--gn1));color:var(--gink);border-radius:18px;padding:7px;box-shadow:0 4px 0 #0B1222,inset 0 0 0 1px rgba(255,255,255,.07)}
 .gsx-pan.gm{box-shadow:0 4px 0 #0B1222,inset 0 0 0 2px var(--ggold)}
@@ -65,8 +65,8 @@
 .gsx-b{transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   background:radial-gradient(circle at 50% 40%,rgba(240,180,41,.25) 0 22%,transparent 23%),repeating-linear-gradient(45deg,#24324F 0 5px,#2C3C5E 5px 10px);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12),inset 0 0 0 4px #1A2640,inset 0 0 0 5px rgba(240,180,41,.3)}
 .gsx-b u{text-decoration:none;font-size:20px;font-weight:900;color:rgba(255,226,140,.7);line-height:1}
-.gsx-b i{flex:none;color:rgba(255,255,255,.5);font-size:9px}
-.gsx-f i.x1{font-size:9px;letter-spacing:-.2px}.gsx-f i.x2{font-size:8px;letter-spacing:-.3px}.gsx-b i.x1,.gsx-b i.x2{font-size:8px}
+.gsx-b i{flex:none;color:rgba(255,255,255,.75);font-size:9.5px}
+.gsx-f i.x1{font-size:9px;letter-spacing:-.2px}.gsx-f i.x2{font-size:8px;letter-spacing:-.3px}.gsx-b i.x1{font-size:9px}.gsx-b i.x2{font-size:8.5px}
 .gsx-c.dn .gsx-f{transform:rotateY(180deg)}.gsx-c.dn .gsx-b{transform:rotateY(0)}
 .gsx-c.nw .gsx-f{animation:gsx-fo .42s var(--dl,0s) cubic-bezier(.4,.1,.3,1) both}.gsx-c.nw .gsx-b{animation:gsx-bi .42s var(--dl,0s) cubic-bezier(.4,.1,.3,1) both}
 .gsx-c.pk{cursor:pointer}
@@ -97,7 +97,7 @@ img.gsx-qi{background:#E8F4FD}
 .gsx-q.asked{opacity:.55;box-shadow:none;background:var(--surface-2)}
 .gsx-vt{position:absolute;top:-6px;left:4px;display:flex}
 .gsx-vt svg{width:18px;height:18px;margin-inline-start:-4px}
-.gsx-vt.me{background:var(--gok);color:#fff;border-radius:99px;padding:0 6px;font-size:12px}
+.gsx-vt.me{background:var(--gok);color:var(--on-ok);border-radius:99px;padding:0 6px;font-size:12px}
 .gsx-acts{display:flex;gap:8px;margin:10px 0 0}
 .gsx-acts .btn{flex:1;min-height:48px;font-size:16.5px;padding:0 10px}
 .gsx-acts .btn.gold{background:var(--ggold);color:#17233A}

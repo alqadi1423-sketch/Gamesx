@@ -275,7 +275,7 @@ GAMES.g_cycles={name:'الدراجات',cat:'board',lbc:'#1D2B4F',
     (d.cr||[]).forEach(([c,s])=>{const [x,y]=P(c);g+=`<g class="pncb" data-k="b${d.rd}-${s}" transform="translate(${x} ${y})"><path d="M0 -6L1.6 -2L6 -2.6L2.6 .4L4.6 5L0 2.4L-4.6 5L-2.6 .4L-6 -2.6L-1.6 -2Z" fill="${col(d,s)}" stroke="#fff" stroke-width=".8"/></g>`;});
     let h=`<div class="pncy"><svg viewBox="0 0 ${W} ${W}">${g}</svg></div>`;
     if(ctx.my&&me){const pk=pncDraft(d,v),lastK=pk?PNCL.indexOf(pk[pk.length-1]):d.dr[v],full=pk.length>=3;
-      h+=`<div class="pncc"><div class="pncs">${[0,1,2].map(t=>`<b class="${pk[t]?'on':''}" style="--c:${col(d,v)}">${pk[t]?PNCA[PNCL.indexOf(pk[t])]:t+1}</b>`).join('')}</div>
+      h+=`<div class="pncc"><div class="pncs">${[0,1,2].map(t=>`<b class="${pk[t]?'on':''}" style="--c:${col(d,v)};--ci:${tcol(d,v)}">${pk[t]?PNCA[PNCL.indexOf(pk[t])]:t+1}</b>`).join('')}</div>
         <div class="pncpad">${[0,1,2,3].map(k=>`<button class="pncd k${k}" data-ga="dir" data-i="${k}" ${full||k===(lastK+2)%4?'disabled':''}>${PNCA[k]}</button>`).join('')}</div>
         <div class="row chact"><button class="btn" data-ga="clr" ${pk?'':'disabled'}>امسح</button><button class="btn pngo" data-ga="go">${pk.length<3?'كمّل على طول ✓':'انطلق ✓'}</button></div></div>`;}
     else if(me&&hasPicked(d,v))h+='<p class="note">✓ خطتك جاهزة، ننتظر الباقين</p>';
@@ -336,9 +336,9 @@ GAMES.g_knight={maxP:4,name:'حصار الفارس',cat:'board',lbc:'#5B3A8C',
   points:d=>d.pl.map((_,s)=>d.out[s]==='1'?(d.pl.length>2?'—':'محاصر'):`${pnnMob(d.b,d.kn,s,d.z)} نطّة`),
   status:(d,ctx)=>(d.last?`<small>${d.last}</small><br>`:'')+turnTxt(d,ctx),
   render(d,ctx){const z=d.z,t=d.turn,my=ctx.my;const to=my?new Set(pnnJumps(d.b,d.kn,d.kn[t],z)):new Set();const lm=d.lm||[];
-    const at={};d.kn.forEach((k,s)=>{if(k>=0)at[k]=s;});let h=`<div class="pnnb ${my?'my':''}" style="grid-template-columns:repeat(${cssV(z)},minmax(0,1fr));grid-auto-rows:minmax(0,1fr);--c:${col(d,t)}">`;
+    const at={};d.kn.forEach((k,s)=>{if(k>=0)at[k]=s;});let h=`<div class="pnnb ${my?'my':''}" style="grid-template-columns:repeat(${cssV(z)},minmax(0,1fr));grid-auto-rows:minmax(0,1fr);--c:${col(d,t)};--ci:${tcol(d,t)}">`;
     for(let i=0;i<z*z;i++){const r=i/z|0,c=i%z,dk=(r+c)%2,gone=d.b[i]==='#',tap=to.has(i),s=at[i];
-      h+=`<${tap?'button':'div'} class="pnnc ${dk?'dk':''} ${gone?'gone':''} ${tap?'to':''} ${lm[0]===i?'lmf':''} ${lm[1]===i?'lmt':''}"${tap?` data-ga="j" data-i="${i}"`:''}>${s!=null?`<svg class="pnnk ${s===t&&d.win==null?'on':''}" data-k="k${s}" viewBox="0 0 36 38" style="--c:${col(d,s)}">${PNNK}</svg>`:''}</${tap?'button':'div'}>`;}
+      h+=`<${tap?'button':'div'} class="pnnc ${dk?'dk':''} ${gone?'gone':''} ${tap?'to':''} ${lm[0]===i?'lmf':''} ${lm[1]===i?'lmt':''}"${tap?` data-ga="j" data-i="${i}"`:''}>${s!=null?`<svg class="pnnk ${s===t&&d.win==null?'on':''}" data-k="k${s}" viewBox="0 0 36 38" style="--c:${col(d,s)};--ci:${tcol(d,s)}">${PNNK}</svg>`:''}</${tap?'button':'div'}>`;}
     return h+'</div>';},
   after(d){const L=d.lm;if(!L)return;const k='nn'+d.gid+':'+d.mvn;if(S.pnFx===k)return;S.pnFx=k;const q=x=>app.querySelector(`.pnnb>:nth-child(${x+1})`);const el=q(L[1]),f=q(L[0]);if(el&&f)bdFly(el.querySelector('.pnnk'),[f],330);},
   click(a,i,d,ctx){if(!ctx.my||a!=='j')return;if(pnnJumps(d.b,d.kn,d.kn[d.turn],d.z).includes(i))act(pnnDo(d,i));},
@@ -435,10 +435,10 @@ GAMES.g_kings={maxP:4,name:'سباق الملوك',cat:'board',lbc:'#A8541E',
     const strip=(k,cls)=>`<div class="pnrg ${cls}">${goals[k].map(c=>`<i style="background:${c}"></i>`).join('')}</div>`;
     h+=`<div class="pnrw">${strip(1,'gt')}${strip(0,'gb')}${strip(2,'gl')}${strip(3,'gr')}<div class="pnrb ${my?'my':''} m${mode}" style="--z:${cssV(z)}"><div class="pnrgd" style="grid-template-columns:repeat(${cssV(z)},minmax(0,1fr));grid-auto-rows:minmax(0,1fr)">`;
     for(let i=0;i<z*z;i++){const tap=to.has(i)||anc.has(i),s=at[i];
-      h+=`<${tap?'button':'div'} class="pnrc ${to.has(i)?'to':''} ${anc.has(i)?'an':''} ${ghost.includes(i)?'gh':''} ${lm.has(i)&&d.b[i]==='.'?'lm':''}"${tap?` data-ga="c" data-i="${i}"`:''}>${s!=null?`<svg class="pnrk ${s===t&&d.win==null?'on':''}" data-k="k${s}" viewBox="0 0 40 36" style="--c:${col(d,s)}">${PNRCR}</svg>`:''}</${tap?'button':'div'}>`;}
-    h+='</div>';d.br.forEach(([i,o,s],k)=>{const r=i/z|0,c=i%z;h+=`<i class="pnrs ${k===d.br.length-1&&d.lm&&d.lm[0]===i?'nw':''}" data-k="s${k}" style="left:${(c/z*100).toFixed(3)}%;top:${(r/z*100).toFixed(3)}%;width:${((o?1:2)/z*100).toFixed(3)}%;height:${((o?2:1)/z*100).toFixed(3)}%;--c:${col(d,s)}"></i>`;});
+      h+=`<${tap?'button':'div'} class="pnrc ${to.has(i)?'to':''} ${anc.has(i)?'an':''} ${ghost.includes(i)?'gh':''} ${lm.has(i)&&d.b[i]==='.'?'lm':''}"${tap?` data-ga="c" data-i="${i}"`:''}>${s!=null?`<svg class="pnrk ${s===t&&d.win==null?'on':''}" data-k="k${s}" viewBox="0 0 40 36" style="--c:${col(d,s)};--ci:${tcol(d,s)}">${PNRCR}</svg>`:''}</${tap?'button':'div'}>`;}
+    h+='</div>';d.br.forEach(([i,o,s],k)=>{const r=i/z|0,c=i%z;h+=`<i class="pnrs ${k===d.br.length-1&&d.lm&&d.lm[0]===i?'nw':''}" data-k="s${k}" style="left:${(c/z*100).toFixed(3)}%;top:${(r/z*100).toFixed(3)}%;width:${((o?1:2)/z*100).toFixed(3)}%;height:${((o?2:1)/z*100).toFixed(3)}%;--c:${col(d,s)};--ci:${tcol(d,s)}"></i>`;});
     h+='</div></div>';
-    h+=`<div class="pnleg pnrl">${d.pl.map((_,s)=>d.out[s]==='1'?'':`<span style="--c:${col(d,s)}"><i></i>${nm(d,s)} ${d.wl[s]}</span>`).join('')}</div>`;
+    h+=`<div class="pnleg pnrl">${d.pl.map((_,s)=>d.out[s]==='1'?'':`<span style="--c:${col(d,s)};--ci:${tcol(d,s)}"><i></i>${nm(d,s)} ${d.wl[s]}</span>`).join('')}</div>`;
     if(my&&mode)h+=`<p class="pnnote">${P&&P.g!=null?'اضغط الحاجز مرة ثانية تثبّته':'اختار مكان الحاجز (ما يصير يسكّر طريق أحد)'}</p>`;
     return h;},
   after(d){const L=d.lm;if(!L||d.b[L[1]]!=='.')return;const k='nr'+d.gid+':'+d.mvn;if(S.pnFx===k)return;S.pnFx=k;const q=x=>app.querySelector(`.pnrgd>:nth-child(${x+1})`);const el=q(L[1]),f=q(L[0]);if(el&&f)bdFly(el.querySelector('.pnrk'),[f],260);},

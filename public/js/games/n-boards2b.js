@@ -352,7 +352,7 @@ GAMES.b_halma={maxP:6,teams:'none',name:'القفز',cat:'board',lbc:'#3F7FBF',
     b2Pick(d,d.b[i]===String(k)&&b2hmDests(d.b,i,k,goal).size&&(!P||P.f!==i)?{f:i}:null);},
   bot(d,s,lv){return b2hmDo(d,b2hmThink(d,lv));},
   botDelay:()=>400+rnd(350)};
-HELP.b_halma='القفز (الداما الصينية على النجمة): كل واحد عنده 10 كرات في رأس من رؤوس النجمة، والهدف تنقلها كلها للرأس المقابل. في دورك تحرّك كرة وحدة: يا خطوة لنقطة جارة فاضية، يا قفزات: تقفز فوق كرة وحدة لاصقة (لك أو لغيرك) لنقطة فاضية وراها مباشرة، وتكمل قفز من هناك بأي اتجاه قد ما تبي. ما فيه أكل. الكرة اللي توصل للرأس المقابل ما تطلع منه. أول واحد يمتلي رأسه المقابل بكراته (حتى لو فيه كرات لغيره ما طلعت، بس لازم أكثر من نصه كراته هو) يفوز. تنلعب من 2 إلى 6 أطراف. إذا طالت اللعبة جدًا يفوز اللي واصل له كرات أكثر.';
+HELP.b_halma='القفز (الداما الصينية على النجمة): كل واحد عنده 10 كرات في رأس من رؤوس النجمة، والهدف تنقلها كلها للرأس المقابل. في دورك تحرّك كرة وحدة: يا خطوة لنقطة جارة فاضية، يا قفزات: تقفز فوق كرة وحدة لاصقة (لك أو لغيرك) لنقطة فاضية وراها مباشرة، وتكمل قفز من هناك بأي اتجاه قد ما تبي. ما فيه أكل. الكرة اللي توصل للرأس المقابل ما تطلع منه. أول واحد يمتلي رأسه المقابل بكراته (حتى لو فيه كرات لغيره ما طلعت، بس لازم أكثر من نصه كراته هو) يفوز. تنلعب من 2 إلى 6 أطراف. إذا طالت اللعبة جدًا يفوز اللي واصل له كرات أكثر، ولو تساووا يفوز اللي باقي كراته أقرب.';
 
 /* ================= المحبوسة: mahbusa ================= */
 // the Arab pinning game on the backgammon board (like Greek plakoto and Bulgarian tapa, without the "mother" rule).
@@ -426,12 +426,12 @@ function b2mbXY(flip,p,side,j){const {H,PW,L,BAR,OFF,TOP,CR}=B2MB,offX=L+12*PW+B
 function b2mbBoard(d,flip,srcs,sel,dests,my){const {W,H,PW,L,BAR,OFF,TOP,CR}=B2MB,TH=112,fw=6*PW,offX=L+12*PW+BAR+8;
   const view=p=>flip?25-p:p,xOf=q=>{const bottom=q<=12,k=bottom?12-q:q-13;return L+k*PW+(k<6?0:BAR);};const sy=(bottom,j)=>bottom?H-TOP-CR-.5-j*21:TOP+CR+.5+j*21;
   const stroke=['#6E5A3E','#0E151F'],ink=['#2D4763','#F4F0E6'];
-  let g=`<svg viewBox="0 0 ${W} ${H}" class="tvb bd-tv b2mb"><defs><linearGradient id="mbw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7F4E2C"/><stop offset="1" stop-color="#4E2A14"/></linearGradient><linearGradient id="mbf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EFE0BF"/><stop offset="1" stop-color="#DCC495"/></linearGradient>`+
-    `<radialGradient id="mbc0" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#F1EADB"/><stop offset="1" stop-color="#CDBF9F"/></radialGradient><radialGradient id="mbc1" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#A3504A"/><stop offset=".55" stop-color="#7A2B26"/><stop offset="1" stop-color="#4A1512"/></radialGradient></defs>`;
+  let g=`<svg viewBox="0 0 ${W} ${H}" class="tvb bd-tv b2mb"><defs><linearGradient id="mbw" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7F4E2C"/></linearGradient><linearGradient id="mbf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#EFE0BF"/></linearGradient>`+
+    `<radialGradient id="mbc0" cx=".38" cy=".32" r=".75"><stop stop-color="#F1EADB"/></radialGradient><radialGradient id="mbc1" cx=".38" cy=".32" r=".75"><stop stop-color="#7A2B26"/></radialGradient></defs>`;
   g+=`<rect width="${W}" height="${H}" rx="12" fill="url(#mbw)"/>`;for(const x of [L,L+fw+BAR])g+=`<rect x="${x}" y="${TOP}" width="${fw}" height="${H-2*TOP}" rx="3" fill="url(#mbf)"/>`;
   g+=`<rect x="${L+fw+3}" y="${TOP}" width="${BAR-6}" height="${H-2*TOP}" rx="3" fill="rgba(0,0,0,.2)"/><rect x="${offX}" y="${TOP}" width="${OFF-6}" height="${H-2*TOP}" rx="5" fill="#3E200D"/>`;
   for(let q=1;q<=24;q++){const x=xOf(q),bottom=q<=12,y0=bottom?H-TOP:TOP,y1=bottom?H-TOP-TH:TOP+TH;g+=`<path d="M${x+.8} ${y0}L${x+PW/2} ${y1}L${x+PW-.8} ${y0}Z" fill="${q%2?'#B5523A':'#2F6F62'}"/>`;}
-  const chk=(cx,cy,side,n,cls,q,lock)=>`<g class="tvk ${cls||''}"${q!=null?` data-q="${q}"`:''}><circle cx="${cx}" cy="${cy+1.6}" r="${CR}" fill="rgba(0,0,0,.28)"/><circle cx="${cx}" cy="${cy}" r="${CR}" fill="url(#mbc${side})" stroke="${stroke[side]}" stroke-width="1"/><circle cx="${cx}" cy="${cy}" r="${CR-3.4}" fill="none" stroke="${side?'rgba(255,255,255,.18)':'rgba(110,90,62,.32)'}" stroke-width="1.2"/>${lock?`<path d="M${cx-3.6} ${cy-.6}h7.2v5.6h-7.2zM${cx-2.2} ${cy-.6}v-2.2a2.2 2.2 0 0 1 4.4 0v2.2" fill="none" stroke="#FFD84D" stroke-width="1.4"/>`:''}${n?`<text x="${cx}" y="${cy+4.3}" font-size="12" font-weight="800" text-anchor="middle" fill="${ink[side]}">${n}</text>`:''}</g>`;
+  const chk=(cx,cy,side,n,cls,q,lock)=>`<g class="tvk ${cls||''}"${q!=null?` data-q="${q}"`:''}><circle cx="${cx+1.4}" cy="${cy+1.7}" r="${CR}" fill="#0B1522" opacity=".3"/><circle cx="${cx}" cy="${cy}" r="${CR}" fill="url(#mbc${side})" stroke="#17233A" stroke-width="1.5"/><circle cx="${cx}" cy="${cy}" r="${CR-3.4}" fill="none" stroke="${side?'rgba(255,255,255,.18)':'rgba(110,90,62,.32)'}" stroke-width="1.2"/>${lock?`<path d="M${cx-3.6} ${cy-.6}h7.2v5.6h-7.2zM${cx-2.2} ${cy-.6}v-2.2a2.2 2.2 0 0 1 4.4 0v2.2" fill="none" stroke="#FFD84D" stroke-width="1.4"/>`:''}${n?`<text x="${cx}" y="${cy+4.3}" font-size="12" font-weight="800" text-anchor="middle" fill="${ink[side]}">${n}</text>`:''}</g>`;
   const lmTo=d.lm?d.lm[1]:null;
   for(let i=0;i<24;i++){const p=i+1,n0=d.a0[i],n1=d.a1[i];if(!n0&&!n1)continue;const q=view(p),x=xOf(q)+PW/2,bottom=q<=12;const pn=d.pin[i];
     const top=pn>=0?1-pn:n0?0:1,n=top?n1:n0;let j=0;
@@ -439,7 +439,7 @@ function b2mbBoard(d,flip,srcs,sel,dests,my){const {W,H,PW,L,BAR,OFF,TOP,CR}=B2M
     const shown=Math.min(n,5-j);for(let k=0;k<shown;k++){const last=k===shown-1;const cls=last?(sel===i?'sel':my&&srcs.has(i)&&sel==null?'mv':lmTo===i?'lmc':''):'';
       g+=chk(x,sy(bottom,j+k),top,last&&n>shown?n:0,cls,last?p:null,false);}}
   for(const side of [0,1]){const n=d.off[side];if(!n)continue;const low=(side===0)!==flip,ox=offX+(OFF-6)/2;
-    for(let j=0;j<n;j++){const y=low?H-TOP-6-j*7:TOP+2+j*7;g+=`<rect ${j===n-1?`data-q="o${side}" `:''}x="${ox-8.5}" y="${y}" width="17" height="5.4" rx="2.2" fill="url(#mbc${side})" stroke="${stroke[side]}" stroke-width=".8"/>`;}}
+    for(let j=0;j<n;j++){const y=low?H-TOP-6-j*7:TOP+2+j*7;g+=`<rect ${j===n-1?`data-q="o${side}" `:''}x="${ox-8.5}" y="${y}" width="17" height="5.4" rx="2.2" fill="url(#mbc${side})" stroke="#17233A" stroke-width="1"/>`;}}
   if(my){for(const i of srcs){const q=view(i+1),x=xOf(q),bottom=q<=12;g+=`<rect x="${x}" y="${bottom?H/2:TOP}" width="${PW}" height="${H/2-TOP}" fill="#FFD84D" opacity="${sel===i?.22:.07}" class="tvhit" data-ga="pt" data-i="${i}"/>`;}
     for(const i of dests){if(i===24){g+=`<rect x="${offX}" y="${TOP}" width="${OFF-6}" height="${H-2*TOP}" rx="5" fill="#4CB97F" opacity=".55" class="tvhit" data-ga="pt" data-i="24"/>`;continue;}
       const q=view(i+1),x=xOf(q),bottom=q<=12,cnt=d.a0[i]+d.a1[i],j=Math.min(cnt,4);
@@ -465,7 +465,7 @@ GAMES.b_mahbusa={...B2TEAM,name:'المحبوسة',cat:'board',lbc:'#7A2B26',
     if(d.ph==='open')h+=`<div class="tvop">${[0,1].map(x=>`<div><small>${x?'الأحمر':'الأبيض'}</small>${tapDie(d.op[x]||6,my&&s===x,COLS[d.pl[tmNow(d,x)]],'tvs','open')}</div>`).join('')}</div>`;
     else if(d.ph==='roll')h+=`${tapDie(d.dice[0]||6,my,col(d,d.turn))}${tapDie(d.dice[1]||6,my,col(d,d.turn))}`;
     else if(d.ph==='move'){const dbl=d.dice[0]===d.dice[1],used=dbl?4-d.mv.length:2-d.mv.length;
-      h+=(dbl?[0,1,2,3]:[0,1]).map(j=>`<div class="tapd ${j<used?'used':''} ${used?'':'roll'}" style="--c:${col(d,d.turn)}">${diceSVG(d.dice[dbl?0:j])}</div>`).join('');}
+      h+=(dbl?[0,1,2,3]:[0,1]).map(j=>`<div class="tapd ${j<used?'used':''} ${used?'':'roll'}" style="--c:${col(d,d.turn)};--ci:${tcol(d,d.turn)}">${diceSVG(d.dice[dbl?0:j])}</div>`).join('');}
     return h+'</div>'+b2ResignBtn({my:my&&d.ph!=='open'});},
   after(d,ctx){const k=d.gid+':'+(d.mvn||0);if(S.b2mbFx===k)return;S.b2mbFx=k;const L=d.lm;if(!L||bdStill()||d.ph==='open')return;
     const svg=app.querySelector('svg.b2mb');if(!svg)return;const flip=b2Flip(d,ctx),[f,t,s]=L;const own=i=>i<24?b2mbOf(d,s)[i]-(d.pin[i]===s?1:0)+(d.pin[i]>=0?1:0):0;

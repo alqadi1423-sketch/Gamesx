@@ -22,7 +22,7 @@ function seatPick(d,ctx,s,rd){const pv=(ctx&&ctx.priv)||S.priv;const p=pv&&pv[d.
   if(!p||p.gid!==d.gid||p.rd!==rd||p.pick==null||p.pick===NOPICK)return null;
   return S.mode==='local'||(ctx&&s===ctx.v)||d.win!=null?p.pick:null;}
 // a player marker in the player's colour
-const pDot=(d,s,cls)=>`<i class="pdot ${cls||''}" style="--c:${col(d,s)}" title="${nm(d,s)}"></i>`;
+const pDot=(d,s,cls)=>`<i class="pdot ${cls||''}" style="--c:${col(d,s)};--ci:${tcol(d,s)}" title="${nm(d,s)}"></i>`;
 // who has handed in an answer this round (filled) and who we still wait for (hollow)
 function qzWho(d,ctx){if(d.win!=null)return '';const al=seatsOf(d).filter(s=>d.out[s]!=='1');if(al.length<2)return '';
   return `<div class="qz-who">${al.map(s=>pDot(d,s,hasPicked(d,s)?'on':'')).join('')}</div>`;}
@@ -40,12 +40,12 @@ function rpsLast(d){if(!d.res)return null;const hs=(d.hs||[]).map(h=>/[012]$/.te
     out.push({s,k,got:beat*(k===d.pg?2:1)});}
   return out.length?out:null;}
 function rpsDuel(d){const L=rpsLast(d);if(!L)return '';const mx=Math.max(...L.map(x=>x.got));const two=L.length===2;const pg=d.pg;
-  const hand=(x,j)=>`<div class="rps-p ${mx>0?(x.got===mx?'w':'l'):'t'}" style="--c:${col(d,x.s)};--j:${j}"><span class="rps-h k${x.k} ${two&&j===1?'mir':''} ${x.k===pg?'gold':''}">${RPS[x.k]}</span><b>${nm(d,x.s)}</b>${x.got?`<em>+${x.got}</em>`:''}</div>`;
+  const hand=(x,j)=>`<div class="rps-p ${mx>0?(x.got===mx?'w':'l'):'t'}" style="--c:${col(d,x.s)};--ci:${tcol(d,x.s)};--j:${j}"><span class="rps-h k${x.k} ${two&&j===1?'mir':''} ${x.k===pg?'gold':''}">${RPS[x.k]}</span><b>${nm(d,x.s)}</b>${x.got?`<em>+${x.got}</em>`:''}</div>`;
   return `<div class="rps-duel ${two?'two':''}" id="rpd${d.rd}"><div class="rps-hd">${d.win!=null?'الجولة الأخيرة':`الجولة ${d.rd}`}${mx>0?'':'<span>تعادل</span>'}</div>
     <div class="rps-row">${two?hand(L[0],0)+'<i class="rps-vs">ضد</i>'+hand(L[1],1):L.map(hand).join('')}</div></div>`;}
 // the last hands of every other player, newest first, so a player can read their habits
 function rpsHist(d,v){const hs=d.hs||[];const rows=seatsOf(d).filter(s=>s!==v&&d.out[s]!=='1'&&(hs[s]||'').replace(/-/g,'').length);if(!rows.length)return '';
-  return `<div class="rps-hist">${rows.map(s=>`<span class="rps-hr" style="--c:${col(d,s)}">${pDot(d,s,'on')}${[...hs[s].slice(-5)].reverse().map((c,j)=>`<i class="${j?'':'nw'}">${c==='-'?'·':RPS[+c]}</i>`).join('')}</span>`).join('')}</div>`;}
+  return `<div class="rps-hist">${rows.map(s=>`<span class="rps-hr" style="--c:${col(d,s)};--ci:${tcol(d,s)}">${pDot(d,s,'on')}${[...hs[s].slice(-5)].reverse().map((c,j)=>`<i class="${j?'':'nw'}">${c==='-'?'·':RPS[+c]}</i>`).join('')}</span>`).join('')}</div>`;}
 // a bot's guess of the hand seat o plays next: its habits (how often, and what it played after the same hand before) and the pull of the gold hand
 function rpsGuess(d,o){const h=String((d.hs||[])[o]||'').replace(/[^012]/g,'');const p=[1,1,1];
   for(const c of h)p[+c]+=.6;
@@ -100,7 +100,7 @@ const qzSgn=g=>g>0?'+'+g:g<0?'−'+(-g):'0';
 // the answer of the round before: the right option, this player's own wrong one, and who got it (with the deeper quiz: what each one earned)
 function qzRev(d,ctx,gen,deep,tail){const rd=d.rd-1;if(rd<0)return '';const P=gen(d,rd);const ok=deep&&d.gain?seatsOf(d).filter(s=>d.gain[s]>0):resOk(d);const v=ctx.v;
   const mp=pA(v!=null&&v>=0?seatPick(d,ctx,v,rd):null);const me=mp==null?'':mp===P.a?'ok':'no';
-  const gn=deep&&d.gain?seatsOf(d).filter(s=>d.gain[s]).sort((a,b)=>d.gain[b]-d.gain[a]).map(s=>`<span class="qz-g ${d.gain[s]>0?'up':'dn'}" style="--c:${col(d,s)}">${pDot(d,s,'on')}<b dir="ltr">${qzSgn(d.gain[s])}</b>${d.dx&&d.dx[s]==='1'?'<i>×2</i>':''}</span>`).join(''):'';
+  const gn=deep&&d.gain?seatsOf(d).filter(s=>d.gain[s]).sort((a,b)=>d.gain[b]-d.gain[a]).map(s=>`<span class="qz-g ${d.gain[s]>0?'up':'dn'}" style="--c:${col(d,s)};--ci:${tcol(d,s)}">${pDot(d,s,'on')}<b dir="ltr">${qzSgn(d.gain[s])}</b>${d.dx&&d.dx[s]==='1'?'<i>×2</i>':''}</span>`).join(''):'';
   return `<div class="qz-rev ${me}" id="qzr${d.rd}"><span class="qz-rl">${me==='ok'?'صح! ':me==='no'?'للأسف، ':''}جواب السؤال ${rd+1}</span>
     <span class="qz-chip ok"><i class="ol">${QL[P.a]}</i><span>${chipT(P.o[P.a])}</span><b>✓</b></span>${me==='no'?`<span class="qz-chip no"><i class="ol">${QL[mp]||''}</i><span>${chipT(P.o[mp])}</span><b>✗</b></span>`:''}
     ${deep?`<span class="qz-gns">${gn||'<small>محد جابها</small>'}</span>`:`<span class="qz-okp">${ok.length?ok.map(s=>pDot(d,s,'on')).join(''):'<small>محد جابها</small>'}</span>`}${tail||''}</div>`;}

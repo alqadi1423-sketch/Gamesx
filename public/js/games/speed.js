@@ -26,7 +26,7 @@ function spdRows(d){if(!d||!d.res)return null;const body=d.res.replace(/\. (ال
   if(!rows.length)return null;const w=/الأسرع: (.+)$/.exec(d.res);const ws=w?seatsOf(d).find(s=>nm(d,s)===w[1]):null;
   rows.sort((a,b)=>(a.t==null)-(b.t==null)||(a.t??0)-(b.t??0)||a.bad-b.bad);return {rows,w:ws??null};}
 function spdBoard(d){const R=spdRows(d);if(!R)return '';const mx=Math.max(...R.rows.map(r=>r.t||0))||1;
-  return `<div class="spr" id="spr${d.rd}"><div class="spr-h">نتيجة الجولة ${d.win!=null?'الأخيرة':d.rd}</div>${R.rows.map((r,j)=>`<div class="spr-r ${r.s===R.w?'w':''} ${r.t==null?'nt':''}" style="--c:${col(d,r.s)};--j:${j}"><i class="spr-m">${r.s===R.w?'⚡':r.t==null?'':j+1}</i><b>${nm(d,r.s)}</b><span class="spr-bar">${r.t!=null?`<i style="width:${Math.max(8,Math.round(r.t/mx*100))}%"></i>`:''}</span><em>${r.t!=null?r.t.toFixed(2)+' ث':r.bad?'✗ غلط':'—'}</em>${d.sg&&d.sg[r.s]?`<u class="spr-g">+${d.sg[r.s]}</u>`:''}</div>`).join('')}</div>`;}
+  return `<div class="spr" id="spr${d.rd}"><div class="spr-h">نتيجة الجولة ${d.win!=null?'الأخيرة':d.rd}</div>${R.rows.map((r,j)=>`<div class="spr-r ${r.s===R.w?'w':''} ${r.t==null?'nt':''}" style="--c:${col(d,r.s)};--ci:${tcol(d,r.s)};--j:${j}"><i class="spr-m">${r.s===R.w?'⚡':r.t==null?'':j+1}</i><b>${nm(d,r.s)}</b><span class="spr-bar">${r.t!=null?`<i style="width:${Math.max(8,Math.round(r.t/mx*100))}%"></i>`:''}</span><em>${r.t!=null?r.t.toFixed(2)+' ث':r.bad?'✗ غلط':'—'}</em>${d.sg&&d.sg[r.s]?`<u class="spr-g">+${d.sg[r.s]}</u>`:''}</div>`).join('')}</div>`;}
 // the start button comes first, so it stays on screen with eight players; last round's times sit under it
 const readyCard=(title,art,d,board)=>`<div class="spd spd-ready"><div class="spd-card">${art||`<div class="rdyi">${(GAMES[S.st.g]||{}).icon||''}</div>`}<div class="spdt">${title}</div>${d?`<span class="spd-rd">جولة ${Math.min(d.rd+1,SPD_ROUNDS)} من ${SPD_ROUNDS}</span>`:''}<button class="btn red wide spd-go" data-ga="start">جاهز، ابدأ</button></div>${d?(board||spdBoard)(d):''}</div>`;
 // sent: this phone's own result for the round, and who we still wait for
@@ -223,7 +223,7 @@ GAMES.farkle={name:'عشرة آلاف',cat:'cards',lbc:'#7B241C',icon:iconE('#A9
     const rk=d.gid+':'+S.st.s,fresh=!!d.dice&&(d.rolled||bust)&&S.fkRoll!==rk;if(fresh)S.fkRoll=rk;
     const held=d.dice?[...d.used].map((u,i)=>u==='1'?i:-1).filter(i=>i>=0):[];
     const row=d.dice?[...d.dice].map((x,i)=>d.used[i]==='1'?'':`<button class="dice ${d.rolled&&S.sel.includes(i)?'held':''} ${d.rolled||bust?'':'fk-stale'} ${fresh?'roll':''}" id="fkd${i}" data-ga="sel" data-i="${i}" ${my&&d.rolled?'':'disabled'}>${diceSVG(+x)}</button>`).join(''):Array(6).fill('<i class="fk-gh"></i>').join('');
-    let s=`<div class="fk" style="--c:${col(d,t)}"><div class="fk-sc"><div class="fk-tot"><small>جمع الدور</small><b>${d.tot}</b>${sv?`<em>+${sv}</em>`:''}</div>
+    let s=`<div class="fk" style="--c:${col(d,t)};--ci:${tcol(d,t)}"><div class="fk-sc"><div class="fk-tot"><small>جمع الدور</small><b>${d.tot}</b>${sv?`<em>+${sv}</em>`:''}</div>
       <div class="fk-goal"><div class="fk-gl"><span>الهدف ${g}</span></div><div class="fk-bar"><i style="width:${pc(sc)}%"></i><u style="width:${pc(Math.min(d.tot+sv,g-sc))}%"></u></div></div></div>
       <div class="fk-felt ${bust?'bust':''}">${bust?'<div class="fk-bust">💥 ما سجّل شي</div>':''}<div class="fk-row">${row}</div>
       ${held.length?`<div class="fk-held"><small>محجوزة</small>${held.map(i=>`<div class="dice used">${diceSVG(+d.dice[i])}</div>`).join('')}</div>`:''}</div>`;

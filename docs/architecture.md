@@ -23,6 +23,7 @@ public/
   js/kbd.js             لوحة مفاتيح اللعبة، بدل لوحة مفاتيح الجوال
   js/fair.js            بدون أفضلية (FAIR): في «أول ضغطة تكسب» والتخمين الأسرع فعلاً يفوز، مو صاحب الغرفة، والتعادل ما يروح للمقعد الأصغر
   js/kit-hara.js        عدّة ألعاب الحارة (KH)
+  js/kit-scene.js       عدّة المشاهد المرسومة (SCN): قياس حقيقي وظل وزاوية نظر وحدة، وحركات الإصبع
   js/seal.js            المفاتيح والتشفير (SEAL)
   js/views.js           وش يشوف كل مقعد (الأسرار)، وتشغيل ضغطة لاعب عند صاحب الغرفة
   js/net.js             المحرك أونلاين: صاحب الغرفة، النوايا، الردود، الاستلام
@@ -46,7 +47,7 @@ tools/test/             أدوات الاختبار (انظر testing.md)
 
 1. **أول شاشة:**
    - `style.css` و`perf.css`؛
-   - ثم السكربتات: `zfit.js`، `capacitor.js`، `emoji.js`، `pics.js`، `icons.js`، `core.js`، `kbd.js`، `fair.js`، `kit-hara.js`، `seal.js`، `views.js`، `net.js`، `help.js`، `transport-ws.js`، `transport-near.js`؛
+   - ثم السكربتات: `zfit.js`، `capacitor.js`، `emoji.js`، `pics.js`، `icons.js`، `core.js`، `kbd.js`، `fair.js`، `kit-hara.js`، `kit-scene.js`، `seal.js`، `views.js`، `net.js`، `help.js`، `transport-ws.js`، `transport-near.js`؛
    - ثم `boot.js`، اللي يرسم الصفحة الرئيسية على طول.
 2. **بعد أول رسمة** (`loadGames` في `core.js`: إطار رسم ثم مهمة، أو ثانية ونص كحد أقصى للصفحة المفتوحة بالخلفية):
    - محتوى `<template id="later-css">` ينضاف **قبل** `perf.css`؛

@@ -6,19 +6,19 @@
 .k2seats{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:2px 0 8px}
 .k2seat{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 4px;border-radius:99px;background:var(--surface);box-shadow:var(--e1),inset 0 0 0 1.5px var(--c);font-size:13px;line-height:1.4;transition:transform var(--t2) var(--ease)}
 .k2seat b{color:var(--ink);max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.k2seat i{font-style:normal;min-width:22px;text-align:center;border-radius:99px;background:var(--c);color:#fff;font-weight:800;padding:0 5px;order:-1}
+.k2seat i{font-style:normal;min-width:22px;text-align:center;border-radius:99px;background:var(--c);color:var(--on-c);font-weight:800;padding:0 5px;order:-1}
 .k2seat em{font-style:normal;font-weight:800;color:var(--mut)}
 .k2seat u{text-decoration:none;font-size:12px}
-.k2seat.on{background:var(--c);transform:scale(1.06);box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--c),var(--e2)}
+.k2seat.on{background:var(--c);transform:scale(1.06);box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--c),var(--e2);color:var(--on-c)}
 .k2seat.on b,.k2seat.on em{color:#fff}
-.k2seat.on i{background:#fff;color:var(--c)}
+.k2seat.on i{background:#fff;color:var(--ci,var(--c))}
 .k2seat.done{opacity:.5}
 .k2felt{position:relative;border-radius:var(--r-xl);padding:12px 10px;margin:0 0 8px;color:#fff;
-  background:var(--felt-tx),radial-gradient(90% 80% at 50% 30%,rgba(255,255,255,.12),transparent 70%) padding-box,radial-gradient(130% 110% at 50% 35%,var(--felt-1),var(--felt-2) 75%,#11432A) padding-box,linear-gradient(160deg,#A8743F,#6E4522 45%,#8A5A2B 70%,#5C391B) border-box;
-  border:6px solid transparent;box-shadow:inset 0 0 30px rgba(0,0,0,.35),0 6px 14px rgba(14,28,46,.2)}
+  background:linear-gradient(var(--felt),var(--felt)) padding-box,#A8693A border-box;
+  border:6px solid transparent;box-shadow:inset 0 0 0 2.5px var(--ol),var(--bd-ol),var(--bd-sh)}
 .k2acts{margin:8px 0}
 .k2acts .btn{min-height:46px;padding:0 16px;font-size:16px}
-.k2-root .btn.green,.k2go{background:var(--ok)}
+.k2-root .btn.green,.k2go{background:var(--ok);color:var(--on-ok)}
 /* the selected card in a hand rises (this rule used to come from n-cards2.css, unscoped; kept here so the tiles games look the same) */
 .k2-root .bcard.sel .card.card.card{transform:translateY(-18px);box-shadow:inset 0 0 0 1px rgba(34,54,77,.17),var(--ring),0 8px 14px rgba(14,28,46,.24)}
 .k2go{margin:12px 0 2px}
@@ -37,10 +37,10 @@
 /* ---------- أوكي: plastic tiles, a wooden rack ---------- */
 .k2t{--tw:30px;width:var(--tw);height:calc(var(--tw)*1.4);padding:0;flex:none;border-radius:5px;background:none;position:relative;transition:transform var(--t2) var(--ease)}
 .k2t .k2tf{display:block;width:100%;height:100%}
-.k2tf .fc{fill:#FFF9EA;stroke:#D8C59C;stroke-width:1}
-.k2tf .bk{fill:#2F6E57;stroke:#1E4A3A;stroke-width:1}.k2tf .bk2{fill:none;stroke:#8CC5AE;stroke-width:1.2}
+.k2tf .fc{fill:#FFF9EA;stroke:#17233A;stroke-width:1.3}
+.k2tf .bk{fill:#2F6E57;stroke:#17233A;stroke-width:1.3}.k2tf .bk2{fill:none;stroke:#8CC5AE;stroke-width:1.2}
 .k2tf text{font-family:'Baloo Bhaijaan 2',system-ui,sans-serif;direction:ltr;unicode-bidi:bidi-override}
-.k2t::after{content:'';position:absolute;left:1px;right:1px;bottom:-3px;height:5px;border-radius:0 0 5px 5px;background:#D2BE92;z-index:-1}
+.k2t::after{content:'';position:absolute;inset:2.5px -2.5px -3px 2.5px;border-radius:5px;background:rgba(11,21,34,.28);z-index:-1}
 .k2t.sm{--tw:24px}
 .k2rack .k2t{--tw:min(40px,calc((calc(100 * var(--uvw)) - 60px)/10))}
 .k2rack button.k2t{cursor:pointer}
@@ -120,7 +120,7 @@ button.k2pile .k2t{box-shadow:0 0 0 3px var(--sel);border-radius:6px}
 .k2hand{--cw:min(50px,calc((calc(100 * var(--uvw)) - 40px)/8))}
 .k2hand.big{--cw:44px}
 .k2hand .bcard.k2new .card{outline:2px solid #F0B429;outline-offset:1px}
-.k2hand .bcard.k2inm .card::before{content:'';position:absolute;left:4px;right:4px;bottom:-5px;height:3px;border-radius:2px;background:var(--ok)}
+.k2hand .bcard.k2inm .card::before{content:'';position:absolute;left:4px;right:4px;bottom:-5px;height:3px;border-radius:2px;background:var(--ok);color:var(--on-ok)}
 .k2opp{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;margin-bottom:6px}
 .k2backs{display:inline-flex}
 .k2backs i{width:14px;height:20px;border-radius:3px;margin-left:-6px;background:#fff;box-shadow:inset 0 0 0 2px #2D4763,inset 0 0 0 4px #fff,inset 0 0 0 20px #4AB1E8,1px 1px 0 rgba(0,0,0,.25)}
@@ -163,7 +163,7 @@ button.k2pile .k2t{box-shadow:0 0 0 3px var(--sel);border-radius:6px}
 
 /* ---------- slap pads (one per player on one phone) ---------- */
 .k2pads{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:10px 0}
-.k2pad{min-height:76px;border-radius:var(--r-l);background:var(--c);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 5px 0 rgba(0,0,0,.25);transition:transform var(--t1) var(--ease),opacity var(--t2)}
+.k2pad{min-height:76px;border-radius:var(--r-l);background:var(--c);color:var(--on-c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 5px 0 rgba(0,0,0,.25);transition:transform var(--t1) var(--ease),opacity var(--t2)}
 .k2pad b{font-size:22px;font-weight:900}.k2pad small{font-size:13px;opacity:.9}
 .k2pad:active:not(:disabled){transform:translateY(4px) scale(.97);box-shadow:0 1px 0 rgba(0,0,0,.25)}
 .k2pad.off{opacity:.55;box-shadow:none}
@@ -201,7 +201,7 @@ button.k2pile .k2t{box-shadow:0 0 0 3px var(--sel);border-radius:6px}
 .k2sph{background:var(--surface);border-radius:var(--r-l);padding:6px 8px 8px;margin:6px 0;box-shadow:var(--e1),inset 0 0 0 2px var(--c)}
 .k2sph.done{opacity:.7}
 .k2sphn{display:flex;gap:8px;align-items:center;font-size:13px}
-.k2sphn small{color:var(--mut)}.k2sphn em{font-style:normal;color:var(--ok);font-weight:800;margin-right:auto}
+.k2sphn small{color:var(--mut)}.k2sphn em{font-style:normal;color:var(--ok-ink);font-weight:800;margin-right:auto}
 .k2sphc{display:flex;justify-content:center;gap:4px;direction:ltr;--cw:min(56px,calc(15 * var(--uvw)));padding-top:8px}
 .k2sphc .bcard{padding:0;background:none;position:relative;display:block}
 .k2sphc button.bcard .card{transform:translateY(-6px);box-shadow:0 0 0 2.5px var(--sel),0 6px 10px rgba(0,0,0,.2)}
@@ -266,7 +266,7 @@ button.k2rmdc:active{transform:translateY(-3px)}
 
 /* ---------- ورق الحظ ---------- */
 .k2pob{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding-bottom:8px;border-bottom:1px dashed rgba(255,255,255,.3)}
-.k2pon{font-size:12px;font-weight:800;padding:1px 9px;border-radius:99px;background:var(--c);color:#fff}
+.k2pon{font-size:12px;font-weight:800;padding:1px 9px;border-radius:99px;background:var(--c);color:var(--on-c)}
 .k2pop{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
 .k2pos{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 6px;border-radius:10px;background:rgba(0,0,0,.16)}
 .k2pos.on{box-shadow:0 0 0 2px var(--c)}

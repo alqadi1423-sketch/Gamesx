@@ -51,18 +51,18 @@ function baraFix(d){const o=s=>d.out[s]==='1',nx={};d.pr.forEach(([a,b])=>nx[a]=
 const BARA_E=['🍲','🦁','🌍','🏙️','👷','📍','🛋️','⚽','🚗','👕','🍎','🎒','🍰','🥤','📱','💪','🌦️','🎲','🗼','🍳'];
 // the answers the bots gave so far, for everyone to read
 function baraHints(d){const l=d.hn||[];if(!l.length)return '';
-  return `<div class="bhints"><small>أجوبة البوتات</small>${l.map(h=>`<p style="--c:${col(d,h[0])}"><b>${nm(d,h[0])}</b><span>${BHT[h[1]]?BHT[h[1]](h[2]):''}</span></p>`).join('')}</div>`;}
+  return `<div class="bhints"><small>أجوبة البوتات</small>${l.map(h=>`<p style="--c:${col(d,h[0])};--ci:${tcol(d,h[0])}"><b>${nm(d,h[0])}</b><span>${BHT[h[1]]?BHT[h[1]](h[2]):''}</span></p>`).join('')}</div>`;}
 const BVW=['','جوابه ما يركب على السالفة','إحساسي يقول','جاوب صح، بس شكله يمثّل'];
-function baraWhy(d){if(!d.vw||!d.votes)return '';const rows=d.votes.map((t,s)=>t>=0&&d.vw[s]?`<li style="--c:${col(d,s)}"><b>${nm(d,s)}</b> ← ${nm(d,t)}<small>«${BVW[d.vw[s]]||''}»</small></li>`:'').filter(Boolean);
+function baraWhy(d){if(!d.vw||!d.votes)return '';const rows=d.votes.map((t,s)=>t>=0&&d.vw[s]?`<li style="--c:${col(d,s)};--ci:${tcol(d,s)}"><b>${nm(d,s)}</b> ← ${nm(d,t)}<small>«${BVW[d.vw[s]]||''}»</small></li>`:'').filter(Boolean);
   return rows.length?`<ul class="mfacc bwhy">${rows.join('')}</ul>`:'';}
 const baraCount=d=>{const c=d.pl.map(()=>0);(d.votes||[]).forEach(x=>{if(x>=0&&x<c.length)c[x]++;});return c;};
 function baraTiles(d,v,can,cnt){return `<div class="pvg n${d.pl.length}">${d.pl.map((r,s)=>{const out=d.out[s]==='1',ok=can(s),bo=!!cnt&&s===d.bo;
     const cls=`pv-tile ${out?'out':ok?'can':cnt?'':'no'} ${s===v?'me':''} ${bo?'hot':''}`;
     const inner=`<i>${shapeW(r)}${cnt&&cnt[s]?`<u class="pvc">${cnt[s]}</u>`:''}${bo?'<u class="pvm">🕵️</u>':''}</i><span>${nm(d,s)}</span>${s===v?'<em>أنت</em>':bo?'<em>برة السالفة</em>':''}`;
-    return ok?`<button class="${cls}" style="--c:${COLS[r]}" data-ga="v" data-i="${s}">${inner}</button>`:`<div class="${cls}" style="--c:${COLS[r]}">${inner}</div>`;}).join('')}</div>`;}
+    return ok?`<button class="${cls}" style="--c:${COLS[r]};--ci:${tcolR(r)}" data-ga="v" data-i="${s}">${inner}</button>`:`<div class="${cls}" style="--c:${COLS[r]};--ci:${tcolR(r)}">${inner}</div>`;}).join('')}</div>`;}
 // the word shows only at the end: while they guess, the one out of the loop may be looking at this screen
 function baraReveal(d,end){const g=d.guess!=null&&d.guess>=0?BARA[d.cat][1][d.guess]:null;
-  return `<div class="breveal ${end?'end':''}"><div class="brv" style="--c:${col(d,d.bo)}"><i>${shapeW(d.pl[d.bo])}</i><div><small>${end?'اللي كان برة السالفة':'انكشف!'}</small><b>${nm(d,d.bo)}</b></div></div>`+
+  return `<div class="breveal ${end?'end':''}"><div class="brv" style="--c:${col(d,d.bo)};--ci:${tcol(d,d.bo)}"><i>${shapeW(d.pl[d.bo])}</i><div><small>${end?'اللي كان برة السالفة':'انكشف!'}</small><b>${nm(d,d.bo)}</b></div></div>`+
     (end?`<div class="brw"><small>${BARA_E[d.cat]||''} السالفة</small><b>${baraWord(d)}</b>${g?`<em class="${d.guess===d.w?'ok':'no'}">خمّن: ${g} ${d.guess===d.w?'✓':'✗'}</em>`:''}</div>`:'')+`</div>`;}
 GAMES.bara={teams:'none',name:'برة السالفة',cat:'quiz',lbc:'#B5452B',minP:3,noTimer:false,
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#D9573A"/><circle cx="30" cy="40" r="11" fill="#fff"/><circle cx="50" cy="40" r="11" fill="#fff"/><circle cx="70" cy="40" r="11" fill="#2D4763"/><path d="M14 80c0-12 7-18 16-18s16 6 16 18zM34 80c0-12 7-18 16-18s16 6 16 18z" fill="#fff"/><path d="M54 80c0-12 7-18 16-18s16 6 16 18z" fill="#2D4763"/><text x="70" y="45" font-size="13" font-weight="800" text-anchor="middle" fill="#fff">؟</text></svg>`,
@@ -99,7 +99,7 @@ GAMES.bara={teams:'none',name:'برة السالفة',cat:'quiz',lbc:'#B5452B',m
     const card=s=>`<div class="bscard ${s===d.bo?'out':''}"><div class="mfin"><div class="bsback"><b>؟</b><small>برة السالفة</small></div>${s===d.bo?`<div class="bsfront"><small class="bchip">${BARA[d.cat][0]}</small><span class="bspy">🕵️</span><b>أنت برة السالفة!</b><p>حاول تفهم السالفة من أسئلتهم، ولا تنكشف</p></div>`:`<div class="bsfront"><small class="bchip">${BARA_E[d.cat]||''} ${BARA[d.cat][0]}</small><b>${baraWord(d)}</b><p>واحد منكم ما يعرفها، اكشفوه</p></div>`}</div></div>`;
     if(d.ph==='see'){if(v==null||v<0)return '<p class="note">ينتظرون الكل يشوف بطاقته</p>';return card(v)+(ctx.my?`<button class="big green bok" data-ga="ok">فهمت</button>`:'<p class="note">ننتظر الباقين…</p>');}
     const mine=v!=null&&v>=0&&!local&&d.win==null?`<details class="smine bmine"><summary>🃏 بطاقتي</summary>${card(v)}</details>`:'';
-    if(d.ph==='ask'){const [a,b]=d.pr[d.qi];const who=s=>`<div class="bqp" style="--c:${col(d,s)}"><i>${shapeW(d.pl[s])}</i><b>${nm(d,s)}</b></div>`;
+    if(d.ph==='ask'){const [a,b]=d.pr[d.qi];const who=s=>`<div class="bqp" style="--c:${col(d,s)};--ci:${tcol(d,s)}"><i>${shapeW(d.pl[s])}</i><b>${nm(d,s)}</b></div>`;
       h+=`<div class="bqa2">${who(a)}<div class="bqarrow"><small>يسأل</small><svg viewBox="0 0 60 16"><path d="M58 8H6M14 2L4 8l10 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>${who(b)}</div>`;
       const hb=(d.hn||[]).find(x=>x[0]===b&&x[3]===bQk(d));
       if(hb)h+=`<div class="bsay" id="bsay${d.rd}_${bQk(d)}"><p><b>${nm(d,a)}:</b> ${BHQ[hb[1]]}</p><p class="ans"><b>${nm(d,b)}:</b> ${BHT[hb[1]](hb[2])}</p></div>`;
@@ -190,19 +190,19 @@ function mfRoster(d,v,can,cnt){const meM=v>=0&&d.roles[v]==='m';
   return `<div class="pvg n${d.pl.length}">${d.pl.map((r,s)=>{const out=d.out[s]==='1',ok=!out&&can(s),mate=meM&&s!==v&&d.roles[s]==='m';
     const cls=`pv-tile ${out?'out':ok?'can':'no'} ${s===v?'me':''} ${mate?'mate':''}`;const rn=out&&mfShow(d,s,v)?mfRN(d,s):'';
     const inner=`<i>${shapeW(r)}${out?'<u class="pvx">💀</u>':''}${mate?`<u class="pvm">${s===d.gf?'👑':'🎩'}</u>`:''}${cnt&&cnt[s]?`<u class="pvc">${cnt[s]}</u>`:''}</i><span>${nm(d,s)}</span>${rn?`<em>${rn}</em>`:s===v?'<em>أنت</em>':''}`;
-    return ok?`<button class="${cls}" style="--c:${COLS[r]}" data-ga="p" data-i="${s}">${inner}</button>`:`<div class="${cls}" style="--c:${COLS[r]}">${inner}</div>`;}).join('')}</div>`;}
+    return ok?`<button class="${cls}" style="--c:${COLS[r]};--ci:${tcolR(r)}" data-ga="p" data-i="${s}">${inner}</button>`:`<div class="${cls}" style="--c:${COLS[r]};--ci:${tcolR(r)}">${inner}</div>`;}).join('')}</div>`;}
 // what just happened: who died in the night (with their role turning over), or how the town voted
 function mfEvent(d){const ev=d.ev;if(!ev)return '';const tile=(s,why)=>{const rv=!!d.op&&!!d.op.rv&&d.roles[s]&&d.roles[s]!=='?';
-    return `<div class="mfdead" style="--c:${col(d,s)}"><i>${shapeW(d.pl[s])}</i><b>${nm(d,s)}</b><small>${why}</small><div class="mfrc ${rv?'r-'+d.roles[s]:''}"><div class="mfin">${rv?mfEmb(d.roles[s])+`<em>${mfRN(d,s)}</em>`:mfEmb('?')+'<em>دوره سري</em>'}</div></div></div>`;};
+    return `<div class="mfdead" style="--c:${col(d,s)};--ci:${tcol(d,s)}"><i>${shapeW(d.pl[s])}</i><b>${nm(d,s)}</b><small>${why}</small><div class="mfrc ${rv?'r-'+d.roles[s]:''}"><div class="mfin">${rv?mfEmb(d.roles[s])+`<em>${mfRN(d,s)}</em>`:mfEmb('?')+'<em>دوره سري</em>'}</div></div></div>`;};
   const why={m:'قتلته المافيا 🔪',s:'رصاصة القناص 🎯',x:'القناص أخطأ ودفع الثمن',v:'طلّعه التصويت 🗳️'};
   let h=`<div class="mfev ${ev.k}" id="mfev${d.rd}">`;
   if(ev.k==='n'){h+=`<p class="mfevh">${ev.l.length?'صباح حزين…':'صباح الخير! ما مات أحد الليلة 🌤️'}</p>`;if(ev.l.length)h+=`<div class="mfdl">${ev.l.map(([s,c])=>tile(s,why[c]||'')).join('')}</div>`;}
   else{const c=ev.c||[],mx=Math.max(1,...c.map(x=>x[1]),ev.sk||0);
-    h+=`<p class="mfevh">نتيجة التصويت</p><div class="mfbars">${c.map(([s,n])=>`<div class="mfbar ${s===ev.o?'hit':''}" style="--c:${col(d,s)}"><b>${nm(d,s)}</b><span><i style="transform:scaleX(${(n/mx).toFixed(3)})"></i></span><em>${n}</em></div>`).join('')}${ev.sk?`<div class="mfbar sk"><b>ما أطلّع</b><span><i style="transform:scaleX(${(ev.sk/mx).toFixed(3)})"></i></span><em>${ev.sk}</em></div>`:''}</div>`;
+    h+=`<p class="mfevh">نتيجة التصويت</p><div class="mfbars">${c.map(([s,n])=>`<div class="mfbar ${s===ev.o?'hit':''}" style="--c:${col(d,s)};--ci:${tcol(d,s)}"><b>${nm(d,s)}</b><span><i style="transform:scaleX(${(n/mx).toFixed(3)})"></i></span><em>${n}</em></div>`).join('')}${ev.sk?`<div class="mfbar sk"><b>ما أطلّع</b><span><i style="transform:scaleX(${(ev.sk/mx).toFixed(3)})"></i></span><em>${ev.sk}</em></div>`:''}</div>`;
     h+=ev.o>=0?`<div class="mfdl">${tile(ev.o,why.v)}</div>`:`<p class="mfevh small">${c.length?'ما اتفقتوا، وما طلع أحد':'محد اتهم أحد، وما طلع أحد'}</p>`;}
   return h+'</div>';}
 // the accusations of this day: who points at whom, and why (the bots say why)
-function mfAccList(d){const a=d.acc;if(!a)return '';const rows=a.map((x,s)=>x&&x[0]>=0?`<li style="--c:${col(d,s)}"><b>${nm(d,s)}</b> يتهم <b style="color:${col(d,x[0])}">${nm(d,x[0])}</b>${x[1]&&MFWHY[x[1]]?`<small>«${MFWHY[x[1]]}»</small>`:''}</li>`:'').filter(Boolean);
+function mfAccList(d){const a=d.acc;if(!a)return '';const rows=a.map((x,s)=>x&&x[0]>=0?`<li style="--c:${col(d,s)};--ci:${tcol(d,s)}"><b>${nm(d,s)}</b> يتهم <b style="color:${tcol(d,x[0])}">${nm(d,x[0])}</b>${x[1]&&MFWHY[x[1]]?`<small>«${MFWHY[x[1]]}»</small>`:''}</li>`:'').filter(Boolean);
   return rows.length?`<ul class="mfacc">${rows.join('')}</ul>`:'';}
 GAMES.mafia={teams:'none',name:'المافيا',cat:'quiz',lbc:'#2B2F45',minP:4,
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#2B2F45"/><circle cx="78" cy="22" r="10" fill="#F2E3A0"/><circle cx="82" cy="19" r="9" fill="#2B2F45"/><path d="M26 44h48l-6-16H32z" fill="#111"/><rect x="18" y="42" width="64" height="7" rx="3" fill="#111"/><path d="M30 52c0 14 9 24 20 24s20-10 20-24z" fill="#E9C9A6"/><rect x="34" y="56" width="32" height="7" rx="3" fill="#111"/></svg>`,
@@ -408,14 +408,14 @@ GAMES.wasla={name:'وصلة',cat:'mind',lbc:'#2E7D5B',noTimer:false,
     const row=(w,sc,hide,c)=>{const h=!hide&&w&&w.includes('·');return `<div class="wrow ${c||''} ${h?'whn':''}">${[...Array(5)].map((_,i)=>`<i class="${sc?(h&&w[i]==='·'?'wh':'w'+sc[i]):''} ${w&&w[i]&&!sc?'typed':''}" style="--i:${i}">${hide||(w&&w[i])==='·'?'':(w&&w[i])||''}</i>`).join('')}</div>`;};
     const won=s=>d.solved&&d.solved[s]&&(gs[s]||[]).length===d.solved[s];
     // the end on one phone has no viewer: every player's rows with their letters, side by side
-    if(d.win!=null&&(v==null||v<0||ctx.local))return `<div class="wasla wend ${d.pl.length>4?'many':''}"><div class="wothers">${d.pl.map((_,s)=>`<div class="wo"><b style="color:${col(d,s)}">${nm(d,s)}</b>${gs[s].map((g,r)=>row(g,sc(s,r),false)).join('')||'<small>ما لعب</small>'}</div>`).join('')}</div></div>`;
+    if(d.win!=null&&(v==null||v<0||ctx.local))return `<div class="wasla wend ${d.pl.length>4?'many':''}"><div class="wothers">${d.pl.map((_,s)=>`<div class="wo"><b style="color:${tcol(d,s)}">${nm(d,s)}</b>${gs[s].map((g,r)=>row(g,sc(s,r),false)).join('')||'<small>ما لعب</small>'}</div>`).join('')}</div></div>`;
     if(v==null||v<0)return '<p class="note">ننتظر الباقين…</p>';
     const mine=gs[v]||[];const draft=ctx.my?wDraft(v):'';
     // the newest scored row flips in; the row being typed is marked
     let h=`<div class="wasla"><div class="wgrid">`;for(let r=0;r<6;r++){if(r<mine.length)h+=row(mine[r],sc(v,r),false,r===mine.length-1?(won(v)?'new won':'new'):'');else if(r===mine.length&&ctx.my)h+=row(draft,null,false,'cur');else h+=row('');}h+='</div><div class="wleg"><span><i class="w2"></i>بمكانه</span><span><i class="w1"></i>بمكان ثاني</span><span><i class="w0"></i>مو موجود</span></div>';
     // the others: colours only
     const others=d.pl.map((_,s)=>s).filter(s=>s!==v&&!ctx.local);
-    if(others.length)h+=`<div class="wothers">${others.map(s=>`<div class="wo"><b style="color:${col(d,s)}">${nm(d,s)}</b>${(gs[s]||[]).map((g,r)=>row(g,sc(s,r),true)).join('')||'<small>…</small>'}</div>`).join('')}</div>`;
+    if(others.length)h+=`<div class="wothers">${others.map(s=>`<div class="wo"><b style="color:${tcol(d,s)}">${nm(d,s)}</b>${(gs[s]||[]).map((g,r)=>row(g,sc(s,r),true)).join('')||'<small>…</small>'}</div>`).join('')}</div>`;
     if(!ctx.my)return h+'<p class="note">ننتظر الباقين…</p></div>';
     const st={};mine.forEach((g,r)=>{const x=sc(v,r);if(x)[...g].forEach((c,i)=>{st[c]=Math.max(st[c]??-1,x[i]);});});
     h+=`<div class="wkb">${WKEYS.map((r,ri)=>`<div>${ri===2?'<button class="wk wide" data-ga="ent">إدخال</button>':''}${[...r].map(c=>`<button class="wk ${st[WNORM(c)]!=null?'w'+st[WNORM(c)]:''}" data-ga="k" data-i="${'ضصثقفغعهخحجشسيبلاتنمكطءئؤرذدزظوة'.indexOf(c)}">${c}</button>`).join('')}${ri===2?'<button class="wk wide" data-ga="del">⌫</button>':''}</div>`).join('')}</div>`;

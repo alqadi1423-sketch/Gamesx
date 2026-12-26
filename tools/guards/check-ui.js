@@ -161,7 +161,7 @@ function ternary(e) { const q = k => e[k] === '?' && e[k + 1] !== '?' && !(e[k +
   while (i < e.length) { if ('"\'`([{'.includes(e[i])) { i = skip(e, i); continue; } if (q(i)) depth++; else if (e[i] === ':') { if (!depth) return [e.slice(0, at), e.slice(at + 1, i), e.slice(i + 1)]; depth--; } i++; }
   return null; }
 const strip = e => { e = e.trim(); while (e[0] === '(' && skipTo(e, 1, ')') === e.length - 1) e = e.slice(1, -1).trim(); return e; };
-const SAFECALL = /^(?:cssV|col|lit|Math\s*\.\s*[a-z0-9]+|Number|parseInt|parseFloat)\s*\(/;
+const SAFECALL = /^(?:cssV|col|tcol|tcolR|lit|Math\s*\.\s*[a-z0-9]+|Number|parseInt|parseFloat)\s*\(/;
 function styleSafe(e) { e = strip(e); if (!e) return false;
   if (/=>/.test(e) && split(e, ['=>'])[1].length) return false;                      // a function is not a value
   const t = ternary(e); if (t) return styleSafe(t[1]) && styleSafe(t[2]);             // either branch may be the value

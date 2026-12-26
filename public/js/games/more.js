@@ -9,7 +9,7 @@ const warUsed=(d,s)=>((d.used||[])[s]||'');
 const warFree=(d,s)=>[1,2,3,4,5,6,7].filter(c=>!warUsed(d,s).includes(String(c)));
 // the round just played: every seat's card, the winner's in gold (a new node each round, so the cards deal onto the felt)
 function warLast(d){if(!Array.isArray(d.lp))return '';
-  return `<div class="wlast" data-k="l${d.rd}">${d.pl.map((_,s)=>d.lp[s]>0?`<span class="wl1 ${s===d.lw?'win':''}" style="--c:${col(d,s)};--j:${s}"><b class="ltr">${d.lp[s]}</b><small>${nm(d,s)}</small></span>`:'').join('')}</div>`;}
+  return `<div class="wlast" data-k="l${d.rd}">${d.pl.map((_,s)=>d.lp[s]>0?`<span class="wl1 ${s===d.lw?'win':''}" style="--c:${col(d,s)};--ci:${tcol(d,s)};--j:${s}"><b class="ltr">${d.lp[s]}</b><small>${nm(d,s)}</small></span>`:'').join('')}</div>`;}
 GAMES.war={name:'حرب الأوراق',cat:'cards',lbc:'#3A5F8F',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#4F7FBF"/><rect x="14" y="26" width="30" height="44" rx="6" fill="#fff" transform="rotate(-14 29 48)"/><rect x="56" y="26" width="30" height="44" rx="6" fill="#fff" transform="rotate(14 71 48)"/><text x="29" y="56" font-size="20" font-weight="800" fill="#D43C33" text-anchor="middle" transform="rotate(-14 29 48)">7</text><text x="71" y="56" font-size="20" font-weight="800" fill="#2D4763" text-anchor="middle" transform="rotate(14 71 48)">5</text><text x="50" y="92" font-size="18" text-anchor="middle">⚔️</text></svg>`,
   init:n=>{const pr=1+rnd(7);return {rd:0,prize:pr,left:[1,2,3,4,5,6,7].filter(x=>x!==pr),pts:Array(n).fill(0),res:'',used:Array(n).fill(''),pot:0};},
@@ -26,7 +26,7 @@ GAMES.war={name:'حرب الأوراق',cat:'cards',lbc:'#3A5F8F',
     <div class="wrds"><small>جولة ${d.rd+1} من 7</small>
     ${d.left.length?`<span class="wnext"><small>الجوائز الجاية</small>${[...d.left].sort((a,b)=>b-a).map(x=>`<i>${x}</i>`).join('')}</span>`:''}</div></div>${warLast(d)}`;
     // your cards first (the move), then what the others still hold
-    const foes=`<div class="wfoes">${d.pl.map((_,o)=>o===v||d.out[o]==='1'?'':`<span style="--c:${col(d,o)}"><b>${nm(d,o)}</b>${warFree(d,o).map(c=>`<i>${c}</i>`).join('')}</span>`).join('')}</div>`;
+    const foes=`<div class="wfoes">${d.pl.map((_,o)=>o===v||d.out[o]==='1'?'':`<span style="--c:${col(d,o)};--ci:${tcol(d,o)}"><b>${nm(d,o)}</b>${warFree(d,o).map(c=>`<i>${c}</i>`).join('')}</span>`).join('')}</div>`;
     s+=`<div class="hand whand">${[1,2,3,4,5,6,7].map(c=>!free.includes(c)?`<div class="card big wc dim">${c}</div>`:c===mp?`<div class="card big wc sel">${c}</div>`:`<button class="card ${ctx.my?'pick':''} big wc" data-ga="m" data-i="${c}" ${ctx.my?'':'disabled'}>${c}</button>`).join('')}</div>`;
     return s+foes+'</div>';},
   click(a,c,d,ctx){if(!ctx.my||!warFree(d,ctx.v).includes(c))return;simulPick(d,ctx.v,c);},
@@ -64,7 +64,7 @@ GAMES.lowu={minP:3,name:'أصغر رقم فريد',cat:'quiz',lbc:'#2E6F73',
   // the prize (with what a round without a winner left on it), the rounds, last round's numbers with the winner in gold,
   // and the numbers: the ones this player has used are spent
   render(d,ctx){const v=ctx.v,me=v!=null&&v>=0,free=me?luFree(d,v):[],mp=me?seatPick(d,ctx,v,d.rd):null,val=(d.prize||1)+(d.pot||0);
-    const last=Array.isArray(d.lp)?`<div class="llast" data-k="l${d.rd}">${d.pl.map((_,s)=>d.lp[s]>0?`<span class="${s===d.lw?'win':''}" style="--c:${col(d,s)};--j:${s}"><b class="ltr">${d.lp[s]}</b><small>${nm(d,s)}</small></span>`:'').join('')}</div>`:'';
+    const last=Array.isArray(d.lp)?`<div class="llast" data-k="l${d.rd}">${d.pl.map((_,s)=>d.lp[s]>0?`<span class="${s===d.lw?'win':''}" style="--c:${col(d,s)};--ci:${tcol(d,s)};--j:${s}"><b class="ltr">${d.lp[s]}</b><small>${nm(d,s)}</small></span>`:'').join('')}</div>`:'';
     if(d.win!=null)return `<div class="gm-root gm-lowu">${last}</div>`;
     return `<div class="gm-root gm-lowu"><div class="lhead"><div class="lprize" data-k="p${d.rd}"><small>الجائزة</small><b class="ltr">${val}</b>${d.pot?`<em>+${d.pot} من قبل</em>`:''}</div>
       <div class="lrds">${Array(d.rounds).fill(0).map((_,k)=>`<i class="${k<d.rd?'done':k===d.rd?'on':''}"></i>`).join('')}</div></div>${last}
@@ -100,7 +100,7 @@ GAMES.two3={minP:3,name:'ثلثين المتوسط',cat:'quiz',lbc:'#5D4E9E',
   winExtra:d=>d.res,
   // last round on a 0 to 100 line: every pick as a dot in the player's colour, and the target as a gold flag (a new node each round)
   render(d,ctx){const v=+((S.draft||{}).t23??50),f=d.fr||[2,3];
-    const line=Array.isArray(d.lp)?`<div class="t3line" data-k="l${d.rd}"><div class="t3bar">${d.tg!=null?`<i class="t3tg" style="right:${cssV(d.tg)}%"><b class="ltr">${d.tg}</b></i>`:''}${d.pl.map((_,s)=>d.lp[s]>=0?`<i class="t3p ${(d.lw||[]).includes(s)?'win':''}" style="right:${cssV(d.lp[s])}%;--c:${col(d,s)};--j:${s}"></i>`:'').join('')}</div><p>${d.res||''}</p></div>`:'';
+    const line=Array.isArray(d.lp)?`<div class="t3line" data-k="l${d.rd}"><div class="t3bar">${d.tg!=null?`<i class="t3tg" style="right:${cssV(d.tg)}%"><b class="ltr">${d.tg}</b></i>`:''}${d.pl.map((_,s)=>d.lp[s]>=0?`<i class="t3p ${(d.lw||[]).includes(s)?'win':''}" style="right:${cssV(d.lp[s])}%;--c:${col(d,s)};--ci:${tcol(d,s)};--j:${s}"></i>`:'').join('')}</div><p>${d.res||''}</p></div>`:'';
     if(d.win!=null)return `<div class="gm-root gm-two3">${line}</div>`;
     return `<div class="gm-root gm-two3"><div class="t3goal" data-k="g${d.rd}"><small>جولة ${d.rd+1} من ${d.rounds}، الهدف</small><b>${t3Txt(f)}</b></div>${line}${ctx.my?`<div class="t3card"><span class="big-num ltr">${v}</span></div><div class="t3rng"><input type="range" class="t3r" min="0" max="100" value="${v}" data-draft="t23" style="--v:${v}"><div class="t3tk"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div></div><button class="btn red wide" data-ga="go">ثبّت رقمي</button>`:''}</div>`;},
   // the slider's filled part follows the thumb (core only updates the number)
@@ -139,7 +139,7 @@ GAMES.uxo={name:'إكس أو المضاعفة',cat:'board',lbc:'#8E3B46',
     let wl=[];if(d.win!=null){const L=L3.find(L=>d.w[L[0]]!=='.'&&d.w[L[0]]!=='d'&&d.w[L[0]]===d.w[L[1]]&&d.w[L[1]]===d.w[L[2]]);if(L)wl=L;}
     let s='<div class="gm-root gm-uxo"><div class="uxo">';
     for(let k=0;k<9;k++){const w=d.w[k],act=d.win==null&&w==='.'&&(d.nb<0||d.nb===k),won=w!=='.'&&w!=='d';
-      s+=`<div class="ub ${act?'act':''} ${won?'won':''} ${w==='d'?'dr':''} ${wl.includes(k)?'uwin':''}" style="${won?`--c:${col(d,+w)};--l:${lit(d,+w)}`:''}">${[...small(d.b,k)].map((c,j)=>`<button class="uc ${k*9+j===h.lm?'lm':''} ${ctx.my&&act&&c==='.'?'can':''}" data-ga="m" data-i="${k*9+j}" ${ctx.my&&act&&c==='.'?'':'disabled'}>${c!=='.'?shape(d.pl[+c]):''}</button>`).join('')}${won?`<div class="ubw">${shape(d.pl[+w])}</div>`:''}</div>`;}
+      s+=`<div class="ub ${act?'act':''} ${won?'won':''} ${w==='d'?'dr':''} ${wl.includes(k)?'uwin':''}" style="${won?`--c:${col(d,+w)};--ci:${tcol(d,+w)};--l:${lit(d,+w)}`:''}">${[...small(d.b,k)].map((c,j)=>`<button class="uc ${k*9+j===h.lm?'lm':''} ${ctx.my&&act&&c==='.'?'can':''}" data-ga="m" data-i="${k*9+j}" ${ctx.my&&act&&c==='.'?'':'disabled'}>${c!=='.'?shape(d.pl[+c]):''}</button>`).join('')}${won?`<div class="ubw">${shape(d.pl[+w])}</div>`:''}</div>`;}
     return s+'</div></div>';},
   click(a,i,d,ctx){
     if(!ctx.my||d.b[i]!=='.')return;const k=Math.floor(i/9),j=i%9;if(d.w[k]!=='.'||(d.nb>=0&&d.nb!==k))return;const t=String(d.turn);
@@ -373,7 +373,7 @@ GAMES.wires={name:'فك القنبلة',cat:'mind',lbc:'#3B3B3B',
     // the one move per bomb: scan a wire in secret (then cut), or pass (with three or more: choose who gets the bomb)
     if(my&&d.ps[d.turn]!=='1'){const al=aliveSeats(d).filter(x=>x!==d.turn);
       s+=`<div class="wpass"><div><button class="wpt scm ${scan?'on':''}" data-ga="scm">🔍 ${scan?'إلغاء الفحص':'افحص سلك'}</button>`+
-        (al.length>1?al.map(x=>`<button class="wpt ${d.ps[x]==='1'?'used':''}" style="--c:${col(d,x)}" data-ga="pass" data-i="${x}">⏭ ${nm(d,x)}${d.ps[x]==='1'?'<small>ما عنده ورقة</small>':''}</button>`).join(''):`<button class="wpt" data-ga="pass" data-i="${al[0]??-1}">⏭ مرّر</button>`)+'</div></div>';}
+        (al.length>1?al.map(x=>`<button class="wpt ${d.ps[x]==='1'?'used':''}" style="--c:${col(d,x)};--ci:${tcol(d,x)}" data-ga="pass" data-i="${x}">⏭ ${nm(d,x)}${d.ps[x]==='1'?'<small>ما عنده ورقة</small>':''}</button>`).join(''):`<button class="wpt" data-ga="pass" data-i="${al[0]??-1}">⏭ مرّر</button>`)+'</div></div>';}
     return s+'</div>';},
   click(a,i,d,ctx){if(!ctx.my||d.win!=null)return;const t=d.turn;
     if(a==='scm'){const k=d.gid+':'+d.nb+':'+t;S.wscan=S.wscan===k?null:k;render();return;}
@@ -410,7 +410,7 @@ GAMES.fish={name:'صيد السمك',cat:'cards',lbc:'#1F6F8B',hide:{seat:['hand
   render(d,ctx){const v=ctx.local?(d.win!=null?0:ctx.v):ctx.v;const nk=d.dk.length/2;
     const pond=`<div class="fpond"><div class="fstk ${nk?'':'none'}">${nk?cardHTML('??'):''}</div><small>باقي في المخزن ${nk}</small></div>`;
     const seat=(i,my,ts)=>{const n=d.hands[i].length/2,can=my&&ts.includes(i);const in_=`<b>${nm(d,i)}</b><span class="fbk">${'<i></i>'.repeat(Math.min(n,5))}<em>${n}</em></span>${((d.kn||[])[i]||'')?`<span class="fkn">عنده ${[...d.kn[i]].map(r=>`<b class="ltr">${RKN(r)}</b>`).join('')}</span>`:''}`;
-      return can?`<button class="fseat can ${i===S.tgt?'sel':''}" style="--c:${col(d,i)}" data-ga="tgt" data-i="${i}">${in_}</button>`:`<div class="fseat ${d.out[i]==='1'?'out':''}" style="--c:${col(d,i)}">${in_}</div>`;};
+      return can?`<button class="fseat can ${i===S.tgt?'sel':''}" style="--c:${col(d,i)};--ci:${tcol(d,i)}" data-ga="tgt" data-i="${i}">${in_}</button>`:`<div class="fseat ${d.out[i]==='1'?'out':''}" style="--c:${col(d,i)};--ci:${tcol(d,i)}">${in_}</div>`;};
     if(v<0||d.win!=null)return `<div class="gm-root gm-fish"><div class="mtab ftab"><div class="fseats">${d.pl.map((_,i)=>seat(i,false,[])).join('')}</div>${pond}</div></div>`;
     const hand=cardsOf(d.hands[v]).sort((a,b)=>rv(a)-rv(b));const my=ctx.my&&d.turn===v;let ts=[];
     if(my){ts=d.pl.map((_,i)=>i).filter(i=>i!==v&&d.hands[i].length);if(S.tgt==null||!ts.includes(S.tgt))S.tgt=ts[0]??null;}

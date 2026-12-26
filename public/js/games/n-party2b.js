@@ -4,7 +4,7 @@
 
 // the seat that moves a shown result on (rotates every round, skips the ones who left)
 const p2Rot=(d,k)=>{let s=(d.st+k)%d.pl.length;for(let j=0;j<d.pl.length&&d.out[s]==='1';j++)s=(s+1)%d.pl.length;return s;};
-const p2Wait=(d)=>`<div class="p2-waitl">${aliveSeats(d).map(s=>`<span class="${hasPicked(d,s)?'ok':''}" style="--c:${col(d,s)}">${hasPicked(d,s)?'✓':'…'} ${nm(d,s)}</span>`).join('')}</div>`;
+const p2Wait=(d)=>`<div class="p2-waitl">${aliveSeats(d).map(s=>`<span class="${hasPicked(d,s)?'ok':''}" style="--c:${col(d,s)};--ci:${tcol(d,s)}">${hasPicked(d,s)?'✓':'…'} ${nm(d,s)}</span>`).join('')}</div>`;
 const p2Next=(d,ctx,last,label)=>d.win!=null?'':(ctx.local||ctx.v===d.turn)&&!isBot(d,d.turn)?`<button class="big" data-ga="next">${last?'النتيجة 🏆':label||'التالي ←'}</button>`:'<p class="note">نكمل بعد شوي…</p>';
 
 /* =====================================================================================================
@@ -44,7 +44,7 @@ GAMES.p_2t1l={name:'حقيقتين وكذبة',cat:'party',lbc:'#C2185B',
       h+=[0,1,2].map(k=>`<div class="p2-ttin ${String(tl)===String(k)?'lie':''}">${gkBox(ks[k],{ph:['مثلًا: زرت أبها بالصيف','مثلًا: أخاف من القطط','مثلًا: أعرف أطبخ مندي'][k],max:45,on:on===ks[k],cls:'field',multi:true})}<button class="p2-lie" data-ga="tl" data-i="${k}">${String(tl)===String(k)?'🤥 الكذبة':'كذبة؟'}</button></div>`).join('');
       return h+`<button class="big red" data-ga="send">سلّم ✓</button>${gkb({space:true,sym:true})}</div>`;}
     const q=d.q;if(q<0)return h+'<p class="p2-lead small">ما كتب أحد</p></div>';const L=d.sm[q]||['','',''];
-    h+=`<div class="p2-subj" style="--c:${col(d,q)}"><i>${shapeW(d.pl[q])}</i><b>${nm(d,q)}</b><small>${d.ph==='show'?'الكذبة انكشفت':'يقول عن نفسه:'}</small></div>`;
+    h+=`<div class="p2-subj" style="--c:${col(d,q)};--ci:${tcol(d,q)}"><i>${shapeW(d.pl[q])}</i><b>${nm(d,q)}</b><small>${d.ph==='show'?'الكذبة انكشفت':'يقول عن نفسه:'}</small></div>`;
     if(d.ph==='vote'){const canV=ctx.my&&v!==q;
       h+=`<div class="p2-stm">${L.map((x,k)=>canV?`<button class="p2-st" data-ga="v" data-i="${k}"><small>${k+1}</small><span>${escH(x)}</span></button>`:`<div class="p2-st"><small>${k+1}</small><span>${escH(x)}</span></div>`).join('')}</div>`;
       if(canV)h+='<p class="note">اضغط على الجملة اللي تحسها كذبة</p>';
@@ -52,7 +52,7 @@ GAMES.p_2t1l={name:'حقيقتين وكذبة',cat:'party',lbc:'#C2185B',
       else h+='<p class="note">ننتظر التصويت…</p>'+p2Wait(d);return h+'</div>';}
     // the reveal: the lie, and who fell for what
     const lie=d.lie[q];h+=`<div class="p2-stm">${L.map((x,k)=>{const who=(d.vt||[]).map((p,s)=>p===k&&s!==q?s:-1).filter(s=>s>=0);
-      return `<div class="p2-st ${k===lie?'lie':'true'}" data-k="r${d.qi}_${k}"><small>${k===lie?'🤥':'✓'}</small><span>${escH(x)}</span><em>${who.map(s=>`<i style="--c:${col(d,s)}">${nm(d,s)}</i>`).join('')}</em></div>`;}).join('')}</div>`;
+      return `<div class="p2-st ${k===lie?'lie':'true'}" data-k="r${d.qi}_${k}"><small>${k===lie?'🤥':'✓'}</small><span>${escH(x)}</span><em>${who.map(s=>`<i style="--c:${col(d,s)};--ci:${tcol(d,s)}">${nm(d,s)}</i>`).join('')}</em></div>`;}).join('')}</div>`;
     return h+p2Next(d,ctx,d.qi+1>=d.ord.length)+'</div>';},
   click(a,i,d,ctx){const v=ctx.v;
     if(a==='tl'&&d.ph==='write'&&v>=0){S.draft['p2tl'+v]=String(i);render();return;}
@@ -97,7 +97,7 @@ GAMES.p_most={name:'مين الأكثر',cat:'party',lbc:'#B9770E',teams:'none',
       return h+`<p class="p2-lead small">${nm(d,v)}، مين تختار؟</p>`+p2Tiles(d,{v,ga:'v',can:s=>d.out[s]!=='1',sub:s=>s===v?'أنت':''})+'</div>';}
     const cnt=d.pl.map(()=>0);(d.vt||[]).forEach(x=>{if(x>=0)cnt[x]++;});
     h+=p2Tiles(d,{v,badge:s=>cnt[s]?`<u class="p2-cnt">${cnt[s]}</u>`:'',cls:s=>d.top.includes(s)?'crown':'',sub:s=>d.top.includes(s)?'👑':''});
-    h+=`<ul class="p2-votes">${(d.vt||[]).map((t,s)=>t>=0?`<li><b style="color:${col(d,s)}">${nm(d,s)}</b> ← <b style="color:${col(d,t)}">${nm(d,t)}</b>${d.top.includes(t)?` <em>${p2Sg(1)}</em>`:''}</li>`:'').join('')}</ul>`;
+    h+=`<ul class="p2-votes">${(d.vt||[]).map((t,s)=>t>=0?`<li><b style="color:${tcol(d,s)}">${nm(d,s)}</b> ← <b style="color:${tcol(d,t)}">${nm(d,t)}</b>${d.top.includes(t)?` <em>${p2Sg(1)}</em>`:''}</li>`:'').join('')}</ul>`;
     return h+p2Next(d,ctx,d.r+1>=d.R,'السؤال الجاي ←')+'</div>';},
   click(a,i,d,ctx){const v=ctx.v;if(a==='v'&&d.ph==='vote'&&ctx.my&&d.out[i]!=='1'){simulPick(d,v,i);return;}
     if(a==='next'&&d.ph==='show'&&(ctx.local||v===d.turn)){act(GAMES.p_most.next(d));}},
@@ -146,12 +146,12 @@ GAMES.p_story={name:'قصة متسلسلة',cat:'party',lbc:'#6E2C00',teams:'non
     if(d.ph==='vote')return top+'صوّتوا لأحلى جملة بهالجولة';return top+'أحلى جملة';},
   render(d,ctx){const v=ctx.v;let h='<div class="p2-root p2-story">';const cur=d.ph==='write'||d.ph==='vote';
     const cnt={};(d.vt||[]).forEach(x=>{if(x>=0)cnt[x]=(cnt[x]||0)+1;});const mx=Math.max(0,...Object.values(cnt));
-    h+=`<div class="p2-paper"><p class="op">${P2STOP[d.op]}</p>${d.ln.map(([s,t,tw,b],k)=>t?`<p data-k="sl${k}" class="${k>=d.rs&&cur?'new':''} ${d.ph==='show'&&k>=d.rs&&cnt[k]===mx&&mx>0?'best':''}" style="--c:${col(d,s)}">${escH(t)} <small>— ${nm(d,s)}${k>=d.rs?` • 🔑 ${P2STW[tw]||''}${b?' ✓':''}`:''}${cnt[k]?` • ${cnt[k]} 👍`:''}</small></p>`:'').join('')}${d.ph==='write'?'<p class="dots">…</p>':''}</div>`;
+    h+=`<div class="p2-paper"><p class="op">${P2STOP[d.op]}</p>${d.ln.map(([s,t,tw,b],k)=>t?`<p data-k="sl${k}" class="${k>=d.rs&&cur?'new':''} ${d.ph==='show'&&k>=d.rs&&cnt[k]===mx&&mx>0?'best':''}" style="--c:${col(d,s)};--ci:${tcol(d,s)}">${escH(t)} <small>— ${nm(d,s)}${k>=d.rs?` • 🔑 ${P2STW[tw]||''}${b?' ✓':''}`:''}${cnt[k]?` • ${cnt[k]} 👍`:''}</small></p>`:'').join('')}${d.ph==='write'?'<p class="dots">…</p>':''}</div>`;
     if(d.ph==='write'){const me=(ctx.local||v===d.turn)&&!isBot(d,d.turn);
       if(me&&d.tw>=0)h+=`<div class="p2-twist">🔑 كلمتك السرية: <b>${P2STW[d.tw]}</b><small>دخّلها بجملتك وتاخذ نقطة</small></div><div class="p2-guess col">${gkBox('p2sl'+d.turn,{ph:'كمّل القصة بجملة وحدة…',max:70,cls:'field',multi:true})}<button class="btn red" data-ga="sl">أضف ✍️</button></div>`+gkb({ok:'sl',space:true,sym:true});
       }
     if(d.ph==='vote'){if(!ctx.my||v==null||v<0)return h+'<p class="note">ننتظر الأصوات…</p>'+p2Wait(d)+'</div>';
-      h+=`<p class="p2-lead small">${nm(d,v)}، أي جملة أحلى؟</p><div class="p2-stm">${p2StRound(d).filter(([l])=>l[1]&&l[0]!==v).map(([l,k])=>`<button class="p2-st" data-ga="v" data-i="${k}" style="--c:${col(d,l[0])}"><small class="nm">${nm(d,l[0])}</small><span>${escH(l[1])}</span></button>`).join('')}</div>`;}
+      h+=`<p class="p2-lead small">${nm(d,v)}، أي جملة أحلى؟</p><div class="p2-stm">${p2StRound(d).filter(([l])=>l[1]&&l[0]!==v).map(([l,k])=>`<button class="p2-st" data-ga="v" data-i="${k}" style="--c:${col(d,l[0])};--ci:${tcol(d,l[0])}"><small class="nm">${nm(d,l[0])}</small><span>${escH(l[1])}</span></button>`).join('')}</div>`;}
     if(d.ph==='show')h+=p2Next(d,ctx,d.r+1>=d.R,'الجولة الجاية ←');
     return h+'</div>';},
   click(a,i,d,ctx){const v=ctx.v;
@@ -304,7 +304,7 @@ GAMES.p_major={name:'توقع الأغلبية',cat:'party',lbc:'#1F618D',minP:3
       h+=`<p class="p2-step"><b>٣</b> كم أنت واثق؟</p><div class="p2-conf">${[1,2,3].map(c=>`<button class="${M.c===c?'on':''}" data-ga="mc" data-i="${c}">${'🔥'.repeat(c)}<small>تكسب ${c}${c>1?` • تخسر ${c-1}`:""}</small></button>`).join('')}</div>`;
       return h+`<button class="big red" data-ga="msend" ${M.o>=0&&M.p>=0?'':'disabled'}>تم ✓</button></div>`;}
     const mx=Math.max(1,...d.cnt);h+=`<div class="p2-bars">${Q.o.map((o,i)=>`<div class="p2-bar ${d.mj.includes(i)?'top':''}"><b>${o}</b><span><i style="transform:scaleX(${(d.cnt[i]/mx).toFixed(3)})"></i></span><em>${d.cnt[i]}</em></div>`).join('')}</div>`;
-    h+=`<ul class="p2-votes">${(d.pk||[]).map((x,s)=>x?`<li><b style="color:${col(d,s)}">${nm(d,s)}</b> جاوب ${Q.o[x.o]} وتوقع ${Q.o[x.p]} ${'🔥'.repeat(x.c)} <em class="${x.g>0?'ok':x.g<0?'no':''}">${p2Sg(x.g)}</em></li>`:'').join('')}</ul>`;
+    h+=`<ul class="p2-votes">${(d.pk||[]).map((x,s)=>x?`<li><b style="color:${tcol(d,s)}">${nm(d,s)}</b> جاوب ${Q.o[x.o]} وتوقع ${Q.o[x.p]} ${'🔥'.repeat(x.c)} <em class="${x.g>0?'ok':x.g<0?'no':''}">${p2Sg(x.g)}</em></li>`:'').join('')}</ul>`;
     return h+p2Next(d,ctx,d.r+1>=d.R,'السؤال الجاي ←')+'</div>';},
   click(a,i,d,ctx){const v=ctx.v;
     if(['mo','mp','mc'].includes(a)&&d.ph==='vote'&&S.p2mj){if(a==='mo')S.p2mj.o=i;if(a==='mp')S.p2mj.p=i;if(a==='mc'&&i>=1&&i<=3)S.p2mj.c=i;render();return;}
@@ -353,7 +353,7 @@ GAMES.p_qa={name:'سؤال وجواب',cat:'party',lbc:'#117864',teams:'none',mi
     if(d.ph==='ask')return top+(me?'<b class="yt">اختر سؤالك للمجموعة</b>':`${nameTag(d,d.a)} يختار سؤال`);
     if(d.ph==='write')return top+'الكل يجاوب بالسر';if(d.ph==='match')return top+(me?'<b class="yt">مين كتب كل جواب؟</b>':`${nameTag(d,d.a)} يوزّع الأجوبة`);return top+'النتيجة';},
   render(d,ctx){const v=ctx.v;let h='<div class="p2-root p2-qa">';const iA=(ctx.local||v===d.a)&&!isBot(d,d.a);
-    h+=`<div class="p2-asker" style="--c:${col(d,d.a)}"><i>${shapeW(d.pl[d.a])}</i><b>${nm(d,d.a)}</b><small>يسأل</small></div>`;
+    h+=`<div class="p2-asker" style="--c:${col(d,d.a)};--ci:${tcol(d,d.a)}"><i>${shapeW(d.pl[d.a])}</i><b>${nm(d,d.a)}</b><small>يسأل</small></div>`;
     if(d.ph==='ask'){if(!iA)return h+'</div>';
       // typing a question of his own is a choice: the game's keyboard opens when the box is tapped (and the offered questions step aside)
       const typ=S.gkOn==='p2qc';
@@ -366,8 +366,8 @@ GAMES.p_qa={name:'سؤال وجواب',cat:'party',lbc:'#117864',teams:'none',mi
     const ws=p2QaWriters(d);const sel=S.p2qs!=null&&S.p2qs<d.an.length?S.p2qs:-1;const shown=d.ph==='show'||d.win!=null;
     h+=`<div class="p2-ansl">${d.an.map((t,k)=>{const m=d.mt[k],o=d.ow[k];const ok=shown&&m===o;
       return `<div class="p2-an ${sel===k&&iA&&!shown?'sel':''} ${shown?(ok?'ok':'no'):''}" data-k="an${d.k}_${k}"><${iA&&!shown?'button':'span'} class="p2-ant" ${iA&&!shown?`data-ga="qsel" data-i="${k}"`:''}>${escH(t)}</${iA&&!shown?'button':'span'}>
-        <div class="p2-anw">${shown?`<i style="--c:${col(d,o)}">✍️ ${nm(d,o)}</i>${m>=0&&m!==o?`<i class="xo" style="--c:${col(d,m)}">قال ${nm(d,m)}</i>`:''}`:m>=0?`<i style="--c:${col(d,m)}">${nm(d,m)}</i>`:'<i class="q">؟</i>'}</div></div>`;}).join('')}</div>`;
-    if(d.ph==='match'){if(iA){h+=sel>=0?`<p class="p2-lead small">مين كتب «${escH(d.an[sel])}»؟</p><div class="p2-row">${ws.map(s=>`<button class="p2-gsr" style="--c:${col(d,s)}" data-ga="mt" data-i="${sel*8+s}">${nm(d,s)}</button>`).join('')}</div>`:'<p class="note">اضغط على جواب وبعدها على اللي تتوقعه كتبه</p>';
+        <div class="p2-anw">${shown?`<i style="--c:${col(d,o)};--ci:${tcol(d,o)}">✍️ ${nm(d,o)}</i>${m>=0&&m!==o?`<i class="xo" style="--c:${col(d,m)};--ci:${tcol(d,m)}">قال ${nm(d,m)}</i>`:''}`:m>=0?`<i style="--c:${col(d,m)};--ci:${tcol(d,m)}">${nm(d,m)}</i>`:'<i class="q">؟</i>'}</div></div>`;}).join('')}</div>`;
+    if(d.ph==='match'){if(iA){h+=sel>=0?`<p class="p2-lead small">مين كتب «${escH(d.an[sel])}»؟</p><div class="p2-row">${ws.map(s=>`<button class="p2-gsr" style="--c:${col(d,s)};--ci:${tcol(d,s)}" data-ga="mt" data-i="${sel*8+s}">${nm(d,s)}</button>`).join('')}</div>`:'<p class="note">اضغط على جواب وبعدها على اللي تتوقعه كتبه</p>';
         h+=`<button class="big red" data-ga="done" ${d.mt.every(x=>x>=0)?'':'disabled'}>اكشف ✓</button>`;}
       }
     if(d.ph==='show')h+=p2Next(d,ctx,d.k+1>=d.K,'اللي بعده يسأل ←');
@@ -433,7 +433,7 @@ GAMES.p_auction={name:'المزاد',cat:'party',lbc:'#7E5109',
       if(!ctx.my||v==null||v<0)return h+'<p class="note">ننتظر المزايدات…</p>'+p2Wait(d)+'</div>';
       return h+`<p class="p2-lead small">${nm(d,v)}، كم تزايد؟</p><div class="p2-bids au">${P2AUB.filter(b=>b<=d.co[v]).map(b=>`<button data-ga="bid" data-i="${b}"><b>${b||'ما أبي'}</b></button>`).join('')}${P2AUB.includes(d.co[v])||d.co[v]<=0?'':`<button data-ga="bid" data-i="${d.co[v]}"><b>${d.co[v]}</b><small>كل اللي معي</small></button>`}</div></div>`;}
     const x=d.bx[d.i];h+=`<div class="p2-bigbox open ${p2AuBox(x)}"><span>📦</span><b>${p2Sg(x)} 🪙</b><small>${d.wn>=0?`راح لـ ${nm(d,d.wn)} بـ ${d.bids[d.wn]}`:'محد زايد عليه'}</small></div>`;
-    h+=`<ul class="p2-votes">${(d.bids||[]).map((b,s)=>b>=0?`<li><b style="color:${col(d,s)}">${nm(d,s)}</b> زايد ${b}${s===d.wn?' 🏆':''}</li>`:'').join('')}</ul>`;
+    h+=`<ul class="p2-votes">${(d.bids||[]).map((b,s)=>b>=0?`<li><b style="color:${tcol(d,s)}">${nm(d,s)}</b> زايد ${b}${s===d.wn?' 🏆':''}</li>`:'').join('')}</ul>`;
     return h+p2Next(d,ctx,d.i+1>=d.B,'الصندوق الجاي ←')+'</div>';},
   click(a,i,d,ctx){const v=ctx.v;if(a==='bid'&&d.ph==='bid'&&ctx.my&&Number.isInteger(i)&&i>=0&&i<=d.co[v]){simulPick(d,v,i);return;}
     if(a==='next'&&d.ph==='show'&&(ctx.local||v===d.turn)){act(GAMES.p_auction.next(d));}},

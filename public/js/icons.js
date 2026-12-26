@@ -114,6 +114,7 @@ const ICON=(()=>{
     punch:()=>lip('M14 20a6 6 0 0 1 11-3 6 6 0 0 1 10-1 6 6 0 0 1 10 1 6 6 0 0 1 9 5v16c0 11-8 19-20 19S14 50 14 40z',SKIN)+ln('M25 18v12M35 17v13M45 19v11M14 36h22',GD,3),
     write:()=>`<g transform="rotate(45 32 32)">`+lip('M25 2h14v10H25z',RED,0)+`<path d="M25 12h14v32H25z" ${fl(GOLD)}/><path d="M32 12h7v32h-7z" fill="#000" opacity=".12"/><path d="M25 44h14l-7 16z" fill="${CREAM}"/><path d="M29.5 54h5L32 60z" fill="${N}"/></g>`,
     ticket:()=>lip('M6 16h52v10a6 6 0 0 0 0 12v10H6V38a6 6 0 0 0 0-12z',GOLD)+ln('M42 20v24','#fff',3)+`<path d="${star(25,32,9,4)}" fill="#fff"/>`,
+    keys:()=>lip('M8 18h48a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V22a4 4 0 0 1 4-4z',PAPER_D)+[13,23,33,43].map(x=>`<rect x="${x}" y="24" width="8" height="7" rx="2" fill="${N}"/>`).join('')+[13,43].map(x=>`<rect x="${x}" y="34" width="8" height="7" rx="2" fill="${N}"/>`).join('')+`<rect x="23" y="34" width="18" height="7" rx="2" fill="${N}"/>`,
     box:()=>lip('M8 22h48v30a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z','#C98A4B')+`<path d="M12 8h40l6 14H6z" ${fl(v('wood-3','#8A5A2B'))}/><path d="M27 8h10v26H27z" fill="${CREAM}"/>`,
     moon:()=>lip('M41 6a26 26 0 1 0 17 37A23 23 0 0 1 41 6z',GOLD)+`<path d="${star(51,17,6,2.5)}" ${fl(GOLD)}/>`,
     spy:()=>`<path d="M10 60a22 18 0 0 1 44 0z" fill="${N}"/>`+lip(circ(32,33,14),SKIN,2)+`<path d="M19 21l4-14q9 4 18 0l4 14z" fill="#3D5F86"/><path d="M8 21h48v6H8z" fill="${N}"/><path d="M20 31h10v6H20zM34 31h10v6H34z" fill="${N}"/>`,
@@ -148,7 +149,7 @@ const ICON=(()=>{
     '💬':['chat'],'🔍':['search'],'🔎':['search'],'❓':['ask'],'🤔':['ask'],'⚠':['warn'],'🚨':['warn'],'🚫':['nope'],'⛔':['nope'],'👍':['thumb'],'👌':['thumb'],'👎':['thumb',{down:1}],
     '🤝':['deal'],'🙈':['nolook'],'🤫':['hush'],'🤐':['hush'],'😬':['grimace'],'😅':['grimace'],'😵':['skull'],'🤥':['lie'],'👂':['ears'],'👣':['steps'],'🏃':['steps'],'🚶':['steps'],
     '🛡':['shield'],'🏠':['house'],'⏭':['skip'],'🌊':['water'],'💦':['water'],'💧':['water'],'👊':['punch'],'✊':['punch'],'✍':['write'],'✏':['write'],'🎫':['ticket'],'🏷':['ticket'],
-    '📦':['box'],'🌙':['moon'],'😴':['moon'],'🕵':['spy'],'📜':['scroll'],'💚':['heart',{c:'#3FAE5C'}],'💓':['heart'],'✨':['star'],'🔀':['again'],'💸':['coin'],'🏁':['flag',{c:N}],
+    '📦':['box'],'⌨':['keys'],'🌙':['moon'],'😴':['moon'],'🕵':['spy'],'📜':['scroll'],'💚':['heart',{c:'#3FAE5C'}],'💓':['heart'],'✨':['star'],'🔀':['again'],'💸':['coin'],'🏁':['flag',{c:N}],
     '🟥':ST('#EC6158'),'🟦':ST('#4AB1E8'),'⬛':ST(N),'🟢':ST('#3FAE5C'),'🟡':ST('#F0B429'),'🎵':['music'],'🎶':['music'],'☀':['sun'],'❄':['snow'],'🔑':['key'],'🎁':['gift'],'💡':['idea'],'👏':['clap'],'😂':['happy'],'😄':['happy']};
   api.fromEmoji=(e,size,o)=>{const m=api.EMOJI[String(e).replace(/[︎️]/g,'')];return m?api[m[0]](size,Object.assign({},m[1],o)):'';};
   // The one place that turns emoji into icons, for every screen and game: core.js runs it on the HTML of each render before

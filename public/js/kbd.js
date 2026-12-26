@@ -25,12 +25,15 @@ const gkCur=keys=>keys.includes(S.gkOn)?S.gkOn:keys[0];
 function gkb(o={}){const num=!!o.num,sym=!num&&o.sym&&S.gkSym;const rows=num?GK_NUM:sym?GK_SYM:GK_AR;
   const key=c=>`<button class="gk" data-a="gk" data-c="${c}">${c}</button>`;
   const del=`<button class="gk gk-w gk-del" data-a="gk" data-c="del" aria-label="امسح">⌫</button>`;
-  let h=rows.map((r,ri)=>`<div>${[...r].map(key).join('')}${ri===rows.length-1&&!num?del:''}</div>`).join('');
+  // every letter key is the same width: the rubber sits in the row under the letters, not at the end of the third row
+  // (there it squeezed that row's keys to 24 px on a phone)
+  let h=rows.map(r=>`<div>${[...r].map(key).join('')}</div>`).join('');
   let low='';
   if(num)low=(o.num==='dec'?key('-')+key('.'):'')+del;
   else{if(o.sym)low+=`<button class="gk gk-w gk-alt" data-a="gkm" aria-label="${sym?'الحروف':'الأرقام والعلامات'}">${sym?'أ ب ت':'١٢٣ ؟'}</button>`;
     if(o.space)low+=`<button class="gk gk-spc" data-a="gk" data-c=" ">مسافة</button>`;
-    if(o.hide)low+=`<button class="gk gk-w gk-hide" data-a="gkx">إخفاء</button>`;}
+    if(o.hide)low+=`<button class="gk gk-w gk-hide" data-a="gkx">إخفاء</button>`;
+    low+=del;}
   if(low)h+=`<div class="gk-low">${low}</div>`;
   const set=num?'0123456789'+(o.num==='dec'?'-.':''):GK_AR.join('')+(o.sym?GK_SYM.join(''):'')+(o.space?' ':'');
   return `<div class="gkb ${num?'gkb-num':''}" ${o.ok?`data-ok="${o.ok}"`:''} data-set="${escH(set)}">${h}</div>`;}

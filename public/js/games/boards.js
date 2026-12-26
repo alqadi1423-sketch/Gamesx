@@ -16,6 +16,17 @@ const mostPts=(pts,live)=>{if(live&&live.out)pts=pts.map((x,s)=>live.out[s]==='1
     const ts=Object.keys(tot).map(Number);if(!ts.length)return 'd';const mx=Math.max(...ts.map(t=>tot[t]));const top=ts.filter(t=>tot[t]===mx);
     return top.length===1?d.tm.indexOf(top[0]):'d';}
   const mx=Math.max(...pts);const top=pts.map((x,s)=>x===mx?s:-1).filter(s=>s>=0);return top.length===1?top[0]:'d';};
+// nobody wins by starting: a goal reached ends the game only when the round is complete, so all have had the same number of
+// turns (docs/decisions.md 2026-12-26). roundOver: the turn passes from t to nx over the one who started the game.
+const roundOver=(d,t,nx)=>{const n=d.pl.length,r=s=>(s-(d.st||0)+n)%n;return r(nx)<=r(t);};
+// the turn passes on from t in a race to d.goal points: x is the new state, pts its points. Reaching the goal is what counts, not
+// passing it: the one who plays last knows the score to beat, and would win more than their share. Those who reach it share the win
+function goalPass(x,t,pts){const nx=nextSeat(x,t),ws=aliveSeats(x).filter(s=>pts[s]>=x.goal);
+  if(!ws.length)return {...x,turn:nx,fin:false};if(roundOver(x,t,nx))return {...x,turn:nx,...shareWin(x,ws)};
+  return {...x,turn:nx,fin:true,last:(x.last||'')+(x.fin?'':' • وصل الهدف! يكمّل الباقين دورهم')};}
+// winners by name (not by points): one wins, some share it, everyone together is a draw
+const shareWin=(d,ws)=>{const al=aliveSeats(d),in_=al.filter(s=>ws.some(w=>sameTeam(d,s,w))),one=ws.every(w=>sameTeam(d,w,ws[0]));
+  return one?{win:ws[0]}:in_.length===al.length?{win:'d'}:{win:ws[0],wins:in_};};
 const ptsBadges=()=>'';
 
 /* boards stand up like the phone: fewer columns and more rows for about the same number of cells, so a cell is as wide as a
@@ -45,11 +56,11 @@ GAMES.c4={maxP:4,name:'أربعة في صف',cat:'board',lbc:'#2F6FB5',
     // the column just pulled: its discs are new nodes and slide down one hole
     const lp=d.lp&&d.lp[1]===(d.nmv||0)?d.lp[0]:-1;
     let h=fresh?`<div class="segs tttv">${[['0','كلاسيكية'],['1','تقدر تسحب من تحت']].map(([v,t])=>`<button class="seg ${+v===(d.vr||0)?'on':''}" data-ga="vr" data-i="${v}" ${ctx.my?'':'disabled'}>${t}</button>`).join('')}</div>`:'';
-    h+=`<div class="cellgrid bd-c4" style="--ar:${(C/R).toFixed(3)};grid-template-columns:repeat(${cssV(C)},minmax(0,1fr));gap:4px;--c:${col(d,d.turn)}">${[...d.b].map((v,i)=>{const c=i%C;
-      return `<button class="cg ${nx.has(i)?'nx':''}" data-ga="m" data-i="${c}" ${ctx.my&&d.b[c]==='.'?'':'disabled'}>${v==='.'?'<i class="hole"></i>':`<i class="dk ${d.ln&&d.ln.includes(i)?'won':''} ${i===lm?'lm':''} ${c===lp?'pp':''}" ${c===lp?`data-k="p${d.nmv}_${i}"`:''} style="--c:${col(d,+v)};--r:${(i-c)/C+1}"></i>`}</button>`;}).join('')}</div>`;
+    h+=`<div class="cellgrid bd-c4" style="--ar:${(C/R).toFixed(3)};grid-template-columns:repeat(${cssV(C)},minmax(0,1fr));gap:4px;--c:${col(d,d.turn)};--ci:${tcol(d,d.turn)}">${[...d.b].map((v,i)=>{const c=i%C;
+      return `<button class="cg ${nx.has(i)?'nx':''}" data-ga="m" data-i="${c}" ${ctx.my&&d.b[c]==='.'?'':'disabled'}>${v==='.'?'<i class="hole"></i>':`<i class="dk ${d.ln&&d.ln.includes(i)?'won':''} ${i===lm?'lm':''} ${c===lp?'pp':''}" ${c===lp?`data-k="p${d.nmv}_${i}"`:''} style="--c:${col(d,+v)};--ci:${tcol(d,+v)};--r:${(i-c)/C+1}"></i>`}</button>`;}).join('')}</div>`;
     // the pull buttons sit under the columns whose bottom disc is yours
     if(d.vr&&ctx.my&&d.win==null){const me=String(d.turn),row=d.b.slice((R-1)*C);
-      h+=`<div class="c4pull" style="grid-template-columns:repeat(${cssV(C)},minmax(0,1fr));gap:4px">${[...row].map((v,c)=>v===me?`<button class="c4p" data-ga="pop" data-i="${c}" aria-label="اسحب" style="--c:${col(d,d.turn)}">⬇</button>`:'<i></i>').join('')}</div>`;}
+      h+=`<div class="c4pull" style="grid-template-columns:repeat(${cssV(C)},minmax(0,1fr));gap:4px">${[...row].map((v,c)=>v===me?`<button class="c4p" data-ga="pop" data-i="${c}" aria-label="اسحب" style="--c:${col(d,d.turn)};--ci:${tcol(d,d.turn)}">⬇</button>`:'<i></i>').join('')}</div>`;}
     return h;},
   click(a,c,d,ctx){
     if(!ctx.my)return;const {C,R}=d,t=d.turn,nmv=(d.nmv||0)+1;
@@ -88,9 +99,9 @@ GAMES.gomoku={maxP:4,name:'خمسة على التوالي',cat:'board',lbc:'#9A6
     // the stones just taken fade out where they stood (new nodes keyed by the move, so they play once)
     const gone={};for(const [c,o] of d.cx||[])gone[c]=o;
     let s=fresh?`<div class="segs tttv">${[['0','كلاسيكية'],['1','بالأسر']].map(([v,t])=>`<button class="seg ${+v===(d.vr||0)?'on':''}" data-ga="vr" data-i="${v}" ${ctx.my?'':'disabled'}>${t}</button>`).join('')}</div>`:'';
-    if(d.vr&&!fresh)s+=`<div class="gmcap">${d.pl.map((_,o)=>d.out[o]==='1'?'':`<span style="--c:${col(d,o)}"><i></i>${'●'.repeat(Math.min(5,(d.cp||[])[o]||0))}<small>${'○'.repeat(Math.max(0,5-((d.cp||[])[o]||0)))}</small></span>`).join('')}</div>`;
-    return s+`<div class="cellgrid bd-gm ${ctx.my?'my':''}" style="--ar:${(z/R).toFixed(3)};grid-template-columns:repeat(${cssV(z)},minmax(0,1fr));--z:${cssV(z)};--rw:${cssV(R)};--c:${col(d,d.turn)}">${[...d.b].map((v,i)=>
-      `<button class="cg ${star.has(i)?'hs':''}" data-ga="m" data-i="${i}" ${ctx.my&&v==='.'?'':'disabled'}>${v==='.'?(i in gone?`<i class="st gone" data-k="x${d.nmv}" style="--c:${col(d,gone[i])}"></i>`:''):`<i class="st ${d.ln&&d.ln.includes(i)?'won':''} ${i===lm?'lm':''}" style="--c:${col(d,+v)}"></i>`}</button>`).join('')}</div>`;},
+    if(d.vr&&!fresh)s+=`<div class="gmcap">${d.pl.map((_,o)=>d.out[o]==='1'?'':`<span style="--c:${col(d,o)};--ci:${tcol(d,o)}"><i></i>${'●'.repeat(Math.min(5,(d.cp||[])[o]||0))}<small>${'○'.repeat(Math.max(0,5-((d.cp||[])[o]||0)))}</small></span>`).join('')}</div>`;
+    return s+`<div class="cellgrid bd-gm ${ctx.my?'my':''}" style="--ar:${(z/R).toFixed(3)};grid-template-columns:repeat(${cssV(z)},minmax(0,1fr));--z:${cssV(z)};--rw:${cssV(R)};--c:${col(d,d.turn)};--ci:${tcol(d,d.turn)}">${[...d.b].map((v,i)=>
+      `<button class="cg ${star.has(i)?'hs':''}" data-ga="m" data-i="${i}" ${ctx.my&&v==='.'?'':'disabled'}>${v==='.'?(i in gone?`<i class="st gone" data-k="x${d.nmv}" style="--c:${col(d,gone[i])};--ci:${tcol(d,gone[i])}"></i>`:''):`<i class="st ${d.ln&&d.ln.includes(i)?'won':''} ${i===lm?'lm':''}" style="--c:${col(d,+v)};--ci:${tcol(d,+v)}"></i>`}</button>`).join('')}</div>`;},
   click(a,i,d,ctx){
     if(!ctx.my)return;const t=d.turn;
     if(a==='vr'){if(/[0-9]/.test(d.b)||d.nmv)return;GMV=i?1:0;act({...d,vr:GMV,cp:d.pl.map(()=>0)});return;}
@@ -125,9 +136,9 @@ GAMES.treasure={name:'الكنز المدفون',cat:'mind',lbc:'#B07B2A',
     const yes=new Set(),no=new Set();for(const [c,y] of d.sc||[])for(let j=0;j<d.o.length;j++)if(trNear(z,j,c))(y?yes:no).add(j);
     let h=`<div class="cellgrid bd-tr ${ctx.my?'my':''} ${rm?'radar':''}" style="--ar:${(z/rowsOf(d)).toFixed(3)};grid-template-columns:repeat(${cssV(z)},minmax(0,1fr))">${[...d.o].map((v,i)=>{
       const sc=no.has(i)?'sn':yes.has(i)?'sy':'';
-      if(v==='.'){const pk=pend.indexOf(i);return `<button class="cg sand ${sc} ${pk>=0?'pend':''}" data-ga="${rm?'r':'m'}" data-i="${i}" ${pk>=0?`style="--c:${col(d,pk)}"`:''} ${ctx.my?'':'disabled'}></button>`;}
+      if(v==='.'){const pk=pend.indexOf(i);return `<button class="cg sand ${sc} ${pk>=0?'pend':''}" data-ga="${rm?'r':'m'}" data-i="${i}" ${pk>=0?`style="--c:${col(d,pk)};--ci:${tcol(d,pk)}"`:''} ${ctx.my?'':'disabled'}></button>`;}
       if(v==='*')return `<div class="cg gold"><span>💰</span></div>`;
-      const k=v.charCodeAt(0)-97;return `<div class="cg dug ${i===lm?'lm':''}" style="--h:${heat(k)};--c:${col(d,+d.by[i])}"><b>${k}</b><i></i></div>`;}).join('')}</div>`;
+      const k=v.charCodeAt(0)-97;return `<div class="cg dug ${i===lm?'lm':''}" style="--h:${heat(k)};--c:${col(d,+d.by[i])};--ci:${tcol(d,+d.by[i])}"><b>${k}</b><i></i></div>`;}).join('')}</div>`;
     // the radar bar keeps its place once it is used up, so the board never jumps between turns
     const ron=ctx.my&&d.win==null&&(d.rdr||'')[t]==='1';
     h+=`<div class="row mnbar" ${ron?'':'style="visibility:hidden" aria-hidden="true"'}><button class="btn ${rm?'red':'navy'}" ${ron?'data-ga="rad"':'disabled'}>${rm?'📡 اختر وسط المربع':'📡 الرادار (مرة وحدة)'}</button><small>يقول لك هل الكنز في مربع 3×3، وبعدها تحفر</small></div>`;
@@ -167,8 +178,8 @@ GAMES.mines={name:'حقل الألغام',cat:'mind',lbc:'#4E6A57',
     const flags=[...kk].filter(c=>c==='f').length,total=(MNS[d.pl.length]||[9,20])[1];
     let h=`<div class="cellgrid bd-mn ${ctx.my?'my':''} ${fl?'flag':''}" style="--ar:${(z/rowsOf(d)).toFixed(3)};grid-template-columns:repeat(${cssV(z)},minmax(0,1fr))">${[...d.rv].map((v,i)=>{
       if(v==='.')return `<button class="cg tile ${end&&d.m[i]==='1'?'mine':''}" data-ga="${fl?'f':'m'}" data-i="${i}" ${ctx.my?'':'disabled'}>${end&&d.m[i]==='1'?MINE:''}</button>`;
-      if(kk[i]==='f')return `<div class="cg flg" style="--c:${col(d,+v)}"><span>🚩</span></div>`;
-      if(d.m[i]==='1')return `<div class="cg boom" style="--c:${col(d,+v)}">${MINE}</div>`;
+      if(kk[i]==='f')return `<div class="cg flg" style="--c:${col(d,+v)};--ci:${tcol(d,+v)}"><span>🚩</span></div>`;
+      if(d.m[i]==='1')return `<div class="cg boom" style="--c:${col(d,+v)};--ci:${tcol(d,+v)}">${MINE}</div>`;
       const k=kk[i]&&kk[i]!=='.'&&kk[i]!=='x'?+kk[i]:mineCount(d.m,z,i);return `<div class="cg open n${k} ${kk[i]==='x'||d.wf&&d.wf===i+1?'miss':''}" style="--l:${lit(d,+v)}">${k||''}</div>`;}).join('')}</div>`;
     if(ctx.my&&!end)h+=`<div class="row mnbar"><button class="btn ${fl?'red':'navy'}" data-ga="fm">${fl?'🚩 علّم: اضغط على اللغم':'🚩 علّم لغم (+3)'}</button><small>💣 ${total} لغم، علّمتوا ${flags}</small></div>`;
     return h;},
