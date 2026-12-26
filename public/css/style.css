@@ -25,8 +25,11 @@
  --pt0:#D02318;--pt1:#1571A3;--pt2:#2F7851;--pt3:#8E640C;--pt4:#7D52C9;--pt5:#B54A0D;--pt6:#C82775;--pt7:#207872}
 @media (prefers-color-scheme:dark){:root{--ok-ink:#43AF5F;--bad-ink:#E77A74;--red-ink:#EB7770;--blue-ink:#4EB0E4;--gold-ink:#EBB22E;
  --pt0:#EB7770;--pt1:#4EB0E4;--pt2:#4FB67F;--pt3:#E8AE34;--pt4:#A88DD9;--pt5:#EE884F;--pt6:#E27DAE;--pt7:#32B0A7}}
-/* a light chip that sits on a dark surface takes the dark inks back */
+/* a chip with its own plain background that sits on a dark surface takes the theme's own inks back (a white pill in both
+   themes: .lt; a pill in the surface colour, light or dark with the theme: the second rule) */
 .lt,.omt .lbl b{--ok-ink:#236631;--bad-ink:#D0271E;--red-ink:#D02318;--blue-ink:#1571A3;--gold-ink:#8B640A;--mut:#566B84;--pt0:#D02318;--pt1:#1571A3;--pt2:#2F7851;--pt3:#8E640C;--pt4:#7D52C9;--pt5:#B54A0D;--pt6:#C82775;--pt7:#207872}
+.qz-x2{--ok-ink:#236631;--bad-ink:#D0271E;--red-ink:#D02318;--blue-ink:#1571A3;--gold-ink:#8B640A;--mut:#566B84;--pt0:#D02318;--pt1:#1571A3;--pt2:#2F7851;--pt3:#8E640C;--pt4:#7D52C9;--pt5:#B54A0D;--pt6:#C82775;--pt7:#207872}
+@media (prefers-color-scheme:dark){.qz-x2{--ok-ink:#43AF5F;--bad-ink:#E77A74;--red-ink:#EB7770;--blue-ink:#4EB0E4;--gold-ink:#EBB22E;--mut:#94A7BD;--pt0:#EB7770;--pt1:#4EB0E4;--pt2:#4FB67F;--pt3:#E8AE34;--pt4:#A88DD9;--pt5:#EE884F;--pt6:#E27DAE;--pt7:#32B0A7}}
 /* (the felt of a table, a tray of dice, a night sky and the question panel of a quiz are dark in both themes) */
 .dk,.ytray,.ltable,.stray,.cupsw,.fk-felt,.d2-under,.table,:is(.hilo,.utable,.omt,.wtab,.ftab,.n9tab,.btable,.c2felt,.htable,.fs-floor,.sh-tab,.k2okt,.k2dtab,.k2dut,.k2pit,.k2rmt),#app.gframe>.board .qz>.qz-card{--ok-ink:#8BE3A4;--bad-ink:#FFB4AC;--red-ink:#FFB4AC;--blue-ink:#9BD8F7;--gold-ink:#FFD84D;--mut:rgba(255,255,255,.92);--pt0:#FF9D95;--pt1:#8FD3F5;--pt2:#86E0AA;--pt3:#FFD84D;--pt4:#CDB7F5;--pt5:#FFB58A;--pt6:#FFB0D4;--pt7:#7FE0D8}
 /* shell helpers: a visible hairline in both themes, the page glow, readable link blue; --r and --sh are kept for older game rules */

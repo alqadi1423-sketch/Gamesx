@@ -63,6 +63,9 @@ function r2Anim(el,frames,ms,delay,ease){if(!el||!el.animate||liteFx())return;tr
 // class r2-re meanwhile: a scene that keeps the last shot and the next one side by side shows the last one then.
 // Holds the screen for at most 1.2 s, and always lets it go
 const r2Buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n);}catch(e){}};
+// the falconer's glove with nothing on it: the kit's own 'glove' has the falcon sitting on it, and here the falcon is a piece of
+// the scene that flies off (the kit holds an accessory in one hand only, so the keeper wears none)
+if(typeof KH!=='undefined')KH.extend({acc:{'r2-mitt':{h:`<path d="M-4.6 1.4l-1.6 7h12.4l-1.6-7z" fill="#8A6A4A" stroke="#17233A" stroke-width="1.2" stroke-linejoin="round"/><path d="M-3.6 -3q-1-7 4.4-9.6q5.6 1.4 4.6 9.6q-4.400 2-9 0z" fill="#9A7350" stroke="#17233A" stroke-width="1.2" stroke-linejoin="round"/><path d="M-2 -6q2 2 5 0" fill="none" stroke="#6E5038" stroke-width="1"/>`}}});
 // a kid of the cast for seat s, in the player's colour
 const r2Kid=(d,s,p)=>KH.kid({who:KH.kidOf(d.pl[s]),c:col(d,s),...p});
 const r2Rm=fxStill,r2Lite=fxLite;
@@ -169,7 +172,7 @@ function penEnd(x){const n=x.pl.length,al=aliveSeats(x);
 // the goal from behind the kicker: six zones to aim at, the keeper (in the dive of the replayed kick) and the ball
 // a street goal of 3.6 m by 2 m (0.555 px a centimetre): the keeper is a kid of 125 cm in it, the wall of the street
 // behind, the frame throws its shadow on the ground
-function penBg(P,nt){const S=SCN,o=S.o,w=`fill="none" stroke-linejoin="round" stroke-linecap="round"`;let s=S.sky(320,40,P,{sun:false})+S.wallF(-20,146,360,.5,P,{win:[36,304]})+`<rect y="146" width="320" height="44" fill="${P.earth}"/>`+S.foot(-20,146,360,.5);
+function penBg(P,nt){const S=SCN,o=S.o,w=`fill="none" stroke-linejoin="round" stroke-linecap="round"`;let s=S.sky(320,40,P,{sun:false,clouds:false})+S.wallF(-20,146,360,.5,P,{win:[36,304]})+`<rect y="146" width="320" height="44" fill="${P.earth}"/>`+S.foot(-20,146,360,.5);
   for(let k=0;k<12;k++)s+=`<ellipse cx="${(k*157)%320}" cy="${158+(k*11)%28}" rx="7" ry="2.4" fill="${P.earth2}"/>`;
   s+=S.kidAt(24,151,.5,{who:3,pose:'cheer',mood:'g'})+S.kidAt(297,152,.5,{who:6,pose:'stand',mood:'k'})+`<path d="M40 152h240" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".9"/><ellipse cx="160" cy="180" rx="6" ry="2.2" fill="#fff" opacity=".9"/>`;
   // the frame: its shadow, the net that runs back to the ground, then the posts
@@ -184,8 +187,8 @@ function penScene(d,fe,zsel,pick,ks){const dive=fe?fe[4]:1,r=fe?fe[5]:-1,z=fe?fe
     if(r===1){bx=PEN_ZC[z][0]*.55+(dive===0?38:dive===2?262:160)*.45;by=by+18;}bs=.8;}
   const zones=pick?PEN_ZC.map(([x,y],k)=>`<rect class="pn-z ${zsel===k?'on':''}" x="${x-33}" y="${y-28}" width="66" height="56" rx="6" data-ga="pz" data-i="${k}"/>`).join(''):'';
   const key=d.gid+'s'+(d.sid||0),kp=ks!=null&&ks>=0?ks:fe?fe[1]:0;
-  return `<svg class="pn-svg ${SCN.bg('pen','1',320,190,penBg,'cover')}" viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" data-k="pns" data-key="${key}" aria-hidden="true">
-    <g class="pn-kp" style="transform:${kt};transform-origin:160px 150px">${SCN.kidSh(160,150,S1,'front')}${r2Kid(d,kp,{x:160,y:150,s:S1,pose:'cheer',mood:'hm',outfit:'sport',acc:'glove'})}</g>
+  return `<svg class="pn-svg ${SCN.bg('pen','2',320,190,penBg,'cover')}" viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" data-k="pns" data-key="${key}" aria-hidden="true">
+    <g class="pn-kp" style="transform:${kt};transform-origin:160px 150px">${SCN.kidSh(160,150,S1,'front')}${r2Kid(d,kp,{x:160,y:150,s:S1,pose:'cheer',mood:'hm',outfit:'sport'})}</g>
     <g class="pn-ball" style="transform:translate(${bx}px,${by}px) scale(${bs})">${by>140?'<ellipse cx="3" cy="6.4" rx="8" ry="2.6" fill="#0B1522" opacity=".26"/>':''}<circle r="7.4" fill="#fff" stroke="#17233A" stroke-width="1.4"/><path d="M0-3.6l3.6 2.6-1.4 4.2h-4.4L-3.6-1z" fill="#17233A"/></g>
     ${zones}
     ${fe&&r>=0?`<text class="sc-say pn-tag ${r===0?'ok':'no'}" x="160" y="26" text-anchor="middle">${r===0?'هدف!':r===1?'صدّها!':'برّا!'}</text>`:''}</svg>`;}

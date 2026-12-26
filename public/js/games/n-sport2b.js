@@ -140,7 +140,7 @@ GAMES.r_falcon={name:'الصقور',cat:'sport',lbc:'#A0522D',
     const ks=+(SCN.kidS(.816)/3).toFixed(3),c=fcC(d),w=k>=0?fcW(d,k)/2:0,who=d.win==null?t:L?L.s:t;
     let s=`<div class="r2-root r2fit r2fc"><div class="r2sc"><svg class="fc-svg ${SCN.bg('falcon','1',900,450,fcScene)} ${my&&k>=0&&sv==null?'can':''}" viewBox="0 0 300 150" data-k="fcs" data-key="${L?d.gid+L.id:''}">
       ${my&&k>=0?`<g class="fc-ring" transform="translate(${FC_X(c).toFixed(1)} ${FC_G})"><ellipse rx="${(w*1.9*.252).toFixed(1)}" ry="${(w*1.9*.06+1.5).toFixed(1)}" class="fc-r1"/><ellipse rx="${(w*.252).toFixed(1)}" ry="${(w*.06+1).toFixed(1)}" class="fc-r0"/></g>`:''}
-      ${SCN.kidSh(40,FC_G+4,ks,'front')}${r2Kid(d,who,{x:40,y:FC_G+4,s:ks,pose:'hold',acc:'glove',outfit:'thobe',mood:'hm'})}
+      ${SCN.kidSh(40,FC_G+4,ks,'front')}${r2Kid(d,who,{x:40,y:FC_G+4,s:ks,pose:'hold',acc:'r2-mitt',outfit:'thobe',mood:'hm'})}
       ${my&&k>=0?`<g class="sc-run ${sv==null?'run':''} fc-run" data-sc="falcon" data-mk="${key}" data-p="${m0.p}" data-pa="${m0.a}" data-q="${m0.q}" data-f="${m0.f}" data-c="${c}" data-h="${w}"><g style="transform:translate(${FC_X(sv==null?0:sv).toFixed(1)}px,0px)"><g transform="translate(0 ${FC_G})">${fcPrey(k)}</g></g></g>`:''}
       ${L&&L.r!==2?`<g class="fc-got" transform="translate(${L.r===0?212:236} ${FC_G})">${fcPrey(L.k)}</g>`:''}
       <g class="fc-bird" style="transform:translate(${L?(L.r===0?214:L.r===1?58:292):58}px,${L?(L.r===0?FC_G-7:L.r===1?FC_G-27:14):FC_G-27}px)">${fcBird(!!L&&L.r!==1)}</g>
