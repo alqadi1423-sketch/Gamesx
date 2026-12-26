@@ -94,7 +94,7 @@ GAMES.hilo={name:'أعلى أو أقل',cat:'cards',lbc:'#3B5B8C',
   // online the next card is turned on the host's phone, so no player can pick it
   net:{host:['hi','lo','bank','sw']},
   // the streak of a player who left is lost: the next one starts his own
-  onSkip:(nd,d)=>nd.turn!==d.turn?{...nd,stk:0}:nd,
+  onSkip:(nd,d)=>nd.win!=null||nd.turn===d.turn?nd:goalPass({...nd,stk:0},d.turn,nd.pts),
   points:d=>d.pts,
   status:(d,ctx)=>(d.last?`<small>${d.last}</small><br>`:'')+turnTxt(d,ctx),
   winExtra:d=>d.last,
@@ -106,19 +106,19 @@ GAMES.hilo={name:'أعلى أو أقل',cat:'cards',lbc:'#3B5B8C',
       <div class="acts"><button class="btn green" data-ga="bank" ${my&&d.stk?'':'disabled'}>💰 ثبّت ${d.stk||''}</button><button class="btn navy" data-ga="sw" ${my&&hiloSw(d)?'':'disabled'}>🔄 بدّل (${hiloSw(d)})</button></div>`;},
   click(a,i,d,ctx){
     if(!ctx.my||d.win!=null)return;const t=d.turn;
-    if(a==='bank'){if(!d.stk)return;const pts=[...d.pts];pts[t]+=d.stk;act({...d,pts,stk:0,win:pts[t]>=d.goal?t:null,turn:nextSeat(d,t),last:`${nm(d,t)} ثبّت ${d.stk} نقاط 💰`});return;}
+    if(a==='bank'){if(!d.stk)return;const pts=[...d.pts];pts[t]+=d.stk;act(goalPass({...d,pts,stk:0,last:`${nm(d,t)} ثبّت ${d.stk} نقاط 💰`},t,pts));return;}
     if(a!=='hi'&&a!=='lo'&&a!=='sw')return;if(a==='sw'&&!hiloSw(d))return;
     // every card was turned: a fresh deck under the current card
     let dk=d.dk,p=d.p,left=hiloLeft(d);if(!left.length){dk=dk.slice(p*2,p*2+2);p=0;left=hiloLeft({...d,dk,p});}
     const c=dk.slice(p*2,p*2+2),nx=left[rnd(left.length)];
     if(a==='sw'){const sw=[...d.sw];sw[t]--;act({...d,dk:dk.slice(0,p*2+2)+nx,p:p+1,sw,last:`${nm(d,t)} بدّل الورقة 🔄`});return;}const ok=a==='hi'?rv(nx)>rv(c):rv(nx)<rv(c);const shown=`${nx[0]==='T'?'10':nx[0]}${SUITCH[nx[1]]}`;
     dk=dk.slice(0,p*2+2)+nx;
-    if(!ok){act({...d,dk,p:p+1,stk:0,turn:nextSeat(d,t),last:`${nm(d,t)} قال ${a==='hi'?'أعلى':'أقل'} وطلعت ${shown}، خطأ ✗${d.stk?` وضاعت سلسلة ${d.stk}`:''}`});return;}
+    if(!ok){act(goalPass({...d,dk,p:p+1,stk:0,last:`${nm(d,t)} قال ${a==='hi'?'أعلى':'أقل'} وطلعت ${shown}، خطأ ✗${d.stk?` وضاعت سلسلة ${d.stk}`:''}`},t,d.pts));return;}
     const stk=d.stk+1;const pts=[...d.pts];
-    if(pts[t]+stk>=d.goal){pts[t]+=stk;act({...d,dk,p:p+1,pts,stk:0,win:t,last:`${nm(d,t)} وصل ${pts[t]} 🎉`});return;}
+    if(pts[t]+stk>=d.goal){pts[t]+=stk;act(goalPass({...d,dk,p:p+1,pts,stk:0,last:`${nm(d,t)} وصل ${pts[t]} 🎉`},t,pts));return;}
     act({...d,dk,p:p+1,stk,last:`${nm(d,t)} قال ${a==='hi'?'أعلى':'أقل'} وطلعت ${shown}، صح ✓`});
   },
-  onTimeout:d=>{const pts=[...d.pts];pts[d.turn]+=d.stk;return {...d,pts,stk:0,win:pts[d.turn]>=d.goal?d.turn:null,turn:nextSeat(d,d.turn)};}
+  onTimeout:d=>{const pts=[...d.pts];pts[d.turn]+=d.stk;return goalPass({...d,pts,stk:0},d.turn,pts);}
 };
 
 /* ---------- blackjack: chips and bets, five rounds; naturals pay 3 to 2, double, split, surrender, dealer peeks and stands on 17 ---------- */
@@ -497,9 +497,9 @@ GAMES.bingo={name:'بنقو',cat:'cards',lbc:'#B5486E',onTimeout:d=>({...d,turn:
    Online every throw is made on the host's phone (rs counts the throws, so every phone tumbles the dice once) */
 let PGV=0;// the last choice on this phone, kept for the next rounds
 const pigNew=(d,k)=>{const T=S.pgT;if(!T||T.k!==k){S.pgT={k,t:Date.now()};return true;}return Date.now()-T.t<450;};
-GAMES.pig={points:d=>d.sc,name:'زهر المخاطرة',cat:'cards',lbc:'#A0522D',onTimeout:d=>({...d,tot:0,dice:0,d2:0,turn:nextSeat(d,d.turn)}),
+GAMES.pig={points:d=>d.sc,name:'زهر المخاطرة',cat:'cards',lbc:'#A0522D',onTimeout:d=>goalPass({...d,tot:0,dice:0,d2:0},d.turn,d.sc),
   // the turn total of a player who leaves goes with them
-  onSkip:(nd,d)=>nd.turn!==d.turn?{...nd,tot:0,dice:0,d2:0}:nd,
+  onSkip:(nd,d)=>nd.win!=null||nd.turn===d.turn?nd:goalPass({...nd,tot:0,dice:0,d2:0},d.turn,nd.sc),
   net:{host:['roll','hold','vr']},redeal:d=>d,
   icon:iconE('#D7774A','🎲'),
   init:n=>({sc:Array(n).fill(0),tot:0,dice:0,d2:0,goal:100,last:'',vr:PGV,rs:0}),
@@ -515,11 +515,11 @@ GAMES.pig={points:d=>d.sc,name:'زهر المخاطرة',cat:'cards',lbc:'#A0522
     if(!ctx.my||d.win!=null)return;const t=d.turn,rs=(d.rs||0)+1;
     if(a==='vr'){if(d.rs||d.sc.some(x=>x))return;PGV=i?1:0;act({...d,vr:PGV});return;}
     if(a==='roll'){const r=1+rnd(6),r2=d.vr?1+rnd(6):0;
-      if(d.vr&&r===1&&r2===1){const sc=[...d.sc];const lost=sc[t];sc[t]=0;act({...d,sc,dice:1,d2:1,tot:0,rs,wipe:rs,turn:nextSeat(d,t),last:`${nm(d,t)} طلع له 1 و1 وراحت نقاطه كلها (${lost}) 💀`});return;}
-      if(r===1||r2===1){act({...d,dice:r,d2:r2,tot:0,rs,turn:nextSeat(d,t),last:`${nm(d,t)} طلع له 1 وراح جمع الدور`});return;}
+      if(d.vr&&r===1&&r2===1){const sc=[...d.sc];const lost=sc[t];sc[t]=0;act(goalPass({...d,sc,dice:1,d2:1,tot:0,rs,wipe:rs,last:`${nm(d,t)} طلع له 1 و1 وراحت نقاطه كلها (${lost}) 💀`},t,sc));return;}
+      if(r===1||r2===1){act(goalPass({...d,dice:r,d2:r2,tot:0,rs,last:`${nm(d,t)} طلع له 1 وراح جمع الدور`},t,d.sc));return;}
       act({...d,dice:r,d2:r2,tot:d.tot+r+r2,rs,last:''});return;}
     if(a!=='hold'&&a!=='bank')return;
-    if(d.tot<=0)return;const sc=[...d.sc];sc[t]+=d.tot;
-    act({...d,sc,tot:0,dice:0,d2:0,win:sc[t]>=d.goal?t:null,turn:nextSeat(d,t),last:`${nm(d,t)} حفظ ${d.tot}`});
+    if(d.tot<=0)return;const sc=[...d.sc];sc[t]=Math.min(d.goal,sc[t]+d.tot);
+    act(goalPass({...d,sc,tot:0,dice:0,d2:0,last:`${nm(d,t)} حفظ ${d.tot}`},t,sc));
   }
 };

@@ -170,6 +170,7 @@ GAMES.pig.bot=(d,s,lv)=>{const me=d.sc[s],goal=d.goal-me,opp=Math.max(0,...d.sc.
   let hold=[0,10+rnd(15),18,20][lv];
   if(d.vr){hold=[0,8+rnd(18),16,0][lv];if(lv===3){hold=Math.max(8,Math.min(30,Math.round((200-me)/11)+Math.round((opp-me)/12)));if(d.goal-opp<=12)hold=goal;}}
   else if(lv===3){hold=Math.max(14,Math.min(34,21+Math.round((opp-me)/8)));if(d.goal-opp<=15)hold=goal;}
+  if(d.fin)hold=goal;// the last turn: only the goal is worth anything
   return botDo(d,s,(d.tot>=hold||d.tot>=goal)&&d.tot>0?'hold':'roll',0);};
 // ten thousand (farkle): its bots are in speed.js
 // yatzy: see dice.js
@@ -202,7 +203,7 @@ GAMES.hilo.bot=(d,s,lv)=>{const cur=d.dk.slice(d.p*2,d.p*2+2);const r=rv(cur);
   const ph=hi/tot,pl=lo/tot,best=Math.max(ph,pl);
   // a swap turns a fresh card over a middle one: hard keeps it for poor odds (more so with a streak at stake), medium uses it now and then, easy at random
   const sw=hiloSw(d);if(sw&&(lv===3?best<.58||(best<.66&&d.stk>=2):lv===2?best<.55&&Math.random()<.6:Math.random()<.12))return botDo(d,s,'sw',0);
-  if(d.stk>0){const need=d.goal-d.pts[s];const risk=1-best;const stop=lv===1?d.stk>=1+rnd(4):lv===2?(d.stk>=3||risk>.42):(d.stk>=need||risk*(d.stk+1)>best*1.1||(d.stk>=4&&risk>.3));if(stop)return botDo(d,s,'bank',0);}
+  if(d.stk>0&&!d.fin){const need=d.goal-d.pts[s];const risk=1-best;const stop=lv===1?d.stk>=1+rnd(4):lv===2?(d.stk>=3||risk>.42):(d.stk>=need||risk*(d.stk+1)>best*1.1||(d.stk>=4&&risk>.3));if(stop)return botDo(d,s,'bank',0);}
   return botDo(d,s,lvRand(lv)?(Math.random()<.5?'hi':'lo'):ph>=pl?'hi':'lo',0);};
 GAMES.treasure.bot=(d,s,lv)=>{const z=d.z;const free=[...d.o].map((c,i)=>c==='.'?i:-1).filter(i=>i>=0);const ok=trFits(d);
   // the radar first while many cells still fit: hard puts it where it cuts them closest to half, medium now and then anywhere useful

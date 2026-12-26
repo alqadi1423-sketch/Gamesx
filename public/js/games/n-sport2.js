@@ -39,6 +39,8 @@ function r2Ord(d,out){const n=d.pl.length,st=d.st||0;return aliveSeats(d,out).so
 // the seat after t in the round; past the last one a new round starts
 function r2Adv(d,t,out){const n=d.pl.length,st=d.st||0,o=r2Ord(d,out);if(!o.length)return {turn:t,nr:false};const rel=s=>(s-st+n)%n;
   const nx=o.find(s=>rel(s)>rel(t));return nx==null?{turn:o[0],nr:true}:{turn:nx,nr:false};}
+// a player leaves in the middle of a turn: the turn ends as it would have (f), so the next one starts a clean turn in the right round
+const r2Gone=f=>(nd,d)=>nd.win!=null||nd.turn===d.turn?nd:f({...nd,turn:d.turn},d.turn);
 // a side: the team when teams are on, else the seat
 const r2Side=(d,s)=>d.tm?d.tm[s]:s;
 // every side's value: the average of its seats (the same order as the team total when the teams are even); null = cannot win
@@ -222,10 +224,15 @@ function dtThrow(d,t,a,v){const [ax,ay]=dtAimPt(a),sg=dtSig(v),x=ax+r2N()*sg,y=a
   const left=d.rem[t]-p,dar=[...d.dar,[+x.toFixed(1),+y.toFixed(1),p,lb]],sid=(d.sid||0)+1;const side=dtSide(d,t);
   const setRem=val=>d.rem.map((r,s)=>dtSide(d,s)===side?val:r);
   if(left<0||left===1||(left===0&&!dbl)){const rem=setRem(d.ts);return dtNext({...d,rem,dar,sid,last:`${nm(d,t)}: ${lb}… تجاوز! يرجع ${d.ts}`});}
-  if(left===0)return {...d,rem:setRem(0),dar,sid,win:t,last:`${nm(d,t)} قفل بـ${lb}! 🎯`};
+  if(left===0)return dtNext({...d,rem:setRem(0),dar,sid,last:`${nm(d,t)} قفل بـ${lb}! 🎯`});
   const x2={...d,rem:setRem(left),dar,sid,last:`${nm(d,t)}: ${lb}${p?` (${p})`:''}`};
   return dar.length>=3?dtNext(x2):x2;}
-function dtNext(d){const nx=r2Adv(d,d.turn),rn=d.rn+(nx.nr?1:0);
+// a side that closed waits for the sides that have not thrown this time round (a team throws once a time round), then the closed ones win
+function dtNext(d){const fn=aliveSeats(d).filter(s=>d.rem[s]===0);
+  if(fn.length){const n=d.pl.length,L=d.tm?new Set(d.tm).size:n,lap=s=>Math.floor(((s-(d.st||0)+n)%n)/L);let t=d.turn,e;
+    do{e=r2Adv(d,t);if(e.nr||lap(e.turn)!==lap(t))return {...d,turn:e.turn,...shareWin(d,fn)};t=e.turn;}while(d.rem[t]===0);
+    return {...d,turn:t,dar:[],ts:d.rem[t],last:d.last+' • يكمّل الباقين دورهم'};}
+  const nx=r2Adv(d,d.turn),rn=d.rn+(nx.nr?1:0);
   if(rn>=d.RN){const w=r2Best(d,d.rem.map((r,s)=>d.out[s]==='1'?null:r),true);return {...d,turn:nx.turn,rn,win:w,last:d.last+' • خلصت الجولات، الأقل باقي يفوز'};}
   return {...d,turn:nx.turn,rn,dar:[],ts:d.rem[nx.turn]};}
 // the checkout a careful player would aim at with r left (null: score big)
@@ -248,6 +255,7 @@ function dtScene(P){const o=SCN.o;let s=`<rect width="460" height="460" fill="${
 const dtAt=(x,y)=>{const r=Math.hypot(x,y);if(r<=15.9)return 80;const sg=((Math.round((Math.atan2(y,x)*180/Math.PI+90)/18)%20)+20)%20;return sg*4+(r<99?0:r<107?1:r<162?2:3);};
 GAMES.r_darts={name:'السهام',cat:'sport',lbc:'#8E3B2F',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#3B2A22"/><circle cx="50" cy="52" r="38" fill="#1E2328"/>${[...Array(20)].map((_,k)=>{const a=(k*18-99)*Math.PI/180,b=a+18*Math.PI/180,c=k%2?'#F3E6C8':'#1E2328',r=33;return `<path d="M50 52L${(50+r*Math.cos(a)).toFixed(1)} ${(52+r*Math.sin(a)).toFixed(1)}A${r} ${r} 0 0 1 ${(50+r*Math.cos(b)).toFixed(1)} ${(52+r*Math.sin(b)).toFixed(1)}Z" fill="${c}"/>`;}).join('')}<circle cx="50" cy="52" r="33" fill="none" stroke="#D64541" stroke-width="4" stroke-dasharray="10.4 10.4"/><circle cx="50" cy="52" r="20" fill="none" stroke="#2E9A62" stroke-width="3.5" stroke-dasharray="6.3 6.3"/><circle cx="50" cy="52" r="5" fill="#D64541"/><path d="M53 49L82 16" stroke="#F0B429" stroke-width="3" stroke-linecap="round"/><path d="M80 13l9-2-3 8z" fill="#4AB1E8"/><path d="M78 19l10-1-6 7z" fill="#EC6158"/></svg>`,
+  onSkip:r2Gone(dtNext),
   init:n=>({rem:Array(n).fill(301),ts:301,dar:[],rn:0,RN:15,sid:0,last:''}),
   start:d=>({...d,ts:d.rem[d.turn]}),
   net:{host:['throw'],local:['aim']},redeal:d=>d,
@@ -272,7 +280,7 @@ GAMES.r_darts={name:'السهام',cat:'sport',lbc:'#8E3B2F',
     r2Aim(el,'r2dt',key,{x:x0,y:y0,lim:200,m:3,show:(p,x,y)=>{if(lb&&S.r2dt.t0){const tx=dtAimTx(dtAt(x,y));if(lb.textContent!==tx)lb.textContent=tx;}},shoot:(x,y,v)=>{S.draft.da=String(dtAt(x,y));SCN.fire('throw',v);}});
     const g=el.querySelector('.dt-dart.last');if(g&&once('dt'+g.dataset.k))r2Fly(el,g,g.dataset.p,330);}
 };
-HELP.r_darts='سهام 301: كل لاعب يبدأ من 301 وينقص منها اللي يجيبه. بدورك 3 سهام: امسك الشاشة وحرّك إصبعك عشان تصوّب على المكان اللي تبيه في اللوحة (الحلقة الرفيعة البرّانية دبل ×2، والداخلية تربل ×3، والنص بُل 25 و50)، وأفلت للرمي. لا تفلت بدري ولا تطوّل، لأن يدك تهتز: كل ما كانت يدك أثبت كان سهمك أقرب للمكان اللي تبيه. لازم تقفل على صفر بالضبط وبآخر سهم على دبل (أو البُل 50). لو نزلت تحت الصفر أو بقى معك 1 أو وصلت صفر بدون دبل «تتجاوز» ويرجع رقمك مثل ما كان أول الدور. أول واحد يقفل يفوز، ولو خلصت 15 جولة يفوز الأقل باقي. فيه زر اقتراح يعطيك التشطيب المناسب. ولو لعبتوا فرق، الفريق يتشارك رقم واحد ويرمون بالتناوب.';
+HELP.r_darts='سهام 301: كل لاعب يبدأ من 301 وينقص منها اللي يجيبه. بدورك 3 سهام: امسك الشاشة وحرّك إصبعك عشان تصوّب على المكان اللي تبيه في اللوحة (الحلقة الرفيعة البرّانية دبل ×2، والداخلية تربل ×3، والنص بُل 25 و50)، وأفلت للرمي. لا تفلت بدري ولا تطوّل، لأن يدك تهتز: كل ما كانت يدك أثبت كان سهمك أقرب للمكان اللي تبيه. لازم تقفل على صفر بالضبط وبآخر سهم على دبل (أو البُل 50). لو نزلت تحت الصفر أو بقى معك 1 أو وصلت صفر بدون دبل «تتجاوز» ويرجع رقمك مثل ما كان أول الدور. إذا قفل واحد يكمّل الباقين دورهم بنفس الجولة، وبعدها يفوز اللي قفل (ولو قفل أكثر من واحد يتقاسمون الفوز). ولو خلصت 15 جولة يفوز الأقل باقي. فيه زر اقتراح يعطيك التشطيب المناسب. ولو لعبتوا فرق، الفريق يتشارك رقم واحد ويرمون بالتناوب.';
 
 /* =================================================================
    البولينج: 10 frames with strikes, spares and the bonus balls of the 10th. Each ball: where to aim on the lane, how much
@@ -318,7 +326,8 @@ function bwPlay(d,t,aim,spin,v){const res=bwRoll(d.pn,aim,spin,v,Math.random),k=
   const nd={...d,rolls,sid:(d.sid||0)+1,lx,last:`${nm(d,t)}: ${tx}`};
   if(!bwDone(F,f)){let pn=pnLeft;if(f===9){const a=x[0],b=x[1];if(x.length===1&&a===10)pn='1111111111';if(x.length===2&&((a===10&&b===10)||(a!==10&&a+b===10)))pn='1111111111';}
     return {...nd,pn};}
-  const nx=r2Adv(d,t),fr=d.fr+(nx.nr?1:0);
+  return bwNext(nd,t);}
+function bwNext(nd,t){const nx=r2Adv(nd,t),fr=nd.fr+(nx.nr?1:0);
   if(fr>=10)return {...nd,pn:'1111111111',win:r2Best(nd,nd.rolls.map((r,s)=>nd.out[s]==='1'?null:bwTotal(r)))};
   return {...nd,turn:nx.turn,fr,pn:'1111111111'};}
 // the lane in perspective: x -1..1 across, y 0..12 along → the scene's units; and back again for a finger
@@ -356,6 +365,7 @@ function bwBot(d,s,lv){if(lv===1)return [8+rnd(3),rnd(3)];const R=mulberry(seedO
   return [best[1],best[2]];}
 GAMES.r_bowl={name:'البولينج',cat:'sport',lbc:'#5B3FA0',
   icon:`<svg viewBox="0 0 100 100"><defs><linearGradient id="r2bw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9C48C"/><stop offset="1" stop-color="#C9955A"/></linearGradient></defs><rect width="100" height="100" fill="#4A3290"/><path d="M28 100L40 0h20l12 100z" fill="url(#r2bw)"/>${[[50,22],[44,30],[56,30],[38,38],[50,38],[62,38]].map(([x,y])=>`<ellipse cx="${x}" cy="${y+5}" rx="4.6" ry="2" fill="rgba(0,0,0,.2)"/><path d="M${x-3} ${y+4}q-1-7 1.6-9.5q-1.2-3 1.4-4.5q2.6 1.5 1.4 4.5q2.6 2.5 1.6 9.5z" fill="#fff"/><rect x="${x-2.2}" y="${y-3}" width="4.4" height="1.4" fill="#E5534B"/>`).join('')}<circle cx="52" cy="78" r="13" fill="#2F80ED"/><circle cx="48" cy="73" r="2" fill="#173F78"/><circle cx="54" cy="72" r="2" fill="#173F78"/><circle cx="52" cy="78" r="2" fill="#173F78"/><circle cx="47" cy="72" r="6" fill="#fff" opacity=".18"/></svg>`,
+  onSkip:r2Gone(bwNext),
   init:n=>({rolls:Array(n).fill(0).map(()=>[]),fr:0,pn:'1111111111',sid:0,lx:null,last:''}),
   net:{host:['roll'],local:['ba','bs']},redeal:d=>d,
   points:d=>d.rolls.map(r=>bwTotal(r)),
@@ -597,10 +607,9 @@ const arSig=v=>{const e=Math.abs(v-500)/500;return 4+40*Math.pow(e,1.4);};
 // ax, ay: where the sight was when the string was let go; v: how steady the bow was (500 the best)
 function arShoot(d,t,ax,v,miss,ay=0){const w=d.w+r2N()*.8,sg=arSig(v),x=miss?200:ax+w*9+r2N()*sg,y=miss?0:ay+r2N()*sg,p=arPts(x,y),X=Math.hypot(x,y)<=5;
   const ar=d.ar.map((q,s)=>s===t?[...q,[+x.toFixed(1),+y.toFixed(1),p,X?1:0]]:q),sid=(d.sid||0)+1;
-  const nw=r2Clamp(Math.round(d.w+r2N()*1.4),-5,5),nx=r2Adv(d,t),rn=d.rn+(nx.nr?1:0);
-  const x2={...d,ar,sid,w:nw,last:miss?`${nm(d,t)} ما أطلق`:`${nm(d,t)}: ${p===0?'برّا الهدف':X?'X 🎯':p}`};
-  if(rn>=AR_N)return {...x2,turn:nx.turn,rn,win:r2Best(x2,ar.map((q,s)=>x2.out[s]==='1'?null:arKey(q)))};
-  return {...x2,turn:nx.turn,rn};}
+  return arNext({...d,ar,sid,w:r2Clamp(Math.round(d.w+r2N()*1.4),-5,5),last:miss?`${nm(d,t)} ما أطلق`:`${nm(d,t)}: ${p===0?'برّا الهدف':X?'X 🎯':p}`},t);}
+function arNext(x,t){const nx=r2Adv(x,t),rn=x.rn+(nx.nr?1:0);
+  return {...x,turn:nx.turn,rn,...(rn>=AR_N?{win:r2Best(x,x.ar.map((q,s)=>x.out[s]==='1'?null:arKey(q)))}:{})};}
 const arTot=q=>q.reduce((a,b)=>a+b[2],0),arX=q=>q.filter(b=>b[3]).length,arKey=q=>arTot(q)*10000+q.filter(b=>b[2]===10).length*100+arX(q);// World Archery: ties go to more 10s (X counts as 10), then more X
 // the target face is 122 cm (2.36 pixels a centimetre where it stands, 10 m away). The wall of the range is 40 m away:
 // a quarter of that scale, its foot on the ground line 244, the palms and the kids by it as small as that far makes them
@@ -621,6 +630,7 @@ const arFlag=w=>{const k=Math.min(3,Math.ceil(Math.abs(w)/1.7)),L=[30,62,82,104]
 const arAx=()=>r2Dr('ax',-95,95,0),arAy=()=>r2Dr('ay',-95,95,0);
 GAMES.r_arch={name:'الرماية بالقوس',cat:'sport',lbc:'#B23A48',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#8FCB72"/><rect width="100" height="46" fill="#9BD3F0"/>${[['#fff',40],['#1E2328',32],['#3B8FD9',24],['#E5534B',16],['#F2C230',8]].map(([c,r])=>`<circle cx="50" cy="50" r="${r}" fill="${c}"/>`).join('')}<path d="M50 50L86 18" stroke="#6B3E1F" stroke-width="3"/><path d="M84 13l9 1-6 8zM80 17l8 2-6 6z" fill="#EC6158"/><circle cx="50" cy="50" r="2.4" fill="#1E2328"/></svg>`,
+  onSkip:r2Gone(arNext),
   init:n=>({ar:Array(n).fill(0).map(()=>[]),rn:0,w:0,sid:0,last:''}),
   start:d=>({...d,w:rnd(7)-3}),
   net:{host:['shot'],local:[]},redeal:d=>d,

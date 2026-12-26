@@ -161,7 +161,10 @@ let ACT_CAP=null;
 // with teams the whole team wins, and a team wins as soon as nobody from the other teams is left
 function teamFix(nd){const G=GAMES[S.st.g];if(!nd||!nd.tm||!G||G.teams==='native')return nd;
   if(nd.win==null&&!G.outDone&&new Set(nd.tm).size>1){const al=aliveSeats(nd);const ts=new Set(al.map(s=>nd.tm[s]));if(al.length&&ts.size===1)nd={...nd,win:al[0]};}
-  if(typeof nd.win==='number'){const t=nd.tm[nd.win];nd={...nd,wins:teamSeats(nd,t),wt:t};}
+  if(typeof nd.win==='number'){const t=nd.tm[nd.win],ws=[...new Set((nd.wins||[]).map(s=>nd.tm[s]))];
+    // teams level: all of them is a draw, some of them share the win
+    if(ws.length>1){const {wins,...x}=nd;return ws.length===new Set(nd.tm).size?{...x,win:'d'}:{...nd,wins:ws.flatMap(k=>teamSeats(nd,k))};}
+    nd={...nd,wins:teamSeats(nd,t),wt:t};}
   return nd;}
 function act(nd){if(ACT_CAP){ACT_CAP.v=nd;return;}nd=teamFix(nd);if(NET_CAP){NET_CAP.v=nd;return;}if(netDown())return;
   // online, only the acting host changes the game: a player's move goes to it (net.js)
@@ -480,7 +483,7 @@ function turnTxt(d,ctx){
 function absentSeats(d,G,all,slack){if(S.mode!=='online'||d.win!=null)return [];const ab=abRoles();const off=s=>{const r=d.pl[s];return !S.roles.has(r)&&!ab.includes(r)&&(all||Date.now()-((S.goneAt||{})[r]??S.joinT??0)>=GRACE-(slack||0));};
   if(isSimul(G,d))return aliveSeats(d).filter(s=>off(s)&&!hasPicked(d,s));return off(d.turn)?[d.turn]:[];}
 // seats that leave the round (gone for good, kicked, or forfeit): the turn moves on, the game tidies up after them (onSkip),
-// and the last one left wins (nobody left: a draw)
+// and the last one left wins (nobody left: a draw; a team that is gone loses in applyAct, above)
 function outSeats(d,ss,line){const G=GAMES[S.st.g];let out=d.out;for(const x of ss)out=setAt(out,x,'1');const al=aliveSeats(d,out);
   const nd={...d,out,turn:out[d.turn]==='1'?nextSeat(d,d.turn,out):d.turn,win:al.length===1?al[0]:al.length?null:'d'};if(line&&'last' in d)nd.last=line;return G.onSkip?G.onSkip(nd,d):nd;}
 // the host (or the one phone) takes the players who are gone out of the round

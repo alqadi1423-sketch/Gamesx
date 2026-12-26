@@ -48,14 +48,21 @@ function gsInit(D,n){return {gv:2,md:0,bd:D.deal(),el:Array(n).fill('0'.repeat(G
 const gsSecret=(d,priv,t)=>{const p=priv&&priv[d.pl[t]];return p&&p.gid===d.gid&&p.sec>=0&&p.sec<GSN?p.sec:null;};
 // whose turn comes next: «الكل ضد واحد» skips the keeper and whoever sat out the round (back to s when nobody else is left)
 function gsNext(d,s){const n=d.pl.length;for(let k=1;k<=n;k++){const t=(s+k)%n;if(d.out[t]==='1')continue;if(d.md===1&&(t===d.kp||d.so[t]==='1'))continue;return t;}return null;}
-function gsFinish(d,fin){const n=d.pl.length,pt=[...d.pt];if(fin!=null)pt[fin]+=3;
-  const al=aliveSeats(d);let best=al[0];
+// who has named everyone is in fn (+3 each); the round is completed before the points are compared
+const gsDone=(d,s)=>({...d,pt:d.pt.map((x,t)=>t===s?x+3:x),fn:[...(d.fn||[]),s]});
+// the turn passes on from s («كل واحد سره»). A team shares its boards, so it has one turn each time round, and a side that is done waits
+function gsPass(d,s){const n=d.pl.length,L=d.tm?new Set(d.tm).size:n,lap=t=>Math.floor(((t-(d.st||0)+n)%n)/L);let t=s;
+  if(!(d.fn||[]).length)return {...d,ph:0,turn:gsNext(d,s)??s};
+  do{const nx=gsNext(d,t);if(nx==null||roundOver(d,t,nx)||lap(nx)!==lap(t))return gsFinish(d);t=nx;}while(!gsOpen(d,t).length);
+  return {...d,ph:0,turn:t};}
+function gsFinish(d){const pt=[...d.pt],fn=(d.fn||[]).filter(s=>d.out[s]!=='1');
+  const al=aliveSeats(d);
   if(d.tm){const tot={};al.forEach(s=>tot[d.tm[s]]=(tot[d.tm[s]]||0)+pt[s]);const tb=Math.max(...Object.values(tot));
-    // teams level on points: the finisher's team wins, else they share it (never the team of the lower seat)
-    const ts=al.filter(s=>tot[d.tm[s]]===tb);best=fin!=null&&ts.includes(fin)?fin:ts[0];const tie=new Set(ts.map(s=>d.tm[s])).size>1&&!(fin!=null&&ts.includes(fin));
-    return {...d,pt,ph:0,win:best,...(tie?{wins:ts}:{})};}
-  const top=Math.max(...al.map(s=>pt[s]));const ws=al.filter(s=>pt[s]===top);best=fin!=null&&ws.includes(fin)?fin:ws[0];
-  const nd={...d,pt,ph:0,win:best};if(ws.length>1&&!(fin!=null&&ws.includes(fin)))nd.wins=ws;return nd;}
+    // level on points: who named everyone wins it, else it is shared
+    const ts=al.filter(s=>tot[d.tm[s]]===tb),f=fn.filter(s=>ts.includes(s));return {...d,pt,ph:0,...gsShare(d,f.length?f:ts)};}
+  const top=Math.max(...al.map(s=>pt[s])),ws=al.filter(s=>pt[s]===top),f=fn.filter(s=>ws.includes(s));
+  return {...d,pt,ph:0,...gsShare(d,f.length?f:ws)};}
+const gsShare=(d,ws)=>ws.every(w=>sameTeam(d,w,ws[0]))?{win:ws[0]}:{win:ws[0],wins:d.tm?aliveSeats(d).filter(s=>ws.some(w=>sameTeam(d,s,w))):ws};
 /* ---------- «كل واحد سره» ---------- */
 function gsAsk(D,d,s,i,priv){const n=d.pl.length,f=gsQ(D,i)[1];let ans='';
   for(let t=0;t<n;t++){if(sameTeam(d,s,t)||d.out[t]==='1'||d.sv[s][t]==='1'){ans+='-';continue;}const k=gsSecret(d,priv,t);if(k==null)return null;ans+=f(gsItem(D,d,k))?'y':'n';}
@@ -68,14 +75,14 @@ function gsGuess(D,d,s,t,k,priv){const sec=gsSecret(d,priv,t);if(sec==null)retur
   const el=[...d.el],pt=[...d.pt],ms=gsMates(d,s),it=gsItem(D,d,k).name;
   if(k===sec){const sv=[...d.sv],g=Math.max(1,6-d.qn[s]);for(const m of ms){el[m]=gsSetSeg(el[m],t,[...Array(GSN).keys()].map(x=>x===k?'0':'1').join(''));sv[m]=sv[m].slice(0,t)+'1'+sv[m].slice(t+1);}
     pt[s]+=g;const nd={...d,el,sv,pt,ph:1,last:`${nm(d,s)} عرف ${D.ttl} ${nm(d,t)} 🎉 +${g}`};
-    return gsOpen(nd,s).length?nd:gsFinish({...nd,last:nd.last+` وكشف الكل!`},s);}
+    if(gsOpen(nd,s).length)return nd;const x=gsPass(gsDone(nd,s),s);return {...x,last:nd.last+' وكشف الكل!'+(x.win==null&&!(d.fn||[]).length?' يكمّل الباقين دورهم':'')};}
   for(const m of ms)el[m]=setAt(el[m],t*GSN+k,'1');pt[s]=Math.max(0,pt[s]-1);
-  return {...d,el,pt,ph:0,turn:gsNext(d,s)??s,last:`${nm(d,s)} خمّن إن ${D.ttl} ${nm(d,t)} «${it}» وطلع غلط ✗`};}
+  return {...gsPass({...d,el,pt},s),last:`${nm(d,s)} خمّن إن ${D.ttl} ${nm(d,t)} «${it}» وطلع غلط ✗`};}
 /* ---------- «الكل ضد واحد» ---------- */
 function gsRound(D,d,r){const n=d.pl.length;while(r<n&&d.out[(d.st+r)%n]==='1')r++;
-  if(r>=n||aliveSeats(d).length<2)return gsFinish(d,null);
+  if(r>=n||aliveSeats(d).length<2)return gsFinish(d);
   const kp=(d.st+r)%n;const nd={...d,md:1,rd:r,kp,bd:D.deal(),kn:'0'.repeat(GSN),so:'0'.repeat(n),rq:0,hs:[],ph:0,lq:null,lqa:''};
-  const t=gsNext(nd,kp);return t==null?gsFinish(nd,null):{...nd,turn:t};}
+  const t=gsNext(nd,kp);return t==null?gsFinish(nd):{...nd,turn:t};}
 function gsAsk1(D,d,s,i,priv){const k=gsSecret(d,priv,d.kp);if(k==null)return null;const f=gsQ(D,i)[1],a=!!f(gsItem(D,d,k));
   let kn='';for(let x=0;x<GSN;x++)kn+=d.kn[x]==='1'||!!f(gsItem(D,d,x))!==a?'1':'0';const qn=[...d.qn];qn[s]++;
   return {...d,kn,qn,rq:d.rq+1,hs:[...d.hs,[i,a?1:0,s]].slice(-40),ph:1,lq:[s,i],lqa:a?'y':'n',last:`${nm(d,s)} سأل ${nm(d,d.kp)}: «${gsSay(D,i)}» ${a?'إيه ✓':'لا ✗'}`};}
@@ -131,13 +138,14 @@ function gsMake(id,D,o){
     // the last question is in its bubble on the board (gsScene): the line under the title does not say it again
     status(d,ctx){d=gsNorm(id,d);const say=d.last&&!(d.lq&&d.last.includes(`«${gsSay(D,d.lq[1])}»`));return (say?`<small>${d.last}</small><br>`:'')+turnTxt(d,ctx);},
     winExtra(d,ctx){d=gsNorm(id,d);if(d.md===1)return d.last||'';const p=ctx.priv;return d.pl.map((r,s)=>{const k=p[r]&&p[r].gid===d.gid?p[r].sec:-1;return `${nm(d,s)}: ${k>=0&&k<GSN?gsItem(D,d,k).name:'؟'}`;}).join('، ');},
-    onTimeout:d=>{d=gsNorm(id,d);const t=gsNext(d,d.turn);return {...d,ph:0,turn:t==null?d.turn:t};},
+    onTimeout:d=>{d=gsNorm(id,d);if(d.md!==1)return gsPass(d,d.turn);const t=gsNext(d,d.turn);return {...d,ph:0,turn:t==null?d.turn:t};},
     onSkip:(nd,d)=>{nd=gsNorm(id,nd);if(nd.win!=null)return nd;
       if(nd.md===1&&nd.out[nd.kp]==='1')return gsRound(D,nd,nd.rd+1);
       if(nd.md===1){const t=nd.out[nd.turn]==='1'||nd.turn===nd.kp||nd.so[nd.turn]==='1'?gsNext(nd,nd.turn):nd.turn;if(t==null)return gsRound(D,nd,nd.rd+1);return {...nd,turn:t,ph:nd.turn===t?nd.ph:0};}
       if(nd.turn!==d.turn)nd={...nd,ph:0};
-      // a rival who left: whoever has now named everyone left ends the game
-      const done=aliveSeats(nd).find(s=>!gsOpen(nd,s).length&&nd.sv[s].includes('1'));return done!=null?gsFinish(nd,done):nd;},
+      // a rival who left: whoever has now named everyone left is done
+      for(const s of aliveSeats(nd))if(!gsOpen(nd,s).length&&nd.sv[s].includes('1')&&!(nd.fn||[]).some(f=>sameTeam(nd,f,s)))nd=gsDone(nd,s);
+      if(!(nd.fn||[]).length)return nd;return nd.turn!==d.turn?gsPass(nd,d.turn):gsOpen(nd,nd.turn).length?nd:gsPass(nd,nd.turn);},
     render(d,ctx){d=gsNorm(id,d);return gsRender(id,D,d,ctx);},
     click(a,i,d,ctx){d=gsNorm(id,d);gsClick(id,D,a,i,d,ctx);},
     bot(d,s,lv){d=gsNorm(id,d);return gsBot(D,d,s,lv);}};
@@ -198,12 +206,12 @@ function gsClick(id,D,a,i,d,ctx){
   if(a==='vote'){const v=ctx.v;if(!(v>=0)||!d.tm||!sameTeam(d,v,d.turn)||v===d.turn||!D.Q[i])return;const vt=[...d.vt];vt[v]=vt[v]===i?-1:i;act({...d,vt});return;}
   if(!ctx.my)return;const s=d.turn;let nd=null;
   if(a==='mode'){if(d.qn.some(x=>x)||d.pt.some(x=>x)||d.md===1&&i===1||d.tm||d.pl.length<3)return;nd=i===1?gsRound(D,{...d,pt:Array(d.pl.length).fill(0)},0):{...gsInit(D,d.pl.length),...{pl:d.pl,out:d.out,turn:d.st,st:d.st,gid:d.gid,win:null}};}
-  else if(a==='end'){if(d.ph!==1)return;const t=gsNext(d,s);nd={...d,ph:0,turn:t==null?s:t};}
+  else if(a==='end'){if(d.ph!==1)return;if(d.md!==1){act(gsPass(d,s));return;}const t=gsNext(d,s);nd={...d,ph:0,turn:t==null?s:t};}
   else if(a==='ask'){if(d.ph!==0||!D.Q[i])return;nd=d.md===1?gsAsk1(D,d,s,i,ctx.priv):gsAsk(D,d,s,i,ctx.priv);if(nd)S.gxCat=S.gxCat||0;}
   else if(a==='guess'){S.gw=false;S.gxConf=null;nd=d.md===1?gsGuess1(D,d,s,i,ctx.priv):gsGuess(D,d,s,Math.floor(i/GSN),i%GSN,ctx.priv);}
   if(nd===null){toast('انتظر اللاعبين');return;}if(nd&&nd!==d)act(nd);}
 /* ---------- bots: the hard one asks what splits its boards best, the easy ones notice less and guess sooner ---------- */
-function gsBot(D,d,s,lv){const end=()=>{const t=gsNext(d,s);return {...d,ph:0,turn:t==null?s:t};};
+function gsBot(D,d,s,lv){const end=()=>{if(d.md!==1)return gsPass(d,s);const t=gsNext(d,s);return {...d,ph:0,turn:t==null?s:t};};
   const B1=d.md===1,priv=S.priv;
   const boards=B1?[[d.kp,gsLeft(d.kn,0)]]:gsOpen(d,s).map(t=>[t,gsLeft(d.el[s],t)]).filter(x=>x[1].length);
   const guess=(t,k)=>(B1?gsGuess1(D,d,s,k,priv):gsGuess(D,d,s,t,k,priv))||end();
@@ -303,7 +311,7 @@ function faceSVG(p){
 gsMake('guess',{hu:'هي',ttl:'شخصية',one:'الشخص',sec:'شخصيتك السرية',pre:'شخصيتك',it:GSP.PEOPLE,Q:GSP.QS.map(q=>q.slice(0,3)),cat:['الناس','الراس','الوجه','الشعر','اللبس'],
   qi:i=>GSP.QS[i][3],ci:k=>[GSP.QS[0][3],GSP.QS[3][3],GSP.QS[8][3],GSP.QS[12][3],GSP.QS[18][3]][k],art:GSP.art,deal:GSP.deal},
   {name:'خمّن الشخص',lbc:'#6E4C8B',icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#7B4FA0"/>${[[4,4,0],[36,4,1],[68,4,2],[4,36,3],[36,36,4],[68,36,6],[4,68,9],[36,68,10],[68,68,13]].map(([x,y,k])=>`<rect x="${x}" y="${y}" width="28.2" height="31" rx="4" fill="#fff"/><image x="${x}" y="${y}" width="28.2" height="31" href="data:image/svg+xml,${encodeURIComponent(GSP.faceSVG(GSP.PEOPLE[k]))}"/>`).join('')}</svg>`});
-HELP.guess='لكل واحد شخصية سرية من الـ24 اللي على اللوحة. في دورك اختار سؤال (شماغ؟ نظارة؟ لون الشعر؟…) ويروح لكل الباقين، وكل واحد يجاوب عن شخصيته: الجواب لك أنت بس، والبطاقات اللي ما تنطبق تنقلب لحالها (أو اقلبها بنفسك لو قفلت «قلب تلقائي»). بعد الأجوبة تقدر تخمّن، أو تخلّص دورك. اضغط «عرفته!» واختار البطاقة: صح = نقاط (أكثر كل ما سألت أقل) وتقدر تخمّن غيره، غلط = يروح دورك وتنقص نقطة. أول واحد يعرف أسرار الكل تخلص اللعبة وياخذ +3، والأكثر نقاط يفوز (ولو تعادلوا يفوز اللي كشف الكل إذا كان منهم، وإلا يفوزون سوا). مع ثلاثة أو أكثر تقدرون تختارون «الكل ضد واحد»: كل جولة واحد عنده السر والباقين يسألونه بالدور، وأول واحد يعرفه ياخذ الجولة. مع الفرق: البطاقات والأجوبة مشتركة بينك وبين خويك، وتصوّتون على السؤال.';
+HELP.guess='لكل واحد شخصية سرية من الـ24 اللي على اللوحة. في دورك اختار سؤال (شماغ؟ نظارة؟ لون الشعر؟…) ويروح لكل الباقين، وكل واحد يجاوب عن شخصيته: الجواب لك أنت بس، والبطاقات اللي ما تنطبق تنقلب لحالها (أو اقلبها بنفسك لو قفلت «قلب تلقائي»). بعد الأجوبة تقدر تخمّن، أو تخلّص دورك. اضغط «عرفته!» واختار البطاقة: صح = نقاط (أكثر كل ما سألت أقل) وتقدر تخمّن غيره، غلط = يروح دورك وتنقص نقطة. اللي يعرف أسرار الكل ياخذ +3، ويكمّل الباقين دورهم بنفس الدورة وتخلص، والأكثر نقاط يفوز (ولو تعادلوا يفوز اللي كشف الكل، وإلا يفوزون سوا). مع ثلاثة أو أكثر تقدرون تختارون «الكل ضد واحد»: كل جولة واحد عنده السر والباقين يسألونه بالدور، وأول واحد يعرفه ياخذ الجولة. مع الفرق: البطاقات والأجوبة مشتركة بينك وبين خويك، وتصوّتون على السؤال.';
 /* ================= «خمّن الدولة»: the flags of the flags quiz (n-quiz2.js ZFL), and Pakistan drawn here =================
    facts (checked): A Arab League · G Gulf (GCC) · continent as/af/eu/am · C has a coast · M on the Mediterranean · I all islands ·
    P more than 100 million people · K capital has the country's name · flag colours r (red or maroon) g b k y w ·
@@ -344,7 +352,7 @@ const GSC=(()=>{
 gsMake('gs_country',{hu:'هي',ttl:'دولة',one:'الدولة',sec:'دولتك السرية',pre:'دولتك',it:GSC.it,Q:GSC.Q.map(q=>q.slice(0,3)),cat:['المكان','ألوان العلم','شكل العلم','معلومات'],
   qi:i=>GSC.Q[i][3],ci:k=>[GSC.I.as,GSC.I.r,GSC.I.S,GSC.I.pop][k],art:GSC.art,deal:GSC.deal},
   {name:'خمّن الدولة',lbc:'#2F6DB5',icon:GSX.icon('#2F6DB5',[0,22,29].map(k=>GSC.art(k)))});
-HELP.gs_country='لكل واحد دولة سرية من الـ24 اللي على اللوحة (تشوف علمها). في دورك اختار سؤال (عربية؟ في آسيا؟ علمها فيه أحمر؟ تطل على بحر؟…) ويروح لكل الباقين، وكل واحد يجاوب عن دولته، والجواب لك بس. الأعلام اللي ما تنطبق تنقلب. بعد الأجوبة تقدر تخمّن أو تخلّص دورك: صح = نقاط (أكثر كل ما سألت أقل) وتقدر تخمّن غيره، غلط = يروح دورك وتنقص نقطة. أول واحد يعرف دول الكل ياخذ +3 وتخلص، والأكثر نقاط يفوز (ولو تعادلوا يفوز اللي كشف الكل إذا كان منهم، وإلا يفوزون سوا). مع ثلاثة أو أكثر فيه «الكل ضد واحد»: كل جولة واحد عنده الدولة والباقين يسألونه.';
+HELP.gs_country='لكل واحد دولة سرية من الـ24 اللي على اللوحة (تشوف علمها). في دورك اختار سؤال (عربية؟ في آسيا؟ علمها فيه أحمر؟ تطل على بحر؟…) ويروح لكل الباقين، وكل واحد يجاوب عن دولته، والجواب لك بس. الأعلام اللي ما تنطبق تنقلب. بعد الأجوبة تقدر تخمّن أو تخلّص دورك: صح = نقاط (أكثر كل ما سألت أقل) وتقدر تخمّن غيره، غلط = يروح دورك وتنقص نقطة. اللي يعرف دول الكل ياخذ +3، ويكمّل الباقين دورهم بنفس الدورة وتخلص، والأكثر نقاط يفوز (ولو تعادلوا يفوز اللي كشف الكل، وإلا يفوزون سوا). مع ثلاثة أو أكثر فيه «الكل ضد واحد»: كل جولة واحد عنده الدولة والباقين يسألونه.';
 /* ================= «خمّن الحيوان» =================
    facts (checked, kept to what is not in doubt): m mammal, b bird, r reptile, i insect · f flies, W wings, w lives in the sea and
    never leaves it, l four legs, 8 eight legs · e eats meat or other animals · g bigger than a person, t bigger than a bus ·
@@ -417,7 +425,7 @@ const GSA=(()=>{
 gsMake('gs_animal',{ttl:'حيوان',one:'الحيوان',sec:'حيوانك السري',pre:'حيوانك',it:GSA.it,Q:GSA.Q.map(q=>q.slice(0,3)),cat:['النوع','الجسم والحركة','الأكل والحجم','الشكل','علامة مميزة'],
   qi:i=>GSA.Q[i][3],ci:k=>GSA.Q[[0,7,9,14,18][k]][3],art:GSA.art,deal:GSA.deal},
   {name:'خمّن الحيوان',lbc:'#3E8A4F',icon:GSX.icon('#3E8A4F',[0,26,2].map(k=>GSA.art(k)))});
-HELP.gs_animal='لكل واحد حيوان سري من الـ24 اللي على اللوحة. في دورك اختار سؤال (ثديي؟ يطير؟ ياكل لحم؟ له قرون؟…) ويروح لكل الباقين، وكل واحد يجاوب عن حيوانه، والجواب لك بس. البطاقات اللي ما تنطبق تنقلب. بعد الأجوبة تقدر تخمّن أو تخلّص دورك: صح = نقاط (أكثر كل ما سألت أقل) وتقدر تخمّن غيره، غلط = يروح دورك وتنقص نقطة. أول واحد يعرف حيوانات الكل ياخذ +3 وتخلص، والأكثر نقاط يفوز (ولو تعادلوا يفوز اللي كشف الكل إذا كان منهم، وإلا يفوزون سوا). مع ثلاثة أو أكثر فيه «الكل ضد واحد»: كل جولة واحد عنده الحيوان والباقين يسألونه.';
+HELP.gs_animal='لكل واحد حيوان سري من الـ24 اللي على اللوحة. في دورك اختار سؤال (ثديي؟ يطير؟ ياكل لحم؟ له قرون؟…) ويروح لكل الباقين، وكل واحد يجاوب عن حيوانه، والجواب لك بس. البطاقات اللي ما تنطبق تنقلب. بعد الأجوبة تقدر تخمّن أو تخلّص دورك: صح = نقاط (أكثر كل ما سألت أقل) وتقدر تخمّن غيره، غلط = يروح دورك وتنقص نقطة. اللي يعرف حيوانات الكل ياخذ +3، ويكمّل الباقين دورهم بنفس الدورة وتخلص، والأكثر نقاط يفوز (ولو تعادلوا يفوز اللي كشف الكل، وإلا يفوزون سوا). مع ثلاثة أو أكثر فيه «الكل ضد واحد»: كل جولة واحد عنده الحيوان والباقين يسألونه.';
 /* ================= «خمّن المعلم»: simple original line drawings (no holy sites) =================
    facts (checked): SA in Saudi Arabia · AR in an Arab country · continent as/af/eu/am (Sydney is in none of the four) ·
    T tower or skyscraper · H taller than 300 m · D a dome · B a bridge · S a statue · R carved in rock · F palace, castle, fort or wall ·
@@ -479,7 +487,7 @@ const GSL=(()=>{
 gsMake('gs_land',{ttl:'معلم',one:'المعلم',sec:'معلمك السري',pre:'معلمك',it:GSL.it,Q:GSL.Q.map(q=>q.slice(0,3)),cat:['المكان','الشكل','من إيش','العمر'],
   qi:i=>GSL.Q[i][3],ci:k=>GSL.Q[[2,6,14,19][k]][3],art:GSL.art,deal:GSL.deal},
   {name:'خمّن المعلم',lbc:'#B5762F',icon:GSX.icon('#B5762F',[0,11,19].map(k=>GSL.art(k)))});
-HELP.gs_land='لكل واحد معلم سري من الـ24 اللي على اللوحة (أبراج وقصور وآثار وأماكن طبيعية من السعودية والعالم). في دورك اختار سؤال (في السعودية؟ برج؟ عمره أكثر من ألف سنة؟…) ويروح لكل الباقين، وكل واحد يجاوب عن معلمه، والجواب لك بس. البطاقات اللي ما تنطبق تنقلب. بعد الأجوبة تقدر تخمّن أو تخلّص دورك: صح = نقاط (أكثر كل ما سألت أقل) وتقدر تخمّن غيره، غلط = يروح دورك وتنقص نقطة. أول واحد يعرف معالم الكل ياخذ +3 وتخلص، والأكثر نقاط يفوز (ولو تعادلوا يفوز اللي كشف الكل إذا كان منهم، وإلا يفوزون سوا). مع ثلاثة أو أكثر فيه «الكل ضد واحد».';
+HELP.gs_land='لكل واحد معلم سري من الـ24 اللي على اللوحة (أبراج وقصور وآثار وأماكن طبيعية من السعودية والعالم). في دورك اختار سؤال (في السعودية؟ برج؟ عمره أكثر من ألف سنة؟…) ويروح لكل الباقين، وكل واحد يجاوب عن معلمه، والجواب لك بس. البطاقات اللي ما تنطبق تنقلب. بعد الأجوبة تقدر تخمّن أو تخلّص دورك: صح = نقاط (أكثر كل ما سألت أقل) وتقدر تخمّن غيره، غلط = يروح دورك وتنقص نقطة. اللي يعرف معالم الكل ياخذ +3، ويكمّل الباقين دورهم بنفس الدورة وتخلص، والأكثر نقاط يفوز (ولو تعادلوا يفوز اللي كشف الكل، وإلا يفوزون سوا). مع ثلاثة أو أكثر فيه «الكل ضد واحد».';
 /* ================= «خمّن الأكلة» =================
    facts are the usual home recipe of each dish, kept to what is not in doubt: R rice · W sweet · A from the Arabian Peninsula ·
    F fried in oil · M meat, chicken or fish · B bread or dough · C cheese · D dates · K eaten cold · Y syrup or honey · O baked in
@@ -542,7 +550,7 @@ const GSF=(()=>{
 gsMake('gs_food',{hu:'هي',ttl:'أكلة',one:'الأكلة',sec:'أكلتك السرية',pre:'أكلتك',it:GSF.it,Q:GSF.Q.map(q=>q.slice(0,3)),cat:['إيش فيها','نوعها','طبخها'],
   qi:i=>GSF.Q[i][3],ci:k=>GSF.Q[[0,8,12][k]][3],art:GSF.art,deal:GSF.deal},
   {name:'خمّن الأكلة',lbc:'#D2603A',icon:GSX.icon('#D2603A',[0,7,20].map(k=>GSF.art(k)))});
-HELP.gs_food='لكل واحد أكلة سرية من الـ24 اللي على اللوحة (أكلاتنا وأكلات من العالم). في دورك اختار سؤال (فيها رز؟ حلوة؟ تنقلى؟ من أكلات الجزيرة العربية؟…) ويروح لكل الباقين، وكل واحد يجاوب عن أكلته على طبختها المعروفة، والجواب لك بس. البطاقات اللي ما تنطبق تنقلب. بعد الأجوبة تقدر تخمّن أو تخلّص دورك: صح = نقاط (أكثر كل ما سألت أقل) وتقدر تخمّن غيرها، غلط = يروح دورك وتنقص نقطة. أول واحد يعرف أكلات الكل ياخذ +3 وتخلص، والأكثر نقاط يفوز (ولو تعادلوا يفوز اللي كشف الكل إذا كان منهم، وإلا يفوزون سوا). مع ثلاثة أو أكثر فيه «الكل ضد واحد».';
+HELP.gs_food='لكل واحد أكلة سرية من الـ24 اللي على اللوحة (أكلاتنا وأكلات من العالم). في دورك اختار سؤال (فيها رز؟ حلوة؟ تنقلى؟ من أكلات الجزيرة العربية؟…) ويروح لكل الباقين، وكل واحد يجاوب عن أكلته على طبختها المعروفة، والجواب لك بس. البطاقات اللي ما تنطبق تنقلب. بعد الأجوبة تقدر تخمّن أو تخلّص دورك: صح = نقاط (أكثر كل ما سألت أقل) وتقدر تخمّن غيرها، غلط = يروح دورك وتنقص نقطة. اللي يعرف أكلات الكل ياخذ +3، ويكمّل الباقين دورهم بنفس الدورة وتخلص، والأكثر نقاط يفوز (ولو تعادلوا يفوز اللي كشف الكل، وإلا يفوزون سوا). مع ثلاثة أو أكثر فيه «الكل ضد واحد».';
 /* ================= «خمّن المهنة»: the cast kids (KH) in work clothes =================
    Outfits and accessories are added to the kit under job- keys (KH.extend). The kid's shirt colour is the uniform colour.
    picture facts: g a girl · W white clothes · B blue · O red or orange · G green · H a helmet · P a hat or cap.
@@ -664,7 +672,7 @@ const GSJ=(()=>{
 gsMake('gs_job',{hu:'هي',ttl:'مهنة',one:'المهنة',sec:'مهنتك السرية',pre:'مهنتك',it:GSJ.it,Q:GSJ.Q.map(q=>q.slice(0,3)),cat:['الشكل','الشغل','وين يشتغل'],
   qi:i=>GSJ.Q[i][3],ci:k=>GSJ.Q[[1,7,15][k]][3],art:GSJ.art,deal:GSJ.deal},
   {name:'خمّن المهنة',lbc:'#2F8F86',icon:GSX.icon('#2F8F86',[0,7,5].map(k=>GSJ.art(k)))});
-HELP.gs_job='لكل واحد مهنة سرية من الـ24 اللي على اللوحة (عيال الحارة لابسين لبس الشغل). في دورك اختار سؤال (يلبس خوذة؟ لبسه أبيض؟ يعالج ناس؟ شغله بالبحر؟…) ويروح لكل الباقين، وكل واحد يجاوب عن مهنته، والجواب لك بس. البطاقات اللي ما تنطبق تنقلب. بعد الأجوبة تقدر تخمّن أو تخلّص دورك: صح = نقاط (أكثر كل ما سألت أقل) وتقدر تخمّن غيرها، غلط = يروح دورك وتنقص نقطة. أول واحد يعرف مهن الكل ياخذ +3 وتخلص، والأكثر نقاط يفوز (ولو تعادلوا يفوز اللي كشف الكل إذا كان منهم، وإلا يفوزون سوا). مع ثلاثة أو أكثر فيه «الكل ضد واحد».';
+HELP.gs_job='لكل واحد مهنة سرية من الـ24 اللي على اللوحة (عيال الحارة لابسين لبس الشغل). في دورك اختار سؤال (يلبس خوذة؟ لبسه أبيض؟ يعالج ناس؟ شغله بالبحر؟…) ويروح لكل الباقين، وكل واحد يجاوب عن مهنته، والجواب لك بس. البطاقات اللي ما تنطبق تنقلب. بعد الأجوبة تقدر تخمّن أو تخلّص دورك: صح = نقاط (أكثر كل ما سألت أقل) وتقدر تخمّن غيرها، غلط = يروح دورك وتنقص نقطة. اللي يعرف مهن الكل ياخذ +3، ويكمّل الباقين دورهم بنفس الدورة وتخلص، والأكثر نقاط يفوز (ولو تعادلوا يفوز اللي كشف الكل، وإلا يفوزون سوا). مع ثلاثة أو أكثر فيه «الكل ضد واحد».';
 /* ================= «خمّن المدينة»: Saudi cities, each a small scene of what it is known for (no holy sites drawn) =================
    facts (checked, kept to what is not in doubt): region r Riyadh · m Makkah · d Madinah · q Qassim · e Eastern · T Tabuk ·
    N the north (the regions of Tabuk, Al-Jouf, the Northern Borders and Hail) · S the south (Asir, Jazan, Najran, Al-Baha) ·
@@ -745,7 +753,7 @@ const GSY=(()=>{
 gsMake('gs_city',{hu:'هي',ttl:'مدينة',one:'المدينة',sec:'مدينتك السرية',pre:'مدينتك',it:GSY.it,Q:GSY.Q.map(q=>q.slice(0,3)),cat:['وين؟','الطبيعة','المدينة'],
   qi:i=>GSY.Q[i][3],ci:k=>GSY.Q[[0,8,15][k]][3],art:GSY.art,deal:GSY.deal},
   {name:'خمّن المدينة',lbc:'#3F7FB8',icon:GSX.icon('#3F7FB8',[0,4,20].map(k=>GSY.art(k)))});
-HELP.gs_city='لكل واحد مدينة سرية من الـ24 مدينة سعودية اللي على اللوحة. في دورك اختار سؤال (في المنطقة الشرقية؟ على البحر الأحمر؟ عاصمة منطقة؟…) ويروح لكل الباقين، وكل واحد يجاوب عن مدينته، والجواب لك بس. البطاقات اللي ما تنطبق تنقلب. «الشمال» يعني مناطق تبوك والجوف والحدود الشمالية وحائل، و«الجنوب» مناطق عسير وجازان ونجران والباحة. بعد الأجوبة تقدر تخمّن أو تخلّص دورك: صح = نقاط (أكثر كل ما سألت أقل) وتقدر تخمّن غيرها، غلط = يروح دورك وتنقص نقطة. أول واحد يعرف مدن الكل ياخذ +3 وتخلص، والأكثر نقاط يفوز (ولو تعادلوا يفوز اللي كشف الكل إذا كان منهم، وإلا يفوزون سوا). مع ثلاثة أو أكثر فيه «الكل ضد واحد».';
+HELP.gs_city='لكل واحد مدينة سرية من الـ24 مدينة سعودية اللي على اللوحة. في دورك اختار سؤال (في المنطقة الشرقية؟ على البحر الأحمر؟ عاصمة منطقة؟…) ويروح لكل الباقين، وكل واحد يجاوب عن مدينته، والجواب لك بس. البطاقات اللي ما تنطبق تنقلب. «الشمال» يعني مناطق تبوك والجوف والحدود الشمالية وحائل، و«الجنوب» مناطق عسير وجازان ونجران والباحة. بعد الأجوبة تقدر تخمّن أو تخلّص دورك: صح = نقاط (أكثر كل ما سألت أقل) وتقدر تخمّن غيرها، غلط = يروح دورك وتنقص نقطة. اللي يعرف مدن الكل ياخذ +3، ويكمّل الباقين دورهم بنفس الدورة وتخلص، والأكثر نقاط يفوز (ولو تعادلوا يفوز اللي كشف الكل، وإلا يفوزون سوا). مع ثلاثة أو أكثر فيه «الكل ضد واحد».';
 /* ================= «خمّن الفاكهة والخضار»: what is in a Saudi kitchen =================
    picture facts (the colour is the outside colour in the drawing): R red · G green · Y yellow · O orange · P purple · B brown ·
    W white · L long. kitchen facts (kept to what is not in doubt): F a fruit (as the market sells it: tomatoes and cucumbers are
@@ -811,4 +819,4 @@ const GSV=(()=>{
 gsMake('gs_fruit',{ttl:'صنف',one:'الصنف',sec:'صنفك السري',pre:'صنفك',it:GSV.it,Q:GSV.Q.map(q=>q.slice(0,3)),cat:['اللون','النوع','الشكل والطعم'],
   qi:i=>GSV.Q[i][3],ci:k=>GSV.Q[[1,7,11][k]][3],art:GSV.art,deal:GSV.deal},
   {name:'خمّن الفاكهة والخضار',lbc:'#5A9A3A',icon:GSX.icon('#5A9A3A',[0,7,19].map(k=>GSV.art(k)))});
-HELP.gs_fruit='لكل واحد صنف سري من الـ24 فاكهة وخضار اللي على اللوحة. في دورك اختار سؤال (لونه أحمر؟ فاكهة؟ يطلع تحت الأرض؟ فيه نواة؟…) ويروح لكل الباقين، وكل واحد يجاوب عن صنفه، والجواب لك بس. اللون هو لونه من برا مثل ما هو مرسوم، والطماطم والخيار خضار مثل ما تنباع. البطاقات اللي ما تنطبق تنقلب. بعد الأجوبة تقدر تخمّن أو تخلّص دورك: صح = نقاط (أكثر كل ما سألت أقل) وتقدر تخمّن غيره، غلط = يروح دورك وتنقص نقطة. أول واحد يعرف أصناف الكل ياخذ +3 وتخلص، والأكثر نقاط يفوز (ولو تعادلوا يفوز اللي كشف الكل إذا كان منهم، وإلا يفوزون سوا). مع ثلاثة أو أكثر فيه «الكل ضد واحد».';
+HELP.gs_fruit='لكل واحد صنف سري من الـ24 فاكهة وخضار اللي على اللوحة. في دورك اختار سؤال (لونه أحمر؟ فاكهة؟ يطلع تحت الأرض؟ فيه نواة؟…) ويروح لكل الباقين، وكل واحد يجاوب عن صنفه، والجواب لك بس. اللون هو لونه من برا مثل ما هو مرسوم، والطماطم والخيار خضار مثل ما تنباع. البطاقات اللي ما تنطبق تنقلب. بعد الأجوبة تقدر تخمّن أو تخلّص دورك: صح = نقاط (أكثر كل ما سألت أقل) وتقدر تخمّن غيره، غلط = يروح دورك وتنقص نقطة. اللي يعرف أصناف الكل ياخذ +3، ويكمّل الباقين دورهم بنفس الدورة وتخلص، والأكثر نقاط يفوز (ولو تعادلوا يفوز اللي كشف الكل، وإلا يفوزون سوا). مع ثلاثة أو أكثر فيه «الكل ضد واحد».';

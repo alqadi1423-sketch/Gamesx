@@ -336,7 +336,10 @@ function k2piPlay(d,c){const s=d.turn,hands=[...d.hands];hands[s]=k2Rm(hands[s],
     nd={...nd,caps,pis,pot:'',hid:0,lc:s,lm:{s,c,n:P.length,p}};msg=`${nameTag(d,s)} أخذ ${P.length+1} ورقة${p?` وصارت بشتي! +${p}`:''}`;}
   else{nd={...nd,pot:d.pot+c,lm:{s,c,n:0,p:0}};msg=`${nameTag(d,s)} نزّل ${k2Lab(c)}`;}
   nd.last=msg;
-  if(hands.some((h,k)=>h&&d.out[k]!=='1'))return {...nd,turn:nextSeat(nd,s)};
+  return k2piGo(nd,s);}
+// the turn after s: the next one still holding cards; no cards left, four more each, or the score
+function k2piGo(nd,s){const has=k=>nd.hands[k]&&nd.out[k]!=='1';
+  if(nd.pl.some((_,k)=>has(k))){let t=nextSeat(nd,s);while(!has(t))t=nextSeat(nd,t);return {...nd,turn:t};}
   if(nd.dk){const x=k2piDeal4(nd);return {...x,turn:nextSeat(x,s)};}
   return k2piScore(nd);}
 function k2piScore(d){const caps=[...d.caps];if(d.pot&&d.lc>=0)caps[k2Si(d,d.lc)]+=d.pot;const cnt=caps.map(x=>x.length/2),mx=Math.max(...cnt),top=cnt.filter(x=>x===mx).length===1?cnt.indexOf(mx):-1;
@@ -351,7 +354,7 @@ GAMES.k_pishti={maxP:4,name:'بشتي',cat:'cards',lbc:'#B03A48',
   mask:(d,v)=>d.win!=null?d:d.ph==='sum'?{...d,dk:k2Hide(d.dk)}:{...d,hands:d.hands.map((h,s)=>s===v?h:k2Hide(h)),dk:k2Hide(d.dk),pot:'??'.repeat(Math.min(d.hid,d.pot.length/2))+d.pot.slice(d.hid*2)},
   redeal:d=>d.win!=null?d:{...k2piDeal(d),last:'انعادت الجولة من جديد'},
   viewer:d=>d.win!=null?null:d.turn,coverMsg:d=>d.last||'',
-  onSkip:k2fSkip,
+  onSkip(nd,d){const x=k2fSkip(nd);return x.win!=null||x.ph!=='play'||x.turn===d.turn&&x.hands[x.turn]?x:k2piGo(x,x.turn===d.turn?x.turn:d.turn);},
   points:d=>d.pl.map((_,s)=>d.sc[k2Si(d,s)]),
   winText:d=>`فاز ${(d.wins||[d.win]).map(s=>nm(d,s)).join(' و')} بـ${d.sc[k2Si(d,d.win)]} نقطة`,
   onTimeout(d){if(d.ph==='sum')return k2piNext(d);return k2piPlay(d,cardsOf(d.hands[d.turn])[0]);},

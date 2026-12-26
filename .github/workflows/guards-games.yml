@@ -30,3 +30,5 @@ jobs:
       - run: node tools/guards/check-picks.js
       # the bots play every game to its end thousands of times: who wins, ties, turns, and whether the help says how
       - run: node tools/test/rules.js
+      # the same bots with players who leave at any moment, alone and in teams
+      - run: node tools/test/leave.js

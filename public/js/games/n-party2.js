@@ -493,37 +493,39 @@ HELP.p_20q='واحد يمسك شي سري (حيوان، أكل، غرض من ا�
    about your own card (the next player answers) or guess it from the list. The first to name their own card wins.
    ===================================================================================================== */
 const p2WhoAns=(d,s)=>nextSeat(d,s);
-function p2WhoNextAsk(d,from){return {...d,ph:'ask',ask:nextSeat(d,from),turn:nextSeat(d,from),cq:-1};}
+// fn: who has named their card; the rest of the round still gets its turn (a last guess), then all who did win
+function p2WhoNextAsk(d,from){const nx=nextSeat(d,from),fn=(d.fn||[]).filter(s=>d.out[s]!=='1'),x={...d,fn,ph:'ask',ask:nx,turn:nx,cq:-1};
+  return fn.length&&roundOver(d,from,nx)?{...x,ph:'end',...shareWin(d,fn)}:x;}
 // what seat s may still be: not a card it sees on someone else, not a wrong guess, and fits the answers about it
 function p2WhoCands(d,s){const C=P2Q[d.c];const seen=new Set(d.cd.filter((x,t)=>t!==s&&x>=0));const wr=new Set(d.wr.filter(e=>e[0]===s).map(e=>e[1]));
   const sc=C.items.map((I,i)=>{if(seen.has(i)||wr.has(i))return [i,-1];let bad=0;for(const [a,q,ans] of d.ql)if(a===s&&!p2TqFit(I.v[q],ans))bad++;return [i,bad];}).filter(e=>e[1]>=0);
   const mn=Math.min(...sc.map(e=>e[1]));return sc.filter(e=>e[1]===mn).map(e=>e[0]);}
-function p2WhoGuess(d,s,i){if(d.cd[s]===i)return {...d,ph:'end',win:s,gs:[s,i],last:`${nm(d,s)} عرف نفسه!`};return {...p2WhoNextAsk({...d,wr:[...d.wr,[s,i]].slice(-40)},s),last:`${nm(d,s)} خمّن ${P2Q[d.c].items[i].w} وطلع غلط`};}
+function p2WhoGuess(d,s,i){if(d.cd[s]===i){const x=p2WhoNextAsk({...d,fn:[...(d.fn||[]),s],gs:[s,i]},s);return {...x,last:`${nm(d,s)} عرف نفسه!${x.win==null&&!(d.fn||[]).length?' باقي لكل واحد بعده تخمين أخير':''}`};}return {...p2WhoNextAsk({...d,wr:[...d.wr,[s,i]].slice(-40)},s),last:`${nm(d,s)} خمّن ${P2Q[d.c].items[i].w} وطلع غلط`};}
 GAMES.p_who={name:'مين أنا',cat:'party',lbc:'#2E86C1',teams:'none',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#3498DB"/><circle cx="50" cy="62" r="24" fill="#FAD7A0"/><path d="M26 92c2-10 12-14 24-14s22 4 24 14z" fill="#2D4763"/><rect x="30" y="14" width="40" height="30" rx="5" fill="#fff" stroke="#2D4763" stroke-width="3"/><text x="50" y="38" font-size="22" font-weight="900" text-anchor="middle" fill="#E74C3C">؟</text><path d="M28 42h44" stroke="#2D4763" stroke-width="3"/><circle cx="42" cy="62" r="3" fill="#2D4763"/><circle cx="58" cy="62" r="3" fill="#2D4763"/><path d="M44 72q6 4 12 0" stroke="#2D4763" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
   init:n=>({ph:'ask',c:0,cd:Array(n).fill(-1),ql:[],wr:[],ask:0,cq:-1,gs:null,last:''}),
   start(d){const c=p2Fresh('whoc',P2Q.length);const cd=p2Sh(P2Q[c].items.map((_,i)=>i)).slice(0,d.pl.length);return {...d,c,cd,ask:d.st,turn:d.st};},
   // your own card is the one thing you never see; the public frame shows nobody's
-  mask(d,seat){if(d.win!=null)return d;return {...d,cd:d.cd.map((x,s)=>seat>=0&&s!==seat?x:-1)};},
+  mask(d,seat){if(d.win!=null)return d;return {...d,cd:d.cd.map((x,s)=>seat>=0&&s!==seat||(d.fn||[]).includes(s)?x:-1)};},
   net:{local:['wtab'],ui:['p2wt']},
   viewer:d=>d.win!=null?null:d.ph==='ask'?(isBot(d,d.ask)?null:d.ask):(isBot(d,d.turn)?null:d.turn),
   coverMsg:d=>d.ph==='ans'?`${nm(d,d.ask)} يسألك عن بطاقته`:'دورك تسأل عن بطاقتك',
-  winText:d=>typeof d.win==='number'?`${nm(d,d.win)} عرف مين هو! 🎯`:null,
+  winText:d=>typeof d.win==='number'&&!d.wins?`${nm(d,d.win)} عرف مين هو! 🎯`:null,
   winExtra:d=>d.pl.map((_,s)=>{const I=P2Q[d.c].items[d.cd[s]];return `${nm(d,s)}: ${I?I.em+' '+I.w:''}`;}).join('، '),
   onSkip(nd){if(nd.win!=null)return nd;if(nd.ph==='ans'&&(nd.out[nd.ask]==='1'||nd.out[nd.turn]==='1'))return p2WhoNextAsk(nd,nd.ask);if(nd.ph==='ask'&&nd.out[nd.ask]==='1')return p2WhoNextAsk(nd,nd.ask);return nd;},
   onTimeout(d){if(d.ph==='ask')return {...p2WhoNextAsk(d,d.ask),last:`${nm(d,d.ask)} ما لحق يسأل`};return {...p2WhoNextAsk({...d,ql:[...d.ql,[d.ask,d.cq,3]].slice(-60)},d.ask)};},
   status(d,ctx){const me=s=>!ctx.local&&ctx.v===s;const top=`<small>كلكم من نوع: ${P2Q[d.c].e} ${P2Q[d.c].c}${d.last?' • '+d.last:''}</small><br>`;
-    if(d.ph==='ask')return top+(me(d.ask)?'<b class="yt">دورك: اسأل عن بطاقتك أو خمّنها</b>':`${nameTag(d,d.ask)} يسأل عن بطاقته`);
+    if(d.ph==='ask')return top+(me(d.ask)?`<b class="yt">${(d.fn||[]).length?'تخمينك الأخير: مين أنت؟':'دورك: اسأل عن بطاقتك أو خمّنها'}</b>`:`${nameTag(d,d.ask)} يسأل عن بطاقته`);
     return top+(me(d.turn)?`<b class="yt">جاوب ${nm(d,d.ask)}</b>`:`${nameTag(d,d.turn)} يجاوب ${nameTag(d,d.ask)}`);},
   render(d,ctx){const v=ctx.v,C=P2Q[d.c];let h='<div class="p2-root p2-who">';const fin=d.win!=null;
     // everyone's cards on their foreheads: yours shows «؟»
     const look=fin?-9:d.ph==='ask'?(ctx.local?d.ask:v):(ctx.local?d.turn:v);
-    h+=`<div class="p2-heads n${d.pl.length}">${d.pl.map((r,s)=>{const x=d.cd[s];const I=x>=0?C.items[x]:null;const mine=s===look||(!fin&&ctx.local&&d.ph==='ask'&&s===d.ask);
-      const show=I&&(!mine||fin);return `<div class="p2-head ${s===d.ask&&!fin?'on':''} ${d.out[s]==='1'?'out':''} ${fin&&s===d.win?'won':''}" style="--c:${COLS[r]};--ci:${tcolR(r)}"><div class="p2-fcard">${show?`<span>${I.em}</span><b>${I.w}</b>`:'<span>❓</span><b>؟؟</b>'}</div><i>${shapeW(r)}</i><small>${s===v&&!ctx.local?'أنت':nm(d,s)}</small></div>`;}).join('')}</div>`;
+    h+=`<div class="p2-heads n${d.pl.length}">${d.pl.map((r,s)=>{const x=d.cd[s];const I=x>=0?C.items[x]:null;const mine=!(d.fn||[]).includes(s)&&(s===look||(!fin&&ctx.local&&d.ph==='ask'&&s===d.ask));
+      const show=I&&(!mine||fin);return `<div class="p2-head ${s===d.ask&&!fin?'on':''} ${d.out[s]==='1'?'out':''} ${fin&&(d.wins||[d.win]).includes(s)?'won':''}" style="--c:${COLS[r]};--ci:${tcolR(r)}"><div class="p2-fcard">${show?`<span>${I.em}</span><b>${I.w}</b>`:'<span>❓</span><b>؟؟</b>'}</div><i>${shapeW(r)}</i><small>${s===v&&!ctx.local?'أنت':nm(d,s)}</small></div>`;}).join('')}</div>`;
     if(fin)return h+'</div>';
     const myQ=s=>d.ql.filter(e=>e[0]===s);
     if(d.ph==='ask'){const s=d.ask;const me=(ctx.local||v===s)&&!isBot(d,s);
-      if(me){const tab=S.p2wt||'q';h+=`<div class="p2-tabs"><button class="${tab==='q'?'on':''}" data-ga="wtab" data-i="0">❓ اسأل عن بطاقتي</button><button class="${tab==='g'?'on':''}" data-ga="wtab" data-i="1">🎯 أعرف مين أنا</button></div>`;
+      if(me){const lastG=(d.fn||[]).length>0,tab=lastG?'g':S.p2wt||'q';h+=`<div class="p2-tabs"><button class="${tab==='q'?'on':''}" ${lastG?'disabled':''} data-ga="wtab" data-i="0">❓ اسأل عن بطاقتي</button><button class="${tab==='g'?'on':''}" data-ga="wtab" data-i="1">🎯 أعرف مين أنا</button></div>`;
         if(tab==='g'){const seen=new Set(d.cd.filter((x,t)=>t!==s));h+=`<div class="p2-things">${C.items.map((I,i)=>{const wr=d.wr.some(e=>e[0]===s&&e[1]===i);const tk=seen.has(i);const who=tk?d.cd.indexOf(i):-1;
             return `<button class="p2-thing sm2 ${wr||tk?'no':''}" data-ga="wg" data-i="${i}" ${wr||tk?'disabled':''}><span>${I.em}</span><b>${I.w}</b>${tk?`<small>مع ${nm(d,who)}</small>`:wr?'<small>غلط ✗</small>':''}</button>`;}).join('')}</div>`;}
         else h+=`<div class="p2-qs">${C.q.map((q,i)=>{const e=myQ(s).find(x=>x[1]===i);return `<button class="p2-q ${e?'done':''}" data-ga="wq" data-i="${i}">${q} ${e?p2Chip(e[2]):''}</button>`;}).join('')}</div>`;}
@@ -538,19 +540,19 @@ GAMES.p_who={name:'مين أنا',cat:'party',lbc:'#2E86C1',teams:'none',
   click(a,i,d,ctx){const v=ctx.v;
     if(a==='wtab'){S.p2wt=i===1?'g':'q';render();return;}
     if(d.ph==='ask'&&(ctx.local||v===d.ask)&&!isBot(d,d.ask)){const s=d.ask;
-      if(a==='wq'&&P2Q[d.c].q[i]){act({...d,ph:'ans',cq:i,turn:p2WhoAns(d,s),last:''});return;}
+      if(a==='wq'&&!(d.fn||[]).length&&P2Q[d.c].q[i]){act({...d,ph:'ans',cq:i,turn:p2WhoAns(d,s),last:''});return;}
       if(a==='wg'&&P2Q[d.c].items[i]&&!d.cd.some((x,t)=>t!==s&&x===i)&&!d.wr.some(e=>e[0]===s&&e[1]===i)){S.p2wt='q';act(p2WhoGuess(d,s,i));return;}}
     if(a==='wa'&&d.ph==='ans'&&(ctx.local||v===d.turn)&&!isBot(d,d.turn)&&[0,1,2].includes(i)){act(p2WhoNextAsk({...d,ql:[...d.ql,[d.ask,d.cq,i]].slice(-60)},d.ask));}},
   bot(d,s,lv){const C=P2Q[d.c];
     if(d.ph==='ans'&&s===d.turn){const I=C.items[d.cd[d.ask]];let a=I?I.v[d.cq]:0;if(lv===1&&Math.random()<.08)a=1-Math.min(1,a);return p2WhoNextAsk({...d,ql:[...d.ql,[d.ask,d.cq,a]].slice(-60)},d.ask);}
-    if(d.ph!=='ask'||s!==d.ask)return d;const cands=p2WhoCands(d,s);if(!cands.length)return p2WhoNextAsk(d,s);
+    if(d.ph!=='ask'||s!==d.ask)return d;const cands=p2WhoCands(d,s);if(!cands.length)return p2WhoNextAsk(d,s);if((d.fn||[]).length)return p2WhoGuess(d,s,p2Pick(cands));
     // a wrong guess only costs the turn and rules that card out, so hard guesses from five cards down (a guess wins 1 in k at once)
     const lim=[0,3,2,5][lv];if(cands.length<=lim&&(lv>1||Math.random()<.6))return p2WhoGuess(d,s,p2Pick(cands));
     const asked=d.ql.filter(e=>e[0]===s).map(e=>e[1]);const qs=C.q.map((_,i)=>i);
     let q=lv===1&&Math.random()<.5?p2Pick(qs):p2TqBest(cands,qs,(x,qi)=>C.items[x].v[qi],asked);
     if(q==null)return p2WhoGuess(d,s,p2Pick(cands));return {...d,ph:'ans',cq:q,turn:p2WhoAns(d,s),last:''};},
   botDelay:(d,s,lv)=>d.ph==='ans'?1000:1400+rnd(1200)};
-HELP.p_who='كل واحد تطلع له بطاقة (كلكم من نفس النوع: حيوانات أو أكل أو مهن…) يشوفها الكل إلا هو! بدورك اسأل سؤال عن بطاقتك جوابه نعم أو لا («يطير؟»)، واللي بعدك يجاوبك وهو شايف بطاقتك. أو إذا عرفت مين أنت اختارها من القائمة: البطاقات اللي مع غيرك مستحيل تكون لك، والتخمين الغلط يروح دورك. أول واحد يعرف بطاقته يفوز.';
+HELP.p_who='كل واحد تطلع له بطاقة (كلكم من نفس النوع: حيوانات أو أكل أو مهن…) يشوفها الكل إلا هو! بدورك اسأل سؤال عن بطاقتك جوابه نعم أو لا («يطير؟»)، واللي بعدك يجاوبك وهو شايف بطاقتك. أو إذا عرفت مين أنت اختارها من القائمة: البطاقات اللي مع غيرك مستحيل تكون لك، والتخمين الغلط يروح دورك. إذا عرف واحد بطاقته، كل واحد ما جاه دوره بهالدورة له تخمين أخير، وبعدها يفوز اللي عرف (ولو عرف أكثر من واحد يتقاسمون الفوز).';
 
 /* =====================================================================================================
    ربط الكلمات (p_link): a hidden word comes with five linked words (the last one is its emoji). Players bid how few

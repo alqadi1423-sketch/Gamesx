@@ -16,6 +16,17 @@ const mostPts=(pts,live)=>{if(live&&live.out)pts=pts.map((x,s)=>live.out[s]==='1
     const ts=Object.keys(tot).map(Number);if(!ts.length)return 'd';const mx=Math.max(...ts.map(t=>tot[t]));const top=ts.filter(t=>tot[t]===mx);
     return top.length===1?d.tm.indexOf(top[0]):'d';}
   const mx=Math.max(...pts);const top=pts.map((x,s)=>x===mx?s:-1).filter(s=>s>=0);return top.length===1?top[0]:'d';};
+// nobody wins by starting: a goal reached ends the game only when the round is complete, so all have had the same number of
+// turns (docs/decisions.md 2026-12-26). roundOver: the turn passes from t to nx over the one who started the game.
+const roundOver=(d,t,nx)=>{const n=d.pl.length,r=s=>(s-(d.st||0)+n)%n;return r(nx)<=r(t);};
+// the turn passes on from t in a race to d.goal points: x is the new state, pts its points. Reaching the goal is what counts, not
+// passing it: the one who plays last knows the score to beat, and would win more than their share. Those who reach it share the win
+function goalPass(x,t,pts){const nx=nextSeat(x,t),ws=aliveSeats(x).filter(s=>pts[s]>=x.goal);
+  if(!ws.length)return {...x,turn:nx,fin:false};if(roundOver(x,t,nx))return {...x,turn:nx,...shareWin(x,ws)};
+  return {...x,turn:nx,fin:true,last:(x.last||'')+(x.fin?'':' • وصل الهدف! يكمّل الباقين دورهم')};}
+// winners by name (not by points): one wins, some share it, everyone together is a draw
+const shareWin=(d,ws)=>{const al=aliveSeats(d),in_=al.filter(s=>ws.some(w=>sameTeam(d,s,w))),one=ws.every(w=>sameTeam(d,w,ws[0]));
+  return one?{win:ws[0]}:in_.length===al.length?{win:'d'}:{win:ws[0],wins:in_};};
 const ptsBadges=()=>'';
 
 /* boards stand up like the phone: fewer columns and more rows for about the same number of cells, so a cell is as wide as a

@@ -18,8 +18,8 @@ function erClose(G,x){const y=G.erSettle(x);if(y.win!=null)return y;const st=nex
 const erSkip=(G,nd,d)=>{if(nd.win!=null||!d.er&&!nd.er)return nd;const er=erOf(nd);if(nd.turn===d.turn&&nd.out[nd.turn]!=='1'&&er.k[nd.turn]==null)return nd;
   const nx=erNext(nd,er,d.turn);return nx>=0?{...nd,er,turn:nx}:erClose(G,{...nd,er});};
 const erTime=(G,d,last)=>erMove(G,d,d.turn,'x',{last:`${nm(d,d.turn)} خلص وقته`+(last||'')});
-// this round's move of a seat (null when none)
-const erMv=(d,s)=>{const k=erOf(d).k[s];return k==null||k==='x'||k==='h'?null:k;};
+// this round's move of a seat (null when none, or when the player has left since)
+const erMv=(d,s)=>{const k=erOf(d).k[s];return d.out[s]==='1'||k==null||k==='x'||k==='h'?null:k;};
 // what seat `seat` may see of the round: its own move, and of the others only that they moved
 const erHide=(d,seat)=>d.win!=null||!d.er?d:{...d,er:{...d.er,k:d.er.k.map((k,s)=>s===seat||k==null?k:'h')}};
 // the round's own row under the status (core gameParts leaves it out: the strip's marks show who has moved): the round, and one

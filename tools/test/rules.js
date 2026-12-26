@@ -17,7 +17,11 @@ const KNOWN = {
   domino: { best: 'the strip counts tiles, a blocked game is decided by their pips', tie: 'pips', lead: 'pips' }, jakaro: { tie: 'partners win together when both are home', best: 'partners' },
   hide: { best: 'two sides: the ones who hid against the one who seeks', tie: 'two sides', opener: 'its rounds are the steps of one search, by the one who seeks' },
   bingo: { lead: 'two who complete their five lines on the same number draw, whatever lines they have beyond five', best: 'the one who called the number wins it, whatever lines the others have beyond five (its help says so)' },
+  b_halma: { best: 'the far corner is full, with some of the others\' balls still in it (its help says so)' }, d_balut: { best: 'the strip counts the dice, the points come from them (its help says how)' },
+  g_hacken: { tie: 'who must cut and has no stick loses, whatever the other has left' }, taqiya: { ends: 'its clock runs in the page (tqHostTick), played by smoke.js' },
   r_dhow: { best: 'the strip shows the distance of the leg a boat is on', tie: 'the same' } };
+// a goal reached does not end these before the round is complete: everyone has had the same number of turns (goalPass, gsPass, dtNext)
+const EVEN = /^(pig|hilo|r_darts|guess|gs_.*)$/;
 const SEED = args.seed ? +args.seed : 20261226, BUDGET = +(args.budget || 1500), CAP = 6000;
 if (!args.part) parent(); else child();
 
@@ -26,7 +30,7 @@ function parent() { const J = Math.max(1, +(args.jobs || Math.min(4, os.cpus().l
     c.on('message', m => Object.assign(all, m)); c.on('exit', code => { if (code) crashed++; if (!--left) done(); }); }
   function done() { const F = {}; let runs = 0; for (const g in all) { runs += all[g].runs; for (const k in all[g].faults) (F[k] = F[k] || []).push([g, all[g].faults[k]]); }
     for (const k in F) F[k] = F[k].filter(([g]) => !(KNOWN[g] || {})[k]);
-    const TX = { threw: 'a rule threw', ends: 'never came to an end', outwin: 'a player who is out won', best: 'the winner is not the best by points', tie: 'equal best points given to one player, and the help does not say why', lead: 'a draw though one player leads', outturn: 'the turn stopped at a player who is out', points: 'points that are not numbers', opener: 'the same player opens every round' };
+    const TX = { threw: 'a rule threw', early: 'ended before everyone had the same number of turns', ends: 'never came to an end', outwin: 'a player who is out won', best: 'the winner is not the best by points', tie: 'equal best points given to one player, and the help does not say why', lead: 'a draw though one player leads', outturn: 'the turn stopped at a player who is out', points: 'points that are not numbers', opener: 'the same player opens every round' };
     let n = 0; for (const k in TX) for (const [g, f] of (F[k] || []).sort()) { n++; console.log(`  ${k.padEnd(8)} ${g.padEnd(10)} ${f.n} of ${all[g].runs}: ${TX[k]}; ${f.ex}`); }
     const adv = Object.entries(all).filter(([, r]) => r.adv).sort((a, b) => b[1].adv.z - a[1].adv.z);
     if (adv.length) console.log(`  -- the one who starts wins more often than chance in ${adv.length} games (rounds take turns starting): ` + adv.slice(0, 40).map(([g, r]) => `${g} ${Math.round(r.adv.rate * 100)}%/${Math.round(100 / r.adv.n)}%`).join(', '));
@@ -69,6 +73,7 @@ function child() { const vm = require('vm'), { load } = require('../guards/load.
     const say = x => `${x.n} players, points ${x.pts.join('/')}${x.out.includes('1') ? ', out ' + x.out : ''}, won ${x.win}, last «${x.last}»`;
     for (const x of R) { if (typeof x.win === 'number' && x.out[x.win] === '1' && !G.outDone) bad('outwin', `${x.n} players, out ${x.out}, won ${x.win}, last «${x.last}»`); if (!way || !x.pts) continue; const b = ext(x, way > 0 ? Math.max : Math.min), top = live(x).filter(s => x.pts[s] === b);
       if (typeof x.win === 'number') { if (!W(x).some(s => x.pts[s] === b)) bad('best', say(x)); else if (top.some(s => !W(x).includes(s)) && !/تعادل|تعادلوا|تساو/.test(ctx.__G.HELP[g] || '')) bad('tie', say(x)); } else if (x.win === 'd' && top.length === 1 && live(x).length > 1) bad('lead', say(x)); }
+    if (EVEN.test(g)) for (const x of R) if (!x.out.includes('1') && Math.max(...x.turns) !== Math.min(...x.turns)) bad('early', `${x.n} players, turns ${x.turns.join('/')}, started by ${x.starter}, won ${x.win}, last «${x.last}»`);
     // a game with rounds of its own: the same player opening every round is an advantage nobody else gets
     const long = R.filter(x => x.opens.length >= 4 && !x.out.includes('1')), same = long.filter(x => new Set(x.opens).size === 1).length;
     if (long.length >= 6 && same >= .9 * long.length) { const x = long[0]; faults.opener = { n: same, ex: `${x.n} players, ${x.opens.length} rounds all opened by seat ${x.opens[0]} (the one who started: ${x.starter})` }; }

@@ -129,6 +129,7 @@ const fcBird=up=>`<path d="M-4-2q-3-7 0-12q4-3 7 0q3 5 1 11z" fill="#6B4A2E" str
 SCN.mover.falcon=(el,v)=>{const e=Math.abs(v-+el.dataset.c),w=+el.dataset.h,x=FC_X(v),g=el.firstElementChild;g.style.transform=`translate(${x.toFixed(1)}px,0px) scale(${el._d===1?-1:1},1)`;if(el._v!=null&&v!==el._v)el._d=v<el._v?1:0;el._v=v;el.dataset.z=e<=w?'in':e<=w*1.9?'near':'';};
 GAMES.r_falcon={name:'الصقور',cat:'sport',lbc:'#A0522D',
   icon:`<svg viewBox="0 0 100 100"><defs><linearGradient id="r2fc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6C27A"/><stop offset="1" stop-color="#E8955A"/></linearGradient></defs><rect width="100" height="100" fill="url(#r2fc)"/><circle cx="74" cy="26" r="11" fill="#FFF1C9"/><path d="M0 78q25-14 50-6t50-4V100H0z" fill="#C98B4E"/><path d="M0 88q30-8 60-2t40 0V100H0z" fill="#B0763D"/><path d="M30 46q10-14 26-10q10-12 26-8q-12 4-14 12q10 2 14 10q-14-4-22 2l-8 10-6-4 4-8q-10 0-20-4z" fill="#5A3A22"/><path d="M52 40l6-3 2 3-5 2z" fill="#F0B429"/><circle cx="55" cy="38" r="1.4" fill="#111"/></svg>`,
+  onSkip:r2Gone(fcNext),
   init:n=>({rn:0,D:5,pts:Array(n).fill(0),sta:Array(n).fill(5),bag:0,fl:0,pr:[],sid:0,lx:null,last:''}),
   start:d=>({...d,pr:fcOpts()}),
   net:{host:['fly','home','rest'],local:['fp']},redeal:d=>d,
@@ -210,6 +211,7 @@ const fsFish=f=>{const [L,H]=[[1.3,1],[1,1],[.8,.9],[1.7,.62],[1.2,.9],[1,1.35]]
 SCN.mover.fish=(el,v)=>{const e=Math.abs(v-+el.dataset.c),w=+el.dataset.h;el.firstElementChild.style.transform=`translate(0px,${FS_Y(v).toFixed(1)}px)`;el.dataset.z=e<=w?'in':e<=w*1.5?'near':'';};
 GAMES.r_fish={name:'الحداق',cat:'sport',lbc:'#1F6F8B',
   icon:`<svg viewBox="0 0 100 100"><defs><linearGradient id="r2fs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7CCBEA"/><stop offset=".42" stop-color="#BFE6F5"/><stop offset=".43" stop-color="#2F86B8"/><stop offset="1" stop-color="#16557D"/></linearGradient></defs><rect width="100" height="100" fill="url(#r2fs)"/><path d="M14 40q20 8 40 0l-4 8H18z" fill="#8A5A2B"/><path d="M30 40V18" stroke="#6B3E1F" stroke-width="2"/><path d="M30 18l14 18" stroke="#fff" stroke-width="1"/><path d="M44 36q8 20 8 40" stroke="#fff" stroke-width="1" fill="none"/><path d="M40 78q12-10 24 0q-12 10-24 0zM64 78l8-6v12z" fill="#F0B429"/><circle cx="46" cy="76" r="1.4" fill="#111"/></svg>`,
+  onSkip:r2Gone(fsNext),
   init:n=>({rn:0,td:0,ph:'cast',fi:-1,fp:0,ba:Array(n).fill(0).map(()=>Array(3).fill(fsBaits(n))),kg:Array(n).fill(0),nc:Array(n).fill(0),sk:[10+n,10+n,10+n],sk0:10+n,sid:0,lx:null,last:''}),
   start:d=>({...d,td:rnd(3)}),
   net:{host:['cast','pull'],local:['fsp','fsb']},redeal:d=>d,
@@ -461,6 +463,7 @@ const hsStone=(c,k=1)=>`<ellipse cx="${1.8*k}" cy="${2.2*k}" rx="${6*k}" ry="${4
 const hsSandal=c=>`<path d="M-5.5 9q-1-12 1-16q4-5 8-1q3 5 2 17q-1 5-5.5 5t-5.5-5z" fill="#0B1522" opacity=".28" transform="translate(2.2 2.8)"/><path d="M-5.5 9q-1-12 1-16q4-5 8-1q3 5 2 17q-1 5-5.5 5t-5.5-5z" fill="${c}" stroke="#17233A" stroke-width="1.2" stroke-linejoin="round"/><path d="M-4.8-1q5-4 10 0M0-6v5" fill="none" stroke="#17233A" stroke-width="2.6" stroke-linecap="round"/><path d="M-4.8-1q5-4 10 0M0-6v5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>`;
 GAMES.r_hop={name:'الحجلة',cat:'sport',lbc:'#C2577A',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#B9C3CC"/><rect width="100" height="100" fill="#A9B4BE" opacity=".5"/>${[[38,78,24,18,'1'],[38,60,24,18,'2'],[26,42,24,18,'3'],[50,42,24,18,'4'],[38,24,24,18,'5']].map(([x,y,w,h,t])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#fff" stroke-width="2.4"/><text x="${x+w/2}" y="${y+13}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">${t}</text>`).join('')}<path d="M38 24a12 10 0 0 1 24 0" fill="none" stroke="#fff" stroke-width="2.4"/><ellipse cx="62" cy="51" rx="5" ry="3.4" fill="#C2577A"/><path d="M70 92q2-12 8-14q4 6-2 14z" fill="#EC6158"/></svg>`,
+  onSkip:r2Gone((x,t)=>hsEnd(x,t,x.last)),
   init:n=>({pr:Array(n).fill(0),hs:Array(n).fill(0),ph:'throw',tg:0,ok:0,jc:-1,tn:0,sid:0,lx:null,last:''}),
   net:{host:['throw','hop','house'],local:['hb']},redeal:d=>d,
   points:d=>d.pr,
