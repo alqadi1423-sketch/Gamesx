@@ -19,6 +19,7 @@ const KNOWN = {
   bingo: { lead: 'two who complete their five lines on the same number draw, whatever lines they have beyond five', best: 'the one who called the number wins it, whatever lines the others have beyond five (its help says so)' },
   b_halma: { best: 'the far corner is full, with some of the others\' balls still in it (its help says so)' }, d_balut: { best: 'the strip counts the dice, the points come from them (its help says how)' },
   g_hacken: { tie: 'who must cut and has no stick loses, whatever the other has left' }, taqiya: { ends: 'its clock runs in the page (tqHostTick), played by smoke.js' },
+  c_konkan: { best: 'the strip leads with the cards in hand, the lowest total of five rounds wins (its help says so)' },
   r_dhow: { best: 'the strip shows the distance of the leg a boat is on', tie: 'the same' } };
 // a goal reached does not end these before the round is complete: everyone has had the same number of turns (goalPass, gsPass, dtNext)
 const EVEN = /^(pig|hilo|r_darts|guess|gs_.*)$/;
@@ -67,9 +68,10 @@ function child() { const vm = require('vm'), { load } = require('../guards/load.
   for (const g of ids) { const G = GAMES[g], R = [], faults = {}, bad = (k, ex) => { (faults[k] = faults[k] || { n: 0, ex }).n++; }, end = real() + BUDGET, ns = [2, 3, 4, 6].filter(n => fitN(g, n)); if (!ns.length) ns.push(G.nP ? G.nP[0] : G.minP || 2); let runs = 0, cut = 0;
     for (let r = 0; r < 400 && real() < end; r++) { const n = ns[r % ns.length]; let x; try { x = play(g, n, Math.floor(r / ns.length) % n, end); } catch (e) { bad('threw', `${n} players: ${String(e && e.stack || e).split('\n').slice(0, 2).join(' ').slice(0, 150)}`); runs++; if (faults.threw.n > 3) break; continue; }
       if (!x) { cut = 1; break; } runs++; for (const k in x.bad) bad(k, `${n} players: ${x.bad[k]}`); if (!x.ended) { bad('ends', `${n} players, ${x.steps} moves, last «${x.last}»`); continue; } R.push(x); }
-    // which way do the points decide? the way most of the winners show (a race to the fewest cards counts down)
+    // which way do the points decide? the way most of the winners show (a race to the fewest cards counts down); a dozen winners
+    // at least, or a slow machine guesses from a handful
     const dec = R.filter(x => typeof x.win === 'number' && x.pts && new Set(x.pts).size > 1), W = x => x.wins && x.wins.length ? x.wins : [x.win], live = x => x.pts.map((_, s) => s).filter(s => x.out[s] !== '1' || W(x).includes(s)), ext = (x, f) => f(...live(x).map(s => x.pts[s]));
-    const up = dec.filter(x => W(x).some(s => x.pts[s] === ext(x, Math.max))).length, dn = dec.filter(x => W(x).some(s => x.pts[s] === ext(x, Math.min))).length, way = dec.length < 4 ? 0 : up >= .8 * dec.length && up > dn ? 1 : dn >= .8 * dec.length && dn > up ? -1 : 0;
+    const up = dec.filter(x => W(x).some(s => x.pts[s] === ext(x, Math.max))).length, dn = dec.filter(x => W(x).some(s => x.pts[s] === ext(x, Math.min))).length, way = dec.length < 12 ? 0 : up >= .8 * dec.length && up > dn ? 1 : dn >= .8 * dec.length && dn > up ? -1 : 0;
     const say = x => `${x.n} players, points ${x.pts.join('/')}${x.out.includes('1') ? ', out ' + x.out : ''}, won ${x.win}, last «${x.last}»`;
     for (const x of R) { if (typeof x.win === 'number' && x.out[x.win] === '1' && !G.outDone) bad('outwin', `${x.n} players, out ${x.out}, won ${x.win}, last «${x.last}»`); if (!way || !x.pts) continue; const b = ext(x, way > 0 ? Math.max : Math.min), top = live(x).filter(s => x.pts[s] === b);
       if (typeof x.win === 'number') { if (!W(x).some(s => x.pts[s] === b)) bad('best', say(x)); else if (top.some(s => !W(x).includes(s)) && !/تعادل|تعادلوا|تساو/.test(ctx.__G.HELP[g] || '')) bad('tie', say(x)); } else if (x.win === 'd' && top.length === 1 && live(x).length > 1) bad('lead', say(x)); }
