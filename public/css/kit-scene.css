@@ -7,3 +7,5 @@
 .sc-say.ok{fill:#7CE19B}.sc-say.no{fill:#FFB4AC}.sc-say.top{fill:#FFD84D}
 .sc-aim{pointer-events:none}
 .sc-aim.rdy circle:nth-child(2){stroke:#38E07B}
+/* a piece that moves by itself is never a target: a tap on it is a tap on the scene */
+.sc-run{pointer-events:none}

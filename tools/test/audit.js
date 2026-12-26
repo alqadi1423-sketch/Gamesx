@@ -28,7 +28,7 @@ const measure = () => {
   // the plain colour behind an element: a solid background, or the mean of a gradient's stops; a see-through veil (a gradient
   // of rgba) is laid over the fill under it. A picture alone is unknown
   const bgOf = el => { for (let p = el; p; p = p.parentElement) { const c = getComputedStyle(p), b = rgb(c.backgroundColor);
-      if (c.backgroundImage && c.backgroundImage !== 'none') { const all = [...c.backgroundImage.matchAll(/rgba?\(([^)]+)\)/g)].map(m => m[1].split(/[, /]+/).map(Number)), st = all.filter(x => x.length < 4 || x[3] > .85), veil = all.filter(x => x.length > 3 && x[3] <= .85);
+      if (c.backgroundImage && c.backgroundImage !== 'none') { const img = c.backgroundImage, cols = t => [...t.matchAll(/rgba?\(([^)]+)\)/g)].map(m => m[1].split(/[, /]+/).map(Number)), all = cols(img), st = all.filter(x => x.length < 4 || x[3] > .85), veil = cols(img.replace(/radial-gradient\((?:[^()]|\([^()]*\))*\)/g, '')).filter(x => x.length > 3 && x[3] <= .85);   // (a radial layer is a shine dot or a pattern, not a veil)
         if (st.length) return [0, 1, 2].map(k => st.reduce((a, x) => a + x[k], 0) / st.length).concat(1);
         if (b && b[3] > .9) { if (!veil.length) return b; const al = veil.reduce((a, x) => a + x[3], 0) / veil.length, v = [0, 1, 2].map(k => veil.reduce((a, x) => a + x[k], 0) / veil.length); return [0, 1, 2].map(k => v[k] * al + b[k] * (1 - al)).concat(1); } return null; }
       if (b && b[3] > .9) return b; if (b && b[3] > .05) return null; } return null; };

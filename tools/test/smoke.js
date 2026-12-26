@@ -100,6 +100,9 @@ function pageStep(o) {
   let simul = false; try { simul = !!(G && d && isSimul(G, d)); } catch (e) { }
   out.simul = simul;
   try { out.botWait = !!(d && d.win == null && hasBots() && (simul ? aliveSeats(d).some(s => isBot(d, s) && !hasPicked(d, s)) : isBot(d, d.turn))); } catch (e) { out.botWait = false; }
+  // a game may hand the phone to a person while a bot is on turn (laying out the ships before the bot's first shot): it waits
+  // for that person, not for the bot
+  try { if (out.botWait && !simul && G && G.viewer) { const v = G.viewer(d, S.priv); if (typeof v === 'number' && v >= 0 && v !== d.turn && !isBot(d, v)) out.botWait = false; } } catch (e) {}
   out.ctxMy = null; try { if (d && G) out.ctxMy = mkCtx().my; } catch (e) { out.ctxErr = String(e.stack || e); }
   out.errEl = !!app.querySelector('.board .err');
   const txt = (app.querySelector('.board') || {}).innerText || '';

@@ -89,13 +89,13 @@ function tkFire(d,s,ang,pow,hv){const R=hv?11:8,DM=hv?58:45;
     const CR=hv?8.5:6;for(let xx=Math.max(0,Math.floor(hit.x-CR));xx<=Math.min(100,Math.ceil(hit.x+CR));xx++){const dz=Math.sqrt(Math.max(0,CR*CR-(xx-hit.x)**2))*0.7;h[xx]=+Math.max(2,Math.min(h[xx],hit.y-dz+2)).toFixed(1);}}
   return {path,hit,hp,h,hits};
 }
-// the field from the side: a unit is 0.7 m (the field is 70 m across, a tank 7 m long, 6 px a unit in the still scene).
-// The village and its palms stand 150 m behind, a third of that size; a palm of the field itself is its real 6 m
-function tkScene(P,nt){const S=SCN,kf=.03,fy=250;let s=S.sky(600,360,P);
-  s+=`<path d="M0 262q90-40 200-18t200-26t200 30V360H0z" fill="${P.sand2}"${S.o(1.6)}/>`;
-  for(const [x,w,h] of [[70,60,300],[136,40,260],[420,70,330],[496,34,250]])s+=S.wallF(x,fy,w,kf,P,{h,band:false,win:[w/2]});
-  for(const [x,l] of [[40,1],[190,-1],[392,1],[548,-1]])s+=S.palmF(x,fy+2,kf,P,{lean:l});
-  return s+`<path d="M0 268q150-26 300-6t300-10V360H0z" fill="${P.sand}"${S.o(1.6)}/>`;}
+// the field from the side: a unit is 0.7 m (the field is 70 m across, a tank 7 m long, 6 px a unit in the still scene:
+// 0.086 px a centimetre). A village and its palms stand on the dunes behind the field, a little smaller for being farther
+function tkScene(P,nt){const S=SCN,kf=.06,fy=214;let s=S.sky(600,360,P);
+  s+=`<path d="M0 226q90-26 200-12t200-14t200 20V360H0z" fill="${P.sand2}"${S.o(1.6)}/>`;
+  for(const [x,w,h,y] of [[62,58,300,222],[128,40,260,220],[402,66,330,208],[474,38,250,210]])s+=S.wallF(x,y,w,kf,P,{h,band:false,win:[w/2]});
+  for(const [x,l,y] of [[34,1,226],[196,-1,216],[378,1,208],[548,-1,216]])s+=S.palmF(x,y,kf,P,{lean:l});
+  return s+`<path d="M0 250q150-22 300-4t300-8V360H0z" fill="${P.sand}"${S.o(1.6)}/>`;}
 // where a shell would start for an aim (no wind in it: reading the wind is the gunner's work)
 function tkArc(d,s,ang,pow){const rad=ang*Math.PI/180,v=pow*.45,tp=tkTip(d,s,ang),dt=.02;let x=tp.x,y=tp.y,vx=Math.cos(rad)*v,vy=Math.sin(rad)*v;const P=[];for(let k=0;k<33;k++){vy-=TK_G*dt;x+=vx*dt;y+=vy*dt;if(k%3===2)P.push(x.toFixed(1)+','+(60-y).toFixed(1));}return P.join(' ');}
 function tankSVG(d,i,ang,on){const x=d.tx[i],y=60-tkY(d,i),c=col(d,i),O='stroke="#17233A" stroke-width=".3" stroke-linejoin="round"',hp=d.hp[i];
@@ -122,7 +122,7 @@ GAMES.tanks={name:'معركة الدبابات',cat:'fight',lbc:'#4D5656',
   render(d,ctx){const my=ctx.my;const t=d.turn;const ang=tkAng(d,t),pow=tkPow(d,t);
     const Y=y=>60-y,ridge='M'+d.h.map((y,x)=>`${x} ${Y(y).toFixed(1)}`).join(' L'),w=d.wind,fx=50,fy=Y(tkHeight(d.h,fx));
     // the ground is the game's own (a blast digs it), so it is drawn here; the sky and what is far are the still scene
-    let s=`<svg viewBox="0 0 100 60" preserveAspectRatio="xMidYMax meet" class="tanks ${SCN.bg('tanks','1',600,360,tkScene,'foot')} ${my&&d.win==null?'can sc-grab':''}" id="tkf"><path class="tk-gr" d="${ridge} L100 61H0Z"/><path class="tk-gr2" d="${'M'+d.h.map((y,x)=>`${x} ${(Y(y)+1.7).toFixed(1)}`).join(' L')}"/>
+    let s=`<svg viewBox="0 0 100 60" preserveAspectRatio="xMidYMax meet" class="tanks ${SCN.bg('tanks','2',600,360,tkScene,'foot')} ${my&&d.win==null?'can sc-grab':''}" id="tkf"><path class="tk-gr" d="${ridge} L100 61H0Z"/><path class="tk-gr2" d="${'M'+d.h.map((y,x)=>`${x} ${(Y(y)+1.7).toFixed(1)}`).join(' L')}"/>
       <g transform="translate(${fx} ${fy.toFixed(1)}) scale(.1)"><path d="M0 0l${(60*SCN.SHV.front[0]).toFixed(0)} ${(60*SCN.SHV.front[1]).toFixed(0)}" stroke="#0B1522" stroke-width="5" stroke-linecap="round" opacity=".24"/>${SCN.windFlag(w,60)}</g><text x="${fx+(w<0?2.6:-2.6)}" y="${(fy-2.2).toFixed(1)}" text-anchor="middle" class="sc-say tk-w">${w?Math.abs(w):''}</text>`;
     d.pl.forEach((r,i)=>{if(d.out[i]==='1')return;s+=`<g id="tkw${i}">${tankSVG(d,i,i===t&&my?ang:d.ang[i],i===t&&d.win==null)}</g>`;});
     if(my)s+=`<polyline id="aim" class="tk-arc" points="${tkArc(d,t,ang,pow)}"/>`;

@@ -292,6 +292,9 @@ GAMES.sea={name:'معركة السفن',cat:'board',lbc:'#245F8C',
   canAct:(d,pr)=>allReady(d,pr),
   // two players take turns and a hit shoots again; three or more fire together, one shot for every ship still afloat
   simulNow:d=>seaSalvo(d)&&allReady(d,S.priv),
+  // while the fleets are laid out nobody is «on turn» yet: the strip would name the one who shoots first (a bot, after a
+  // new round) while the game waits for the people to say ready
+  noTurn:d=>!allReady(d,S.priv),
   /* online, the others see a fleet only as «ready» plus the ships already sunk and how many still float (all of it once its owner is out
      or the game ends); a salvo stays secret until the round lands (only «picked»). Shots are checked on the host */
   privShow:(d,seat,role,p,own)=>{const s=d.pl.indexOf(role);if(own||d.win!=null)return p;

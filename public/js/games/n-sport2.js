@@ -12,13 +12,13 @@ function r2mPar(seed,ms){const R=mulberry(seedOf(seed));return {p:Math.round((ms
 function r2mVal(m,t){const u=t/m.p+m.a*(Math.sin(2*Math.PI*t/(m.p*m.q)+m.f)-Math.sin(m.f));const x=((u%2)+2)%2;return Math.round(1000*(x<1?x:2-x));}
 // a pull's colour, from a soft one to a full one
 const r2Heat=p=>p<.5?`hsl(${Math.round(140-p*180)} 62% 46%)`:`hsl(${Math.round(50-(p-.5)*96)} 88% 54%)`;
-/* the moving piece is an element .sc-run.run in the scene: data-mk the shot's key, data-p/a/q/f its pace (r2mPar), data-sc the
+/* the moving piece is an element .sc-run.run in the scene: data-mk the shot's key, data-p/pa/q/f its pace (r2mPar; not data-a, which is the shell's own attribute), data-sc the
    name of its mover in SCN.mover (it puts the piece where the reading says). data-w: one way, 0..1000 and again, from data-o
    of the way. The scene's hidden button (SCN.go with the same key) carries the reading, so a tap sends it like any press */
 let r2Raf=0;
 function r2Spin(){if(r2Raf||!app.querySelector('.sc-run.run'))return;
   const f=now=>{r2Raf=0;const ms=app.querySelectorAll('.sc-run.run');if(!ms.length)return;
-    for(const el of ms){const k=el.dataset.mk;if(el._k!==k){el._k=k;el._t0=now;el._m={p:+el.dataset.p||1200,a:+el.dataset.a||0,q:+el.dataset.q||3,f:+el.dataset.f||0};}
+    for(const el of ms){const k=el.dataset.mk;if(el._k!==k){el._k=k;el._t0=now;el._m={p:+el.dataset.p||1200,a:+el.dataset.pa||0,q:+el.dataset.q||3,f:+el.dataset.f||0};}
       if(S.holdRender)el._t0=now;const mv=SCN.mover[el.dataset.sc],v=el.dataset.w?Math.round(((now-el._t0)/el._m.p+(+el.dataset.o||0))%1*1000):r2mVal(el._m,now-el._t0);if(mv)mv(el,v,now);
       const b=app.querySelector(`[data-mkb="${k}"]`);if(b&&b.dataset.i!==String(v))b.dataset.i=String(v);}
     r2Raf=requestAnimationFrame(f);};
@@ -254,7 +254,7 @@ GAMES.r_darts={name:'السهام',cat:'sport',lbc:'#8E3B2F',
   render(d,ctx){const t=d.turn,my=ctx.my&&d.win==null,a=r2Dr('da',0,80,1),key=d.gid+':'+(d.sid||0),sv=r2Stopped(key);
     const [ax,ay]=dtAimPt(a),r=d.rem[t],plan=r<=170?dtPlan(r):null;
     let s=`<div class="r2-root r2fit r2dt"><div class="dt-top"><div class="dt-turn">${[0,1,2].map(k=>{const x=d.dar[k];return `<span class="${x?'on':''}">${x?x[3]:'—'}</span>`;}).join('')}</div></div>`;
-    s+=`<div class="r2sc"><svg class="dt-svg ${SCN.bg('darts','1',460,460,dtScene)} ${my&&sv==null?'can sc-grab':''}" viewBox="-230 -230 460 460" data-k="dts" data-a="${a}">${DT_N.map((n,k)=>{const t=(-90+18*k)*Math.PI/180;return `<text x="${(188*Math.cos(t)).toFixed(1)}" y="${(188*Math.sin(t)+6).toFixed(1)}" text-anchor="middle" class="dt-n">${n}</text>`;}).join('')}
+    s+=`<div class="r2sc"><svg class="dt-svg ${SCN.bg('darts','1',460,460,dtScene)} ${my&&sv==null?'can sc-grab':''}" viewBox="-230 -230 460 460" data-k="dts" data-aim="${a}">${DT_N.map((n,k)=>{const t=(-90+18*k)*Math.PI/180;return `<text x="${(188*Math.cos(t)).toFixed(1)}" y="${(188*Math.sin(t)+6).toFixed(1)}" text-anchor="middle" class="dt-n">${n}</text>`;}).join('')}
       ${d.dar.map((x,k)=>`<g class="dt-dart ${k===d.dar.length-1?'last':''}" data-k="dd${d.sid}-${k}" data-p="${x[3]}" style="transform:translate(${cssV(x[0])}px,${cssV(x[1])}px)">${r2Shaft(col(d,t),1.25)}</g>`).join('')}
       <text class="sc-say top sc-pop dt-pop" text-anchor="middle" opacity="0"></text>${my?r2Sight(13):''}</svg></div>`;
     if(my)s+=`<p class="r2lbl">امسك وصوّب، وأفلت للرمي: <b class="dt-at">${dtAimTx(a)}</b>${plan!=null&&plan!==a?` <button class="sm" data-ga="aim" data-i="${plan}">اقتراح: ${dtAimTx(plan)}</button>`:''}</p>${sv==null?SCN.go('throw',620,'ارمِ'):''}`;
@@ -265,7 +265,7 @@ GAMES.r_darts={name:'السهام',cat:'sport',lbc:'#8E3B2F',
   bot(d,s,lv){const r=d.rem[s];let a=lv===1&&!(r<=40&&Math.random()<.5)?(Math.random()<.6?2:rnd(20)*4+2):dtPlan(r);
     if(lv===2&&r>60&&Math.random()<.4)a=2;return dtThrow(d,s,a,r2BotStop(500,lv));},
   onTimeout:d=>{const rem=d.rem.map((r,s)=>dtSide(d,s)===dtSide(d,d.turn)?d.ts:r);return dtNext({...d,rem,last:`${nm(d,d.turn)} ما رمى`});},
-  after(d){const el=app.querySelector('.dt-svg');if(!el)return;const key=d.gid+':'+(d.sid||0),[x0,y0]=dtAimPt(+el.dataset.a||0),lb=app.querySelector('.dt-at');
+  after(d){const el=app.querySelector('.dt-svg');if(!el)return;const key=d.gid+':'+(d.sid||0),[x0,y0]=dtAimPt(+el.dataset.aim||0),lb=app.querySelector('.dt-at');
     r2Aim(el,'r2dt',key,{x:x0,y:y0,lim:200,m:3,show:(p,x,y)=>{if(lb&&S.r2dt.t0){const tx=dtAimTx(dtAt(x,y));if(lb.textContent!==tx)lb.textContent=tx;}},shoot:(x,y,v)=>{S.draft.da=String(dtAt(x,y));SCN.fire('throw',v);}});
     const g=el.querySelector('.dt-dart.last');if(g&&once('dt'+g.dataset.k))r2Fly(el,g,g.dataset.p,330);}
 };
@@ -319,12 +319,13 @@ function bwPlay(d,t,aim,spin,v){const res=bwRoll(d.pn,aim,spin,v,Math.random),k=
   if(fr>=10)return {...nd,pn:'1111111111',win:r2Best(nd,nd.rolls.map((r,s)=>nd.out[s]==='1'?null:bwTotal(r)))};
   return {...nd,turn:nx.turn,fr,pn:'1111111111'};}
 // the lane in perspective: x -1..1 across, y 0..12 along → the scene's units; and back again for a finger
-const bwP=y=>1/(1+y*.13),bwSX=(x,y)=>50+x*40*bwP(y),bwSY=y=>136-(1-bwP(y))/(1-bwP(12))*122;
-const bwLane=(X,Y)=>{const w=Math.max(.3,1-(136-Y)/122*(1-bwP(12))),y=(1/w-1)/.13;return [(X-50)/40/w,y];};
+const BW_HW=34,bwP=y=>1/(1+y*.13),bwSX=(x,y)=>50+x*BW_HW*bwP(y),bwSY=y=>136-(1-bwP(y))/(1-bwP(12))*122;
+const bwLane=(X,Y)=>{const w=Math.max(.3,1-(136-Y)/122*(1-bwP(12))),y=(1/w-1)/.13;return [(X-50)/BW_HW/w,y];};
 const BW_U=.225,bwPX=k=>BW_X[k]*BW_U,bwPY=k=>10.1+BW_Y[k]*.46;
 const BW_PIN=`<path d="M-11 0C-25-32-9-54-8-66C-13-88 13-88 8-66C9-54 25-32 11 0z" fill="#fff"/><path d="M-8.6-62h17.2l1.2 6h-19.6z" fill="#EC6158"/><path d="M-11 0C-25-32-9-54-8-66C-13-88 13-88 8-66C9-54 25-32 11 0z" fill="none" stroke="#17233A" stroke-width="3.4" stroke-linejoin="round"/><path d="M-11-22q-1-14 5-24" fill="none" stroke="#C9D5E2" stroke-width="3.4" stroke-linecap="round"/>`;
-// the lane is 105 cm wide: K(y) is the pixels a centimetre has at the depth y of the lane, and every piece is that size
-function bwScene(P,nt){const W=400,S=SCN,o=S.o,X=(x,y)=>(bwSX(x,y)*4).toFixed(1),Y=y=>(bwSY(y)*4).toFixed(1),K=y=>320/105*bwP(y);
+// the lane is 105 cm wide (2*BW_HW units, 4 px a unit): K(y) is the pixels a centimetre has at the depth y of the lane, and
+// every piece is that size
+function bwScene(P,nt){const W=400,S=SCN,o=S.o,X=(x,y)=>(bwSX(x,y)*4).toFixed(1),Y=y=>(bwSY(y)*4).toFixed(1),K=y=>BW_HW*8/105*bwP(y);
   // the camera looks down the lane: past the pins only the foot of the wall behind them is in sight, with the dark pit
   const by=+Y(12.9),k=K(12.9);let s=S.ground(W,0,568,P.earth,P.earth2,34)+S.wallF(-20,by,440,k,P,{band:false})+`<rect x="${(200-78*k).toFixed(1)}" y="-9" width="${(156*k).toFixed(1)}" height="${(by+9).toFixed(1)}" rx="5" fill="#2A1A12"${o()}/>`+S.foot(-20,by,440,k);
   const q=(a,b,y0,y1,f,e='')=>`<path d="M${X(a,y0)} ${Y(y0)}L${X(a,y1)} ${Y(y1)}L${X(b,y1)} ${Y(y1)}L${X(b,y0)} ${Y(y0)}z" fill="${f}"${e}/>`;
@@ -333,14 +334,14 @@ function bwScene(P,nt){const W=400,S=SCN,o=S.o,X=(x,y)=>(bwSX(x,y)*4).toFixed(1)
   for(const [a,b] of [[-.62,3],[.4,6],[-.2,8.4],[.75,1.9]])s+=q(a,a+.18,b,b+.04,P.dark);
   s+=q(-1,1,1.24,1.36,'#EC6158');for(let k=-3;k<4;k++){const x=k*.26,y=4-Math.abs(k)*.2;s+=`<path d="M${X(x-.06,y)} ${Y(y)}L${X(x+.06,y)} ${Y(y)}L${X(x,y+.45)} ${Y(y+.45)}z" fill="#EC6158"${o(1.6)}/>`;}
   s+=q(-1,1,-.6,12.6,'none',o());
-  // two kids of the street beside the lane, as tall as a kid is by a lane this wide (nearer the pins the view would cut them)
-  for(const [who,x,y,pose,mood] of [[2,-1.8,4.7,'cheer','g'],[5,1.84,4.1,'wave','g']])s+=S.kidAt(+X(x,y),+Y(y)+2,K(y),{who,pose,mood});
+  // two kids of the street beside the lane, as tall as a kid is by a lane this wide: a kid is taller than the lane is wide
+  for(const [who,x,y,pose,mood] of [[2,-1.92,5.2,'cheer','g'],[5,1.92,4.6,'wave','g']])s+=S.kidAt(+X(x,y),+Y(y)+2,K(y),{who,pose,mood});
   return s;}
 // a pin on its spot, standing or lying where it was knocked
 const BW_PSH=SCN.cast('M-11 0C-25-32-9-54-8-66C-13-88 13-88 8-66C9-54 25-32 11 0z',0,0,1,'front',.2);
-// (a pin is 38 cm on a lane of 105: 0.329 of the lane's width, 88 units of its own drawing)
-const bwPin=(k,dn)=>{const x=bwPX(k),y=bwPY(k),s=bwP(y)*.329;return `<g class="bw-pin ${dn?'dn':''}" style="transform:translate(${bwSX(x,y).toFixed(1)}px,${bwSY(y).toFixed(1)}px) scale(${s.toFixed(3)})${dn?` rotate(${(BW_X[k]<0||(!BW_X[k]&&k%2)?-1:1)*(74+k*7%31)}deg)`:''}">${dn?'<ellipse cx="8" cy="-40" rx="20" ry="46" fill="#0B1522" opacity=".16"/>':BW_PSH}${BW_PIN}</g>`;};
-const bwBallP=(x,y)=>{const r=8.6*bwP(y);return [+bwSX(x,y).toFixed(1),+(bwSY(y)-r*.78).toFixed(1),+(r/94).toFixed(4)];},bwBallTf=(x,y)=>{const [a,b,c]=bwBallP(x,y);return `translate(${a}px,${b}px) scale(${c})`;};
+// (a pin is 38 cm on a lane of 105 cm, 88 units of its own drawing)
+const bwPin=(k,dn)=>{const x=bwPX(k),y=bwPY(k),s=bwP(y)*BW_HW*.008225;return `<g class="bw-pin ${dn?'dn':''}" style="transform:translate(${bwSX(x,y).toFixed(1)}px,${bwSY(y).toFixed(1)}px) scale(${s.toFixed(3)})${dn?` rotate(${(BW_X[k]<0||(!BW_X[k]&&k%2)?-1:1)*(74+k*7%31)}deg)`:''}">${dn?'<ellipse cx="8" cy="-40" rx="20" ry="46" fill="#0B1522" opacity=".16"/>':BW_PSH}${BW_PIN}</g>`;};
+const bwBallP=(x,y)=>{const r=BW_HW*.215*bwP(y);return [+bwSX(x,y).toFixed(1),+(bwSY(y)-r*.78).toFixed(1),+(r/94).toFixed(4)];},bwBallTf=(x,y)=>{const [a,b,c]=bwBallP(x,y);return `translate(${a}px,${b}px) scale(${c})`;};
 const bwBall=(cls,c,x,y)=>{const [tx,ty,sc]=bwBallP(x,y);return `<g class="bw-ball ${cls}" style="transform:translate(${cssV(tx)}px,${cssV(ty)}px) scale(${cssV(sc)})"><ellipse cx="40" cy="84" rx="100" ry="32" fill="#0B1522" opacity=".26"/><circle r="94" fill="${c}" stroke="#17233A" stroke-width="10"/><g class="bw-roll"><path d="M-86-28a90 90 0 0 0 128 104a94 94 0 0 1-128-104z" fill="#17233A" opacity=".16"/><circle cx="-14" cy="-34" r="9" fill="#17233A"/><circle cx="20" cy="-36" r="9" fill="#17233A"/><circle cx="4" cy="-4" r="9" fill="#17233A"/></g><path d="M-56-50q14-22 40-28" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="13" stroke-linecap="round"/></g>`;};
 const bwAim=()=>r2Dr('ba',0,16,9),bwSpin=()=>r2Dr('bs',0,2,1);
 // a bot tries every aim and hook on its own guess of how steady it is, and keeps the best (a strike counts extra on a full rack)
@@ -360,7 +361,7 @@ GAMES.r_bowl={name:'البولينج',cat:'sport',lbc:'#5B3FA0',
   render(d,ctx){const t=d.turn,my=ctx.my&&d.win==null,a=bwAim(),sp=bwSpin(),key=d.gid+':'+(d.sid||0),sv=r2Stopped(key),L=d.lx;
     // the last ball's rack (what it knocked down lies there) and the rack that waits now; one of them shows, the replay shows the first
     const rack=(pn,dn)=>[9,8,7,6,5,4,3,2,1,0].filter(k=>pn[k]==='1').map(k=>bwPin(k,dn[k]==='1')).join(''),x0=(a-8)/2*BW_U;
-    let s=`<div class="r2-root r2fit r2bw"><div class="r2sc"><svg class="bw-svg ${SCN.bg('bowl','2',400,568,bwScene)} ${my?'sc-grab':''}" viewBox="0 0 100 142" data-k="bws" data-key="${L?d.gid+L.id:''}">
+    let s=`<div class="r2-root r2fit r2bw"><div class="r2sc"><svg class="bw-svg ${SCN.bg('bowl','3',400,568,bwScene)} ${my?'sc-grab':''}" viewBox="0 0 100 142" data-k="bws" data-key="${L?d.gid+L.id:''}">
       ${L?`<g class="bw-old ${my?'off':''}">${rack(L.pn,L.down)}${bwBall('gone',col(d,L.s??t),L.gut?Math.sign(L.e)*1.1:L.e*BW_U,11.8)}</g>`:''}<g class="bw-new ${L&&!my?'off':''}">${rack(d.pn,'')}
       ${my?`${sv==null?[0,1,2].map(k=>`<path d="M${(bwSX(x0,.55)-4).toFixed(1)} ${(bwSY(.55)-15-k*5).toFixed(1)}l4-3.5 4 3.5" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="${.85-k*.25}"/>`).join(''):''}${bwBall('wait',col(d,t),x0,.55)}`:''}</g></svg></div>`;
     // the frames (one row per bowler, the pins of every ball): kept under the controls so the throw never needs a scroll. The totals
@@ -532,9 +533,10 @@ function hpBotSpot(d,s,lv){const ok=HP_S.map((_,k)=>k).filter(k=>hpOk(d,k));if(l
     const ev=ps*gain-(1-ps)*.6+(lv===2?Math.random()*.4:0);if(!best||ev>best[0])best=[ev,k];}
   return best[1];}
 // half a court painted on the ground of the street, seen from above: 15 m wide, so 3 px a unit is 0.4 px a centimetre.
-// The board is 3 m up on its pole: it throws its shadow far to the lower right, and that is what says how high it is
+// The board is 3 m up on its pole: it throws its shadow far to the lower right, and that is what says how high it is.
+// Behind the half-way line is the street, where the others wait their turn
 const HP_K=.4,HP_H=[100,20];
-function hpScene(P,nt){const S=SCN,o=S.o,w=`fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"`,[sx,sy]=S.SHV.top,dx=sx*305*HP_K,dy=sy*305*HP_K;let s=S.ground(600,0,516,P.earth,P.earth2,44);
+function hpScene(P,nt){const S=SCN,o=S.o,w=`fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"`,[sx,sy]=S.SHV.top,dx=sx*305*HP_K,dy=sy*305*HP_K;let s=S.ground(600,0,645,P.earth,P.earth2,56);
   s+=`<rect x="201" y="0" width="198" height="252" fill="#EC6158" opacity=".82"/><rect x="3" y="3" width="594" height="510" ${w}/><rect x="201" y="0" width="198" height="252" ${w}/><circle cx="300" cy="252" r="60" ${w}/><path d="M60 0V66A240 240 0 0 0 540 66V0M252 513a48 48 0 0 1 96 0" ${w}/>`;
   // the pole behind the line, the board on it, the ring: first their shadow on the ground
   s+=`<g fill="#0B1522" opacity=".24"><path d="M297 14l${dx.toFixed(1)} ${dy.toFixed(1)}h6l${(-dx).toFixed(1)} ${(-dy).toFixed(1)}z"/><rect x="${(264+dx).toFixed(1)}" y="${(26+dy).toFixed(1)}" width="72" height="9" rx="2"/><circle cx="${(300+dx).toFixed(1)}" cy="${(60+dy).toFixed(1)}" r="17" fill="none" stroke="#0B1522" stroke-width="5"/></g>`;
@@ -554,11 +556,12 @@ GAMES.r_hoops={name:'السلة',cat:'sport',lbc:'#D9662B',
   render(d,ctx){const t=d.turn,my=ctx.my&&d.win==null,key=d.gid+':'+(d.sid||0),sv=r2Stopped(key),L=d.lx;
     const sel=d.ph==='match'?d.ch:r2Dr('hs',0,HP_S.length-1,-1),sp=hpOk(d,sel)?sel:-1;
     const ks=+(SCN.kidS(HP_K)/3).toFixed(3),at=sp>=0?sp:d.ph==='set'?-1:d.ch,who=d.win==null?t:L?L.s:t;
-    let s=`<div class="r2-root r2fit r2hp"><div class="r2sc"><svg class="hp-svg ${SCN.bg('hoops','1',600,516,hpScene)} ${my&&sp>=0&&sv==null?'can':''}" viewBox="0 0 200 172" data-k="hps" data-key="${L?d.gid+L.id:''}">
+    let s=`<div class="r2-root r2fit r2hp"><div class="r2sc"><svg class="hp-svg ${SCN.bg('hoops','2',600,645,hpScene)} ${my&&sp>=0&&sv==null?'can':''}" viewBox="0 0 200 215" data-k="hps" data-key="${L?d.gid+L.id:''}">
       ${HP_S.map(([n0,x,y],k)=>{const ok=my&&d.ph==='set'&&hpOk(d,k),on=k===sp||(d.ph==='match'&&k===d.ch);return `<g class="hp-sp ${on?'on':''} ${ok?'can':''} ${d.ph==='set'&&k===d.ls?'ban':''}" ${ok?`data-ga="hs" data-i="${k}"`:''}><circle cx="${x}" cy="${y}" r="${ok?9:6.5}" fill="${on?'#FFD84D':'rgba(255,255,255,.8)'}" stroke="#17233A" stroke-width="1.1"/><text x="${x}" y="${y+3.4}" text-anchor="middle">${k+1}</text></g>`;}).join('')}
-      ${at>=0?SCN.kidSh(HP_S[at][1],HP_S[at][2]+3,ks)+r2Kid(d,who,{x:HP_S[at][1],y:HP_S[at][2]+3,s:ks,pose:'hold',acc:'bball',mood:'hm'}):''}`;
+      ${at>=0?SCN.kidSh(HP_S[at][1],HP_S[at][2]+3,ks)+r2Kid(d,who,{x:HP_S[at][1],y:HP_S[at][2]+3,s:ks,pose:'hold',acc:'bball',mood:'hm'}):''}
+      ${(()=>{const W=d.pl.map((_,i)=>i).filter(i=>!(at>=0&&i===who)&&d.out[i]!=='1'),g=Math.min(24,150/Math.max(1,W.length));return W.map((i,k)=>{const x=+(100+(k-(W.length-1)/2)*g).toFixed(1);return SCN.kidSh(x,204,ks)+r2Kid(d,i,{x,y:204,s:ks,pose:L&&L.s===i&&L.made?'cheer':'stand',mood:'g'});}).join('');})()}`;
     if(my&&sp>=0){const c=hpC(d),w=HP_S[sp][3]/2,m=r2mPar(key,HP_S[sp][4]);
-      s+=`<g class="sc-run ${sv==null?'run':''} hp-way" data-sc="hoop" data-mk="${key}" data-p="${m.p}" data-a="${m.a}" data-q="${m.q}" data-f="${m.f}" data-c="${c}" data-h="${w}" data-x="${HP_S[sp][1]}" data-y="${HP_S[sp][2]}"><path d="" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray=".1 3.4" stroke-linecap="round"/><g><ellipse cx="1.6" cy="2" rx="4.4" ry="2.2" fill="#0B1522" opacity=".26"/><circle r="4" fill="#F2874B" stroke="#17233A" stroke-width="1"/><path d="M-4 0h8M0-4v8" stroke="#17233A" stroke-width=".7"/></g></g>`;}
+      s+=`<g class="sc-run ${sv==null?'run':''} hp-way" data-sc="hoop" data-mk="${key}" data-p="${m.p}" data-pa="${m.a}" data-q="${m.q}" data-f="${m.f}" data-c="${c}" data-h="${w}" data-x="${HP_S[sp][1]}" data-y="${HP_S[sp][2]}"><path d="" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray=".1 3.4" stroke-linecap="round"/><g><ellipse cx="1.6" cy="2" rx="4.4" ry="2.2" fill="#0B1522" opacity=".26"/><circle r="4" fill="#F2874B" stroke="#17233A" stroke-width="1"/><path d="M-4 0h8M0-4v8" stroke="#17233A" stroke-width=".7"/></g></g>`;}
     s+=`${L?`<g class="hp-ball" data-sp="${L.sp}" style="transform:translate(${L.made?100:L.rim?109:118}px,${L.made?24:L.rim?17:30}px)"><ellipse cx="1.6" cy="2" rx="4.4" ry="2.2" fill="#0B1522" opacity=".26"/><circle r="4" fill="#F2874B" stroke="#17233A" stroke-width="1"/><path d="M-4 0h8M0-4v8" stroke="#17233A" stroke-width=".7"/></g>`:''}</svg></div>`;
     if(my){const ok=sp>=0;
       s+=d.ph==='match'?`<p class="r2lbl">لازم تدخّلها من <b>${HP_S[d.ch][0]}</b> وإلا تاخذ حرف: اضغط لما توصل الكرة السلة</p>`:ok?`<p class="r2lbl">من <b>${HP_S[sp][0]}</b>: اضغط لما توصل الكرة السلة</p>`:`<p class="r2lbl">اختر مكان الرمية${d.ls>=0?` (غير ${HP_S[d.ls][0]})`:''}</p>`;
