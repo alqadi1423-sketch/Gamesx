@@ -325,7 +325,7 @@ function pnnBot(d,s,lv){const z=d.z,ms=pnnJumps(d.b,d.kn,d.kn[s],z);if(ms.length
     v+=Math.random()*(lv===1?6:.5);if(v>bv){bv=v;best=t;}}
   return best;}
 const PNNK='<path d="M12 35h18l-1.6-6c-1-3.6.6-7 2.8-10.6 2.2-3.6 1.4-8.6-1.8-11.8C26 3.2 20.4 2.6 16 4.6l-2.4-2.8-1.4 4.4C8.6 8.4 6.4 12 5 16l-.8 3.4 3.2 2.2 3.6-1.8 3.8.6c-2.2 3.2-3.6 6.4-2.8 10.6Z"/>';
-GAMES.g_knight={maxP:4,name:'حصار الفارس',cat:'board',lbc:'#5B3A8C',
+GAMES.g_knight={name:'حصار الفارس',cat:'board',lbc:'#5B3A8C',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#6E4AA6"/>${[...Array(25)].map((_,i)=>{const r=i/5|0,c=i%5;const gone=[1,7,8,13,17,21].includes(i);return `<rect x="${10+c*16}" y="${10+r*16}" width="16" height="16" fill="${gone?'#3A2560':(r+c)%2?'#C9A7EB':'#EADCF8'}"/>`;}).join('')}
     <g transform="translate(36 36) scale(1.15)" fill="#F0B429" stroke="#7A4A00" stroke-width="1.6">${PNNK}</g></svg>`,
   init:n=>{const z=PNNZ[n]||10;return {z,b:'.'.repeat(z*z),kn:pnnStarts(n,z),lm:null,gone:[],mvn:0,last:''};},
@@ -415,7 +415,7 @@ function pnrBot(d,s,lv){const z=d.z,al=aliveSeats(d),e=s%4;const dist=(b,k)=>pnr
 const pnrDoBot=(d,m)=>m[0]==='m'?pnrMove(d,m[1]):pnrBar(d,m[1],m[2]);
 const PNRCR='<path d="M3 26 6 9l8 8 6-12 6 12 8-8 3 17Z"/><rect x="4" y="27" width="32" height="6" rx="2"/>';
 const PNRM=['حرّك الملك','حاجز ↔','حاجز ↕'];
-GAMES.g_kings={maxP:4,name:'سباق الملوك',cat:'board',lbc:'#A8541E',
+GAMES.g_kings={name:'سباق الملوك',cat:'board',lbc:'#A8541E',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#E7A55A"/><rect x="10" y="10" width="80" height="80" rx="6" fill="#FBE7C6"/><g stroke="#E2C493" stroke-width="1.5">${[1,2,3].map(k=>`<path d="M${10+k*20} 10V90M10 ${10+k*20}H90"/>`).join('')}</g>
     <rect x="10" y="4" width="80" height="5" rx="2.5" fill="#D9433A"/><rect x="10" y="91" width="80" height="5" rx="2.5" fill="#2F74D0"/><rect x="31" y="52" width="38" height="16" rx="4" fill="#7D7466"/><rect x="33" y="54" width="34" height="5" rx="2.5" fill="#9E9585"/>
     <g transform="translate(36 70) scale(.75)" fill="#D9433A" stroke="#7A1E18" stroke-width="2">${PNRCR}</g><g transform="translate(36 14) scale(.75)" fill="#2F74D0" stroke="#163C70" stroke-width="2">${PNRCR}</g></svg>`,
@@ -562,7 +562,7 @@ function pnfBot(d,s,lv){const z=d.z,ks=[0,1,2,3,4,5].filter(k=>k!==d.pc[s]);cons
     const C=oc||A;let mb=0;for(const k3 of [0,1,2,3,4,5])if(k3!==x.k)mb=Math.max(mb,val(pnfGain(C.c,C.o,z,s,k3)));
     v+=mb*.7-ob*.8+Math.random()*.2;if(v>bv){bv=v;best=x;}}
   return best.k;}
-GAMES.g_swallow={maxP:4,name:'ابتلع المربعات',cat:'mind',lbc:'#D65A8C',
+GAMES.g_swallow={name:'ابتلع المربعات',cat:'mind',lbc:'#D65A8C',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#FDF3E7"/>${[...Array(36)].map((_,i)=>{const r=i/6|0,c=i%6;const k=[2,4,1,0,5,3,4,1,3,2,0,5,0,5,2,4,1,3][(r*5+c*7)%18];return `<rect x="${5+c*15}" y="${5+r*15}" width="14" height="14" rx="3" fill="${PNFC[k]}"/>`;}).join('')}
     <path d="M5 5H50V20H35V35H20V50H5Z" fill="#EC6158"/><path d="M95 95H50V80H65V65H95Z" fill="#4AB1E8"/><path d="M42 57l3 6 6.5 1-4.7 4.6 1.1 6.5-5.9-3.1-5.9 3.1 1.1-6.5-4.7-4.6 6.5-1z" fill="#F0B429" stroke="#9A6A00" stroke-width="1"/></svg>`,
   init:n=>{const z=PNFZ[n]||16;let c='';for(let i=0;i<z*z;i++)c+=rnd(6);const sp=pnfStarts(n,z);let o='.'.repeat(z*z);const pc=[];
