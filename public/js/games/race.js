@@ -87,14 +87,14 @@ GAMES.ludo={maxP:4,name:'لودو',cat:'board',lbc:'#B03A2E',
     const C=k=>own[k]>=0?col(d,own[k]):'#C5CFDA',Lc=k=>own[k]>=0?LIGHT[d.pl[own[k]]]:'#EEF2F6';
     // board with depth: a soft vignette, yards with sunk slots, track cells that cast a little shadow, gold safe stars
     let v=`<svg viewBox="${-G.m} ${-G.m} ${2*G.m} ${2*G.m}" class="lboard"><defs><radialGradient id="lubg" cx=".5" cy=".45" r=".75"><stop stop-color="#F3F7FB"/></radialGradient>
-      <radialGradient id="lush" cx=".3" cy=".25" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset=".13" stop-color="#fff" stop-opacity=".8"/><stop offset=".14" stop-color="#fff" stop-opacity="0"/></radialGradient>
-      <radialGradient id="luho" cx=".5" cy=".62" r=".6"><stop offset="0" stop-color="#000" stop-opacity="0"/></radialGradient>
+      
+      
       ${d.pl.map((r,s)=>{const c=col(d,s);return `<linearGradient id="lup${s}" x1="0" y1="0" x2="1" y2="0"><stop stop-color="${c}"/></linearGradient>`;}).join('')}</defs>`;
     v+=`<rect x="${-G.m}" y="${-G.m}" width="${2*G.m}" height="${2*G.m}" rx="1.2" fill="url(#lubg)"/><rect x="${f2(-G.m+.12)}" y="${f2(-G.m+.12)}" width="${f2(2*G.m-.24)}" height="${f2(2*G.m-.24)}" rx="1.1" fill="none" stroke="rgba(45,71,99,.12)" stroke-width=".1"/>`;
-    for(let k=0;k<A;k++){if(own[k]<0)continue;const b=G.bases[k],bx=f2(b.x),by=f2(b.y);v+=`<circle cx="${bx}" cy="${f2(b.y+.12)}" r="2.05" fill="rgba(45,71,99,.18)"/><circle cx="${bx}" cy="${by}" r="2.05" fill="${C(k)}"/><circle cx="${bx}" cy="${by}" r="2.05" fill="url(#lush)"/><circle cx="${bx}" cy="${by}" r="1.55" fill="#fff"/><circle cx="${bx}" cy="${by}" r="1.55" fill="url(#luho)"/>`;
-      for(let i=0;i<d.T;i++){const q=G.slot(k,i);v+=`<circle cx="${f2(q.x)}" cy="${f2(q.y)}" r=".42" fill="${Lc(k)}"/><circle cx="${f2(q.x)}" cy="${f2(q.y)}" r=".42" fill="url(#luho)" stroke="${C(k)}" stroke-width=".05"/>`;}
+    for(let k=0;k<A;k++){if(own[k]<0)continue;const b=G.bases[k],bx=f2(b.x),by=f2(b.y);v+=`<circle cx="${bx}" cy="${f2(b.y+.12)}" r="2.05" fill="rgba(45,71,99,.18)"/><circle cx="${bx}" cy="${by}" r="2.05" fill="${C(k)}"/><circle cx="${bx}" cy="${by}" r="1.55" fill="#fff"/>`;
+      for(let i=0;i<d.T;i++){const q=G.slot(k,i);v+=`<circle cx="${f2(q.x)}" cy="${f2(q.y)}" r=".42" fill="${Lc(k)}"/>`;}
       if(own[k]===s0&&d.win==null)v+=`<circle cx="${bx}" cy="${by}" r="2.1" fill="none" stroke="${C(k)}" stroke-width=".18" class="ring"/>`;}
-    G.poly.forEach((p,k)=>{const dd=`M0 0L${f2(p[0])} ${f2(p[1])}L${f2(p[2])} ${f2(p[3])}Z`;v+=`<path d="${dd}" fill="${C(k)}" stroke="#fff" stroke-width=".07"/><path d="${dd}" fill="url(#lush)"/>`;});
+    G.poly.forEach((p,k)=>{const dd=`M0 0L${f2(p[0])} ${f2(p[1])}L${f2(p[2])} ${f2(p[3])}Z`;v+=`<path d="${dd}" fill="${C(k)}" stroke="#fff" stroke-width=".07"/>`;});
     v+=`<circle r="${f2(Math.min(.62,G.a0*.36))}" fill="#fff" stroke="rgba(45,71,99,.15)" stroke-width=".06"/><path d="${LSTAR}" transform="scale(${f2(Math.min(1.5,G.a0*.85))})" fill="#F0B429"/>`;
     G.track.forEach(c=>{v+=cellRect({...c,y:c.y+.07},'rgba(45,71,99,.16)','none');});
     G.track.forEach(c=>{const st=c.j===8&&own[c.k]>=0;v+=cellRect(c,st?C(c.k):'#fff',st?'rgba(0,0,0,.12)':'rgba(45,71,99,.2)');

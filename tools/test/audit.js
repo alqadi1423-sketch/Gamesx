@@ -1,7 +1,7 @@
 'use strict';
 /* Looks at every game the way a player's eye would, and writes down what breaks a rule of the house, so a fault is found
    as a class (every game that has it) and fixed at its source. One phone, a few moves into the game.
-   node tools/test/audit.js [--root=<public>] [--games=a,b] [--part=i/n] [--dark] [--lite=0|1] [--out=file.json] [--shots=dir]
+   node tools/test/audit.js [--root=<public>] [--games=a,b] [--part=i/n] [--dark] [--lite=0|1] [--fast] [--out=file.json] [--shots=dir]
    then: node tools/test/audit-sum.js file.json [more.json]   (groups what was found by rule and by where it comes from)
    A game that is not played on one phone is looked at as one player against bots.
    What it measures on the board of each game:
@@ -13,6 +13,7 @@
      emoji     a phone emoji left in the text (the house draws its own icons)
      font      text that is not in the house font
      gap       the largest empty band of the board, as a share of its height
+     clip      a board or a table whose outline is cut by a box that clips it (which sides)
      loops     animations that never end while nothing happens, and main-thread work in a still second
      svg       drawn scenes: an <svg> with many shapes, and whether it comes from the scene kit */
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), P = require('path');
@@ -52,6 +53,12 @@ const measure = () => {
     if (Math.min(r.width, r.height) < 32) { const k = sig(el); (tap[k] = tap[k] || [0, 99])[0]++; tap[k][1] = Math.min(tap[k][1], Math.round(Math.min(r.width, r.height))); }
     if (r.left < R.left - 3 || r.right > R.right + 3 || r.bottom > Math.max(R.bottom, innerHeight) + 3) { const k = sig(el); cut[k] = (cut[k] || 0) + 1; } }
   o.ctl = ctl; o.tap = tap; o.cut = cut;
+  // a solid ring round something large (a board's outline is a shadow with no offset and no blur): is it whole?
+  const clip = {}; for (const el of B.querySelectorAll('*')) { const sh = getComputedStyle(el).boxShadow; if (sh === 'none') continue; const r = el.getBoundingClientRect(); if (r.width < 120 || r.height < 60 || !vis(el)) continue; let sp = 0;
+    for (const t of sh.split(/,(?![^(]*\))/)) { if (/inset/.test(t)) continue; const m = /(-?[\d.]+)px (-?[\d.]+)px ([\d.]+)px (-?[\d.]+)px/.exec(t); if (m && !+m[1] && !+m[2] && !+m[3] && +m[4] > 0) sp = Math.max(sp, +m[4]); } if (!sp) continue;
+    for (let p = el.parentElement; p; p = p.parentElement) { const c = getComputedStyle(p); if (p !== document.documentElement && c.overflowX === 'visible' && c.overflowY === 'visible') continue; const q = p === document.documentElement ? { left: 0, top: 0, right: innerWidth, bottom: innerHeight } : p.getBoundingClientRect();
+      const cutBy = [['left', q.left - (r.left - sp)], ['right', r.right + sp - q.right], ['top', q.top - (r.top - sp)], ['bottom', r.bottom + sp - q.bottom]].filter(x => x[1] > .9); if (cutBy.length) { clip[sig(el)] = cutBy.map(x => x[0] + ' ' + x[1].toFixed(0) + 'px').join(', '); break; } } }
+  o.clip = clip;
   // the largest empty band: rows of the board no leaf element paints on
   const H = Math.round(R.height), row = new Uint8Array(Math.max(1, H));
   for (const el of B.querySelectorAll('*')) { if (el.children.length && !(el instanceof SVGSVGElement) && !/^(BUTTON|svg)$/i.test(el.tagName)) { const c = getComputedStyle(el); const bg = rgb(c.backgroundColor); if (!((bg && bg[3] > .05) || c.backgroundImage !== 'none' || c.boxShadow !== 'none')) continue; }
@@ -68,14 +75,15 @@ const srv = http.createServer((q, r) => { const f = P.join(ROOT, decodeURICompon
   await p.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort()); await p.goto(`http://127.0.0.1:${srv.address().port}/index.html`); await p.waitForFunction(() => typeof GAMES === 'object' && Object.keys(GAMES).length > 100); await p.click('[data-a=local]');
   const cdp = await ctx.newCDPSession(p); await cdp.send('Performance.enable'); const task = async () => (await cdp.send('Performance.getMetrics')).metrics.find(m => m.name === 'TaskDuration').value;
   let games = await p.evaluate(() => Object.keys(GAMES).filter(k => !GAMES[k].off)); if (A.games) games = A.games.split(','); if (A.part) { const [i, n] = A.part.split('/').map(Number); games = games.filter((_, k) => k % n === i - 1); }
-  const res = {};
+  // --fast: a short look (no still second), all games in about two minutes with three parts
+  const W = A.fast ? 260 : 1300, res = {};
   for (const g of games) { cur = g; const row = { g };
     try { row.n = await p.evaluate(g => { const n = [3, 2, 4, 5, 6].find(n => typeof fitN !== 'function' || fitN(g, n)) || 3; S.localN = n; S.bots = {}; if (typeof NOLOCAL !== 'undefined' && NOLOCAL.has(g)) for (let k = 1; k < n; k++) S.bots[k] = 2; S.modal = null; S.browse = true; setGame(g); S.gw = false; S.modal = null; S.showResult = false; render(); return n; }, g);
       const step = k => p.evaluate(async k => { const G = GAMES[S.st.g]; for (let i = 0; i < k; i++) { const d = S.st.d; if (!d || d.win != null) break; try { if (isSimul(G, d)) { for (let q = 0; q < d.pl.length; q++) if (!hasPicked(S.st.d, q)) botClick(G, S.st.d, q, 2, true); } else { let nd = G.bot ? G.bot(d, d.turn, 1) : undefined; if (nd === undefined) nd = botClick(G, d, d.turn, 1, false); if (nd && nd !== d) act(nd); } } catch (e) { } await new Promise(r => setTimeout(r, 30)); } S.gw = false; S.modal = null; S.showResult = false; render(); await new Promise(r => setTimeout(r, 250)); const c = app.querySelector('.cover [data-a=reveal]'); if (c) { c.click(); await new Promise(r => setTimeout(r, 250)); } }, k);
-      await step(0); await p.waitForTimeout(1300); row.a = await p.evaluate(measure);
-      const t0 = await task(); await p.waitForTimeout(1000); row.idle = Math.round(1000 * (await task() - t0));
+      await step(0); await p.waitForTimeout(W); row.a = await p.evaluate(measure);
+      if (!A.fast) { const t0 = await task(); await p.waitForTimeout(1000); row.idle = Math.round(1000 * (await task() - t0)); }
       if (A.shots) await p.screenshot({ path: P.join(A.shots, `${g}-a${DARK ? '-d' : ''}.png`) });
-      await step(7); await p.waitForTimeout(1300); row.b = await p.evaluate(measure);
+      await step(7); await p.waitForTimeout(W); row.b = await p.evaluate(measure);
       if (A.shots) await p.screenshot({ path: P.join(A.shots, `${g}-b${DARK ? '-d' : ''}.png`) });
     } catch (e) { row.fail = String(e.message || e).slice(0, 200); }
     res[g] = row; }

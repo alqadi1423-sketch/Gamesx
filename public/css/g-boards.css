@@ -43,7 +43,7 @@ svg.bd-dots{background:#F9FAFC;border-radius:var(--r-xl);box-shadow:var(--bd-ol)
 @media (prefers-color-scheme:dark){svg.bd-dots{background:#E8EEF5;box-shadow:var(--bd-ol),var(--bd-sh)}}
 
 /* ========== snakes and ladders ========== */
-.bd-sl{border-radius:var(--r-l);box-shadow:0 0 0 5px #A8693A,0 0 0 8px var(--ol),7px 9px 0 8px rgba(11,21,34,.2);margin:7px 0}
+.bd-sl{border-radius:var(--r-l);box-shadow:0 0 0 5px #A8693A,0 0 0 8px var(--ol),4px 8px 0 6px rgba(11,21,34,.2);margin:7px 0}
 .bd-sl .cl{font-size:10.5px;color:#A47E4A;text-shadow:0 1px 0 rgba(255,255,255,.6)}
 .bd-sl .cl.a{background:#FAEFD9}.bd-sl .cl.b{background:#F1D6A8}.bd-sl .cl{color:#6B4A14}
 .bd-sl .cells>.cl:first-child{color:#2E8B57}
@@ -53,7 +53,7 @@ svg.bd-dots{background:#F9FAFC;border-radius:var(--r-xl);box-shadow:var(--bd-ol)
 .bd-sl .tk{transition:transform .38s var(--ease),opacity var(--t2)}
 .bd-sl .tk.off{opacity:0}
 .bd-sl .tk.on circle:nth-child(2){stroke:#fff;stroke-width:1.1}
-@media (prefers-color-scheme:dark){.bd-sl{box-shadow:0 0 0 5px #A8693A,0 0 0 8px var(--ol),7px 9px 0 8px rgba(11,21,34,.2)}.bd-sl .cl{color:#9A7442}}
+@media (prefers-color-scheme:dark){.bd-sl{box-shadow:0 0 0 5px #A8693A,0 0 0 8px var(--ol),4px 8px 0 6px rgba(11,21,34,.2)}.bd-sl .cl{color:#9A7442}}
 
 /* ========== sea battle ========== */
 /* water: one material for every sea; ships are drawn as hulls in an SVG under the cells, every shot shows on its cell above them */
@@ -128,7 +128,7 @@ svg.bd-dots{background:#F9FAFC;border-radius:var(--r-xl);box-shadow:var(--bd-ol)
 /* ========== five in a row (stones on the lines of a wooden board) ========== */
 .cellgrid.bd-gm{--p:7px;--ln:rgba(92,58,24,.55);position:relative;gap:0;padding:var(--p);border-radius:var(--r-m);
   background:#E9B872;
-  box-shadow:0 0 0 4px #A8693A,0 0 0 7px var(--ol),8px 10px 0 6px rgba(11,21,34,.2);margin:4px 0}
+  box-shadow:0 0 0 4px #A8693A,0 0 0 7px var(--ol),5px 8px 0 5px rgba(11,21,34,.2);margin:4px 0}
 .cellgrid.bd-gm::before{content:'';position:absolute;pointer-events:none;
   inset:calc(var(--p) + (100% - 2 * var(--p)) / var(--rw,var(--z)) / 2) calc(var(--p) + (100% - 2 * var(--p)) / var(--z) / 2);
   background-image:linear-gradient(90deg,var(--ln) 1px,transparent 1px),linear-gradient(var(--ln) 1px,transparent 1px);
@@ -291,7 +291,6 @@ svg.bd-tv{border-radius:12px;box-shadow:var(--bd-ol),var(--bd-sh)}
 #app.gframe>.board>.ttt.bd-ttt,#app.gframe>.board>svg.bd-dots,#app.gframe>.board>.sl.bd-sl,#app.gframe>.board>.cw.bd-cw,#app.gframe>.board>.cellgrid.bd-c4,#app.gframe>.board>.cellgrid.bd-gm,#app.gframe>.board>.cellgrid.bd-tr,#app.gframe>.board>.cellgrid.bd-mn,#app.gframe>.board>.chwrap.bd-ch,#app.gframe>.board>svg.bd-tv:not(.b2mb){margin-top:auto;margin-bottom:auto}
 /* the board area scrolls, so it cuts whatever passes its sides: let it reach into the page's own side margin (14px, 10 on the narrowest
    phones), so the wooden frame drawn around a full-width board shows whole. The board keeps its size */
-#app.gframe>.board:is(:has(>.bd-gm),:has(>.bd-sl),:has(>.bd-ch),:has(>.bd-sea)){width:auto;margin-inline:-10px;padding-inline:10px}
 #app.gframe>.board>.sea.bd-sea.edit{margin-top:auto;margin-bottom:auto}
 #app.gframe>.board:is(:has(>.bd-ttt),:has(>.bd-dots),:has(>.bd-sl),:has(>.bd-cw),:has(>.bd-c4),:has(>.bd-gm),:has(>.sea.edit))>.segs.tttv{order:1;margin:10px auto 8px}
 /* on a short phone your own sea (only to look at) takes the height that is left, so its last rows are not cut */

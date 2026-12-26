@@ -41,7 +41,7 @@ GAMES.arena={name:'حلبة القتال',cat:'fight',lbc:'#922B21',
         <div class="enp">${[0,1,2].map(k=>`<i class="${k<d.en[i]?'on':''}"></i>`).join('')}</div></${tg?'button':'div'}>`;}).join('')}</div>`;
     if(d.win!=null)return s;
     if(ctx.my){if(choosing)s+=`<p class="hint" style="text-align:center">اختار مين تهاجم</p><div class="acts"><button class="btn navy" data-ga="cancel">رجوع</button></div>`;
-      else s+=`<div class="acts">${Object.entries(ARA).map(([k,[e,t]])=>`<button class="btn ${k==='atk'?'red':k==='def'?'navy':k==='heal'?'':'blue'}" style="${k==='heal'?'background:#3FAE5C':''}" data-ga="act" data-i="${['atk','def','heal','spc'].indexOf(k)}" ${k==='spc'&&d.en[v]<3?'disabled':''}>${e} ${t}</button>`).join('')}</div>`;}
+      else s+=`<div class="acts">${Object.entries(ARA).map(([k,[e,t]])=>`<button class="btn ${k==='atk'?'red':k==='def'?'navy':k==='heal'?'green':'blue'}" data-ga="act" data-i="${['atk','def','heal','spc'].indexOf(k)}" ${k==='spc'&&d.en[v]<3?'disabled':''}>${e} ${t}</button>`).join('')}</div>`;}
     else if(v>=0&&hasPicked(d,v))s+='<p class="note" style="text-align:center">✓ اخترت حركتك، ننتظر الباقين</p>';
     return s;},
   click(a,i,d,ctx){if(!ctx.my)return;

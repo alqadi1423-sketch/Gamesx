@@ -235,7 +235,7 @@ button.pv-tile.can:active{transform:scale(.94)}
 .wasla .wrow i{width:min(52px,calc(15 * var(--uvw)),max(38px,calc((calc(100 * var(--uvh)) - 500px) / 6)));height:min(52px,calc(15 * var(--uvw)),max(38px,calc((calc(100 * var(--uvh)) - 500px) / 6)));border-radius:var(--r-s);background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line);font-size:26px;transition:box-shadow var(--t2)}
 .wasla .wrow.cur i{box-shadow:inset 0 0 0 2px #B9CBE0}
 .wasla .wrow i.typed{box-shadow:inset 0 0 0 2.5px var(--ink);animation:pa-type var(--t2) var(--spring)}
-.wasla .wrow i.w0,.wasla .wrow i.w1,.wasla .wrow i.w2{color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.18);box-shadow:inset 0 -3px 0 rgba(0,0,0,.16)}
+.wasla .wrow i.w0,.wasla .wrow i.w1,.wasla .wrow i.w2{color:var(--ink-d);box-shadow:inset 0 -3px 0 rgba(0,0,0,.16)}
 .wasla .wrow i.w0{background:var(--wx)}
 .wasla .wrow i.w1{background:var(--wy)}
 .wasla .wrow i.w2{background:var(--wg)}
@@ -250,9 +250,9 @@ button.pv-tile.can:active{transform:scale(.94)}
 .wasla .wk{height:48px;max-width:40px;border-radius:9px;background:var(--surface);color:var(--ink);box-shadow:0 3px 0 var(--line),0 1px 3px rgba(29,52,84,.08);font-size:19px;transition:transform var(--t1) var(--ease),box-shadow var(--t1)}
 .wasla .wk:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
 .wasla .wk.wide{max-width:66px;font-size:14px;background:var(--navy);color:#fff;box-shadow:0 3px 0 #1B2E44}
-.wasla .wk.w0{background:var(--wx);color:#fff;box-shadow:0 3px 0 #5B6675}
-.wasla .wk.w1{background:var(--wy);color:#fff;box-shadow:0 3px 0 #B7861C}
-.wasla .wk.w2{background:var(--wg);color:#fff;box-shadow:0 3px 0 #2A8445}
+.wasla .wk.w0{background:var(--wx);color:var(--ink-d);box-shadow:0 3px 0 #5B6675}
+.wasla .wk.w1{background:var(--wy);color:var(--ink-d);box-shadow:0 3px 0 #B7861C}
+.wasla .wk.w2{background:var(--wg);color:var(--ink-d);box-shadow:0 3px 0 #2A8445}
 .wasla .wothers{gap:8px;margin:0 0 10px}
 .wasla .wo{padding:6px 8px 7px;border-radius:var(--r-s);background:var(--surface);box-shadow:var(--e1);gap:3px}
 .wasla .wo b{font-size:12px;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

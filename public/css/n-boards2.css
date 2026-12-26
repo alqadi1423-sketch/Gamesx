@@ -5,7 +5,7 @@
 
 /* the point board */
 .b2bd{position:relative;width:min(100%,400px);margin:6px auto 2px;direction:ltr;border-radius:12px;
- background:#E3BE84;box-shadow:0 0 0 3px var(--ol),0 0 0 9px #A8693A,0 0 0 12px var(--ol),9px 11px 0 9px rgba(11,21,34,.2);color:var(--on-gold)}
+ background:#E3BE84;box-shadow:0 0 0 3px var(--ol),0 0 0 7px #A8693A,0 0 0 10px var(--ol),5px 8px 0 5px rgba(11,21,34,.2);color:var(--on-gold)}
 .b2bd>svg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .b2wd{fill:none;stroke:rgba(90,56,24,.25);stroke-width:.6}
 .b2ln{stroke:#5E3B1A;stroke-width:.85;fill:none;stroke-linecap:round}
@@ -145,7 +145,6 @@ button.b2pt{cursor:pointer}
 
 /* ---------- zones (fixed screen): morris, seega, halma, mahbusa: the board centred in the play area, the stones to place, dice and buttons at the bottom ----------
    these boards are square or wider than tall, so the column's width is their limit; the free height goes around the board, not under the buttons */
-#app.gframe>.board:is(:has(>.b2bd),:has(>.b2ow)){width:auto;margin-inline:-10px;padding-inline:10px}
 #app.gframe>.board>.b2bd:is(.b2m9,.b2m3,.b2sg,.b2hm),#app.gframe>.board>svg.b2mb{margin-top:auto;margin-bottom:auto}
 #app.gframe>.board>.b2bd:is(.b2m9,.b2m3,.b2sg)~.b2hand{margin:12px 0 0}
 #app.gframe>.board>.b2bd:is(.b2m9,.b2m3,.b2sg)~.b2hand .b2-stone{width:30px;height:30px}

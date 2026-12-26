@@ -1050,7 +1050,9 @@ body:has(#app.gframe) .toast{top:calc(58px + env(safe-area-inset-top));bottom:au
 /* the play area is a column of zones: the shared surface (table, board, question, dice) takes the room it needs in the
    middle, and what is yours (hand, pieces, buttons) sits at the bottom, where the thumb reaches. A game opts in by giving
    its surface flex:1 (and container-type:size to size its pieces with cqw/cqh); text never grows, the pieces do. */
-#app.gframe>.board{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
+/* the box is larger than what it holds, by 10 px a side and 4 px above (out of the space round it, so nothing moves): it
+   clips, and a board's outline and shadow (--bd-ol, --bd-sh) stand outside the board. A frame may reach 10 px out, no more */
+#app.gframe>.board{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;width:auto;margin-inline:-10px;padding-inline:10px;margin-block-start:-4px;padding-block-start:4px}
 /* a game whose table fills the phone from edge to edge and down to the bottom marks its root with .bleed */
 #app.gframe>.board:has(>.bleed){margin:0 -14px calc(-10px - env(safe-area-inset-bottom));width:auto;padding:0;overflow:hidden}
 body.rxon #app.gframe>.board:has(>.bleed){margin-bottom:-6px}

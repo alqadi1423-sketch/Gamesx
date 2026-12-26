@@ -19,6 +19,7 @@ table('small controls (under 32 px)', 'tap', v => `min ${v[1]}px`);
 table('phone emoji left', 'emoji', v => `«${v[1]}»`);
 table('not the house font', 'font', v => String(v));
 table('controls cut by the board', 'cut', v => String(v));
+table('an outline that is cut', 'clip', v => String(v));
 const over = [...new Set(Object.keys(R).filter(g => both(R[g]).some(m => m.over[0] > 2 || m.over[1] > 2)))]; out.over = over.length; console.log(`\n== the board scrolls: ${over.length} ${over.join(' ')}`);
 const gap = Object.keys(R).map(g => [Math.max(0, ...both(R[g]).map(m => m.gap[0])), g]).sort((a, b) => b[0] - a[0]); out.gap = gap.filter(x => x[0] > .35).length;
 console.log(`\n== largest empty band over 35% of the board: ${out.gap} games; ${gap.slice(0, 30).map(x => x[1] + ' ' + x[0]).join(', ')}`);
