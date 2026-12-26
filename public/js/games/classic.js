@@ -17,7 +17,7 @@ function bdFly(el,via,ms){if(!el||!el.animate||!via.length||bdStill())return;ms=
   const fr=via.map(v=>{const a=v.getBoundingClientRect();return `translate(${(a.left+a.width/2-b.left-b.width/2).toFixed(1)}px,${(a.top+a.height/2-b.top-b.height/2).toFixed(1)}px) scale(1.1)`;});
   const host=el.parentElement;if(host&&host.classList){host.classList.add('bd-fly');setTimeout(()=>host.classList.remove('bd-fly'),ms+60);}
   try{el.animate([...fr.map(transform=>({transform})),{transform:'none'}],{duration:ms,easing:'cubic-bezier(.3,.75,.35,1)'});}catch(e){}}
-GAMES.ttt={maxP:4,name:'إكس أو',cat:'board',lbc:'#B9483F',
+GAMES.ttt={name:'إكس أو',cat:'board',lbc:'#B9483F',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#E36A5E"/><path d="M38 12V72M62 12V72M14 30H86M14 54H86" stroke="#2D4763" stroke-width="5" stroke-linecap="round"/><path d="M19 37L32 49M32 37L19 49" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="42" r="7" stroke="#4AB1E8" stroke-width="5" fill="none"/><circle cx="74" cy="19" r="6" stroke="#4AB1E8" stroke-width="5" fill="none"/></svg>`,
   // vr 1 (two players): each keeps only three marks, and a fourth one wipes the oldest, so nobody can just block to a draw
   init:n=>{const [sz,k,R]=TTS[n]||[7,4,9];const vr=n===2?TTTV:0;return {sz,R,k,b:'.'.repeat(sz*R),ln:null,vr,q:vr?Array(n).fill(0).map(()=>[]):null,nmv:0};},
@@ -52,7 +52,7 @@ let DTV=1;// the last size chosen on this phone, kept for the next rounds
 // [boxes across, boxes down] from the smallest to the biggest
 const DTS=[[3,3],[3,5],[4,6],[5,7],[6,8]];
 function dtBoard(n,sz){const k=(n===2?1:n<=4?2:3)+(sz===0?-1:sz===2?(n>4?1:2):0),[B,R]=DTS[k];return {B,R,sz,h:'.'.repeat((R+1)*B),v:'.'.repeat(R*(B+1)),bx:'.'.repeat(B*R)};}
-GAMES.dots={maxP:6,name:'نقاط ومربعات',cat:'board',lbc:'#8F86C9',
+GAMES.dots={name:'نقاط ومربعات',cat:'board',lbc:'#8F86C9',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#D8D2F6"/><rect x="22" y="22" width="28" height="28" fill="#F6B3AC"/><path d="M22 22H50V50H22Z" stroke="#EC6158" stroke-width="4" fill="none"/><path d="M50 50H78M78 22V50" stroke="#4AB1E8" stroke-width="4"/>${[22,50,78].map(y=>[22,50,78].map(x=>`<circle cx="${x}" cy="${y}" r="5" fill="#2D4763"/>`).join('')).join('')}</svg>`,
   // sz: the board size chosen before the first line (0 small, 1 normal, 2 big: longer chains, a longer fight for control)
   init:n=>dtBoard(n,DTV),
@@ -185,7 +185,7 @@ function cwCell(c,n){const pts=CP[n]||[];
 let CWV=0;// the last choice on this phone, kept for the next rounds
 // how many dots make cell i burst: always 4 in the classic game, the number of its neighbours in the chain reaction
 const cwCap=(i,d)=>d.vr?NB(i,d.Z,d.o.length/d.Z).length:4;
-GAMES.cw={maxP:6,name:'حرب الألوان',cat:'board',lbc:'#4B3A62',
+GAMES.cw={name:'حرب الألوان',cat:'board',lbc:'#4B3A62',
   icon:`<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#4B3A62"/>${[0,1,2].map(r=>[0,1,2].map(c=>{const x=6+c*31,y=6+r*31;const k=(r*3+c)%4;const bg=k===0?'#FAD2CE':k===1?'#CDEAFA':'#EFE8DD';const dot=k===0?'#EC6158':k===1?'#4AB1E8':'';return `<rect x="${x}" y="${y}" width="27" height="27" rx="7" fill="${bg}"/>`+(dot?`<circle cx="${x+13.5}" cy="${y+13.5}" r="10" fill="${dot}"/><circle cx="${x+10}" cy="${y+10}" r="2.6" fill="#fff"/><circle cx="${x+17}" cy="${y+17}" r="2.6" fill="#fff"/>`:'');}).join('')).join('')}</svg>`,
   // vr 1 (chain reaction): one dot at a time on an empty cell or your own, and a cell bursts when its dots reach its neighbours
   // (two in a corner, three on an edge, four inside), so corners are quick and the middle is slow
