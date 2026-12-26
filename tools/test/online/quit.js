@@ -11,10 +11,13 @@ const arrow = p => p.click('.top .ib[data-a=grid], .top .ib[data-a=browse], .top
   try { const [h, g, k] = await Promise.all(['H', 'G', 'K'].map(n => L.newPlayer(b, port, n))); let s;
     const local = (n, bots) => h.evaluate(([n, bots]) => { S.modal = null; S.mode = 'local'; S.me = null; S.localN = n; S.bots = bots; S.browse = false; S.st = { g: null, s: 0, d: null, sc: Array(MAXP).fill(0), cfg: { ...CFG0 } }; setGame('pig'); }, [n, bots]);
     // one phone, two people
-    await local(2, {}); await arrow(h); s = await at(h); ok(inPlay(s) && s.modal === 'ff', 'one phone: the arrow asks', JSON.stringify(s)); if (SHOT) await h.screenshot({ path: SHOT + '/quit-local.png' });
+    await local(2, {}); await arrow(h); s = await at(h); ok(inPlay(s) && s.modal === 'ff', 'one phone: the arrow asks', JSON.stringify(s));
     await h.evaluate(() => backAction(null)); s = await at(h); ok(inPlay(s) && !s.modal, 'one phone: back closes the question, the game goes on');
     await h.evaluate(() => backAction(null)); await h.evaluate(() => backAction(null)); s = await at(h); ok(inPlay(s), 'one phone: back and back again does not leave');
-    await arrow(h); await h.click('[data-a=ffgo]'); s = await at(h); ok(!s.g && s.mode === 'local', 'one phone: all withdraw, the list opens', JSON.stringify(s));
+    await local(3, {}); await arrow(h); if (SHOT) { await L.sleep(900); await h.screenshot({ path: SHOT + '/quit-local.png' }); }
+    ok(await h.evaluate(() => document.querySelectorAll('[data-a=ffgo]').length) === 3, 'one phone: everyone has their own button');
+    await h.click('[data-a=ffgo][data-i="1"]'); s = await at(h); ok(inPlay(s) && s.out === '010' && !s.modal, 'one phone: only that person is out, the others play on', JSON.stringify(s));
+    await arrow(h); await h.click('[data-a=ffgo][data-i="0"]'); s = await at(h); ok(s.g && s.win === 2, 'one phone: the last one wins', JSON.stringify(s));
     // against bots
     await local(3, { 1: 2, 2: 2 }); await arrow(h); await h.click('[data-a=ffgo]'); s = await at(h); ok(!s.g, 'against bots: withdrawing opens the list', JSON.stringify(s));
     // a finished round leaves freely
