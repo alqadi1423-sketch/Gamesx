@@ -15,7 +15,7 @@ const arrow = p => p.click('.top .ib[data-a=grid], .top .ib[data-a=browse], .top
     await h.evaluate(() => backAction(null)); s = await at(h); ok(inPlay(s) && !s.modal, 'one phone: back closes the question, the game goes on');
     await h.evaluate(() => backAction(null)); await h.evaluate(() => backAction(null)); s = await at(h); ok(inPlay(s), 'one phone: back and back again does not leave');
     await local(3, {}); await arrow(h); if (SHOT) { await L.sleep(900); await h.screenshot({ path: SHOT + '/quit-local.png' }); }
-    await h.click('[data-a=ffgo]'); s = await at(h); ok(inPlay(s) && s.out === '010' && !s.modal, 'one phone: whoever holds it is out, the others play on', JSON.stringify(s));
+    const who = await h.evaluate(() => S.st.d.turn); await h.click('[data-a=ffgo]'); s = await at(h); ok(inPlay(s) && [...s.out].every((c, i) => (c === '1') === (i === who)) && !s.modal, 'one phone: whoever holds it is out, the others play on', JSON.stringify(s));
     await arrow(h); await h.click('[data-a=ffgo]'); s = await at(h); ok(s.g && s.win != null, 'one phone: the last one wins', JSON.stringify(s));
     // against bots
     await local(3, { 1: 2, 2: 2 }); await arrow(h); await h.click('[data-a=ffgo]'); s = await at(h); ok(!s.g, 'against bots: withdrawing opens the list', JSON.stringify(s));
