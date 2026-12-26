@@ -22,7 +22,7 @@ const k2PickOk=p=>p.pick==null||p.pick===NOPICK||(pObj(p.pick)&&k2MsOk(p.pick.ms
 // who taps on this phone: online only this player; on one phone every human seat still in the round
 const k2Tappers=(d,ctx)=>S.mode==='local'?d.pl.map((_,s)=>s).filter(s=>d.out[s]!=='1'&&!isBot(d,s)):ctx.v>=0&&d.out[ctx.v]!=='1'?[ctx.v]:[];
 const k2TapSeat=(d,ctx,i)=>S.mode==='local'?(Number.isInteger(i)&&i>=0&&i<d.pl.length&&!isBot(d,i)?i:-1):ctx.v;
-const k2Pad=(d,s,on,label,cls)=>`<button class="k2pad ${cls||''} ${on?'':'off'}" style="--c:${col(d,s)}" data-ga="slap" data-i="${s}" ${on?'':'disabled'}><b>${label}</b><small>${nm(d,s)}</small></button>`;
+const k2Pad=(d,s,on,label,cls)=>`<button class="k2pad ${cls||''} ${on?'':'off'}" style="--c:${col(d,s)};--ci:${tcol(d,s)}" data-ga="slap" data-i="${s}" ${on?'':'disabled'}><b>${label}</b><small>${nm(d,s)}</small></button>`;
 const k2Cnt=(d,s)=>(d.sk[s]||'').length/2+((d.up&&d.up[s])||'').length/2;
 
 /* =================================================================
@@ -63,11 +63,11 @@ GAMES.k_snap={name:'اللقطة',cat:'cards',lbc:'#D9582B',teams:'none',
   status(d,ctx){const s=d.last?`<small>${d.last}</small><br>`:'';if(d.ph==='slap')return s+'<b class="yt">فيه لقطة؟ اضغط بسرعة!</b>';return s+k2Who(d,ctx)+': اقلب ورقة';},
   render(d,ctx){if(d.ph==='slap')k2Seen(d);const L=d.lc;
     let h=`<div class="k2-root k2sn"><div class="k2felt k2snt ${d.n>4?'many':''}">${d.pl.map((_,s)=>{const top=d.up[s].slice(-2),out=d.out[s]==='1';
-      return `<div class="k2snp ${d.turn===s&&d.ph==='play'?'on':''} ${out?'done':''} ${d.lw===s?'won':''}" style="--c:${col(d,s)}"><span class="k2snn">${nm(d,s)}</span>
+      return `<div class="k2snp ${d.turn===s&&d.ph==='play'?'on':''} ${out?'done':''} ${d.lw===s?'won':''}" style="--c:${col(d,s)};--ci:${tcol(d,s)}"><span class="k2snn">${nm(d,s)}</span>
         <div class="k2snc">${d.sk[s]?`<span class="k2snb">${cardHTML('??')}</span>`:'<i class="k2emp"></i>'}${top?`<span class="k2snu" data-k="u${s}-${d.up[s].length}">${cardHTML(top)}</span>`:'<i class="k2emp"></i>'}</div></div>`;}).join('')}</div>`;
     if(d.win!=null)return h+'</div>';
     if(d.ph==='slap'){const T=k2Tappers(d,ctx);h+=`<div class="k2pads">${T.map(s=>k2Pad(d,s,!hasPicked(d,s),hasPicked(d,s)?'✓':'لقطة! ✋')).join('')}</div>`;}
-    else{const me=ctx.local?!isBot(d,d.turn):ctx.v===d.turn;h+=me&&ctx.my?`<div class="row"><button class="btn red k2flip" data-ga="flip">اقلب ورقتك 🂠</button></div>`:'';}
+    else{const me=ctx.local?!isBot(d,d.turn):ctx.v===d.turn;h+=me&&ctx.my?`<div class="row"><button class="btn red k2flip" data-ga="flip">اقلب ورقتك</button></div>`:'';}
     return h+'</div>';},
   click(a,i,d,ctx){if(d.win!=null)return;
     if(a==='flip'){if(!ctx.my||d.ph!=='play')return;act(k2snFlip(d));return;}
@@ -193,13 +193,13 @@ GAMES.k_speed={name:'السرعة',cat:'cards',lbc:'#1F6FB2',teams:'none',
     if(S.mode==='local')return ln+'<b class="yt">كل واحد يلعب ورقة بأسرع وقت!</b>';return ln+(ctx.v>=0&&hasPicked(d,ctx.v)?'<b>لعبت، ننتظر الجولة</b>':'<b class="yt">العب ورقة بسرعة!</b>');},
   render(d,ctx){k2Seen(d);const T=k2Tappers(d,ctx);
     let h=`<div class="k2-root k2sp"><div class="k2felt k2spt"><div class="k2spm">${d.mid.map((p,j)=>{const lp=d.lp.find(q=>q.p===j);
-      return `<div class="k2spp" ${lp?`style="--c:${col(d,lp.s)}"`:''}><span class="k2spc ${lp?'lp':''}" data-k="m${j}-${p.length}">${cardHTML(p.slice(-2),true)}</span><small>${cardsOf(p).length}</small></div>`;}).join('')}</div>
+      return `<div class="k2spp" ${lp?`style="--c:${col(d,lp.s)};--ci:${tcol(d,lp.s)}"`:''}><span class="k2spc ${lp?'lp':''}" data-k="m${j}-${p.length}">${cardHTML(p.slice(-2),true)}</span><small>${cardsOf(p).length}</small></div>`;}).join('')}</div>
       <span class="k2spr">الاحتياط ${d.res.length/2}</span></div>`;
     if(d.win!=null)return h+'</div>';
     // the hands share the room the felt leaves (their cards shrink to it); the pile buttons sit in the hand's name line
     if(T.length)h+=`<div class="k2sphs" style="--nh:${T.length}">`;
     for(const s of T){const H=cardsOf(d.hands[s]),pk=hasPicked(d,s),sel=Array.isArray(S.k2sps)&&S.k2sps[0]===d.gid+':'+d.rd+':'+s?S.k2sps[1]:-1;
-      h+=`<div class="k2sph ${pk?'done':''}" style="--c:${col(d,s)}"><div class="k2sphn"><b>${nm(d,s)}</b><small>بكومتك ${d.dk[s].length/2}</small>${pk?'<em>✓ لعبت</em>':!H.some(c=>d.mid.some(p=>k2spAdj(c,p.slice(-2))))?'<em class="no">ما عندك لعب، انتظر</em>':''}${sel>=0&&!pk?`<span class="k2spto">${d.mid.map((p,j)=>k2spAdj(H[sel],p.slice(-2))?`<button class="btn navy" data-ga="to" data-i="${s*10+j}">على ${k2Lab(p.slice(-2))}</button>`:'').join('')}</span>`:''}</div><div class="k2sphc">${H.map((c,i)=>{const fit=d.mid.some(p=>k2spAdj(c,p.slice(-2)));
+      h+=`<div class="k2sph ${pk?'done':''}" style="--c:${col(d,s)};--ci:${tcol(d,s)}"><div class="k2sphn"><b>${nm(d,s)}</b><small>بكومتك ${d.dk[s].length/2}</small>${pk?'<em>✓ لعبت</em>':!H.some(c=>d.mid.some(p=>k2spAdj(c,p.slice(-2))))?'<em class="no">ما عندك لعب، انتظر</em>':''}${sel>=0&&!pk?`<span class="k2spto">${d.mid.map((p,j)=>k2spAdj(H[sel],p.slice(-2))?`<button class="btn navy" data-ga="to" data-i="${s*10+j}">على ${k2Lab(p.slice(-2))}</button>`:'').join('')}</span>`:''}</div><div class="k2sphc">${H.map((c,i)=>{const fit=d.mid.some(p=>k2spAdj(c,p.slice(-2)));
         return !pk&&fit?`<button class="bcard ${sel===i?'sel':''}" data-ga="card" data-i="${s*10+i}">${cardHTML(c)}</button>`:`<span class="bcard ${pk?'':'dim'}">${cardHTML(c)}</span>`;}).join('')}</div></div>`;}
     if(T.length)h+='</div>';else h+='<p class="note">تتفرج</p>';return h+'</div>';},
   click(a,i,d,ctx){if(d.win!=null||!Number.isInteger(i))return;const s=k2TapSeat(d,ctx,Math.floor(i/10)),k=i%10;if(s<0||d.out[s]==='1'||hasPicked(d,s))return;const H=cardsOf(d.hands[s]);
@@ -360,7 +360,7 @@ GAMES.k_pishti={maxP:4,name:'بشتي',cat:'cards',lbc:'#B03A48',
     let h=`<div class="k2-root k2pi">
       <div class="k2felt k2pit"><div class="k2mid">${k2Stock(d.dk.length/2,false)}<div class="k2pipot">${show.length?show.map((c,j)=>{const at=P.length-show.length+j;return `<span class="k2pic" style="--j:${j-show.length+1}" data-k="p${at}${at<d.hid?"b":c}">${cardHTML(at<d.hid?"??":c,true)}</span>`;}).join(''):'<p class="note">فاضي</p>'}<small>بالوسط ${P.length}</small></div></div>
       ${d.lm&&d.lm.p?`<div class="k2piw" data-k="w${d.lm.c}${d.lm.n}"><b>بشتي! +${d.lm.p}</b></div>`:''}
-      <div class="k2tot">${k2Sides(d).map((t,i)=>{const ss=d.pl.map((_,s)=>s).filter(s=>k2Side(d,s)===t);return `<span style="--c:${col(d,ss[0])}">${ss.map(s=>nm(d,s)).join(' و')}: ${d.caps[i].length/2} ورقة${d.pis[i]?` • بشتي ${d.pis[i]}`:''}</span>`;}).join('')}</div></div>`;
+      <div class="k2tot">${k2Sides(d).map((t,i)=>{const ss=d.pl.map((_,s)=>s).filter(s=>k2Side(d,s)===t);return `<span style="--c:${col(d,ss[0])};--ci:${tcol(d,ss[0])}">${ss.map(s=>nm(d,s)).join(' و')}: ${d.caps[i].length/2} ورقة${d.pis[i]?` • بشتي ${d.pis[i]}`:''}</span>`;}).join('')}</div></div>`;
     if(d.ph==='sum'){const r=d.sum;h+=`<div class="panel k2sum"><h3>نتيجة الجولة</h3>${k2Sides(d).map((t,i)=>{const ss=d.pl.map((_,s)=>s).filter(s=>k2Side(d,s)===t);return `<div class="bsr"><span>${ss.map(s=>nameTag(d,s)).join(' و')}</span><em>${r.cnt[i]} ورقة${r.top===i?' (الأكثر +3)':''}</em><b>+${r.add[i]}</b></div>`;}).join('')}${ctx.my?k2Next(d):''}</div>`;return h+'</div>';}
     if(v<0)return h+'</div>';const H=cardsOf(d.hands[v]);return h+k2Hand(d,v,H.map((_,i)=>i),my)+'</div>';},
   click(a,i,d,ctx){if(!ctx.my)return;if(a==='next'){if(d.ph==='sum')act(k2piNext(d));return;}if(d.ph!=='play'||a!=='card')return;const c=cardsOf(d.hands[d.turn])[i];if(c)act(k2piPlay(d,c));}};
@@ -454,7 +454,7 @@ GAMES.k_r500={maxP:6,name:'رمي ٥٠٠',cat:'cards',lbc:'#5A3E8E',teams:'none'
   render(d,ctx){const v=ctx.local?d.turn:ctx.v,my=ctx.my&&d.turn===v&&d.ph!=='sum';const D=cardsOf(d.disc);
     let h=`<div class="k2-root k2rm">`;
     h+=`<div class="k2felt k2rmt"><div class="k2rmtop">${k2Stock(d.dk.length/2,my&&d.ph==='draw','draw')}<div class="k2rmd">${D.map((c,j)=>`<${my&&d.ph==='draw'?`button data-ga="take" data-i="${j}"`:'span'} class="k2rmdc" data-k="d${j}${c}">${k2rmJ(c)?k2rmMini('★x','1'):miniCard(c)}</${my&&d.ph==='draw'?'button':'span'}>`).join('')}</div></div>
-      <div class="k2rmm">${d.mel.map((m,k)=>`<span class="k2rmml ${k===d.lm?'lp':''}" style="--c:${col(d,m.o)}" data-k="m${k}">${m.f.map((f,i)=>k2rmMini(f,m.j[i])).join('')}</span>`).join('')}</div></div>`;
+      <div class="k2rmm">${d.mel.map((m,k)=>`<span class="k2rmml ${k===d.lm?'lp':''}" style="--c:${col(d,m.o)};--ci:${tcol(d,m.o)}" data-k="m${k}">${m.f.map((f,i)=>k2rmMini(f,m.j[i])).join('')}</span>`).join('')}</div></div>`;
     if(d.ph==='sum'){const r=d.sum;h+=`<div class="panel k2sum"><h3>${r.w>=0?nameTag(d,r.w)+' خلّص 🏆':'خلصت الكومة'}</h3>${d.pl.map((_,s)=>`<div class="bsr"><span>${nameTag(d,s)}</span><em></em><b>${r.add[s]>=0?'+':''}${r.add[s]}</b></div>`).join('')}${ctx.my?k2Next(d):''}</div>`;return h+'</div>';}
     if(v<0)return h+'</div>';const H=cardsOf(d.hands[v]),sel=my&&d.ph==='play'?k2Sel(d,'rm',d.hands[v]):[],cs=sel.map(i=>H[i]).filter(Boolean);
     if(my&&d.ph==='play'){const xs=[];const m=cs.length>=3?k2rmMeld(cs,d.pl.length>4):null;if(m)xs.push([0,'نزّل الملف','green']);
@@ -598,9 +598,9 @@ GAMES.k_pont={name:'ورق الحظ',cat:'cards',lbc:'#14532D',teams:'none',
     let h=`<div class="k2-root k2po">${k2Seats({...d,out:d.pl.map((_,s)=>k2poSits(d,s)?'1':'0').join('')},s=>`<em>${d.ch[s]}🪙</em>${s===d.bk?'<u>🏦</u>':''}`,s=>d.turn===s&&d.ph!=='sum'&&d.win==null)}`;
     const hand=(s,see)=>(d.hs[s]||[]).map((x,j)=>{const cs=k2poCards(x,see),t=cs.includes('??')?null:k2poTot(cs);
       return `<div class="k2poh ${s===d.turn&&j===d.hi&&d.ph==='play'?'on':''} ${x.st}"><div class="k2poc">${cs.map((c,i)=>`<span data-k="h${s}-${j}-${i}">${cardHTML(c)}</span>`).join('')}</div><small>${t!=null?t:''}${x.b?` • ${x.b}🪙`:''}${x.st==='bust'?' • احترق':x.st==='pon'?' • بونتون!':x.st==='five'?' • خمسة':x.st==='stick'?' • وقف':''}</small></div>`;}).join('');
-    const B=d.bk;h+=`<div class="k2felt k2pot"><div class="k2pob"><span class="k2pon" style="--c:${col(d,B)}">🏦 ${nm(d,B)}</span>${hand(B,v===B||d.ph==='bank'||d.ph==='sum')}</div>
-      <div class="k2pop">${k2poPlayers(d).filter(s=>s!==v).map(s=>`<div class="k2pos ${d.turn===s?'on':''}" style="--c:${col(d,s)}"><span class="k2pon">${nm(d,s)}</span>${hand(s,d.ph==='sum')}</div>`).join('')}</div></div>`;
-    if(d.ph==='sum'){h+=`<div class="panel k2sum"><h3>${d.sum.msg}</h3>${d.sum.nb>=0?`<p>${nameTag(d,d.sum.nb)} جاب بونتون وصار البنك 🏦</p>`:''}<div class="k2tot">${d.pl.map((_,s)=>`<span style="--c:${col(d,s)}">${nm(d,s)} <b>${d.ch[s]}</b></span>`).join('')}</div>${ctx.my?k2Next(d):''}</div>`;return h+'</div>';}
+    const B=d.bk;h+=`<div class="k2felt k2pot"><div class="k2pob"><span class="k2pon" style="--c:${col(d,B)};--ci:${tcol(d,B)}">🏦 ${nm(d,B)}</span>${hand(B,v===B||d.ph==='bank'||d.ph==='sum')}</div>
+      <div class="k2pop">${k2poPlayers(d).filter(s=>s!==v).map(s=>`<div class="k2pos ${d.turn===s?'on':''}" style="--c:${col(d,s)};--ci:${tcol(d,s)}"><span class="k2pon">${nm(d,s)}</span>${hand(s,d.ph==='sum')}</div>`).join('')}</div></div>`;
+    if(d.ph==='sum'){h+=`<div class="panel k2sum"><h3>${d.sum.msg}</h3>${d.sum.nb>=0?`<p>${nameTag(d,d.sum.nb)} جاب بونتون وصار البنك 🏦</p>`:''}<div class="k2tot">${d.pl.map((_,s)=>`<span style="--c:${col(d,s)};--ci:${tcol(d,s)}">${nm(d,s)} <b>${d.ch[s]}</b></span>`).join('')}</div>${ctx.my?k2Next(d):''}</div>`;return h+'</div>';}
     if(v>=0&&v!==B&&d.hs[v]&&d.hs[v].length)h+=`<p class="lbl hlbl">ورقك</p><div class="k2pomine">${hand(v,true)}</div>`;
     if(!my)return h+'</div>';
     if(d.ph==='bet')h+=k2Btns(K2PB.map(b=>[b,`${b} 🪙`,'navy',b>d.ch[v]]),'bet');

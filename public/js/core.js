@@ -11,6 +11,14 @@ function shade(hex,f){const n=parseInt(hex.slice(1),16);const r=n>>16,g=n>>8&255
 /* a die you tap to roll: no separate roll button */
 const tapDie=(n,can,c,cls,ga)=>`<${can?'button':'div'} class="tapd ${can?'can':''} ${cls||''}" ${can?`data-ga="${ga||'roll'}" aria-label="ارمِ"`:''} style="--c:${c||'var(--line)'}">${diceSVG(n||6)}</${can?'button':'div'}>`;
 const onceSet=new Set();const once=k=>{if(onceSet.has(k))return false;onceSet.add(k);return true;};
+/* Motion that tells what happened (the way a piece went, a shot played again) is information: light mode keeps it, only
+   shorter (fxMs), and «reduce motion» drops it (fxStill). Decoration is dropped in both (liteFx in the games' files).
+   perf.css switches every CSS transition off in light mode, so such a move is made with element.animate, or with fxTr */
+const fxStill=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}};
+const fxLite=()=>{try{return document.documentElement.classList.contains('lite');}catch(e){return false;}};
+const fxMs=ms=>fxLite()?Math.round(ms*.7):ms;
+// a transform transition written on the element itself, so that it also runs in light mode
+const fxTr=(el,ms)=>el.style.setProperty('transition',ms?`transform ${ms}ms cubic-bezier(.3,.7,.4,1)`:'none','important');
 const escH=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* a value from the game state written into a style="…" attribute goes through cssV, so a state made on another device can never
    add CSS of its own there: a number stays that number, a colour (#hex, or one of our own var(--…)) stays that colour, anything
@@ -63,7 +71,10 @@ const isBot=(d,s)=>S.mode==='local'&&!!(S.bots||{})[d.pl[s]];
 const botLv=(d,s)=>(S.bots||{})[d.pl[s]]||1;
 const humanSeats=d=>d.pl.map((_,s)=>s).filter(s=>!isBot(d,s));
 const col=(d,s)=>COLS[d.pl[s]],lit=(d,s)=>LIGHT[d.pl[s]],nm=(d,s)=>pname(d.pl[s]);
-const nameTag=(d,s)=>`<b style="color:${col(d,s)}">${nm(d,s)}</b>`;
+// a player's colour as TEXT (style.css --pt0..7): the dark ink of the hue on a light surface, the bright one on a dark one.
+// The index is masked to a number, so it is safe inside a style
+const tcol=(d,s)=>'var(--pt'+((d.pl[s]|0)&7)+')',tcolR=r=>'var(--pt'+((r|0)&7)+')';
+const nameTag=(d,s)=>`<b style="color:${tcol(d,s)}">${nm(d,s)}</b>`;
 /* a wide table (backgammon, billiards) stands up on an upright phone: the same drawing turned a quarter, so its points and
    checkers get the length of the screen. Numbers on it stay level (.std in kit-size.css). A wide screen shows it as drawn */
 const upright=()=>typeof innerHeight==='number'&&innerHeight>innerWidth*1.1;
@@ -717,7 +728,7 @@ function renderLobby(){
 function roomBar(full,fit){try{
   if(S.mode!=='online')return '';
   const pl=players(),h=actingHost(),near=S.via==='near';
-  const av=pl.map(r=>`<span class="av ${r===S.me?'me':''}" data-r="${r}" style="--c:${COLS[r]}">${avOf(r)||kface(r)}${r===h?'<em>👑</em>':''}</span>`).join('');
+  const av=pl.map(r=>`<span class="av ${r===S.me?'me':''}" data-r="${r}" style="--c:${COLS[r]};--ci:${tcolR(r)}">${avOf(r)||kface(r)}${r===h?'<em>👑</em>':''}</span>`).join('');
   let s=fit?'':`<div class="roombar"><div class="rb-code"><small>${near?'📶 غرفة قريبة':'رمز الغرفة'}${cfg().lock?' 🔒':''}</small><b class="code">${escH(S.code)}</b></div>${near?'':'<button class="rbb" data-a="copy" aria-label="نسخ الرمز">نسخ</button>'}<div class="rb-av">${av}</div><button class="rbb" data-a="m-settings" aria-label="الإعدادات">⚙️</button></div>`;
   // the connection is down, or nobody else is in this room (most likely a mistyped code): say it where everyone looks
   if(S.needUpd)s+='<p class="updb" role="status">حدّث التطبيق عشان تلعب في هالغرفة</p>';
@@ -726,7 +737,7 @@ function roomBar(full,fit){try{
   if(S.offline)s+=`<p class="err" role="status">${S.offline==='full'?'الغرفة مليانة، نحاول ندخل مرة ثانية…':'انقطع الاتصال، نحاول نرجع…'}</p>`;
   else if(S.roomEmpty&&pl.length<2)s+=`<div class="panel"><p class="err">ما لقينا أحد في هذي الغرفة، تأكد من الرمز</p><div class="acts"><button class="btn" data-a="recode">عدّل الرمز</button><button class="btn navy" data-a="leave">اطلع</button></div></div>`;
   if(full){const me=S.pending?'<p class="note">جاري اختيار لونك…</p>':S.me==null?'<p class="note">تتفرج الحين</p>':'';
-    s+=`<div class="panel members"><div class="mh"><b>اللاعبين</b><small>${pl.length} من ${MAXP}</small></div>${me}<div class="mlist">${pl.map(r=>`<span class="mem" style="--c:${COLS[r]}"><i>${avOf(r)||kface(r)}</i>${r===S.me?'أنت':pname(r)}${r===h?' 👑':''}</span>`).join('')}</div></div>`;}
+    s+=`<div class="panel members"><div class="mh"><b>اللاعبين</b><small>${pl.length} من ${MAXP}</small></div>${me}<div class="mlist">${pl.map(r=>`<span class="mem" style="--c:${COLS[r]};--ci:${tcolR(r)}"><i>${avOf(r)||kface(r)}</i>${r===S.me?'أنت':pname(r)}${r===h?' 👑':''}</span>`).join('')}</div></div>`;}
   return s;}catch(e){console.error(e);return '';}
 }
 // tile ribbons («جديد» / «مطوّرة»): none for now, nearly every game is new or upgraded and the ribbons only cluttered the list
@@ -750,7 +761,7 @@ const iconE=(bg,e)=>{const id='ie'+bg.replace(/[^0-9a-f]/gi,'')+[...e].length;co
 function standings(){
   const rs=S.mode==='local'?players():[...new Set([...players(),...S.st.sc.map((x,r)=>x>0?r:-1).filter(r=>r>=0)])];
   if(!rs.some(r=>S.st.sc[r]>0))return '';const t=cfg().target;
-  return `<div class="panel standings"><div class="ph"><b>نقاط الجلسة</b>${t?`<small>الفوز بالمباراة عند ${escH(t)}</small>`:''}</div><div class="mlist">${rs.sort((a,b)=>S.st.sc[b]-S.st.sc[a]).map(r=>`<span class="mem" style="--c:${COLS[r]}"><i>${kface(r)}</i>${r===S.me?'أنت':pname(r)} <b>${escH(S.st.sc[r])}</b></span>`).join('')}</div></div>`;
+  return `<div class="panel standings"><div class="ph"><b>نقاط الجلسة</b>${t?`<small>الفوز بالمباراة عند ${escH(t)}</small>`:''}</div><div class="mlist">${rs.sort((a,b)=>S.st.sc[b]-S.st.sc[a]).map(r=>`<span class="mem" style="--c:${COLS[r]};--ci:${tcolR(r)}"><i>${kface(r)}</i>${r===S.me?'أنت':pname(r)} <b>${escH(S.st.sc[r])}</b></span>`).join('')}</div></div>`;
 }
 const liveCard=(g,a,t,btn)=>`<div class="panel live"><span class="gi">${GAMES[g].icon}</span><span class="lv-tx"><small>${t}</small><b>${GAMES[g].name}</b></span><button class="sm go" data-a="${a}">${btn}</button></div>`;
 // local: the game left with back stays open here, and a game the app closed on can go on
@@ -765,7 +776,7 @@ function teamSegs(){const n=players().length;if(n<4)return '';const k=teamK(),h=
   return `<div class="tmset"><label class="lab">طريقة اللعب</label><div class="segs">${[0,2,3,4].filter(x=>!x||n>=x*2).map(x=>`<button class="seg ${k===x?'on':''}" data-a="teams" data-i="${x}" ${h?'':'disabled'}>${x?(x===2?'فريقين':x+' فرق'):'كل واحد لحاله'}</button>`).join('')}</div>${k?`<div class="tmleg">${TEAMS.slice(0,k).map((t,i)=>`<span style="--c:${t.c}" aria-label="الفريق ${t.n}"><i class="tmdot"></i><b>${players().filter(r=>roleTeam(r,k)===i).length}</b></span>`).join('')}</div><p class="note">اضغط اللون لتغيير الفريق</p>`:''}</div>`;}
 function localSetup(){const n=S.localN,nb=[...Array(n).keys()].filter(r=>S.bots[r]).length;
   return `<div class="panel lsetup"><div class="ls-head"><span class="ph"><b>اللاعبين</b>${nb?`<small>${n-nb} ${n-nb>1?'أشخاص':'شخص'} و${nb} ${nb>1?'بوتات':'بوت'}</small>`:''}</span><div class="stepper"><button data-a="dec" aria-label="أقل" class="${n<=2?'dim':''}">−</button><b>${n}</b><button data-a="inc" aria-label="أكثر" class="${n>=MAXP?'dim':''}">+</button></div></div>
-    <div class="names">${[...Array(n).keys()].map(r=>{const b=S.bots[r];return `<div class="lrow ${b?'bot':''}" style="--c:${COLS[r]}"><button class="lav" data-a="lkid" data-i="${r}" aria-label="غيّر الشخصية">${kface(r)}</button>${b?`<div class="lvl">${[1,2,3].map(l=>`<button class="${b===l?'on':''}" data-a="botL" data-i="${r}" data-v="${l}">${BOTL[l]}</button>`).join('')}</div>`:`<input class="field nm" data-draft="ln${r}" value="${escH(S.localNames[r]||'')}" placeholder="${b?BOTN[r]:NAMES[r]}" maxlength="14">`}${teamChip(r)}<button class="lbt ${b?'on':''}" data-a="botT" data-i="${r}" aria-label="لاعب أو بوت"><span>👤</span><span>🤖</span></button></div>`;}).join('')}</div>${teamSegs()}</div>`;}
+    <div class="names">${[...Array(n).keys()].map(r=>{const b=S.bots[r];return `<div class="lrow ${b?'bot':''}" style="--c:${COLS[r]};--ci:${tcolR(r)}"><button class="lav" data-a="lkid" data-i="${r}" aria-label="غيّر الشخصية">${kface(r)}</button>${b?`<div class="lvl">${[1,2,3].map(l=>`<button class="${b===l?'on':''}" data-a="botL" data-i="${r}" data-v="${l}">${BOTL[l]}</button>`).join('')}</div>`:`<input class="field nm" data-draft="ln${r}" value="${escH(S.localNames[r]||'')}" placeholder="${b?BOTN[r]:NAMES[r]}" maxlength="14">`}${teamChip(r)}<button class="lbt ${b?'on':''}" data-a="botT" data-i="${r}" aria-label="لاعب أو بوت"><span>👤</span><span>🤖</span></button></div>`;}).join('')}</div>${teamSegs()}</div>`;}
 // how many play now: a game that needs more players (or fewer, G.maxP) is dimmed in the list
 const hereN=()=>S.mode==='local'?S.localN:players().length;
 const fitN=(k,n)=>{const G=GAMES[k];return G.nP?G.nP.includes(n):!(G.minP&&n<G.minP)&&!(G.maxP&&n>G.maxP);};
@@ -857,7 +868,7 @@ function scoreBar(sc,d){try{
     return `<div class="ptg ${d.win!=null&&d.wt===t?'won':''} ${ss.some(isOn)?'now':''}" style="--tc:${TEAMS[t].c};--k:${ss.length}" role="group" aria-label="الفريق ${TEAMS[t].n}">${ss.map(pill).join('')}${tot!=null?`<b class="ptg-t">${tot}</b>`:''}</div>`;}).join('')}</div>`;}catch(e){console.error(e);return '';}
 }
 // pass the phone: the next player's colour, kid and name, and nothing of the game under it
-const coverHTML=(d,v,m)=>`<div class="cover" style="--c:${col(d,v)}">${typeof CASTX!=='undefined'?CASTX.cover(d,v):`<svg class="cv-bg" viewBox="0 0 40 40" aria-hidden="true">${SHP[d.pl[v]]('#fff')}</svg>`}${m?`<div class="msg">${m}</div>`:''}<i class="cv-av">${kface(d.pl[v])}</i><p>الجهاز الحين لـ</p><h2>${nm(d,v)}</h2>${d.tm&&TEAMS[d.tm[v]]?`<p class="cv-tm" style="--tc:${TEAMS[d.tm[v]].c}">الفريق ${TEAMS[d.tm[v]].n}</p>`:''}<p class="cv-hint">خل الباقين ما يشوفون الشاشة 🙈</p><button class="big" data-a="reveal" data-i="${v}">أنا ${nm(d,v)}، ورّني</button></div>`;
+const coverHTML=(d,v,m)=>`<div class="cover" style="--c:${col(d,v)};--ci:${tcol(d,v)}">${typeof CASTX!=='undefined'?CASTX.cover(d,v):`<svg class="cv-bg" viewBox="0 0 40 40" aria-hidden="true">${SHP[d.pl[v]]('#fff')}</svg>`}${m?`<div class="msg">${m}</div>`:''}<i class="cv-av">${kface(d.pl[v])}</i><p>الجهاز الحين لـ</p><h2>${nm(d,v)}</h2>${d.tm&&TEAMS[d.tm[v]]?`<p class="cv-tm" style="--tc:${TEAMS[d.tm[v]].c}">الفريق ${TEAMS[d.tm[v]].n}</p>`:''}<p class="cv-hint">خل الباقين ما يشوفون الشاشة 🙈</p><button class="big" data-a="reveal" data-i="${v}">أنا ${nm(d,v)}، ورّني</button></div>`;
 function renderGame(){
   const {g,sc}=S.st,G=GAMES[g],d=dView();const ctx=mkCtx(d);let body=null,cover=false;
   if(S.mode==='local'&&G.viewer&&hasBots()){const hs=humanSeats(d);const v=d.win==null&&hs.length>1&&ctx.v>=0?ctx.v:null;
@@ -908,8 +919,8 @@ function resultHTML(d,G,ctx){
   const mine=won&&(S.mode==='local'||d.win===ctx.v||(Array.isArray(d.wins)&&d.wins.includes(ctx.v)));
   const sc=S.st.sc,rs=[...d.pl].sort((a,b)=>sc[b]-sc[a]),rank=r=>1+rs.filter(x=>sc[x]>sc[r]).length,who=r=>r===S.me?'أنت':pname(r);
   const ng=(S.mode==='local'||canPick())&&!matchOver()?suggestNext():null;
-  const pod=rs.length>=3?`<div class="rs-pod">${[rs[1],rs[0],rs[2]].map((r,k)=>`<div class="rs-col p${k===1?1:k===0?2:3}" style="--c:${COLS[r]}">${typeof CASTX!=='undefined'?CASTX.pod(S.st.g,d,r,k===1):`<i class="rs-av">${kface(r)}</i>`}<span class="rs-nm">${who(r)}</span><div class="rs-blk"><b>${escH(sc[r])}</b></div></div>`).join('')}</div>`:'';
-  const rows=(rs.length>=3?rs.slice(3):rs).map(r=>`<div class="rs-row ${rank(r)===1?'top':''}" style="--c:${COLS[r]}"><small>${rank(r)}</small><i class="rs-av">${kface(r,{mood:typeof d.win==='number'&&d.pl[d.win]===r?'g':null})}</i><span>${who(r)}</span><b>${escH(sc[r])}</b></div>`).join('');
+  const pod=rs.length>=3?`<div class="rs-pod">${[rs[1],rs[0],rs[2]].map((r,k)=>`<div class="rs-col p${k===1?1:k===0?2:3}" style="--c:${COLS[r]};--ci:${tcolR(r)}">${typeof CASTX!=='undefined'?CASTX.pod(S.st.g,d,r,k===1):`<i class="rs-av">${kface(r)}</i>`}<span class="rs-nm">${who(r)}</span><div class="rs-blk"><b>${escH(sc[r])}</b></div></div>`).join('')}</div>`:'';
+  const rows=(rs.length>=3?rs.slice(3):rs).map(r=>`<div class="rs-row ${rank(r)===1?'top':''}" style="--c:${COLS[r]};--ci:${tcolR(r)}"><small>${rank(r)}</small><i class="rs-av">${kface(r,{mood:typeof d.win==='number'&&d.pl[d.win]===r?'g':null})}</i><span>${who(r)}</span><b>${escH(sc[r])}</b></div>`).join('');
   return `<div class="sheet-bg" data-a="closeres"><div class="sheet result ${d.win==='d'?'draw':mine?'mine':'lost'}" style="--c:${c}">
     <div class="rs-top"><i class="rs-rays"></i>${typeof CASTX!=='undefined'?CASTX.top(S.st.g,d,ctx,mine):''}<div class="trophy">${d.win==='d'?'<span class="rs-emo">🤝</span>':mine?TROPHY:MEDAL}</div></div>
     <div class="rs-ban"><h2>${winTitle(d,G,ctx)}</h2></div>${G.winExtra?`<p class="note">${G.winExtra(d,ctx)}</p>`:''}
@@ -945,7 +956,7 @@ function modalHTML(){
     inner=`<div class="rules">${t.replace(/([.؟!])\s+/g,'$1\n').split('\n').map(x=>`<p>${x}</p>`).join('')}</div>${tk&&typeof HELP_TEAMS!=='undefined'?`<div class="rules tmrules"><p><b>👥 الفرق</b></p><p>${HELP_TEAMS[tk]}</p></div>`:''}`;}
   else if(m==='chat'){S.chatSeen=Date.now();
     const ppl=S.chatPpl?`<div class="cppl">${h?`<div class="segs">${['true','false'].map(v=>`<button class="seg ${String(chatOn())===v?'on':''}" data-a="cfg" data-k="chat" data-v="${v}">${v==='true'?'💬 المحادثة مفتوحة':'🔇 مقفلة للكل'}</button>`).join('')}</div>`:''}
-      ${players().filter(r=>r!==S.me&&S.ids[r]).map(r=>{const hid=hideSet().has(S.ids[r]);return `<div class="cpr" style="--c:${COLS[r]}"><i class="cav">${chatFace(r)}</i><b>${pname(r)}</b><button class="sm ${hid?'go':''}" data-a="chathide" data-i="${r}">${hid?'أظهر رسائله':'اخفِ رسائله'}</button></div>`;}).join('')||'<p class="note">ما فيه أحد غيرك في الغرفة</p>'}
+      ${players().filter(r=>r!==S.me&&S.ids[r]).map(r=>{const hid=hideSet().has(S.ids[r]);return `<div class="cpr" style="--c:${COLS[r]};--ci:${tcolR(r)}"><i class="cav">${chatFace(r)}</i><b>${pname(r)}</b><button class="sm ${hid?'go':''}" data-a="chathide" data-i="${r}">${hid?'أظهر رسائله':'اخفِ رسائله'}</button></div>`;}).join('')||'<p class="note">ما فيه أحد غيرك في الغرفة</p>'}
       </div>`:'';
     return `<div class="sheet-bg" data-a="closemodal"><div class="sheet chat"><div class="sh-head"><h2>المحادثة</h2><div class="sh-acts"><button class="x ${S.chatPpl?'on':''}" data-a="chatppl" aria-label="الأشخاص والإخفاء" aria-pressed="${!!S.chatPpl}">👥</button><button class="x" data-a="closemodal" aria-label="إغلاق">✕</button></div></div>${ppl}${chatHTML()}</div></div>`;}
   else if(m==='ff'){if(!canForfeit()){S.modal=null;return '';}const n=aliveSeats(S.st.d).length;
@@ -963,12 +974,12 @@ function modalHTML(){
     ${S.mode==='online'?`<label class="lab">اسمك</label><input class="field" data-draft="myname" value="${escH(S.draft.myname??S.myName)}" maxlength="14" placeholder="${S.me!=null?NAMES[S.me]:''}"><label class="lab">صورتك</label>${avPicker()}`:''}
     ${S.mode==='online'&&!h?'<p class="note">القواعد يحددها صاحب الغرفة 👑</p>':''}
     ${S.mode==='online'?`<label class="lab">مين يختار اللعبة</label><div class="segs">${opt('pick','host','صاحب الغرفة')}${opt('pick','all','الكل')}</div>`:''}
-    ${S.mode==='online'&&players().length>=4?`${teamSegs()}${teamK()?`<div class="tlist">${players().map(r=>`<span class="mem" style="--c:${COLS[r]}"><i>${kface(r)}</i>${r===S.me?'أنت':pname(r)} ${teamChip(r)}</span>`).join('')}</div>`:''}`:''}
+    ${S.mode==='online'&&players().length>=4?`${teamSegs()}${teamK()?`<div class="tlist">${players().map(r=>`<span class="mem" style="--c:${COLS[r]};--ci:${tcolR(r)}"><i>${kface(r)}</i>${r===S.me?'أنت':pname(r)} ${teamChip(r)}</span>`).join('')}</div>`:''}`:''}
     <label class="lab">وقت كل دور</label><div class="segs">${opt('timer',0,'بدون')}${opt('timer',15,'15 ث')}${opt('timer',30,'30 ث')}${opt('timer',60,'دقيقة')}</div>
     <label class="lab">المباراة تنتهي عند</label><div class="segs">${opt('target',0,'مفتوحة')}${opt('target',3,'3 انتصارات')}${opt('target',5,'5')}${opt('target',10,'10')}</div>
     ${S.mode==='online'?`<label class="lab">المحادثة</label><div class="segs">${opt('chat',true,'مفتوحة')}${opt('chat',false,'مقفلة للكل')}</div>
     <label class="lab">قفل الغرفة</label><div class="segs">${opt('lock',false,'مفتوحة')}${opt('lock',true,'مقفلة على اللي فيها')}</div>
-    ${h&&players().length>1?`<label class="lab">طرد لاعب</label><div class="segs">${players().filter(r=>r!==S.me).map(r=>`<button class="seg kick" style="--c:${COLS[r]}" data-a="kick" data-i="${r}">${pname(r)} ✕</button>`).join('')}</div>`:''}
+    ${h&&players().length>1?`<label class="lab">طرد لاعب</label><div class="segs">${players().filter(r=>r!==S.me).map(r=>`<button class="seg kick" style="--c:${COLS[r]};--ci:${tcolR(r)}" data-a="kick" data-i="${r}">${pname(r)} ✕</button>`).join('')}</div>`:''}
     ${h&&(c.kick||[]).length?`<button class="link" data-a="unkick">السماح للمطرودين يرجعون</button>`:''}`:''}
     <label class="lab">على هذا الجوال</label><div class="segs"><button class="seg ${liteOn()?'':'on'}" data-a="lite" data-v="0">حركات كاملة</button><button class="seg ${liteOn()?'on':''}" data-a="lite" data-v="1">خفيفة وأسرع</button></div>
     <div class="segs"><button class="seg ${S.mute?'':'on'}" data-a="mute" aria-pressed="${!S.mute}">🔊 الصوت</button><button class="seg ${S.mute?'on':''}" data-a="mute" aria-pressed="${S.mute}">🔇 بدون صوت</button></div>

@@ -28,6 +28,9 @@ svg[data-std] .std text{transform-box:fill-box;transform-origin:center;transform
 #app.gframe>.board .qz>.qz-card:not(#_)::before{display:none}
 #app.gframe>.board .qz>.qz-card:not(#_)>.qz-q{flex:1 1 auto;color:#fff}
 #app.gframe>.board .qz>.qz-card:not(#_) :is(.qz-n,.qz-n b){color:#fff}
+/* what the white card coloured in the game's colour would vanish on the panel of that colour: it takes the highlight.
+   A light chip inside the panel keeps the dark ink */
+#app.gframe>.board .qz>.qz-card:not(#_) :is(.qz-cap,.qz-eq b){color:var(--sel)}
 #app.gframe>.board .qz>.qz-opts:not(.xl):not(#_){max-width:none;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(56px,clamp(72px,17cqh,116px))}
 #app.gframe>.board .qz>.qz-opts:not(.xl,.emo):not(#_) .opt{gap:8px;padding:6px 10px}
 

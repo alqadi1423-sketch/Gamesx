@@ -94,7 +94,7 @@ GAMES.tavla={maxP:2,teams:'native',teamsOk:z=>z.length===2&&Math.abs(z[0]-z[1])<
     if(d.ph==='open'){h+=`<div class="tvop">${[0,1].map(x=>`<div><small>${x?'الأسود':'الأبيض'}</small>${tapDie(d.op[x]||6,my&&s===x,COLS[d.pl[tmNow(d,x)]],'tvs','open')}</div>`).join('')}</div>`;}
     else if(d.ph==='roll'){h+=`${tapDie(d.dice[0]||6,my,col(d,d.turn))}${tapDie(d.dice[1]||6,my,col(d,d.turn))}`;}
     else if(d.ph==='move'){const used=d.dice[0]===d.dice[1]?4-d.mv.length:2-d.mv.length;
-      h+=(d.dice[0]===d.dice[1]?[0,1,2,3]:[0,1]).map(j=>`<div class="tapd ${j<used?'used':''} ${used?'':'roll'}" style="--c:${col(d,d.turn)}">${diceSVG(d.dice[d.dice[0]===d.dice[1]?0:j])}</div>`).join('');}
+      h+=(d.dice[0]===d.dice[1]?[0,1,2,3]:[0,1]).map(j=>`<div class="tapd ${j<used?'used':''} ${used?'':'roll'}" style="--c:${col(d,d.turn)};--ci:${tcol(d,d.turn)}">${diceSVG(d.dice[d.dice[0]===d.dice[1]?0:j])}</div>`).join('');}
     else if(d.ph==='dbl'&&myAct)h+=`<button class="btn green" data-ga="take">أقبل (×${d.cube*2})</button><button class="btn" data-ga="drop">أرفض وأخسر ${d.cube}</button>`;
     h+='</div>';
     return h;},

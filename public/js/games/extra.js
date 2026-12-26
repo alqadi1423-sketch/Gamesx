@@ -23,7 +23,7 @@ GAMES.rev={maxP:4,name:'عطيل',cat:'board',lbc:'#1F6B4A',onTimeout:d=>{const 
     // last move, kept on this phone only (S.rvL): the cell that was empty in the board seen before and holds a disc now
     let L=S.rvL;if(!L||L.gid!==d.gid||L.b!==d.b){let pl=-1;if(L&&L.gid===d.gid&&L.b.length===d.b.length)for(let i=0;i<d.b.length;i++)if(L.b[i]==='.'&&d.b[i]!=='.'){pl=i;break;}L=S.rvL={gid:d.gid,b:d.b,pl};}
     // a disc is keyed by its owner, so a flipped one is a new node and turns over; a legal cell shows a soft dot in the mover's colour
-    return `<div class="cellgrid revb" style="grid-template-columns:repeat(${cssV(z)},minmax(0,1fr));--c:${col(d,t)}">${[...d.b].map((v,i)=>{
+    return `<div class="cellgrid revb" style="grid-template-columns:repeat(${cssV(z)},minmax(0,1fr));--c:${col(d,t)};--ci:${tcol(d,t)}">${[...d.b].map((v,i)=>{
       if(v!=='.')return `<div class="cg rc ${i===L.pl?'last':''}" style="--d:${col(d,+v)}"><i class="rd" data-k="${v}"></i></div>`;
       const ok=ctx.my&&revFlips(d.b,z,i,t).length;return `<button class="cg rc ${ok?'ok':''}" data-ga="m" data-i="${i}" ${ok?'':'disabled'}></button>`;}).join('')}</div>`;},
   click(a,i,d,ctx){
@@ -100,13 +100,13 @@ GAMES.oldmaid={minP:3,outDone:true,name:'الشايب',cat:'cards',lbc:'#7B3F61'
     const pr=`<div class="ompr">${d.pr?`<span data-k="p${d.pr}">${cardsOf(d.pr).map(miniCard).join('')}</span><small>زوج ${nm(d,d.pw)} طلع</small>`:''}</div>`;
     // arranging: tap a card, then another to swap them; the selected one can be stuck up (the how-to shows only in the first round)
     if(d.ph==='arr'&&my){const fr=omFrom(d,t);let sel=S.omSel;if(!(sel>=0&&sel<mine.length)||S.omKey!==d.gid+d.ln)sel=null;
-      s+=`<div class="omt omarr" style="--c:${col(d,t)}">${pr}<p class="lbl">رتّب ورقك قبل ما يسحب منك ${fr!=null?nameTag(d,fr):''}</p>${(d.ln||0)<d.pl.length?'<small class="omtip">اضغط ورقة ثم ورقة ثانية تبدّلهم، أو ارفع وحدة تغري بها أو تخدع</small>':''}</div>`;
+      s+=`<div class="omt omarr" style="--c:${col(d,t)};--ci:${tcol(d,t)}">${pr}<p class="lbl">رتّب ورقك قبل ما يسحب منك ${fr!=null?nameTag(d,fr):''}</p>${(d.ln||0)<d.pl.length?'<small class="omtip">اضغط ورقة ثم ورقة ثانية تبدّلهم، أو ارفع وحدة تغري بها أو تخدع</small>':''}</div>`;
       s+=`<div class="hand omhand omed">${mine.map((c,k)=>`<button id="om${v}${c}" class="omc ${k===up[v]?'up':''} ${k===sel?'sel':''}" data-ga="${sel!=null&&sel!==k?'sw':'sel'}" data-i="${sel!=null&&sel!==k?sel*100+k:k}">${cardHTML(c)}</button>`).join('')}</div>`;
       s+=`<div class="acts">${sel!=null?`<button class="btn navy" data-ga="up" data-i="${sel}">${sel===up[v]?'⬇ نزّلها':'⬆ ارفعها'}</button>`:''}<button class="btn navy" data-ga="mix">🔀 اخلط</button><button class="btn green" data-ga="ok">✓ خلصت</button></div>`;
       return s;}
     // the felt: the next player's cards face down to draw from (or a fan of how many they hold while waiting); a raised card sticks up
     const th=cardsOf(d.hands[tg]),take=my&&tg!==t&&d.ph!=='arr',lt=d.lt&&d.lt[2]===d.ln?d.lt:null;
-    s+=`<div class="omt" style="--c:${col(d,tg)}">${pr}<p class="lbl">${take?`اسحب ورقة من ${nameTag(d,tg)}`:`ورق ${nameTag(d,tg)}`}</p><div class="hand omfrom">${th.map((c,i)=>{const u=i===up[tg]?' up':'';
+    s+=`<div class="omt" style="--c:${col(d,tg)};--ci:${tcol(d,tg)}">${pr}<p class="lbl">${take?`اسحب ورقة من ${nameTag(d,tg)}`:`ورق ${nameTag(d,tg)}`}</p><div class="hand omfrom">${th.map((c,i)=>{const u=i===up[tg]?' up':'';
       return take?`<button class="card back pick${u}" data-ga="take" data-i="${i}" aria-label="ورقة ${i+1}${u?' مرفوعة':''}"></button>`:`<div class="card back${u}"></div>`;}).join('')}</div>${up[tg]>=0&&take?'<small class="omtip">ورقة مرفوعة: إغراء ولا فخ؟</small>':''}</div>`;
     // each card keeps its node (id), so the card just drawn flies in
     s+=`<p class="lbl hlbl">أوراقك</p><div class="hand omhand">${mine.map((c,k)=>`<span id="om${v}${c}" class="${k===up[v]?'up':''}">${cardHTML(c)}</span>`).join('')||'<span class="note">خلّصت</span>'}</div>`;

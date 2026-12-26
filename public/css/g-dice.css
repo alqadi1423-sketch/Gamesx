@@ -21,7 +21,7 @@ button.dice:disabled{cursor:default}
 .ldie.tapd{width:66px;height:66px;padding:7px}
 /* selected, held or kept */
 .dice.held,.dice.sel,.dice[style*="box-shadow:0 0 0 4px #ffd84d"]{transform:translateY(-5px);box-shadow:var(--dc-edge),0 0 0 3px var(--sel),0 8px 0 rgba(176,130,20,.35),0 12px 16px rgba(20,40,70,.2)!important}
-.dice.held::after{content:'';position:absolute;left:50%;bottom:-12px;width:22px;height:5px;margin-left:-11px;border-radius:3px;background:var(--gold);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.dice.held::after{content:'';position:absolute;left:50%;bottom:-12px;width:22px;height:5px;margin-left:-11px;border-radius:3px;background:var(--gold);box-shadow:0 1px 0 rgba(0,0,0,.2);color:var(--on-gold)}
 /* farkle: dice set aside this turn */
 .dice[style*="opacity:.25"]{opacity:.38!important;transform:scale(.88);box-shadow:var(--dc-edge),0 2px 0 #B9C7D6}
 /* an empty die before the first roll */
@@ -51,8 +51,8 @@ button.dice:disabled{cursor:default}
 .ytray .dice.ghost>svg{opacity:.22}.ytray .dice.ghost>svg .pw{fill:#fff}.ytray .dice.ghost>svg .pf{fill:#fff}
 .ytray .dice.held::after{bottom:-11px}
 .ytray .dice.held{box-shadow:var(--dc-edge),0 0 0 3px var(--sel),0 8px 0 rgba(0,0,0,.25),0 12px 16px rgba(0,0,0,.25)!important}
-.yroll{display:inline-flex;align-items:center;gap:10px}
-.yleft{display:inline-flex;gap:4px}.yleft i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.35)}.yleft i.on{background:#fff;box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.yroll{display:inline-flex;align-items:center;gap:10px;color:var(--on-c)}
+.yleft{display:inline-flex;gap:4px}.yleft i{width:9px;height:9px;border-radius:50%;background:rgba(23,35,58,.25)}.yleft i.on{background:var(--ink-d)}
 /* the score card: upper section with the bonus bar on one side, lower section on the other, total across the bottom */
 .ysheet.ycard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 8px;width:100%;max-width:440px;margin:12px auto 0;padding:8px;background:var(--surface);border-radius:var(--r-l);box-shadow:inset 0 4px 0 var(--c),var(--e1)}
 .ycol{display:flex;flex-direction:column;min-width:0}
@@ -75,10 +75,10 @@ button.dice:disabled{cursor:default}
 .ybon{display:flex;align-items:center;gap:6px;min-height:37px;padding:3px 4px;font-size:13px;font-weight:800;color:var(--mut)}
 .ybon>span{flex:none}
 .ybar{flex:1;min-width:20px;height:8px;border-radius:5px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
-.ybar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#F7CF5A,var(--gold));transition:width var(--t3) var(--ease)}
+.ybar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#F7CF5A,var(--gold));transition:width var(--t3) var(--ease);color:var(--on-gold)}
 .ybon b{flex:none;font-size:13px;color:var(--ink);direction:ltr}
-.ybon.got b{color:#fff;background:var(--ok);border-radius:8px;padding:1px 7px}
-.ybon.got .ybar i{background:var(--ok)}
+.ybon.got b{color:var(--on-ok);background:var(--ok);border-radius:8px;padding:1px 7px}
+.ybon.got .ybar i{background:var(--ok);color:var(--on-ok)}
 .ytot{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin-top:8px;padding:6px 12px;border-radius:12px;background:#2D4763;color:#fff;font-weight:800}
 .ytot>span{flex:1}.ytot>b{font-size:22px;color:#FFD84D}
 .ytot .yxb{flex:none;font-size:13px;background:rgba(255,255,255,.14);border-radius:99px;padding:1px 10px}.ytot .yxb b{color:#FFD84D}
@@ -94,7 +94,7 @@ button.dice:disabled{cursor:default}
 .lbid>b{font-size:34px;line-height:1;font-weight:900;color:var(--ink)}
 .lbid em{font-style:normal;font-size:22px;color:var(--mut);font-weight:800}
 .lbid .dice{width:42px;height:42px;padding:5px;flex:none}
-.lbid i{font-style:normal;font-size:13px;font-weight:800;color:#fff;background:var(--c);border-radius:99px;padding:1px 10px;max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext}
+.lbid i{font-style:normal;font-size:13px;font-weight:800;color:var(--on-c);background:var(--c);border-radius:99px;padding:1px 10px;max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext}
 .lbid.none{animation:none;min-height:52px}
 .ltable{width:100%;max-width:440px;margin:0 auto 6px;padding:10px 8px 12px;border-radius:var(--r-l);background:var(--felt-tx),radial-gradient(120% 140% at 50% 0%,var(--felt-1),var(--felt-2));box-shadow:inset 0 3px 10px rgba(0,0,0,.35),0 3px 0 #135335,var(--e1);text-align:center}
 .lcups{display:flex;justify-content:center;gap:4px}
@@ -135,10 +135,10 @@ button.dice:disabled{cursor:default}
 .crow{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;direction:ltr}
 .crow+.crow{margin-top:3px}
 .ct{position:relative;min-width:0;min-height:72px;display:flex;flex-direction:column;align-items:center;padding:2px 0 3px;border-radius:9px;background:linear-gradient(180deg,#FFF6E0,#F8E6BD);box-shadow:inset 0 -2px 0 rgba(160,110,40,.18)}
-.ct small{font-size:10px;font-weight:800;color:#A9813F;line-height:1.2}
+.ct small{font-size:10.5px;font-weight:800;color:#7A5A22;line-height:1.2}
 .ct.mv{background:linear-gradient(180deg,#FFF0C8,#F6D995);box-shadow:inset 0 0 0 2px var(--gold),inset 0 -2px 0 rgba(160,110,40,.18)}
 .cst{display:flex;flex-direction:column-reverse;align-items:center;margin-top:auto}
-.cm{display:grid;place-items:center;width:30px;max-width:100%;height:15px;border-radius:7px;background:var(--c);font-size:12px;line-height:1;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18),0 1px 1px rgba(0,0,0,.25)}
+.cm{display:grid;place-items:center;width:30px;max-width:100%;height:15px;border-radius:7px;background:var(--c);font-size:12px;line-height:1;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18),0 1px 1px rgba(0,0,0,.25);color:var(--on-c)}
 .cst .cm+.cm{margin-bottom:-1px}
 .ct.mv .cst .cm:last-child{animation:dc-hop .45s var(--spring)}
 @keyframes dc-hop{0%{transform:translateY(-10px) scale(1.1)}100%{transform:none}}
@@ -163,7 +163,7 @@ button.dice:disabled{cursor:default}
 .cbet:disabled{opacity:.55}
 /* the bets of the leg on each card: one chip per bet in the bettor's colour (three at most, the room is kept) */
 .cbt{display:flex;justify-content:center;gap:2px;min-height:15px}
-.cbt i{min-width:16px;height:15px;padding:0 3px;border-radius:5px;background:var(--c);color:#fff;font-style:normal;font-size:11px;font-weight:900;line-height:15px;text-align:center;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
+.cbt i{min-width:16px;height:15px;padding:0 3px;border-radius:5px;background:var(--c);color:var(--on-c);font-style:normal;font-size:11px;font-weight:900;line-height:15px;text-align:center;box-shadow:inset 0 -2px 0 rgba(0,0,0,.18)}
 .clbl{text-align:center;margin:6px 0 4px}
 /* a short phone: the track, the pyramid and the cards tighten so the whole race stays on one screen */
 @media (max-height:700px){.ct{min-height:60px}.ct .cm{height:14px}.cpyr{margin-top:6px}.cpyr .btn{min-height:40px}.cwhip{margin-top:4px}.cwhip .btn{min-height:40px}.clbl{margin:4px 0 2px;font-size:14px;line-height:1.4}.cbet{gap:1px;padding:5px 2px 4px}.cbet .cm.big{width:40px;height:26px;padding:0;margin:4px 0 2px;font-size:17px}.cbet b{font-size:19px}}
@@ -198,10 +198,10 @@ button.dice:disabled{cursor:default}
 .lbag small{font-size:12px;font-weight:800;color:var(--mut)}
 .lbag b{font-size:20px;line-height:1.2;font-variant-numeric:tabular-nums}
 .lbag .lb-bag{background:linear-gradient(180deg,#FFF6DA,#FCE7A8);color:#6B4A00}
-.lbag .lb-bag small{color:#9A7420}
+.lbag .lb-bag small{color:#7A5A12}
 .lbag.on .lb-bag{box-shadow:0 0 0 2px var(--gold),var(--e1)}
 .lbag.on .lb-bag b{animation:lb-open var(--t3) var(--spring)}
-.lbag .lb-bm b{color:var(--bad)}
+.lbag .lb-bm b{color:var(--bad-ink)}
 .gbox.dbl{background:radial-gradient(circle at 50% 40%,#FFF3C4,#F5C84C);box-shadow:inset 0 0 0 3px var(--c),inset 0 3px 6px rgba(0,0,0,.12)}
 .gbox.dbl b{color:#8A5A00}
 @media (prefers-color-scheme:dark){.lbag .lb-bag{background:linear-gradient(180deg,#4A3B12,#3B3115);color:#FFE2A8}.lbag .lb-bag small{color:#E8C66B}}
@@ -235,7 +235,7 @@ button.dice:disabled{cursor:default}
 .mboard .mc .bar{box-shadow:inset 0 -1px 0 rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.35)}
 .mboard .mc.msb .bar,.mboard .mc.mst .bar{height:24%}
 /* houses and hotels as little buildings */
-.mboard .mc .hs{width:5px;height:5px;border:0;background:#2FA35B;clip-path:polygon(50% 0,100% 45%,100% 100%,0 100%,0 45%)}
+.mboard .mc .hs{width:5px;height:5px;border:0;background:#2FA35B;clip-path:polygon(50% 0,100% 45%,100% 100%,0 100%,0 45%);color:var(--on-ok)}
 .mboard .mc .ho{width:9px;height:6px;border:0;background:#E5483F;clip-path:polygon(15% 0,85% 0,100% 30%,100% 100%,0 100%,0 30%)}
 .mboard .mc.msk .ic{font-size:17px;filter:drop-shadow(0 1px 0 rgba(0,0,0,.15))}
 .mboard .mc.msk .nm{font-size:8.5px}
@@ -318,9 +318,12 @@ button.dice:disabled{cursor:default}
 .tanks{border-radius:var(--r-l);box-shadow:inset 0 0 0 2px rgba(0,0,0,.08),0 5px 0 var(--line),0 10px 22px rgba(20,40,70,.14)}
 .tanks .tkon{animation:tk-bob 1s ease-in-out 4;transform-box:fill-box}
 @keyframes tk-bob{50%{transform:translateY(-.7px)}}
-.tank.on{filter:drop-shadow(0 0 .8px #fff) drop-shadow(0 0 1.6px rgba(255,216,77,.9))}
-.aimc{border-radius:var(--r-l);box-shadow:var(--e1);padding:10px 14px}
-.aimc input[type=range]{accent-color:#E5483F;height:26px}
+.tk-gr{fill:#E8C48C;stroke:#17233A;stroke-width:.5;stroke-linejoin:round}.tk-gr2{fill:none;stroke:#D9AF72;stroke-width:.9;stroke-linecap:round}
+.tk-arc{fill:none;stroke:#fff;stroke-width:.9;stroke-dasharray:.1 1.9;stroke-linecap:round;pointer-events:none}
+.tk-w{font-size:3.6px;stroke-width:1px}
+.tkfu{display:block;text-align:center;margin-top:4px}
+.tklbl{margin:8px 0 0;text-align:center;font-weight:800;font-size:14px;color:var(--ink)}
+@media (prefers-color-scheme:dark){.tk-gr{fill:#8E6B45}.tk-gr2{stroke:#7D5C39}}
 
 /* ================= dice wars ================= */
 .dwmap{background:radial-gradient(ellipse at 50% 35%,#7CC4EC,#3A8FCB 60%,#256FA8);box-shadow:inset 0 0 0 3px rgba(255,255,255,.25),0 5px 0 #1C5A88,0 10px 20px rgba(20,40,70,.15);border-radius:var(--r-xl)}
@@ -378,16 +381,16 @@ button.dice:disabled{cursor:default}
 /* liar's dice: after a call every cup is lifted, the dice that counted light up and the loser's row is marked */
 .lrv{width:100%;max-width:440px;margin:0 auto 10px;padding:8px 10px 10px;border-radius:var(--r-l);background:var(--surface);box-shadow:inset 0 -4px 0 var(--gold),var(--e1);animation:dl-pop .3s var(--spring)}
 .lrv-h{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 6px;font-size:14px;font-weight:700;color:var(--mut);margin-bottom:6px}
-.lrv-h>b{color:var(--ink);font-size:15px}.lrv-h b.ok{color:var(--ok);font-size:18px}.lrv-h b.no{color:var(--bad);font-size:18px}
+.lrv-h>b{color:var(--ink);font-size:15px}.lrv-h b.ok{color:var(--ok-ink);font-size:18px}.lrv-h b.no{color:var(--bad-ink);font-size:18px}
 .lrv-h .dice{width:24px;height:24px;padding:3px;flex:none;border-radius:6px}
 .lrv-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
 .lrv-r{display:flex;align-items:center;gap:6px;padding:3px 6px;border-radius:10px;box-shadow:inset 3px 0 0 var(--c)}
 .lrv-r.ls{background:rgba(229,83,75,.1)}
-.lrv-r>i{font-style:normal;font-size:13px;font-weight:800;color:var(--c);width:46px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext}
+.lrv-r>i{font-style:normal;font-size:13px;font-weight:800;color:var(--ci,var(--c));width:46px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;unicode-bidi:plaintext}
 .lrv-r>span{display:flex;gap:2px;flex-wrap:wrap;flex:1;min-width:0}.lrv-r>span>b{color:var(--mut)}
 .lrv-r .dice{width:22px;height:22px;padding:2px;border-radius:6px;opacity:.45;animation:dl-pop .28s var(--spring) both;animation-delay:calc(var(--j)*40ms)}
 .lrv-r .dice.hit{opacity:1;box-shadow:var(--dc-edge),0 0 0 2px var(--gold),0 2px 0 #B9C7D6}
-.lrv-r>em{direction:ltr;unicode-bidi:isolate;font-style:normal;font-size:12px;font-weight:800;color:var(--bad);flex:none}
+.lrv-r>em{direction:ltr;unicode-bidi:isolate;font-style:normal;font-size:12px;font-weight:800;color:var(--bad-ink);flex:none}
 /* monopoly: a place that was just bought stamps its owner's badge */
 .mboard .mc.bought .pr.ow{animation:mo-stamp .4s var(--spring)}
 @keyframes mo-stamp{0%{transform:scale(2.2) rotate(-18deg);opacity:0}60%{transform:scale(.9);opacity:1}100%{transform:none}}
@@ -412,12 +415,10 @@ button.cd.can{cursor:pointer;font-size:16px;transform:translateY(-2px);box-shado
 button.cd.can:active{transform:translateY(1px) scale(.95)}
 .cpyr.whip .cd.done{opacity:.25}
 /* tanks: the shell choice, and the fire button between the two drive buttons */
-.segs.tkw{width:min(100%,520px);margin:8px auto 0}
+.segs.tkw{flex:1 1 0;margin:0;min-width:0}.segs.tkw .seg{padding:8px 4px;font-size:14px;white-space:nowrap}
 .tkrow{display:flex;direction:ltr;align-items:stretch;gap:8px;width:min(100%,520px);margin:10px auto 0}
 .tkrow .btn{direction:rtl}
 .tkrow .btn{margin:0;padding:10px 10px;white-space:nowrap}
-.tkrow .btn.wide{flex:1;max-width:none}
-.tkfu{display:block;text-align:center;margin-top:4px}
 /* dice wars: the new dice of a turn rise as «+n» over the lands that got them */
 .dwmap .dwplus{fill:#FFD84D;stroke:#2D4763;stroke-width:.55px;paint-order:stroke;pointer-events:none;transform-box:fill-box;transform-origin:center;opacity:0;animation:dw-rise .45s ease-out both}
 @keyframes dw-rise{0%{transform:translateY(2px) scale(.6);opacity:0}35%{opacity:1}100%{transform:translateY(-3px);opacity:0}}
@@ -450,8 +451,8 @@ button.cd.can:active{transform:translateY(1px) scale(.95)}
 /* tanks: the field takes the room the aim, weapon and fire leave above them. With more room than its picture it grows upward
    (more sky, the ground stays at the bottom of the picture); with less (a computer: the column is wide, the screen short)
    it keeps its shape and gets narrower, so the controls under it are never pushed off the screen */
-#app.gframe>.board>svg.tanks{flex:1 1 0;min-height:160px;max-height:min(440px,calc(100 * var(--uvw)));width:auto;max-width:100%;aspect-ratio:5/3;align-self:center;background:#3E8ED0}
-#app.gframe>.board>svg.tanks~.aimc{margin-top:12px}
+#app.gframe>.board>svg.tanks{flex:1 1 0;min-height:160px;max-height:min(440px,calc(100 * var(--uvw)));width:auto;max-width:100%;aspect-ratio:5/3;align-self:center;background-color:#8FD3F5;color:var(--on-blue)}
+@media (prefers-color-scheme:dark){#app.gframe>.board>svg.tanks{background-color:#1B2A4E}}
 #app.gframe>.board>svg.tanks~:last-child{margin-bottom:8px}
 /* dice wars: the map centred, the last fight and the end-turn button at the bottom */
 #app.gframe>.board>svg.dwmap{margin-top:auto;margin-bottom:auto}

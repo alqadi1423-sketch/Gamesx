@@ -64,7 +64,7 @@ GAMES.memory={name:'لعبة الذاكرة',cat:'cards',lbc:'#3D8A7A',onTimeout
     const lm=d.lm&&d.lm[1]||[];
     const segs=fresh?`<div class="segs memv">${[[2,'🃏 أزواج'],[3,'🎴 ثلاثيات']].map(([v,t])=>`<button class="seg ${v===G?'on':''}" data-ga="g" data-i="${v}" ${ctx.my?'':'disabled'}>${t}</button>`).join('')}</div>`:'';
     return `${segs}<div class="cellgrid memg c${C} ${G===3?'g3':''}" style="grid-template-columns:repeat(${C},minmax(0,1fr))">${[...d.dk].map((e,i)=>{
-      const own=d.own[i];if(own!=='.')return `<div class="cg mm own ${lm.includes(i)?'lm':''}" style="--c:${col(d,+own)};--l:${lit(d,+own)}"><span>${memE(d,e)}</span></div>`;
+      const own=d.own[i];if(own!=='.')return `<div class="cg mm own ${lm.includes(i)?'lm':''}" style="--c:${col(d,+own)};--ci:${tcol(d,+own)};--l:${lit(d,+own)}"><span>${memE(d,e)}</span></div>`;
       if(op.includes(i))return `<div class="cg mm up ${miss&&op.length===op.indexOf(i)+1?'miss':''} ${miss?'mx':''}"><span>${memE(d,e)}</span></div>`;
       return `<button class="cg mm dn" data-ga="m" data-i="${i}" ${ctx.my?'':'disabled'} aria-label="ورقة مقلوبة"></button>`;}).join('')}</div>`;},
   click(a,i,d,ctx){
@@ -192,7 +192,7 @@ GAMES.bj={name:'بلاك جاك 21',cat:'cards',lbc:'#1E6B45',
     const nh=d.pl.reduce((x,_,i)=>x+(d.out[i]==='1'?0:(d.hs[i]||[]).length),0);
     s+=`<div class="bjp" style="grid-template-columns:repeat(${nh>4?3:nh===1?1:2},minmax(0,1fr))">${d.pl.map((r,i)=>{if(d.out[i]==='1'||!(d.hs[i]||[]).length)return '';return (d.hs[i]).map((h,k)=>{const v=bjVal(h.c),act=!done&&d.turn===i&&d.hi[i]===k;const w=done&&d.res?d.res[i][k]:null;
       const st=h.sur?'سلّم 🏳️':v>21?'تعدّى':bjNat(h.c,h.sp)?'بلاك جاك!':h.dbl?'دبل':h.st&&!done?'وقف':'';
-      return `<div class="bjh ${act?'on':''} ${v>21?'bust':''}" style="--c:${col(d,i)}"><b>${!ctx.local&&i===ctx.v?'أنت':nm(d,i)}${d.hs[i].length>1?` ${k+1}`:''}<em>${v}</em></b><div class="hand" data-k="r${d.rd}">${cardsOf(h.c).map(c=>cardHTML(c)).join('')}</div><small>🪙 ${h.b}${st?' • '+st:''}${w!=null?` • ${w>0?'+':''}${w}`:''}</small></div>`;}).join('');}).join('')}</div></div>`;
+      return `<div class="bjh ${act?'on':''} ${v>21?'bust':''}" style="--c:${col(d,i)};--ci:${tcol(d,i)}"><b>${!ctx.local&&i===ctx.v?'أنت':nm(d,i)}${d.hs[i].length>1?` ${k+1}`:''}<em>${v}</em></b><div class="hand" data-k="r${d.rd}">${cardsOf(h.c).map(c=>cardHTML(c)).join('')}</div><small>🪙 ${h.b}${st?' • '+st:''}${w!=null?` • ${w>0?'+':''}${w}`:''}</small></div>`;}).join('');}).join('')}</div></div>`;
     if(ctx.my&&d.ph==='play'){const t=d.turn,h=d.hs[t][d.hi[t]];const free=d.chips[t]-bjCommitted(d.hs[t]);
       const canD=h&&h.c.length===4&&free>=h.b,canS=h&&d.hs[t].length===1&&h.c.length===4&&bj10(h.c)===bj10(h.c.slice(2))&&free>=h.b;
       const canR=h&&d.hs[t].length===1&&h.c.length===4;
@@ -406,7 +406,7 @@ GAMES.domino={maxP:4,name:'دومينو',cat:'cards',lbc:'#5B4636',hide:{seat:['
     // the chain is drawn left to right, so its end labels and the side buttons are laid out left to right too
     // the tile just laid (d.ls: which end it went on) comes from its player's side and keeps a ring in their colour
     const e=domEnds(d),li=d.lp>=0&&ch.length?(d.ls==='L'?0:ch.length-1):-1,from=d.lp===v&&!ctx.local?'fm':'fo';
-    s+=`<div class="table">${ch.length?`<div class="chain">${ch.map((t,i)=>`<span class="dom ${t[0]===t[1]?'dbl':''} ${i===0||i===ch.length-1?'end':''} ${i===li?'lp '+from:''}" data-k="${t}"${i===li?` style="--c:${col(d,d.lp)}"`:''}>${t[0]===t[1]?domV(t,54):domSVG(t,56)}</span>`).join('')}</div><div class="ends" style="direction:ltr"><span>اليسار <b>${e[0]}</b></span><span>اليمين <b>${e[1]}</b></span></div>`:'<p class="note" style="margin:24px 0">أول قطعة تفتح اللعب</p>'}<span class="bone"><i></i>المخزن ${d.bone.length/2}</span></div>`;
+    s+=`<div class="table">${ch.length?`<div class="chain">${ch.map((t,i)=>`<span class="dom ${t[0]===t[1]?'dbl':''} ${i===0||i===ch.length-1?'end':''} ${i===li?'lp '+from:''}" data-k="${t}"${i===li?` style="--c:${col(d,d.lp)};--ci:${tcol(d,d.lp)}"`:''}>${t[0]===t[1]?domV(t,54):domSVG(t,56)}</span>`).join('')}</div><div class="ends" style="direction:ltr"><span>اليسار <b>${e[0]}</b></span><span>اليمين <b>${e[1]}</b></span></div>`:'<p class="note" style="margin:24px 0">أول قطعة تفتح اللعب</p>'}<span class="bone"><i></i>المخزن ${d.bone.length/2}</span></div>`;
     if(v<0)return s;const my=ctx.my&&d.turn===v;const hand=d.hands[v].match(/.{2}/g)||[];
     const any=hand.some(t=>domFits(t,d).some(x=>x));
     if(my&&S.dside!=null&&e)s+=`<div class="acts" style="direction:ltr"><button class="btn navy" data-ga="L" data-i="${S.dside}">⬅ على طرف ${e[0]}</button><button class="btn navy" data-ga="R" data-i="${S.dside}">على طرف ${e[1]} ➡</button></div>`;
@@ -471,7 +471,7 @@ GAMES.bingo={name:'بنقو',cat:'cards',lbc:'#B5486E',onTimeout:d=>({...d,turn:
   render(d,ctx){const v=ctx.local?(d.win!=null?(typeof d.win==='number'?d.win:0):ctx.v):ctx.v;if(v<0)return '';
     const card=bingoCard(d,v);const lines=BLINES.filter(L=>L.every(i=>d.called[card[i]-1]==='1')).flat();
     const ln=bingoLines(card,d.called),wm=ctx.my&&!bgSwapped(d,v)&&S.bgW===d.gid+':'+d.turn,f=wm&&S.bgF!=null?S.bgF:-1;
-    const canW=ctx.my&&!bgSwapped(d,v)&&d.win==null;return `<div class="bingo ${wm?'bswap':''}" style="--c:${col(d,v)};--l:${lit(d,v)}"><div class="bprog"><b>${'بنقو'.split('').map((ch,k)=>`<span class="${k<Math.min(ln,4)||ln>=5?'on':''}">${ch}</span>`).join('')}</b></div>
+    const canW=ctx.my&&!bgSwapped(d,v)&&d.win==null;return `<div class="bingo ${wm?'bswap':''}" style="--c:${col(d,v)};--ci:${tcol(d,v)};--l:${lit(d,v)}"><div class="bprog"><b>${'بنقو'.split('').map((ch,k)=>`<span class="${k<Math.min(ln,4)||ln>=5?'on':''}">${ch}</span>`).join('')}</b></div>
     <div class="cellgrid bgrid" style="grid-template-columns:repeat(5,minmax(0,1fr))">${card.map((n,i)=>{const c=d.called[n-1]==='1';
       const ga=wm?(f<0||f===i?`data-ga="bs" data-i="${i}"`:`data-ga="bw" data-i="${f*25+i}"`):c?'':`data-ga="m" data-i="${n}"`;
       return `<button class="cg ${c?'bc':''} ${c&&lines.includes(i)?'ln':''} ${i===f?'bsel':''}" ${ga} ${ga&&ctx.my?'':'disabled'}>${c?`<span>${n}</span>`:n}</button>`;}).join('')}</div></div>
@@ -508,7 +508,7 @@ GAMES.pig={points:d=>d.sc,name:'زهر المخاطرة',cat:'cards',lbc:'#A0522
     const sc=d.sc[d.turn]||0,g=d.goal||100,can=ctx.my&&d.win==null,c=col(d,d.turn),bust=(d.dice===1||d.d2===1)&&!d.tot;
     const dice=d.vr?`<span class="pig2">${tapDie(d.dice,can,c,anim?'roll':'')}${tapDie(d.d2,can,c,anim?'roll r2':'')}</span>`:tapDie(d.dice,can,c,anim?'roll':'');
     return `${fresh?`<div class="segs tttv">${[['0','زهرة وحدة'],['1','زهرتين']].map(([v,t])=>`<button class="seg ${+v===(d.vr||0)?'on':''}" data-ga="vr" data-i="${v}" ${ctx.my?'':'disabled'}>${t}</button>`).join('')}</div>`:''}
-    <div class="pigp ${bust?'bust':''} ${d.wipe&&d.wipe===d.rs?'wipe':''}" style="--c:${c}"><div class="row" style="align-items:center;gap:22px;margin:0">${dice}<div class="pigpot"><div class="lbl" style="margin:0">جمع الدور</div><div class="big-num" data-k="t${d.tot}">${d.tot}</div></div></div>
+    <div class="pigp ${bust?'bust':''} ${d.wipe&&d.wipe===d.rs?'wipe':''}" style="--c:${c};--ci:${tcol(d,d.turn)}"><div class="row" style="align-items:center;gap:22px;margin:0">${dice}<div class="pigpot"><div class="lbl" style="margin:0">جمع الدور</div><div class="big-num" data-k="t${d.tot}">${d.tot}</div></div></div>
     <div class="pigbar" aria-hidden="true"><i style="width:${Math.min(100,sc/g*100)}%"></i><u style="left:${Math.min(100,sc/g*100)}%;width:${Math.max(0,Math.min(100,(sc+d.tot)/g*100)-Math.min(100,sc/g*100))}%"></u><span>الهدف ${g}</span></div></div>
     <div class="acts"><button class="btn navy" data-ga="hold" ${ctx.my&&d.tot>0?'':'disabled'}>احفظ النقاط${d.tot?` (${d.tot})`:''}</button></div>`;},
   click(a,i,d,ctx){

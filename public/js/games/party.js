@@ -100,7 +100,7 @@ GAMES.cats={name:'إنسان حيوان جماد',cat:'quiz',lbc:'#8A5A2B',noTim
       else if(can)s+='<p class="note" style="text-align:center">✓ سلّمت ورقتك، ننتظر الباقين</p>';
       // who is still writing
       s+=`<div class="cwho">${d.pl.map((_,x)=>{if(x===me)return '';let f;if(d.bt&&d.bt[x])f=Date.now()>=d.bt[x].at?'✓':'✍️';else if(d.seq)f=d.done.includes(x)?'✓':x===d.wr?'✍️':'⏳';else{const a=cAns(d,x);f=a.filter(Boolean).length+'/5';}
-        return `<span style="--c:${col(d,x)}">${nm(d,x)} <b>${f}</b></span>`;}).join('')}</div>`;
+        return `<span style="--c:${col(d,x)};--ci:${tcol(d,x)}">${nm(d,x)} <b>${f}</b></span>`;}).join('')}</div>`;
       return s;}
     // review and score: one card per category
     const sc=d.ph==='score',canVote=!sc&&(d.seq||S.mode==='local'||v>=0);
@@ -109,11 +109,11 @@ GAMES.cats={name:'إنسان حيوان جماد',cat:'quiz',lbc:'#8A5A2B',noTim
     s+=CATF.map((c,k)=>`<div class="ccat ${k===d.gd?'gold':''}"><h4>${CATI[k]} ${c}${k===d.gd?' <em class="cgold">⭐ ×2</em>':''}</h4><div class="cans">${d.pl.map((_,x)=>{const w=d.ans[x][k];const st=d.sa[x][k];const key=x+'_'+k;
         const rej=sc?d.rejF[x][k]:cRejected(d,x,k);const mine=myOb&&myOb.includes(key);const pts=sc?d.rs[x][k]:null;
         const icon=!w?'—':st===0?'✗':rej?'👎':st===2?'✓':'؟';const tap=canVote&&st===1&&(d.seq||x!==v);
-        return `<${tap?'button':'span'} class="ca cs${st} ${w?'':'none'} ${rej?'rej':''} ${mine?'mine':''}" style="--c:${col(d,x)}" ${tap?`data-ga="ob" data-i="${x*5+k}"`:''}><small>${nm(d,x)}</small><b>${w?escH(w):'ما كتب'}</b><i>${icon}${pts!=null?` ${pts?'+'+pts:'0'}`:''}</i></${tap?'button':'span'}>`;}).join('')}</div></div>`).join('');
+        return `<${tap?'button':'span'} class="ca cs${st} ${w?'':'none'} ${rej?'rej':''} ${mine?'mine':''}" style="--c:${col(d,x)};--ci:${tcol(d,x)}" ${tap?`data-ga="ob" data-i="${x*5+k}"`:''}><small>${nm(d,x)}</small><b>${w?escH(w):'ما كتب'}</b><i>${icon}${pts!=null?` ${pts?'+'+pts:'0'}`:''}</i></${tap?'button':'span'}>`;}).join('')}</div></div>`).join('');
     if(!sc){const done=d.seq||S.mode==='local'?false:(()=>{const p=v>=0?S.priv[d.pl[v]]:null;return !!(p&&p.ob&&p.ob.k===cKey(d)&&p.ob.ok);})();
       s+=d.seq||S.mode==='local'?`<button class="btn red wide" data-ga="calc">احسب النقاط ✓</button>`:v>=0?`<button class="btn red wide" data-ga="ok" ${done?'disabled':''}>${done?'✓ ننتظر الباقين':'تمام، احسبوا ✓'}</button>`:'';}
     else if(d.win==null){const tot=d.pl.map((_,x)=>[x,d.rs[x].reduce((a,b)=>a+b,0)]).sort((a,b)=>b[1]-a[1]);
-      s=`<div class="cround">${tot.map(([x,p])=>`<span style="--c:${col(d,x)}">${nm(d,x)} <b>+${p}</b></span>`).join('')}</div>`+s+((d.seq||S.mode==='local'||S.me===actingHost())?`<button class="btn red wide" data-ga="next">الجولة الجاية ←</button>`:'<p class="note" style="text-align:center">الجولة الجاية تبدأ بعد شوي</p>');}
+      s=`<div class="cround">${tot.map(([x,p])=>`<span style="--c:${col(d,x)};--ci:${tcol(d,x)}">${nm(d,x)} <b>+${p}</b></span>`).join('')}</div>`+s+((d.seq||S.mode==='local'||S.me===actingHost())?`<button class="btn red wide" data-ga="next">الجولة الجاية ←</button>`:'<p class="note" style="text-align:center">الجولة الجاية تبدأ بعد شوي</p>');}
     return s;},
   onDraft(k,val){const m=/^c(\d+)_(\d+)_(\d)$/.exec(k);const d=S.st.d;if(!m||!d||d.ph!=='write'||+m[1]!==d.r)return;const s=+m[2];if(s!==mkCtx().v&&!(d.seq&&s===d.wr))return;
     // the sheet goes to the private part while typing, so the host has it when time is up
@@ -262,7 +262,7 @@ GAMES.odd=makeQuiz({name:'مين المختلف',lbc:'#C0507A',icon:`<svg viewBo
     const o=withOptions(R,x,g.slice(0,3));return {q:'أي واحد مختلف عن الباقين؟',o:o.o,a:o.a,big:true};}});
 
 /* ---------- look: the last round shown on the board (worked out from d.res, which the round's resolve wrote) ---------- */
-const pqAv=(d,s)=>`<i class="pqav" style="--c:${col(d,s)}">${shapeW(d.pl[s])}</i>`;
+const pqAv=(d,s)=>`<i class="pqav" style="--c:${col(d,s)};--ci:${tcol(d,s)}">${shapeW(d.pl[s])}</i>`;
 const pqSeat=(d,name)=>{for(let s=0;s<d.pl.length;s++)if(nm(d,s)===name)return s;return -1;};
 // أقرب تخمين: each player's number, closest first
 function closeLast(d){if(!(d.rd>0)||!d.res)return '';const Q=GAMES.close.q(d,d.rd-1);const head=`${Q[0]} الجواب ${Q[1]}. `,k=d.res.lastIndexOf('. الأقرب: ');
@@ -270,7 +270,7 @@ function closeLast(d){if(!(d.rd>0)||!d.res)return '';const Q=GAMES.close.q(d,d.r
   const rows=d.res.slice(head.length,k).split('، ').map(t=>{const j=t.lastIndexOf(' ');const s=pqSeat(d,t.slice(0,j)),v=parseFloat(t.slice(j+1));return s>=0&&isFinite(v)?{s,v,df:Math.abs(v-Q[1])}:null;}).filter(Boolean).sort((a,b)=>a.df-b.df);
   if(!rows.length)return '';const mn=rows[0].df;
   const gn=s=>{const g=d.gain&&d.gain[s];if(!g)return '';return `<em class="clg ${g<0?'neg':''}">${g>0?'+':''}${g}${d.dx&&d.dx[s]==='1'?' ×2':''}</em>`;};
-  return `<div class="pql close"><div class="pqlh"><small>الجواب الصح</small><b>${Q[1]}</b></div><div class="pqlr">${rows.map(r=>`<span class="${r.df===mn?'win':''}" style="--c:${col(d,r.s)}">${pqAv(d,r.s)}<b>${esc(String(r.v))}</b><small>${r.df===0?'بالضبط!':'±'+(+r.df.toFixed(2))}</small>${gn(r.s)}</span>`).join('')}</div></div>`;}
+  return `<div class="pql close"><div class="pqlh"><small>الجواب الصح</small><b>${Q[1]}</b></div><div class="pqlr">${rows.map(r=>`<span class="${r.df===mn?'win':''}" style="--c:${col(d,r.s)};--ci:${tcol(d,r.s)}">${pqAv(d,r.s)}<b>${esc(String(r.v))}</b><small>${r.df===0?'بالضبط!':'±'+(+r.df.toFixed(2))}</small>${gn(r.s)}</span>`).join('')}</div></div>`;}
 // لو خيروك: how the votes split
 function majLast(d){if(!(d.rd>0)||!d.res)return '';const Q=GAMES.major.q(d,d.rd-1);const a=Q[0]+' ',m=' • '+Q[1]+' ';
   if(!d.res.startsWith(a))return '';const j=d.res.indexOf(m,a.length);if(j<0)return '';const c0=parseInt(d.res.slice(a.length,j)),c1=parseInt(d.res.slice(j+m.length));

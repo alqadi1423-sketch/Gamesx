@@ -45,9 +45,9 @@ function rgSkip(nd,d,C){if(nd.win!=null)return nd;let x=nd;if(x.turn!==d.turn)x=
   return x;}
 const rgHead=(d,R,extra)=>`<div class="d2-hd"><span>${d.rn>R?'<b>جولة فاصلة</b>':`الجولة <b>${d.rn}</b> من ${R}`}</span>${extra||''}</div>`;
 // this round's results so far, one chip per player
-const rgRow=(d,fmt)=>`<div class="d2-rr ${d.pl.length>4?'many':''}">${d.pl.map((r,s)=>alive(d,s)?`<div class="d2-rc ${s===d.turn&&d.win==null?'on':''} ${d.pd[s]==='1'?'done':''}" style="--c:${col(d,s)}"><i>${nm(d,s)}</i><b>${d.pd[s]==='1'?fmt(s):s===d.turn&&d.win==null?'🎲':'…'}</b></div>`:'').join('')}</div>`;
+const rgRow=(d,fmt)=>`<div class="d2-rr ${d.pl.length>4?'many':''}">${d.pl.map((r,s)=>alive(d,s)?`<div class="d2-rc ${s===d.turn&&d.win==null?'on':''} ${d.pd[s]==='1'?'done':''}" style="--c:${col(d,s)};--ci:${tcol(d,s)}"><i>${nm(d,s)}</i><b>${d.pd[s]==='1'?fmt(s):s===d.turn&&d.win==null?'🎲':'…'}</b></div>`:'').join('')}</div>`;
 // what the player before did, kept on the table after the turn has passed
-const ltBox=(d,html)=>d.lt&&html?`<div class="d2-lt" style="--c:${col(d,d.lt.s)}"><small>${nm(d,d.lt.s)}</small>${html}</div>`:'';
+const ltBox=(d,html)=>d.lt&&html?`<div class="d2-lt" style="--c:${col(d,d.lt.s)};--ci:${tcol(d,d.lt.s)}"><small>${nm(d,d.lt.s)}</small>${html}</div>`:'';
 // the best result of the others who already played this round, and how many still play after this seat
 const rgTarget=(d,s,val)=>{let T=null;d.pl.forEach((_,x)=>{if(x!==s&&alive(d,x)&&d.pd[x]==='1'&&d.res[x]!=null){const v=val?val(d.res[x]):d.res[x];if(T==null||v>T)T=v;}});return T;};
 const rgRem=(d,s)=>d.pl.filter((_,x)=>x!==s&&alive(d,x)&&d.pd[x]!=='1').length;
@@ -147,8 +147,8 @@ GAMES.d_mex={name:'مكسيكو',cat:'dice',lbc:'#8E3B2F',
   render(d,ctx){const v=ctx.v,t=d.turn,my=ctx.my&&d.win==null;let s='';
     s+=`<div class="d2-cups ${d.pl.length>4?'many':''}">${d.pl.map((r,i)=>{const c=col(d,i),dead=!alive(d,i),hc=!!d.cup[i]||(d.cl&&d.cl.s===i);
       return `<div class="d2-cup ${dead?'out':''} ${t===i&&d.win==null?'on':''} ${hc?'full':''}" style="--c:${c}"><svg viewBox="0 0 60 56"><ellipse cx="30" cy="51" rx="24" ry="4" fill="rgba(0,0,0,.25)"/><path d="M10 46L16 8Q30 3 44 8L50 46Q30 53 10 46Z" fill="${c}"/><path d="M16 8Q30 3 44 8L43.3 14Q30 9 16.7 14Z" fill="${shade(c,-.3)}"/><path d="M20 17L17 40" stroke="rgba(255,255,255,.45)" stroke-width="3.5" stroke-linecap="round"/></svg><i>${nm(d,i)}</i><b>${dead?'💀':'❤️'.repeat(d.lv[i])}</b></div>`;}).join('')}</div>`;
-    if(d.cl)s+=`<div class="d2-claim" style="--c:${col(d,d.cl.s)}"><small>${nm(d,d.cl.s)} يقول</small><b>${mxName(d.cl.v)}</b></div>`;
-    else if(d.rv){const R=d.rv;s+=`<div class="d2-claim rv ${R.ok?'ok':'no'}" style="--c:${col(d,R.s)}"><small>${nm(d,R.s)} قال ${mxName(R.v)} وتحت الكاسة</small><span class="d2-pair">${[...R.dv].map(x=>dieH(+x,{roll:once(`mxr${d.gid}_${d.rd}`)})).join('')}</span><b>${R.ok?'صادق ✓':'كذاب ✗'}</b></div>`;}
+    if(d.cl)s+=`<div class="d2-claim" style="--c:${col(d,d.cl.s)};--ci:${tcol(d,d.cl.s)}"><small>${nm(d,d.cl.s)} يقول</small><b>${mxName(d.cl.v)}</b></div>`;
+    else if(d.rv){const R=d.rv;s+=`<div class="d2-claim rv ${R.ok?'ok':'no'}" style="--c:${col(d,R.s)};--ci:${tcol(d,R.s)}"><small>${nm(d,R.s)} قال ${mxName(R.v)} وتحت الكاسة</small><span class="d2-pair">${[...R.dv].map(x=>dieH(+x,{roll:once(`mxr${d.gid}_${d.rd}`)})).join('')}</span><b>${R.ok?'صادق ✓':'كذاب ✗'}</b></div>`;}
     else s+=`<div class="d2-claim none"><small>جولة جديدة: ${nm(d,t)} يبدأ</small></div>`;
     // my own dice under my cup (only mine)
     const mine=v>=0&&d.cup[v]&&!d.cup[v].includes('?')?d.cup[v]:'';
@@ -212,10 +212,10 @@ GAMES.d_chi={name:'شيكاغو',cat:'dice',lbc:'#3B4C8C',net:{host:['roll']},re
     s+=`<div class="d2-hd"><span>${d.rn>CHI_R?'<b>جولة فاصلة</b>: أعلى رمية':`الهدف <b class="d2-big">${tg}</b>`}</span><span>الجولة ${Math.min(d.rn,CHI_R)} من ${CHI_R}</span></div>`;
     const L=d.lt;const fr=L&&once(`chi${d.gid}_${d.rc}`);
     s+=`<div class="ytray d2-tray">${L?L.dv.map(x=>dieH(x,{roll:fr})).join('')+`<b class="d2-sum ${L.ok?'hit':''}">${L.v}${L.ok?' 🎯':''}</b>`:dieH(0)+dieH(0)}</div>`;
-    if(L)s+=`<p class="note" style="--c:${col(d,L.s)}">رمية ${nm(d,L.s)}</p>`;
+    if(L)s+=`<p class="note" style="--c:${col(d,L.s)};--ci:${tcol(d,L.s)}">رمية ${nm(d,L.s)}</p>`;
     s+=`<div class="acts">${rollBtn(d,my,d.rn>CHI_R?'ارمِ':`ارمِ على ${tg}`)}</div>`;
     s+=rgRow(d,v=>`${v}${d.rn<=CHI_R&&v===d.rn+1?' 🎯':''}`);
-    s+=`<div class="d2-chit">${d.pl.map((r,p)=>alive(d,p)?`<div style="--c:${col(d,p)}"><i>${nm(d,p)}</i><span>${[...d.hs[p]].map((h,k)=>`<u class="${h==='1'?'y':h==='0'?'n':''}">${h==='1'?k+2:''}</u>`).join('')}</span><b>${d.tot[p]}</b></div>`:'').join('')}</div>`;
+    s+=`<div class="d2-chit">${d.pl.map((r,p)=>alive(d,p)?`<div style="--c:${col(d,p)};--ci:${tcol(d,p)}"><i>${nm(d,p)}</i><span>${[...d.hs[p]].map((h,k)=>`<u class="${h==='1'?'y':h==='0'?'n':''}">${h==='1'?k+2:''}</u>`).join('')}</span><b>${d.tot[p]}</b></div>`:'').join('')}</div>`;
     return s;},
   click(a,i,d,ctx){if(!ctx.my||d.win!=null||a!=='roll')return;act(GAMES.d_chi.go(d));}
 };
@@ -285,7 +285,7 @@ GAMES.d_balut={name:'بالوت النرد',cat:'dice',lbc:'#6E2C6B',net:{host:[
     const bon=k=>{const b=blBox(card,k);if(k<3||k===5){const sm=blSum(b);return sm>=BLT[k]?'<em class="ok">+2</em>':`<em>${sm}/${BLT[k]}</em>`;}
       if(k===6)return pp.P[6]?`<em class="ok">+${pp.P[6]}</em>`:'<em>+2 لكل</em>';
       const z=b.some(v=>v===0);return pp.P[k]?`<em class="ok">+${pp.P[k]}</em>`:z?'<em class="no">✗</em>':`<em>+${k===3?4:3}</em>`;};
-    s+=`<div class="d2-bl" style="--c:${col(d,t)}"><div class="d2-blh"><span>الدور ${Math.min(28,filled+1)} من 28</span></div>${[0,1,2,3,4,5,6].map(k=>{const b=blBox(card,k),op=opts[k];const can=my&&d.rl&&op!=null;
+    s+=`<div class="d2-bl" style="--c:${col(d,t)};--ci:${tcol(d,t)}"><div class="d2-blh"><span>الدور ${Math.min(28,filled+1)} من 28</span></div>${[0,1,2,3,4,5,6].map(k=>{const b=blBox(card,k),op=opts[k];const can=my&&d.rl&&op!=null;
       return `<button class="d2-blr ${op!=null&&d.rl?(op?(op===best?'d2pv top':'d2pv'):'zero'):''}" data-ga="sc" data-i="${k}" ${can?'':'disabled'}><span class="d2-bln"><i>${BLI[k]}</i>${BLC[k]}</span><span class="d2-blb">${b.map(v=>`<u class="${v>=0?'f':''} ${v===0?'z':''}">${v>=0?v:''}</u>`).join('')}</span><b class="d2-blp">${op!=null&&d.rl?op:''}</b>${bon(k)}</button>`;}).join('')}
       <div class="d2-blt"><span>نقاط المجموع <b dir="ltr">${pp.sp>0?'+':''}${pp.sp}</b></span><span>النقاط <b class="d2-big" dir="ltr">${pp.pts}</b></span></div></div>`;
     return s;},
@@ -343,7 +343,7 @@ GAMES.d_bunco={name:'بونكو',cat:'dice',lbc:'#C2457A',net:{host:['roll']},re
     s+=`<div class="ytray d2-tray ${d.lt&&d.lt.kind==='bunco'&&fr?'d2-bunco':''}">${d.dv.length?d.dv.map(x=>dieH(x,{roll:fr,cls:x===tg?'hit':''})).join(''):dieH(0)+dieH(0)+dieH(0)}${d.lt&&d.dv.length?`<b class="d2-sum">${d.lt.kind==='bunco'?'بونكو!':'+'+d.lt.g}</b>`:''}</div>`;
     s+=`<div class="acts">${rollBtn(d,my,d.lt&&d.lt.s===d.turn&&d.lt.g?'كمّل ارمِ':'ارمِ')}</div>`;
     s+=`<div class="d2-bu">${buUnits(d).map(u=>{const m=buSeats(d,u),v=d.rp[u]||0,on=m.includes(d.turn)&&d.win==null;
-      return `<div class="d2-bur ${on?'on':''}" style="--c:${col(d,m[0])}"><i>${buName(d,u)}</i><span><u style="transform:scaleX(${Math.min(1,v/21)})"></u></span><b>${Math.min(v,99)}/21</b><em>${'🏆'.repeat(d.rw[m[0]])}</em></div>`;}).join('')}</div>`;
+      return `<div class="d2-bur ${on?'on':''}" style="--c:${col(d,m[0])};--ci:${tcol(d,m[0])}"><i>${buName(d,u)}</i><span><u style="transform:scaleX(${Math.min(1,v/21)})"></u></span><b>${Math.min(v,99)}/21</b><em>${'🏆'.repeat(d.rw[m[0]])}</em></div>`;}).join('')}</div>`;
     return s;},
   click(a,i,d,ctx){if(!ctx.my||d.win!=null||a!=='roll')return;act(buRoll(d));}
 };
@@ -378,7 +378,7 @@ GAMES.d_knuck={maxP:2,teams:'native',teamsOk:z=>z.length===2&&Math.abs(z[0]-z[1]
   render(d,ctx){const my=ctx.my&&d.win==null,meS=ctx.local||ctx.v<0?d.sd:kbSide(d,ctx.v),opS=1-meS;
     const fr=d.dv&&once(`kb${d.gid}_${d.rc}`),lm=d.lm,lmNew=lm&&once(`kbl${d.gid}_${lm.rc}`);
     const board=(sd,flip)=>{const g=d.g[sd],cs=[0,1,2].map(c=>kbCol(g,c));const can=my&&sd===d.sd&&d.dv;
-      return `<div class="d2-kb ${flip?'d2-up':''} ${sd===d.sd&&d.win==null?'on':''}" style="--c:${col(d,tmSeats(d,sd)[0]??sd)}"><div class="d2-kbn"><span>${tmSeats(d,sd).map(x=>nm(d,x)).join(' و')||'—'}</span><b>${kbSc(g)}</b></div><div class="d2-kbg">${[0,1,2].map(c=>{const a=cs[c],cc=cnt6(a);
+      return `<div class="d2-kb ${flip?'d2-up':''} ${sd===d.sd&&d.win==null?'on':''}" style="--c:${col(d,tmSeats(d,sd)[0]??sd)};--ci:${tcol(d,tmSeats(d,sd)[0]??sd)}"><div class="d2-kbn"><span>${tmSeats(d,sd).map(x=>nm(d,x)).join(' و')||'—'}</span><b>${kbSc(g)}</b></div><div class="d2-kbg">${[0,1,2].map(c=>{const a=cs[c],cc=cnt6(a);
         const cells=[0,1,2].map(r=>{const v=a[r]||0;const isNew=lmNew&&lm.sd===sd&&lm.c===c&&r===a.length-1;return `<div class="d2-kc">${v?dieH(v,{roll:isNew,cls:cc[v]>1?'m'+cc[v]:''}):''}</div>`;});
         const hit=lm&&lm.sd!==sd&&lm.c===c&&lm.k&&lmNew;
         return `<${can&&a.length<3?'button':'div'} class="d2-kcol ${hit?'hit':''} ${can&&a.length<3?'can':''}" ${can&&a.length<3?`data-ga="put" data-i="${c}"`:''}>${cells.join('')}<em>${kbColSc(a)}</em></${can&&a.length<3?'button':'div'}>`;}).join('')}</div></div>`;};
@@ -559,7 +559,7 @@ GAMES.d_golf={name:'غولف النرد',cat:'dice',lbc:'#3E8E41',net:{host:['ro
     let s=`<div class="d2-hd"><span>${d.rn>GF_R?'<b>حفرة فاصلة</b>':`الحفرة <b>${d.rn}</b> من ${GF_R}`}</span><span>ضربات هالحفرة <b>${d.stk}</b></span></div>`;
     s+=`<div class="ytray d2-tray d2-green">${show.length?show.map(x=>dieH(x,{roll:fr,cls:c[x]>1?'hit':''})).join(''):dieH(0)+dieH(0)+dieH(0)}${show.length&&gfDbl(show)?'<b class="d2-sum">⛳</b>':''}</div>`;
     s+=`<div class="acts">${rollBtn(d,my,d.stk?'اضرب مرة ثانية':'اضرب')}</div>`;
-    s+=`<div class="d2-gf"><div class="d2-gfh"><i></i>${[...Array(GF_R)].map((_,k)=>`<u class="${k+1===d.rn?'on':''}">${k+1}</u>`).join('')}<b>Σ</b></div>${d.pl.map((r,p)=>alive(d,p)?`<div class="${p===d.turn&&d.win==null?'on':''}" style="--c:${col(d,p)}"><i>${nm(d,p)}</i>${[...Array(GF_R)].map((_,k)=>{const v=d.hs[p][k];return `<u class="${v===1?'ace':v>=5?'bad':''}">${v??''}</u>`;}).join('')}<b>${d.tot[p]}</b></div>`:'').join('')}</div>`;
+    s+=`<div class="d2-gf"><div class="d2-gfh"><i></i>${[...Array(GF_R)].map((_,k)=>`<u class="${k+1===d.rn?'on':''}">${k+1}</u>`).join('')}<b>Σ</b></div>${d.pl.map((r,p)=>alive(d,p)?`<div class="${p===d.turn&&d.win==null?'on':''}" style="--c:${col(d,p)};--ci:${tcol(d,p)}"><i>${nm(d,p)}</i>${[...Array(GF_R)].map((_,k)=>{const v=d.hs[p][k];return `<u class="${v===1?'ace':v>=5?'bad':''}">${v??''}</u>`;}).join('')}<b>${d.tot[p]}</b></div>`:'').join('')}</div>`;
     return s;},
   click(a,i,d,ctx){if(!ctx.my||d.win!=null||a!=='roll')return;act(gfRoll(d));}
 };
@@ -655,7 +655,7 @@ GAMES.d_foot={maxP:2,teams:'native',teamsOk:z=>z.length===2&&Math.abs(z[0]-z[1])
     const gn=d.gl&&once(`fbg${d.gid}_${d.gl.rc}`);
     let s=`<div class="d2-fbs"><span style="--c:${c0}"><i>${d2Tm(d,0)}</i></span><b class="${gn?'gl':''}">${d.sc[0]} - ${d.sc[1]}</b><span style="--c:${c1}"><i>${d2Tm(d,1)}</i></span><em>${d.ph==='pen'?'ترجيح':d.tk>=FB_T?'90\'':fbMin(d.tk)+'\''}${d.ph==='play'?` • ${d.tk<FB_H?'الشوط الأول':'الشوط الثاني'}`:''}</em></div>`;
     s+=`<div class="d2-pitch" dir="ltr" style="--c0:${c0};--c1:${c1}"><i class="gl0"></i>${[...Array(9)].map((_,k)=>`<div class="d2-z ${k===4?'mid':''} ${k===d.z?'ball':''} ${d.ph==='play'&&fbDist(sd,k)<=3?'box'+sd:''}">${k===d.z&&d.ph==='play'?`<span class="d2-ball" style="--c:${sd?c1:c0}">⚽</span>`:''}</div>`).join('')}<i class="gl1"></i></div>`;
-    if(d.lr){const L=d.lr;s+=`<div class="d2-fbl ${L.ok?'ok':'no'}" style="--c:${col(d,L.sd)}">${miniD(L.dv)}<span>${{short:'تمريرة قصيرة',long:'كورة طويلة',shot:'تسديدة',kick:'ركلة ترجيح'}[L.a]} ${L.ok?'✓':'✗'}</span></div>`.replace('class="d2-md"',`class="d2-md ${fr?'roll':''}"`);}
+    if(d.lr){const L=d.lr;s+=`<div class="d2-fbl ${L.ok?'ok':'no'}" style="--c:${col(d,L.sd)};--ci:${tcol(d,L.sd)}">${miniD(L.dv)}<span>${{short:'تمريرة قصيرة',long:'كورة طويلة',shot:'تسديدة',kick:'ركلة ترجيح'}[L.a]} ${L.ok?'✓':'✗'}</span></div>`.replace('class="d2-md"',`class="d2-md ${fr?'roll':''}"`);}
     if(d.ph==='pen'){s+=`<div class="d2-pens">${[0,1].map(q=>`<div style="--c:${q?c1:c0}"><i>${d2Tm(d,q)}</i><span>${[...d.pk[q]].map(c=>`<u class="${c==='o'?'d2o':'d2x'}">${c==='o'?'⚽':'✗'}</u>`).join('')}${'<u></u>'.repeat(Math.max(0,5-d.pk[q].length))}</span></div>`).join('')}</div>`;
       if(my)s+=`<div class="acts"><button class="btn d2-roll" style="background:${col(d,d.turn)}" data-ga="kick">🥅 سدّد الركلة <small>(6+ على زهرتين)</small></button></div>`;return s;}
     if(my){const pct=p=>Math.round(p*100)+'%';
@@ -718,11 +718,11 @@ GAMES.d_beetle={name:'ارسم الخنفساء',cat:'dice',lbc:'#3A7D44',net:{h
   onTimeout:d=>btRoll(d),
   render(d,ctx){const t=d.turn,my=ctx.my&&d.win==null,fr=d.dv&&once(`bt${d.gid}_${d.rc}`);const nw=fr&&d.nw?d.nw:null;
     const show=d.win!=null&&typeof d.win==='number'?d.win:t;
-    let s=`<div class="d2-btm"><div class="d2-btb" style="--c:${col(d,show)}">${btSVG(d.bt[show],col(d,show),nw&&nw[0]===show?[nw[1],nw[2]]:null,true)}<small>خنفساء ${nm(d,show)} • ${btParts(d.bt[show])}/14</small></div>
+    let s=`<div class="d2-btm"><div class="d2-btb" style="--c:${col(d,show)};--ci:${tcol(d,show)}">${btSVG(d.bt[show],col(d,show),nw&&nw[0]===show?[nw[1],nw[2]]:null,true)}<small>خنفساء ${nm(d,show)} • ${btParts(d.bt[show])}/14</small></div>
       <div class="d2-btr">${d.dv?`<div class="d2-btd ${d.lt&&!d.lt.ok?'miss':''}">${dieH(d.dv,{roll:fr})}<small>${d.lt?`${nm(d,d.lt.s)}: ${BT[d.lt.k].n}${d.lt.ok?' ✓':' ✗'}`:''}</small></div>`:''}
       ${my?tapDie(d.dv||6,true,col(d,t),'d2-tap'):''}${my?'<small class="d2-hint">اضغط الزهرة وارمِ</small>':''}</div></div>`;
     s+=`<div class="d2-key">${BT.map((p,k)=>`<span class="${btCan(d.bt[t],k)?'can':''}"><i class="dice">${diceSVG(p.f)}</i>${p.n}${p.m>1?` ×${p.m}`:''}<b>${d.bt[t][k]}/${p.m}</b></span>`).join('')}</div>`;
-    s+=`<div class="d2-bts ${d.pl.length>4?'many':''}">${d.pl.map((r,p)=>alive(d,p)?`<div class="${p===t&&d.win==null?'on':''}" style="--c:${col(d,p)}">${btSVG(d.bt[p],col(d,p),nw&&nw[0]===p?[nw[1],nw[2]]:null)}<i>${nm(d,p)}</i><b>${btParts(d.bt[p])}/14</b></div>`:'').join('')}</div>`;
+    s+=`<div class="d2-bts ${d.pl.length>4?'many':''}">${d.pl.map((r,p)=>alive(d,p)?`<div class="${p===t&&d.win==null?'on':''}" style="--c:${col(d,p)};--ci:${tcol(d,p)}">${btSVG(d.bt[p],col(d,p),nw&&nw[0]===p?[nw[1],nw[2]]:null)}<i>${nm(d,p)}</i><b>${btParts(d.bt[p])}/14</b></div>`:'').join('')}</div>`;
     return s;},
   click(a,i,d,ctx){if(!ctx.my||d.win!=null||a!=='roll')return;act(btRoll(d));}
 };

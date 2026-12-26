@@ -20,7 +20,7 @@
 .u2clk b{display:inline-block;min-width:2.2em;direction:ltr}
 .u2acts{display:flex;gap:8px;width:100%;margin-top:2px}
 .u2acts .btn{flex:1 1 0;min-height:44px;font-size:15px;padding:0 6px;min-width:0}
-.u2acts .u2quit.sure{background:var(--bad);color:#fff;box-shadow:0 3px 0 #a63a33}
+.u2acts .u2quit.sure{background:var(--bad);color:var(--on-bad);box-shadow:0 3px 0 #a63a33}
 .u2tools{margin:2px auto 0}
 .u2tools button{min-width:64px}
 .u2end{padding-top:4px}
@@ -49,9 +49,9 @@
 .u2-bn .u2grid{width:min(100%,370px)}
 .u2-bn .u2grid>i.fx{background:var(--paper-2)}
 .u2-bn .u2grid>i>s{text-decoration:none;display:grid;place-items:center;width:76%;height:76%;border-radius:50%;color:#fff;font-size:clamp(13px,calc(4.6 * var(--uvw)),22px);font-weight:900;box-shadow:inset 0 -3px 0 rgba(0,0,0,.22);animation:u2pop var(--t2) var(--spring) both}
-.u2-bn .u2grid>i.v0>s{background:#F2A33A}.u2-bn .u2grid>i.v1>s{background:#2D4763}
+.u2-bn .u2grid>i.v0>s{background:#F2A33A;color:var(--on-gold)}.u2-bn .u2grid>i.v1>s{background:#2D4763}
 .u2-bn .u2grid>i.fx>s{animation:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3),0 0 0 2px rgba(255,255,255,.7)}
-.u2-bn .u2grid>i.bad{background:#FAD4D0}.u2-bn .u2grid>i.bad>s{box-shadow:0 0 0 3px var(--badc)}
+.u2-bn .u2grid>i.bad{background:#FAD4D0;color:var(--on-bad)}.u2-bn .u2grid>i.bad>s{box-shadow:0 0 0 3px var(--badc)}
 @keyframes u2pop{from{transform:scale(.6);opacity:.4}to{transform:none;opacity:1}}
 
 /* lights out: dark panel, warm bulbs (only the glow's opacity changes) */
@@ -120,7 +120,7 @@
 .u2-sb .u2grid>i.bad{color:var(--badc)}
 
 /* kakuro: dark clue cells split on the diagonal, white cells to fill */
-.u2-kk .u2grid{width:min(100%,370px);background:#7FA6CF;border-color:#1F3550}
+.u2-kk .u2grid{width:min(100%,370px);background:#7FA6CF;border-color:#1F3550;color:var(--on-blue)}
 .u2-kk .u2grid>i{background:#fff;position:relative}
 .u2-kk .u2grid>i.bk{background:#1F3550}
 .u2-kk .u2grid>i.cl{background:linear-gradient(to top right,#1F3550 calc(50% - 1px),#7FA6CF 50%,#1F3550 calc(50% + 1px))}
@@ -158,7 +158,7 @@
 .u2wso .an{fill:#2D4763;opacity:.18}
 .u2wl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:100%}
 .u2wl span{padding:3px 10px;border-radius:999px;background:var(--surface);box-shadow:var(--e1);font-weight:800;font-size:15px}
-.u2wl span.ok{background:var(--c);color:#fff;text-decoration:line-through;opacity:.85}
+.u2wl span.ok{background:var(--c);color:var(--on-c);text-decoration:line-through;opacity:.85}
 
 /* ---------- zones (fixed screen): the clock on top, the puzzle board in the middle of the free room,
    the tools, the number pad and the action buttons at the bottom in thumb reach ---------- */

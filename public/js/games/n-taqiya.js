@@ -311,7 +311,7 @@ function tqDock(d,me,role){const N=s=>tqNm(d,s);
   if(d.ph==='res'&&d.rs){const r=d.rs;return `<p class="tq-wait">${r.o==='nap'?`😵 ${N(r.t)} شرب! ما انتبه للطاقية`:r.o==='esc'?`🏃 ${N(r.w)} قعد مكان ${N(r.t)}`:`✋ ${N(r.t)} مسك ${N(r.w)}!`} · الجولة الجاية…</p>`;}
   return '';}
 function tqSum(d){const al=d.pl.map((_,s)=>s).sort((a,b)=>d.pd[b]-d.pd[a]);
-  return `<div class="tq-rows">${al.map(s=>`<div class="tq-row ${(d.wins||[d.win]).includes(s)?'won':''}" style="--c:${col(d,s)}">${KH.face({who:d.pl[s],ring:1,size:30})}<span><b>${tqNm(d,s)}</b></span><i>${d.pd[s]}</i></div>`).join('')}</div>`;}
+  return `<div class="tq-rows">${al.map(s=>`<div class="tq-row ${(d.wins||[d.win]).includes(s)?'won':''}" style="--c:${col(d,s)};--ci:${tcol(d,s)}">${KH.face({who:d.pl[s],ring:1,size:30})}<span><b>${tqNm(d,s)}</b></span><i>${d.pd[s]}</i></div>`).join('')}</div>`;}
 // a game action from a gesture (a twist, a swipe): the same road as a tap on a button
 function tqAct(a,i){const G=GAMES.taqiya;if(typeof netDown==='function'&&netDown())return;if(S.mode==='online'&&!amHost())netClick(G,a,i);else G.click(a,i,S.st.d,S.mode==='online'?mkCtx(S.st.d,S.priv):mkCtx());}
 

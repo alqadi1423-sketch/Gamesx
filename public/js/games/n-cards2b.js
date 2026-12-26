@@ -74,7 +74,7 @@ function c2fsFloor(d,v,o){const lm=d.lm,fl=cardsOf(d.fl);
   if(lm&&lm.b)h+=`<div class="fs-basra" data-k="b${d.dk.length}${lm.c}"><b>${o&&o.bw||'باصرة!'}</b></div>`;
   return h+'</div>';}
 function c2fsPiles(d,o){return `<div class="fs-piles">${c2fsSides(d).map((t,i)=>{const ss=d.pl.map((_,s)=>s).filter(s=>c2fsSide(d,s)===t);
-  return `<span class="fs-pile ${ss.includes(d.turn)&&d.ph==='play'?'on':''}" style="--c:${col(d,ss[0])}"><i>${cardsOf(d.caps[i]).length}</i>ورقة${d.bas[i]?` <u>${o.bn} ×${d.bas[i]}</u>`:''}</span>`;}).join('')}</div>`;}
+  return `<span class="fs-pile ${ss.includes(d.turn)&&d.ph==='play'?'on':''}" style="--c:${col(d,ss[0])};--ci:${tcol(d,ss[0])}"><i>${cardsOf(d.caps[i]).length}</i>ورقة${d.bas[i]?` <u>${o.bn} ×${d.bas[i]}</u>`:''}</span>`;}).join('')}</div>`;}
 function c2fsHand(d,v,can,sel){const hc=cardsOf(d.hands[v]||'');const ids=handIds(hc,'fs'+v+'-');
   return `<div class="bhand c2hand">${hc.map((c,i)=>can?`<button class="bcard ${sel===c?'sel':''}" id="${ids[i]}" data-ga="card" data-i="${i}">${c2Card(c)}</button>`:`<button class="bcard" id="${ids[i]}" disabled>${c2Card(c)}</button>`).join('')}</div>`;}
 const c2fsInit=(n,extra)=>({pairs:n===4,dl:n-1,hands:Array(n).fill(''),sc:[],carry:0,last:'',...extra});
@@ -566,7 +566,7 @@ GAMES.c_konkan={maxP:6,name:'كونكان',cat:'cards',lbc:'#7B2D4F',
       <${canDraw&&top?'button':'div'} class="hdisc" ${canDraw&&top?'data-ga="take"':''}><span class="hdk" data-k="h${d.disc.length}">${top?hCard(top):'<div class="card hempty"></div>'}</span><small>${d.ld>=0&&top&&d.pl[d.ld]!=null?`رماها ${nm(d,d.ld)}`:'الأرض'}</small></${canDraw&&top?'button':'div'}></div>`;
     if(d.melds.length){const selC=U.sel.map(i=>cardsOf(d.hands[d.turn])[i]);const canAdd=my&&d.ph==='play'&&d.op[d.turn]==='1'&&!d.took&&selC.length;
       h+=`<div class="hmelds">${d.melds.map((m,i)=>{const ok=canAdd&&((selC.length===1&&hAdd(m,selC[0]))||hSwap(m,selC));
-        return `<${ok?'button':'div'} class="hm ${ok?'can':''}" style="--c:${col(d,m.o)}" ${ok?`data-ga="add" data-i="${i}"`:''}>${m.c.map((c,j)=>hMini(j===m.jk?'XX':c)).join('')}</${ok?'button':'div'}>`;}).join('')}</div>`;}
+        return `<${ok?'button':'div'} class="hm ${ok?'can':''}" style="--c:${col(d,m.o)};--ci:${tcol(d,m.o)}" ${ok?`data-ga="add" data-i="${i}"`:''}>${m.c.map((c,j)=>hMini(j===m.jk?'XX':c)).join('')}</${ok?'button':'div'}>`;}).join('')}</div>`;}
     h+='</div>';
     if(my&&U.pend.length){const val=U.pend.reduce((x,g)=>x+hValue(hMeld(g)),0),run=U.pend.some(g=>hMeld(g).t==='r');
       h+=`<div class="panel hpend"><div class="hmelds">${U.pend.map(g=>`<div class="hm">${hMeld(g).c.map((c,j)=>hMini(j===hMeld(g).jk?'XX':c)).join('')}</div>`).join('')}</div>

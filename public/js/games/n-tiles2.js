@@ -14,7 +14,7 @@ const k2Lab=c=>`<bdi class="k2lab ${'hd'.includes(c[1])?'rs':''}">${c[0]==='T'?'
 const k2Who=(d,ctx)=>!ctx.local&&d.turn===ctx.v?'<b class="yt">دورك</b>':`دور ${nameTag(d,d.turn)}`;
 const k2Prev=(d,s)=>{const n=d.pl.length;for(let k=1;k<n;k++){const p=(s-k+n)%n;if(d.out[p]!=='1')return p;}return s;};
 // the seats in a strip: the one on turn lit, each with what the game wants to say about it
-function k2Seats(d,f,on){return `<div class="k2seats">${d.pl.map((_,s)=>`<span class="k2seat ${(on?on(s):d.turn===s&&d.win==null)?'on':''} ${d.out[s]==='1'?'done':''}" style="--c:${col(d,s)}"><b>${nm(d,s)}</b>${f(s)}</span>`).join('')}</div>`;}
+function k2Seats(d,f,on){return `<div class="k2seats">${d.pl.map((_,s)=>`<span class="k2seat ${(on?on(s):d.turn===s&&d.win==null)?'on':''} ${d.out[s]==='1'?'done':''}" style="--c:${col(d,s)};--ci:${tcol(d,s)}"><b>${nm(d,s)}</b>${f(s)}</span>`).join('')}</div>`;}
 const k2Btns=(xs,ga)=>`<div class="row k2acts">${xs.map(([i,t,cls,dis])=>`<button class="btn ${cls||''}" data-ga="${ga}" data-i="${i}" ${dis?'disabled':''}>${t}</button>`).join('')}</div>`;
 // a selection that belongs to one moment of the game (it is dropped as soon as the hand or the turn changes)
 const k2Key=(d,t,h)=>[t,d.gid,d.turn,d.ph||'',(h||'').length].join(':');
@@ -131,13 +131,13 @@ GAMES.k_okey={maxP:4,name:'أوكي',cat:'cards',lbc:'#B5651D',teams:'none',
     h+=`<div class="k2felt k2okt"><div class="k2okc"><div class="k2stk"><${my&&d.ph==='draw'?'button data-ga="draw"':'div'} class="k2pile">${k2okT('??',ok)}<small>${d.dk.length/2}</small></${my&&d.ph==='draw'?'button':'div'}><span>الكومة</span></div>
       <div class="k2stk"><div class="k2ind">${k2okT(d.ind,'')}</div><span>المؤشر</span></div><div class="k2stk"><div class="k2ind">${k2okT(ok,ok)}</div><span>الأوكي</span></div></div>
       <div class="k2okd">${d.pl.map((_,s)=>{const top=d.disc[s].slice(-2),take=my&&d.ph==='draw'&&s===p&&top;
-        return `<span class="k2dsc ${take?'can':''}" style="--c:${col(d,s)}"><small>${nm(d,s)}</small>${top?`<${take?'button data-ga="take"':'div'} class="k2dt" data-k="dk${s}-${d.disc[s].length}">${k2okT(top,ok)}</${take?'button':'div'}>`:'<i class="k2emp"></i>'}</span>`;}).join('')}</div></div>`;
+        return `<span class="k2dsc ${take?'can':''}" style="--c:${col(d,s)};--ci:${tcol(d,s)}"><small>${nm(d,s)}</small>${top?`<${take?'button data-ga="take"':'div'} class="k2dt" data-k="dk${s}-${d.disc[s].length}">${k2okT(top,ok)}</${take?'button':'div'}>`:'<i class="k2emp"></i>'}</span>`;}).join('')}</div></div>`;
     if(d.ph==='sum'){const r=d.sum;h+='<div class="panel k2sum">';
       if(r.w<0)h+='<h3>خلصت الكومة بدون قفلة</h3><p>الجولة بدون نقاط</p>';
       else{h+=`<h3>${nameTag(d,r.w)} قفل ${r.kind==='p'?'بسبع أزواج':''}${r.byOk?' برمي الأوكي':''} 🏆</h3><p>كل واحد غيره −${r.pay}</p>`;
         const hs=cardsOf(d.hands[r.w]);if(r.arr&&!hs.includes('??'))h+=`<div class="k2melds">${r.arr.map(m=>`<span class="k2meld">${m.map(t=>k2okT(t,ok,'sm')).join('')}</span>`).join('')}</div>`;
         else if(!hs.includes('??'))h+=`<div class="k2melds"><span class="k2meld">${k2okOrder(d.hands[r.w],ok,'n').map(x=>k2okT(x.t,ok,'sm')).join('')}</span></div>`;}
-      h+=`<div class="k2tot">${d.pl.map((_,s)=>`<span style="--c:${col(d,s)}">${nm(d,s)} <b>${d.pts[s]}</b></span>`).join('')}</div>${ctx.my?k2Next(d):''}</div>`;return h+'</div>';}
+      h+=`<div class="k2tot">${d.pl.map((_,s)=>`<span style="--c:${col(d,s)};--ci:${tcol(d,s)}">${nm(d,s)} <b>${d.pts[s]}</b></span>`).join('')}</div>${ctx.my?k2Next(d):''}</div>`;return h+'</div>';}
     if(v<0||d.hands[v]==null)return h+'</div>';
     const hs=d.hands[v],sel=my?k2Sel(d,'ok',hs):[],si=sel.length?sel[0]:-1,mode=S.k2okm||'m';
     const fin=my&&d.ph==='disc'?k2okFinish(hs,ok):null;
@@ -282,7 +282,7 @@ GAMES.k_fives={maxP:4,name:'الدومينو الخمسات',cat:'cards',lbc:'#6
     let h=`<div class="k2-root k2fv">${k2fTable(d)}`;
     if(d.ph==='sum'){const r=d.sum;h+=`<div class="panel k2sum"><h3>${r&&r.w>=0?nameTag(d,r.w)+(cardsOf(d.hands[r.w]).length?' أقل نقاط':' خلّص قطعه')+' 🏆':'انقفل اللعب بتعادل'}</h3>
       ${d.pl.map((_,s)=>`<div class="bsr"><span>${nameTag(d,s)}</span><em></em><b>${r?r.pips[s]:0} بالقطع</b></div>`).join('')}
-      <div class="k2tot">${r?k2fSides(d).map((t,i)=>r.add[i]?`<span style="--c:${col(d,d.pl.findIndex((_,s)=>k2fSide(d,s)===t))}">+${r.add[i]}</span>`:'').join(''):''}</div>${ctx.my?k2Next(d):''}</div>`;return h+'</div>';}
+      <div class="k2tot">${r?k2fSides(d).map((t,i)=>r.add[i]?`<span style="--c:${col(d,d.pl.findIndex((_,s)=>k2fSide(d,s)===t))};--ci:${tcol(d,d.pl.findIndex((_,s)=>k2fSide(d,s)===t))}">+${r.add[i]}</span>`:'').join(''):''}</div>${ctx.my?k2Next(d):''}</div>`;return h+'</div>';}
     if(v<0)return h+'</div>';const L=my?k2fLegal(d,v):[],sel=my?k2Sel(d,'fv',d.hands[v]):[],si=sel.length?sel[0]:-1;
     if(my&&si>=0){const t=cardsOf(d.hands[v])[si];h+=k2Btns([...k2fFits(d,t).map(e=>['lrud'.indexOf(e),K2FEN[e],'navy']),[9,'رجوع','soft']],'end');}
     else if(my&&!L.length)h+=k2Btns([[0,d.bone?'اسحب من المخزن':'مرّر',d.bone?'blue':'navy']],d.bone?'draw':'pass');
@@ -586,7 +586,7 @@ GAMES.k_gin={name:'جن رمي',cat:'cards',lbc:'#2B5E8C',teams:'none',
       if(L.void)h+='<h3>الجولة ملغاة</h3><p>خلصت الكومة بدون طرق</p>';
       else{const sh=(t,ms,dd)=>`<div class="k2gr"><b>${t}</b><div class="k2gm">${ms.map(m=>`<span class="k2gml">${m.map(miniCard).join('')}</span>`).join('')}${dd.length?`<span class="k2gml dead">${dd.map(miniCard).join('')}</span>`:''}</div></div>`;
         h+=`<h3>${L.kind==='gin'?'جين! 🎉':L.kind==='knock'?'طرق':'قصّ! ✂️'} ${nameTag(d,L.w)} +${L.pts}</h3>${sh(`${nm(d,L.s)} (باقي ${L.kdw})`,L.km,L.kd)}${sh(`${nm(d,L.o)} (باقي ${L.odw})`,L.om,L.od)}${L.off.length?`<p>نزّل على ملفاته: ${L.off.map(miniCard).join('')}</p>`:''}`;}
-      h+=`<div class="k2tot">${d.pl.map((_,s)=>`<span style="--c:${col(d,s)}">${nm(d,s)} <b>${d.sc[s]}</b></span>`).join('')}</div>${ctx.my||(d.win==null&&ctx.local)?k2Next(d):''}</div>`;return h+'</div>';}
+      h+=`<div class="k2tot">${d.pl.map((_,s)=>`<span style="--c:${col(d,s)};--ci:${tcol(d,s)}">${nm(d,s)} <b>${d.sc[s]}</b></span>`).join('')}</div>${ctx.my||(d.win==null&&ctx.local)?k2Next(d):''}</div>`;return h+'</div>';}
     if(v<0||!d.pr.includes(v))return h+`<p class="note">تتفرج: يلعب ${nm(d,d.pr[0])} و${nm(d,d.pr[1])}، والفايز يكمل مع اللي بعده</p></div>`;
     const cs=cardsOf(d.hands[v]),B=cs.length?k2gBest(cs):{dw:0,melds:[],dead:[]},sel=my&&d.ph==='disc'?k2Sel(d,'gn',d.hands[v]):[],si=sel.length?sel[0]:-1;
     if(my&&up)h+=k2Btns([[0,'خذ المكشوفة','blue'],[1,'لا، مرّر','navy']],'up');
@@ -671,7 +671,7 @@ GAMES.k_golf={name:'غولف الورق',cat:'cards',lbc:'#2E7D4F',teams:'none',
     const top=d.disc.slice(-2),canTop=my&&d.ph==='play'&&!d.dc&&top;
     h+=`<div class="k2felt k2gft"><div class="k2mid">${k2Stock(d.dk.length/2,my&&d.ph==='play'&&!d.dc,'stock')}<div class="k2disc">${top?`<${canTop?'button data-ga="take"':'div'} class="k2top ${canTop?'can':''}" data-k="f${d.disc.length}">${cardHTML(top,true)}</${canTop?'button':'div'}>`:'<i class="k2emp"></i>'}<small>المرمي</small></div>
       ${d.dc?`<div class="k2held"><span data-k="h${d.dc}">${cardHTML(d.dc,true)}</span><small>بيد ${nm(d,d.turn)}</small></div>`:''}</div>
-      <div class="k2gfo ${d.pl.length>4?'many':''}">${d.pl.map((_,s)=>s===v||d.out[s]==='1'?'':`<div class="k2gfp ${d.turn===s?'on':''}" style="--c:${col(d,s)}"><small>${nm(d,s)}</small>${k2gfGrid(d,s,null,true)}</div>`).join('')}</div></div>`;
+      <div class="k2gfo ${d.pl.length>4?'many':''}">${d.pl.map((_,s)=>s===v||d.out[s]==='1'?'':`<div class="k2gfp ${d.turn===s?'on':''}" style="--c:${col(d,s)};--ci:${tcol(d,s)}"><small>${nm(d,s)}</small>${k2gfGrid(d,s,null,true)}</div>`).join('')}</div></div>`;
     if(d.ph==='sum'){h+=`<div class="panel k2sum"><h3>نتيجة الحفرة ${d.ho+1}</h3>${d.pl.map((_,s)=>`<div class="bsr"><span>${nameTag(d,s)}</span><em></em><b>${d.rs[s]>=0?'+':''}${d.rs[s]}</b></div>`).join('')}${ctx.my?k2Next(d,'الحفرة الجاية'):''}</div>`;return h+'</div>';}
     if(v<0)return h+'</div>';let can=null;
     if(my&&d.ph==='flip')can=[0,1,2,3,4,5].filter(p=>d.up[v][p]==='0');else if(my&&d.dc)can=[0,1,2,3,4,5];

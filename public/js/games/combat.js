@@ -35,7 +35,7 @@ GAMES.arena={name:'حلبة القتال',cat:'fight',lbc:'#922B21',
     const n=d.pl.length,cols=n<=2?n:n<=4?2:n<=6?3:4;
     let s=`<div class="arena" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${d.pl.map((r,i)=>{const a=d.anim&&d.anim[i];const dead=d.out[i]==='1';const pose=dead?'dead':a?a.a:'';
       const tg=choosing&&!dead&&i!==v&&!sameTeam(d,i,v);
-      return `<${tg?'button':'div'} class="fcard ${dead?'dead':''} ${tg?'tgt':''} ${fresh&&a&&a.dmg?'hit':''}" ${tg?`data-ga="tgt" data-i="${i}"`:''} style="--c:${col(d,i)}">
+      return `<${tg?'button':'div'} class="fcard ${dead?'dead':''} ${tg?'tgt':''} ${fresh&&a&&a.dmg?'hit':''}" ${tg?`data-ga="tgt" data-i="${i}"`:''} style="--c:${col(d,i)};--ci:${tcol(d,i)}">
         ${fighterSVG(col(d,i),pose)}${fresh&&a&&(a.dmg||a.heal)?`<span class="dmg ${a.heal&&!a.dmg?'heal':''}">${a.dmg?'-'+a.dmg:'+'+a.heal}</span>`:''}
         <b>${!ctx.local&&i===v?'أنت':nm(d,i)}</b><div class="hpb ${d.hp[i]<=25?'low':''}"><i style="width:${Math.max(0,d.hp[i])}%;background:${d.hp[i]>50?'#3FAE5C':d.hp[i]>25?'#F0B429':'#E5483F'}"></i><em>${Math.max(0,d.hp[i])}</em></div>
         <div class="enp">${[0,1,2].map(k=>`<i class="${k<d.en[i]?'on':''}"></i>`).join('')}</div></${tg?'button':'div'}>`;}).join('')}</div>`;
@@ -89,14 +89,22 @@ function tkFire(d,s,ang,pow,hv){const R=hv?11:8,DM=hv?58:45;
     const CR=hv?8.5:6;for(let xx=Math.max(0,Math.floor(hit.x-CR));xx<=Math.min(100,Math.ceil(hit.x+CR));xx++){const dz=Math.sqrt(Math.max(0,CR*CR-(xx-hit.x)**2))*0.7;h[xx]=+Math.max(2,Math.min(h[xx],hit.y-dz+2)).toFixed(1);}}
   return {path,hit,hp,h,hits};
 }
-function tankSVG(d,i,ang,on){const x=d.tx[i],y=60-tkY(d,i),c=col(d,i),a=ang*Math.PI/180,dk=shade(c,-.35);
+// the field from the side: a unit is 0.7 m (the field is 70 m across, a tank 7 m long, 6 px a unit in the still scene).
+// The village and its palms stand 150 m behind, a third of that size; a palm of the field itself is its real 6 m
+function tkScene(P,nt){const S=SCN,kf=.03,fy=250;let s=S.sky(600,360,P);
+  s+=`<path d="M0 262q90-40 200-18t200-26t200 30V360H0z" fill="${P.sand2}"${S.o(1.6)}/>`;
+  for(const [x,w,h] of [[70,60,300],[136,40,260],[420,70,330],[496,34,250]])s+=S.wallF(x,fy,w,kf,P,{h,band:false,win:[w/2]});
+  for(const [x,l] of [[40,1],[190,-1],[392,1],[548,-1]])s+=S.palmF(x,fy+2,kf,P,{lean:l});
+  return s+`<path d="M0 268q150-26 300-6t300-10V360H0z" fill="${P.sand}"${S.o(1.6)}/>`;}
+// where a shell would start for an aim (no wind in it: reading the wind is the gunner's work)
+function tkArc(d,s,ang,pow){const rad=ang*Math.PI/180,v=pow*.45,tp=tkTip(d,s,ang),dt=.02;let x=tp.x,y=tp.y,vx=Math.cos(rad)*v,vy=Math.sin(rad)*v;const P=[];for(let k=0;k<33;k++){vy-=TK_G*dt;x+=vx*dt;y+=vy*dt;if(k%3===2)P.push(x.toFixed(1)+','+(60-y).toFixed(1));}return P.join(' ');}
+function tankSVG(d,i,ang,on){const x=d.tx[i],y=60-tkY(d,i),c=col(d,i),O='stroke="#17233A" stroke-width=".3" stroke-linejoin="round"',hp=d.hp[i];
   return `<g class="tank ${on?'on':''}" transform="translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${TKS})">
-    <line x1="0" y1="-3.1" x2="${(Math.cos(a)*3.4).toFixed(2)}" y2="${(-3.1-Math.sin(a)*3.4).toFixed(2)}" stroke="#2D4763" stroke-width=".75" stroke-linecap="round"/>
-    <path d="M-1.5 -2.5A1.5 1.5 0 0 1 1.5 -2.5Z" fill="${c}" stroke="#1F2A36" stroke-width=".2"/>
-    <path d="M-2.8 -1.2H2.8L2.1 -2.6H-2.1Z" fill="${c}" stroke="#1F2A36" stroke-width=".2"/><path d="M-2 -2.3H2" stroke="${shade(c,.4)}" stroke-width=".25"/>
-    <rect x="-3.1" y="-1.3" width="6.2" height="1.4" rx=".7" fill="${dk}" stroke="#1F2A36" stroke-width=".2"/>${[-2.2,-.75,.75,2.2].map(w=>`<circle cx="${w}" cy="-.6" r=".42" fill="#B7C2CC"/>`).join('')}
-    <path d="M-1.05 -2.75A1.15 1.15 0 0 1 .35 -3.8" stroke="rgba(255,255,255,.6)" stroke-width=".28" fill="none" stroke-linecap="round"/><path d="M-2.6 -1.45H2.6" stroke="rgba(0,0,0,.2)" stroke-width=".22"/>
-    <rect x="-3.1" y="-5.5" width="6.2" height="1.1" rx=".55" fill="rgba(20,30,40,.55)" stroke="#fff" stroke-width=".18"/><rect x="-3" y="-5.4" width="${(6*d.hp[i]/100).toFixed(2)}" height=".9" rx=".45" fill="${d.hp[i]>50?'#2ECC71':d.hp[i]>25?'#F4D03F':'#E74C3C'}"/>${on?'<path class="tkon" d="M-1.05 -8.7H1.05L0 -7.1Z" fill="#FFD84D" stroke="#1F2A36" stroke-width=".18" stroke-linejoin="round"/>':''}</g>`;}
+    <ellipse cx=".9" cy=".1" rx="3.7" ry=".6" fill="#0B1522" opacity=".26"/>${on?'<ellipse rx="4.5" ry=".95" fill="none" stroke="#FFD84D" stroke-width=".36"/>':''}
+    <g class="tk-gun" transform="translate(0 -3.1) rotate(${(-ang).toFixed(1)})"><rect y="-.42" width="3.5" height=".84" rx=".3" fill="#2D4763" ${O}/><rect x="2.9" y="-.58" width=".85" height="1.16" rx=".22" fill="#2D4763" ${O}/></g>
+    <path d="M-1.6 -2.5A1.6 1.6 0 0 1 1.6 -2.5Z" fill="${c}" ${O}/><path d="M-2.9 -1.2H2.9L2.1 -2.6H-2.1Z" fill="${c}" ${O}/><path d="M-1.8 -2.22H1.8" stroke="${shade(c,.4)}" stroke-width=".25" stroke-linecap="round"/>
+    <rect x="-3.2" y="-1.35" width="6.4" height="1.45" rx=".72" fill="#22374F" ${O}/>${[-2.25,-.75,.75,2.25].map(w=>`<circle cx="${w}" cy="-.62" r=".42" fill="#C9D5E2" stroke="#17233A" stroke-width=".16"/>`).join('')}
+    <rect x="-3.1" y="-5.7" width="6.2" height="1.1" rx=".55" fill="#fff" ${O}/><rect x="-2.86" y="-5.47" width="${(5.72*hp/100).toFixed(2)}" height=".64" rx=".32" fill="${hp>50?'#4CB97F':hp>25?'#F6C445':'#EC6158'}"/>${on?'<path class="tkon" d="M-1.05 -8.7H1.05L0 -7.1Z" fill="#FFD84D" stroke="#17233A" stroke-width=".25" stroke-linejoin="round"/>':''}</g>`;}
 // after 12 turns each the healthiest tank wins
 const tkEnd=x=>x.turns>=12*x.pl.length?{...x,win:mostPts(x.hp.map((h,s)=>x.out[s]==='1'?-1:h))}:x;
 GAMES.tanks={name:'معركة الدبابات',cat:'fight',lbc:'#4D5656',
@@ -112,19 +120,16 @@ GAMES.tanks={name:'معركة الدبابات',cat:'fight',lbc:'#4D5656',
   // a turn can also be spent driving (fu: two drives a game): 9 steps along the ground, never onto another tank or off the field
   tkDrive(d,t,dir){const x=d.tx[t],to=Math.max(4,Math.min(96,x+dir*9));if(Math.abs(to-x)<2||d.tx.some((o,k)=>k!==t&&d.out[k]!=='1'&&Math.abs(o-to)<6&&Math.sign(o-x)===dir))return null;return to;},
   render(d,ctx){const my=ctx.my;const t=d.turn;const ang=tkAng(d,t),pow=tkPow(d,t);
-    const Y=y=>60-y;const terr='M0 60 '+d.h.map((y,x)=>`L${x} ${Y(y).toFixed(1)}`).join(' ')+' L100 60Z';const w=d.wind;
-    let s=`<svg viewBox="0 0 100 60" preserveAspectRatio="xMidYMax meet" class="tanks" id="tkf"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3E8ED0"/><stop offset=".7" stop-color="#A9D4F2"/><stop offset="1" stop-color="#E6F3FB"/></linearGradient><linearGradient id="grd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6BCF7F"/><stop offset=".12" stop-color="#3DAA5A"/><stop offset="1" stop-color="#1E6B3C"/></linearGradient></defs>
-      <rect width="100" height="60" fill="url(#sky)"/><circle cx="86" cy="10" r="4.5" fill="#FDF2B3"/><circle cx="86" cy="10" r="7" fill="#FDF2B3" opacity=".25"/>
-      <path d="M0 40Q15 28 30 36T60 32T100 34V60H0Z" fill="#8FC1E3" opacity=".55"/>
-      <g class="clouds ${w>0?'r':w<0?'l':''}" style="--sp:${w?Math.max(6,30-Math.abs(w)*5):0}s"><g opacity=".9"><ellipse cx="20" cy="12" rx="6" ry="2.4" fill="#fff"/><ellipse cx="23" cy="10.5" rx="3.5" ry="2.4" fill="#fff"/></g><g opacity=".75"><ellipse cx="62" cy="7" rx="5" ry="1.9" fill="#fff"/><ellipse cx="60" cy="5.8" rx="2.8" ry="1.9" fill="#fff"/></g></g>
-      <path d="${terr}" fill="url(#grd)"/><path d="${'M'+d.h.map((y,x)=>`${x} ${Y(y).toFixed(1)}`).join(' L')}" fill="none" stroke="#8BE09A" stroke-width=".5" opacity=".8"/>`;
+    const Y=y=>60-y,ridge='M'+d.h.map((y,x)=>`${x} ${Y(y).toFixed(1)}`).join(' L'),w=d.wind,fx=50,fy=Y(tkHeight(d.h,fx));
+    // the ground is the game's own (a blast digs it), so it is drawn here; the sky and what is far are the still scene
+    let s=`<svg viewBox="0 0 100 60" preserveAspectRatio="xMidYMax meet" class="tanks ${SCN.bg('tanks','1',600,360,tkScene,'foot')} ${my&&d.win==null?'can sc-grab':''}" id="tkf"><path class="tk-gr" d="${ridge} L100 61H0Z"/><path class="tk-gr2" d="${'M'+d.h.map((y,x)=>`${x} ${(Y(y)+1.7).toFixed(1)}`).join(' L')}"/>
+      <g transform="translate(${fx} ${fy.toFixed(1)}) scale(.1)"><path d="M0 0l${(60*SCN.SHV.front[0]).toFixed(0)} ${(60*SCN.SHV.front[1]).toFixed(0)}" stroke="#0B1522" stroke-width="5" stroke-linecap="round" opacity=".24"/>${SCN.windFlag(w,60)}</g><text x="${fx+(w<0?2.6:-2.6)}" y="${(fy-2.2).toFixed(1)}" text-anchor="middle" class="sc-say tk-w">${w?Math.abs(w):''}</text>`;
     d.pl.forEach((r,i)=>{if(d.out[i]==='1')return;s+=`<g id="tkw${i}">${tankSVG(d,i,i===t&&my?ang:d.ang[i],i===t&&d.win==null)}</g>`;});
-    if(my){const tp=tkTip(d,t,ang),a=ang*Math.PI/180,L=3+pow/9;s+=`<line id="aim" x1="${tp.x.toFixed(2)}" y1="${Y(tp.y).toFixed(2)}" x2="${(tp.x+Math.cos(a)*L).toFixed(2)}" y2="${(Y(tp.y)-Math.sin(a)*L).toFixed(2)}" stroke="#fff" stroke-width=".7" stroke-dasharray="1.2 1" stroke-linecap="round"/>`;}
-    s+=`<g id="fx"></g><g transform="translate(50 5.5)"><rect x="-9" y="-3" width="18" height="5.4" rx="2.7" fill="rgba(255,255,255,.75)"/><text y="1.1" font-size="3.3" text-anchor="middle" fill="#1B4F72" font-weight="800">💨 ${w===0?'هادي':(w>0?'→ ':'← ')+Math.abs(w)}</text></g></svg>`;
-    if(my){const hl=(d.hv||[])[t]||0,fl=(d.fu||[])[t]||0,heavy=S.draft.tkw==='h'&&hl>0;
-      s+=`<div class="aimc"><label>الاتجاه <b id="angv">${tkAngTxt(ang)}</b><input type="range" min="0" max="180" value="${180-ang}" data-draft="angs" dir="ltr"></label><label>القوة <b id="powv">${pow}</b><input type="range" min="10" max="100" value="${pow}" data-draft="pow" dir="ltr"></label></div>
-      <div class="segs tkw">${[['n','قذيفة عادية'],['h',`💣 ثقيلة (${hl})`]].map(([k,tx])=>`<button class="seg ${(k==='h')===heavy?'on':''}" data-ga="wpn" data-i="${k==='h'?1:0}" ${k==='h'&&!hl?'disabled':''}>${tx}</button>`).join('')}</div>
-      <div class="row tkrow">${fl?`<button class="btn navy" data-ga="mv" data-i="-1" ${GAMES.tanks.tkDrive(d,t,-1)==null?'disabled':''}>تحرّك ⬅</button>`:''}<button class="btn red wide" data-ga="fire">💥 أطلق${heavy?' الثقيلة':''}</button>${fl?`<button class="btn navy" data-ga="mv" data-i="1" ${GAMES.tanks.tkDrive(d,t,1)==null?'disabled':''}>➡ تحرّك</button>`:''}</div>${fl?`<small class="note tkfu">⛽ تقدر تتحرك ${fl===2?'مرتين':'مرة'} بالجولة بدل ما تطلق</small>`:''}`;}
+    if(my)s+=`<polyline id="aim" class="tk-arc" points="${tkArc(d,t,ang,pow)}"/>`;
+    s+=`<g id="fx"></g></svg>`;
+    if(my){const hl=(d.hv||[])[t]||0,fl=(d.fu||[])[t]||0,heavy=S.draft.tkw==='h'&&hl>0,mv=(dir,tx)=>fl?`<button class="btn navy" data-ga="mv" data-i="${dir}" ${GAMES.tanks.tkDrive(d,t,dir)==null?'disabled':''}>${tx}</button>`:'';
+      s+=`<p class="tklbl">اسحب للخلف عكس الهدف، وأفلت للإطلاق</p>
+      <div class="row tkrow">${mv(-1,'تحرّك ⬅')}<div class="segs tkw">${[['n','قذيفة عادية'],['h',`ثقيلة (${hl})`]].map(([k,tx])=>`<button class="seg ${(k==='h')===heavy?'on':''}" data-ga="wpn" data-i="${k==='h'?1:0}" ${k==='h'&&!hl?'disabled':''}>${tx}</button>`).join('')}</div>${mv(1,'➡ تحرّك')}</div>${fl?`<small class="note tkfu">تقدر تتحرك ${fl===2?'مرتين':'مرة'} بدل ما تطلق</small>`:''}${SCN.go('fire',0,'أطلق')}`;}
     return s;},
   click(a,i,d,ctx){if(!ctx.my)return;const t=d.turn;
     if(a==='wpn'){S.draft.tkw=i&&((d.hv||[])[t]||0)>0?'h':'n';render();return;}
@@ -136,23 +141,29 @@ GAMES.tanks={name:'معركة الدبابات',cat:'fight',lbc:'#4D5656',
     const angs=[...d.ang];angs[t]=ang;const pw=d.pl.map((_,s)=>(d.pw||[])[s]??60);pw[t]=pow;const msg=`${nm(d,t)} أطلق`+(r.hits.length?`: ${r.hits.map(x=>`${nm(d,x.s)} -${x.dmg}`).join('، ')}`:' وما صاب');
     S.draft.angs=undefined;S.draft.pow=undefined;S.draft.tkw=undefined;const hvs=d.pl.map((_,k)=>(d.hv||[])[k]??2);if(hv)hvs[t]--;
     act({...d,h:r.h,hp:r.hp,out,ang:angs,pw,hv:hvs,shot:{path:r.path,hit:r.hit,hits:r.hits,msg:hv?msg.replace('أطلق','أطلق الثقيلة 💣'):msg,...(hv?{hv:1}:{})},sid:d.sid+1,turns,wind:rnd(9)-4,turn:win==null?nextSeat(d,t,out):t,win});},
-  after(d,ctx){const f=document.getElementById('tkf');if(!f)return;
-    // a tank that drove rolls from where it stood (transform on its wrapper only; light mode skips it)
-    if(d.mvd&&once('tkm'+d.gid+':'+d.mvd[2])&&!liteFx()){const w=document.getElementById('tkw'+d.mvd[0]);if(w&&w.animate){const s0=d.mvd[0],dx=d.mvd[1]-d.tx[s0],dy=-(tkHeight(d.h,d.mvd[1])-tkY(d,s0));
-      try{w.animate([{transform:`translate(${dx.toFixed(2)}px,${dy.toFixed(2)}px)`},{transform:'none'}],{duration:420,easing:'cubic-bezier(.3,.7,.4,1)'});}catch(e){}}}
-    const upd=()=>{const d=S.st.d,ctx=mkCtx();if(!d||!d.tx)return;const t=d.turn,ang=tkAng(d,t),pow=tkPow(d,t);const av=document.getElementById('angv'),pv=document.getElementById('powv');if(av)av.textContent=tkAngTxt(ang);if(pv)pv.textContent=pow;
-      const el=document.getElementById('aim');if(el){const tp=tkTip(d,t,ang),a=ang*Math.PI/180,L=3+pow/9;el.setAttribute('x1',tp.x.toFixed(2));el.setAttribute('y1',(60-tp.y).toFixed(2));el.setAttribute('x2',(tp.x+Math.cos(a)*L).toFixed(2));el.setAttribute('y2',(60-tp.y-Math.sin(a)*L).toFixed(2));}
-      const tk=f.querySelector('.tank.on line');if(tk&&ctx.my){tk.setAttribute('x2',(Math.cos(ang*Math.PI/180)*3.4).toFixed(2));tk.setAttribute('y2',(-3.1-Math.sin(ang*Math.PI/180)*3.4).toFixed(2));}};
-    app.querySelectorAll('.aimc input').forEach(inp=>{if(inp._b)return;inp._b=1;inp.addEventListener('input',()=>upd());});
-    // the shell flies along its path (0.7 s at most), then the blast; light mode shows only where it hit
-    if(d.shot&&d.shot.path&&once('tk'+d.gid+d.sid)){const fx=document.getElementById('fx');if(!fx)return;if(liteFx()){if(d.shot.hit)sfx('lose');return;}S.holdRender=true;const P=d.shot.path;const ns='http://www.w3.org/2000/svg';
+  after(d,ctx){const f=document.getElementById('tkf');if(!f)return;const still=r2Rm(),lite=r2Lite();
+    // a tank that drove rolls from where it stood (transform on its wrapper only; nothing moves with reduced motion)
+    if(d.mvd&&once('tkm'+d.gid+':'+d.mvd[2])&&!still){const w=document.getElementById('tkw'+d.mvd[0]);if(w&&w.animate){const s0=d.mvd[0],dx=d.mvd[1]-d.tx[s0],dy=-(tkHeight(d.h,d.mvd[1])-tkY(d,s0));
+      try{w.animate([{transform:`translate(${dx.toFixed(2)}px,${dy.toFixed(2)}px)`},{transform:'none'}],{duration:lite?300:420,easing:'cubic-bezier(.3,.7,.4,1)'});}catch(e){}}}
+    // the aim: the gun of this phone's tank turns and the start of the shell's way is drawn, without a new render
+    const upd=()=>{const d=S.st.d,ctx=mkCtx();if(!d||!d.tx)return;const t=d.turn,ang=tkAng(d,t),pow=tkPow(d,t),el=document.getElementById('aim'),g=f.querySelector('.tank.on .tk-gun');
+      if(el){el.setAttribute('points',tkArc(d,t,ang,pow));el.style.stroke=G.p?r2Heat(G.p):'';}if(g&&ctx.my)g.setAttribute('transform',`translate(0 -3.1) rotate(${(-ang).toFixed(1)})`);};
+    // pull back from anywhere: the gun points the other way, the longer the pull the harder the shot; let go to fire
+    const G=f._g||(f._g={p:0});
+    SCN.grab(f,f.classList.contains('can')?{down:q=>{G.from=q;G.p=0;},off:()=>{G.from=null;G.p=0;upd();},
+      move:q=>{if(!G.from)return;const dx=G.from.x-q.x,dy=G.from.y-q.y,l=Math.hypot(dx,dy),was=G.p;G.p=l<2?0:Math.min(1,(l-2)/30);if(!G.p)return;let a=Math.round(Math.atan2(-dy,dx)*180/Math.PI);if(a<0)a=dx<0?180:0;
+        S.draft.angs=String(180-a);S.draft.pow=String(Math.round(10+G.p*90));if(G.p===1&&was<1)r2Buzz(12);upd();},
+      up:()=>{const v=G.p,was=G.from;G.from=null;G.p=0;if(!was||v<.04){upd();return;}r2Buzz(18);SCN.fire('fire');}}:null);
+    // the shell flies along its path (0.7 s at most, shorter in light mode), then the blast: it tells where the shot went.
+    // With reduced motion nothing flies, only where it hit is shown
+    if(d.shot&&d.shot.path&&once('tk'+d.gid+d.sid)){const fx=document.getElementById('fx');if(!fx)return;S.holdRender=true;const P=d.shot.path;const ns='http://www.w3.org/2000/svg';
       const mk=(tag,at)=>{const e=document.createElementNS(ns,tag);for(const k in at)e.setAttribute(k,at[k]);fx.appendChild(e);return e;};
-      const trail=mk('polyline',{fill:'none',stroke:'rgba(255,255,255,.75)','stroke-width':'.45','stroke-dasharray':'1 .8'});
-      const ball=mk('circle',{r:'1',fill:'#1F2A36',stroke:'#fff','stroke-width':'.3'});
-      mk('circle',{cx:P[0][0],cy:60-P[0][1],r:'1.6',fill:'#FDF2B3',class:'flash'});sfx('tap');
-      let k=0;const pts=[];const stepT=Math.max(10,700/P.length);
-      const go=()=>{if(k>=P.length){ball.remove();const h=d.shot.hit;if(h){const cx=h.x,cy=60-h.y;mk('circle',{cx,cy,r:d.shot.hv?'1.8':'1.2',fill:d.shot.hv?'#E74C3C':'#F39C12',class:'boom'});mk('circle',{cx,cy,r:'1',fill:'none',stroke:'#fff','stroke-width':'.5',class:'shock'});
-          for(let j=0;j<8;j++){const an=j/8*Math.PI*2;mk('circle',{cx,cy,r:'.45',fill:j%2?'#7a5230':'#F5B041',class:'deb',style:`--dx:${(Math.cos(an)*6).toFixed(1)}px;--dy:${(Math.sin(an)*5-3).toFixed(1)}px`});}
+      const trail=mk('polyline',{fill:'none',stroke:'#fff','stroke-width':'.5','stroke-dasharray':'.1 1.2','stroke-linecap':'round'});
+      const ball=mk('circle',{r:'1',fill:'#2D4763',stroke:'#17233A','stroke-width':'.3'});
+      mk('circle',{cx:P[0][0],cy:60-P[0][1],r:'1.6',fill:'#FFD968',class:'flash'});sfx('tap');
+      let k=still?P.length:0;const pts=[];const stepT=Math.max(8,(lite?450:700)/P.length);
+      const go=()=>{if(k>=P.length){ball.remove();const h=d.shot.hit;if(h){const cx=h.x,cy=60-h.y;mk('circle',{cx,cy,r:d.shot.hv?'1.8':'1.2',fill:d.shot.hv?'#EC6158':'#F2874B',stroke:'#17233A','stroke-width':'.3',class:'boom'});mk('circle',{cx,cy,r:'1',fill:'none',stroke:'#fff','stroke-width':'.5',class:'shock'});
+          for(let j=0;j<8;j++){const an=j/8*Math.PI*2;mk('circle',{cx,cy,r:'.45',fill:j%2?'#8E6B45':'#F6C445',class:'deb',style:`--dx:${(Math.cos(an)*6).toFixed(1)}px;--dy:${(Math.sin(an)*5-3).toFixed(1)}px`});}
           f.classList.add('quake');sfx('lose');}
         setTimeout(()=>{f.classList.remove('quake');S.holdRender=false;if(S.renderPending)render();},h?420:60);return;}
         const [x,y]=P[k++];ball.setAttribute('cx',x);ball.setAttribute('cy',60-y);pts.push(x+','+(60-y));trail.setAttribute('points',pts.join(' '));setTimeout(go,stepT);};
@@ -194,7 +205,7 @@ GAMES.dwars={name:'حرب الزهر',cat:'fight',lbc:'#1A5276',
       s+=`<text class="dwplus" x="${cx.toFixed(2)}" y="${(cy-3.2).toFixed(2)}" text-anchor="middle" font-size="3.4" font-weight="900" data-k="f${d.sid}_${i}">+${k}</text>`;}}
     s+='</svg>';
     if(d.last&&d.last.ra){const L=d.last;const sa=L.ra.reduce((a,b)=>a+b,0),sb=L.rb.reduce((a,b)=>a+b,0);const fresh=once('dwr'+d.gid+d.sid);
-      s+=`<div class="dwroll ${fresh?'shake':''}"><div class="${L.win?'w':''}" style="--c:${col(d,L.sa)}"><b>${nm(d,L.sa)}</b><span>${L.ra.map(x=>`<i class="dice ${fresh?'roll':''}">${diceSVG(x)}</i>`).join('')}</span><em>${sa}</em></div><strong>${L.win?'🏆':'🛡️'}</strong><div class="${L.win?'':'w'}" style="--c:${col(d,L.sb)}"><b>${nm(d,L.sb)}</b><span>${L.rb.map(x=>`<i class="dice ${fresh?'roll':''}">${diceSVG(x)}</i>`).join('')}</span><em>${sb}</em></div></div>`;}
+      s+=`<div class="dwroll ${fresh?'shake':''}"><div class="${L.win?'w':''}" style="--c:${col(d,L.sa)};--ci:${tcol(d,L.sa)}"><b>${nm(d,L.sa)}</b><span>${L.ra.map(x=>`<i class="dice ${fresh?'roll':''}">${diceSVG(x)}</i>`).join('')}</span><em>${sa}</em></div><strong>${L.win?'🏆':'🛡️'}</strong><div class="${L.win?'':'w'}" style="--c:${col(d,L.sb)};--ci:${tcol(d,L.sb)}"><b>${nm(d,L.sb)}</b><span>${L.rb.map(x=>`<i class="dice ${fresh?'roll':''}">${diceSVG(x)}</i>`).join('')}</span><em>${sb}</em></div></div>`;}
     if(my)s+=`<div class="acts">${sel!=null?'<button class="btn navy" data-ga="unsel">إلغاء</button>':''}<button class="btn blue" data-ga="end">إنهاء الدور ⏭</button></div>`;
     return s;},
   click(a,i,d,ctx){if(!ctx.my)return;const t=d.turn,ts=String(t);
@@ -246,7 +257,7 @@ const twTx=n=>n===1?'ضغطة':n===2?'ضغطتين':n>2&&n<11?n+' ضغطات':n+
 function twBoard(d){if(!Array.isArray(d.lr))return '';const g=d.lg,k=v=>v<0?1e9:g?Math.abs(v-g):-v;
   const rows=seatsOf(d).filter(s=>d.lr[s]>=0||d.out[s]!=='1').map(s=>({s,v:d.lr[s]})).sort((a,b)=>k(a.v)-k(b.v));if(!rows.length)return '';
   const mx=Math.max(1,...rows.map(r=>r.v));
-  return `<div class="spr" id="spr${d.rd}"><div class="spr-h">نتيجة الجولة ${d.win!=null?'الأخيرة':d.rd}${g?` • الهدف ${g}`:''}</div>${rows.map((r,j)=>`<div class="spr-r ${d.sg[r.s]?'w':''} ${r.v<0?'nt':''}" style="--c:${col(d,r.s)};--j:${j}"><i class="spr-m">${d.sg[r.s]?'⭐':r.v<0?'':j+1}</i><b>${nm(d,r.s)}</b><span class="spr-bar">${r.v>0?`<i style="width:${Math.max(8,Math.round(r.v/mx*100))}%"></i>`:''}</span><em>${r.v<0?'—':twTx(r.v)}</em>${d.sg[r.s]?'<u class="spr-g">+1</u>':''}</div>`).join('')}</div>`;}
+  return `<div class="spr" id="spr${d.rd}"><div class="spr-h">نتيجة الجولة ${d.win!=null?'الأخيرة':d.rd}${g?` • الهدف ${g}`:''}</div>${rows.map((r,j)=>`<div class="spr-r ${d.sg[r.s]?'w':''} ${r.v<0?'nt':''}" style="--c:${col(d,r.s)};--ci:${tcol(d,r.s)};--j:${j}"><i class="spr-m">${d.sg[r.s]?'⭐':r.v<0?'':j+1}</i><b>${nm(d,r.s)}</b><span class="spr-bar">${r.v>0?`<i style="width:${Math.max(8,Math.round(r.v/mx*100))}%"></i>`:''}</span><em>${r.v<0?'—':twTx(r.v)}</em>${d.sg[r.s]?'<u class="spr-g">+1</u>':''}</div>`).join('')}</div>`;}
 const twMine=p=>`<div class="spd-me">ضغطت <b>${p.ms}</b></div>`;
 GAMES.tapwar={...spdBase({name:'معركة الضغط',lbc:'#1E8449',icon:iconE('#27AE60','👊'),art:'<div class="tapbtn prev">👊</div>',title:'',
   start(d,st){st.phase='go';st.n=0;st.side=-1;st.t0=performance.now();const v=+st.key.split(':').pop();st.timer=setTimeout(()=>{if(S.sp!==st)return;// left the game or round meanwhile: the hold and the pick belong to something else now

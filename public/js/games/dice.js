@@ -46,7 +46,7 @@ GAMES.yatzy={name:'خمس زهرات',cat:'cards',lbc:'#B03A48',
     if(d.rolls&&yIsY(d.dice)&&card[11]>=0)s+=`<p class="hint" style="text-align:center">خمسة متشابهة مرة ثانية!${card[11]===50?' +100 مكافأة،':''} وتنحسب جوكر</p>`;
     const row=k=>{const n=YC[k],v=card[k];const op=opts.find(x=>x[0]===k);const pv=op?op[1]:0;const lab=`<span>${k<6?`<i class="yi">${diceSVG(k+1)}</i>`:''}${n}</span>`;
       return v>=0?`<div class="yc done">${lab}<b>${v}</b></div>`:`<button class="yc ${d.rolls&&op?(pv?(pv===best?'pv top':'pv'):'zero'):''}" data-ga="score" data-i="${k}" ${ctx.my&&d.rolls&&op?'':'disabled'}>${lab}<b>${d.rolls?pv:''}</b></button>`;};
-    s+=`<div class="ysheet ycard" style="--c:${col(d,t)}"><div class="ycol">${[0,1,2,3,4,5].map(row).join('')}<div class="ybon ${up>=63?'got':''}"><span>المكافأة</span><div class="ybar"><i style="width:${Math.min(100,Math.round(up/63*100))}%"></i></div><b>${up>=63?'+35':up+'/63'}</b></div></div>
+    s+=`<div class="ysheet ycard" style="--c:${col(d,t)};--ci:${tcol(d,t)}"><div class="ycol">${[0,1,2,3,4,5].map(row).join('')}<div class="ybon ${up>=63?'got':''}"><span>المكافأة</span><div class="ybar"><i style="width:${Math.min(100,Math.round(up/63*100))}%"></i></div><b>${up>=63?'+35':up+'/63'}</b></div></div>
       <div class="ycol">${[6,7,8,9,10,11,12].map(row).join('')}</div>
       ${card[13]?`<div class="ytot"><span class="yxb">مكافأة الخمسة <b>+${card[13]*100}</b></span></div>`:''}</div>`;
     return s;},
@@ -123,8 +123,8 @@ GAMES.liar={name:'زهر الكذب',cat:'cards',lbc:'#4A3A6B',points:d=>d.n.map
     // the last call: every cup lifted, the dice that counted lit up, and who lost a die
     if(!d.bid&&d.rv&&d.rv.dice){const R=d.rv,hitF=x=>+x===R.f||(R.f!==1&&+x===1);
       s+=`<div class="lrv" id="lrv${d.r}"><div class="lrv-h"><b>${R.k==='calza'?'بالضبط؟':'كذاب؟'}</b> المزايدة ${R.q} × <span class="dice">${diceSVG(R.f)}</span> • كان فيه <b class="${R.cnt>=R.q?'ok':'no'}">${R.cnt}</b></div>
-        <div class="lrv-rows">${R.dice.map((x,i)=>x?`<div class="lrv-r ${R.ls===i?'ls':''}" style="--c:${col(d,i)}"><i>${nm(d,i)}</i><span>${[...x].filter(hitF).map((v,j)=>`<span class="dice hit" style="--j:${j}">${diceSVG(+v)}</span>`).join('')||'<b>—</b>'}</span>${R.ls===i?'<em>−1 🎲</em>':''}</div>`:'').join('')}</div></div>`;}
-    s+=d.bid?`<div class="lbid" id="lb${d.r}_${d.bid.q}_${d.bid.f}" style="--c:${col(d,d.bid.s)}"><small>المزايدة</small><b>${d.bid.q}</b><em>×</em><span class="dice">${diceSVG(d.bid.f)}</span><i>من ${nm(d,d.bid.s)}</i></div>`:d.rv&&d.rv.dice?'':'<div class="lbid none"><small>ما فيه مزايدة للحين</small></div>';
+        <div class="lrv-rows">${R.dice.map((x,i)=>x?`<div class="lrv-r ${R.ls===i?'ls':''}" style="--c:${col(d,i)};--ci:${tcol(d,i)}"><i>${nm(d,i)}</i><span>${[...x].filter(hitF).map((v,j)=>`<span class="dice hit" style="--j:${j}">${diceSVG(+v)}</span>`).join('')||'<b>—</b>'}</span>${R.ls===i?'<em>−1 🎲</em>':''}</div>`:'').join('')}</div></div>`;}
+    s+=d.bid?`<div class="lbid" id="lb${d.r}_${d.bid.q}_${d.bid.f}" style="--c:${col(d,d.bid.s)};--ci:${tcol(d,d.bid.s)}"><small>المزايدة</small><b>${d.bid.q}</b><em>×</em><span class="dice">${diceSVG(d.bid.f)}</span><i>من ${nm(d,d.bid.s)}</i></div>`:d.rv&&d.rv.dice?'':'<div class="lbid none"><small>ما فيه مزايدة للحين</small></div>';
     // the table: everyone's cup with how many dice is still under it, then your own dice
     const p=v>=0?ctx.priv[d.pl[v]]:null;
     s+=`<div class="ltable"><div class="lcups">${d.pl.map((r,i)=>{const c=col(d,i),dead=d.out[i]==='1';
@@ -292,7 +292,7 @@ GAMES.camel={name:'سباق الهجن',cat:'cards',lbc:'#B8860B',
       <button class="btn red" data-ga="roll" ${my&&!wm?'':'disabled'}>🎲 هز الهرم <small>+1 🪙</small></button></div>`;
     if(wOk)s+=`<div class="acts cwhip"><button class="btn ${wm?'red':'navy'}" data-ga="wm">${wm?'اختر الهجين اللي تبي تسوقه… (إلغاء)':'🪃 عصا الهجّان: سوق هجين تختاره (مرة بالسباق)'}</button></div>`;
     s+=`<div class="cbets">${[0,1,2,3,4].map(c=>{const t=d.tk[c];const v=CTILES[t];const pos=rk.indexOf(c)+1;
-      return `<button class="cbet" style="--c:${CML[c][0]}" data-ga="bet" data-i="${c}" ${my&&v?'':'disabled'}>${chip(c,1)}<b>${v?v:'—'}</b><small>${pos===1?'الأول':pos===2?'الثاني':'المركز '+pos}</small><span class="cbt">${d.bt.filter(b=>b[1]===c).map(([x,,v])=>`<i style="--c:${col(d,x)}" title="${nm(d,x).replace(/<[^>]+>/g,'')}">${v}</i>`).join('')}</span></button>`;}).join('')}</div>`;
+      return `<button class="cbet" style="--c:${CML[c][0]}" data-ga="bet" data-i="${c}" ${my&&v?'':'disabled'}>${chip(c,1)}<b>${v?v:'—'}</b><small>${pos===1?'الأول':pos===2?'الثاني':'المركز '+pos}</small><span class="cbt">${d.bt.filter(b=>b[1]===c).map(([x,,v])=>`<i style="--c:${col(d,x)};--ci:${tcol(d,x)}" title="${nm(d,x).replace(/<[^>]+>/g,'')}">${v}</i>`).join('')}</span></button>`;}).join('')}</div>`;
     // the bets of this leg sit on the cards (one chip per bet, in the colour of whoever made it), so the screen never grows
     return s;},
   click(a,i,d,ctx){if(!ctx.my||d.win!=null)return;const t=d.turn;
@@ -338,7 +338,7 @@ GAMES.luck={name:'صناديق الحظ',cat:'cards',lbc:'#A5373F',
     // closed boxes are wrapped gifts; an opened one shows its coins in the opener's colour, ×2, or the bomb
     s+=`<div class="lgrid ${my?'live':''}" style="grid-template-columns:repeat(${c},minmax(0,1fr))">${[...d.box].map((v,i)=>{const o=d.op[i];
       if(o==='.')return `<button class="gbox ${d.win!=null&&v==='b'?'bomb':''}" data-ga="m" data-i="${i}" ${my?'':'disabled'} aria-label="صندوق">${d.win!=null&&v==='b'?'<span>💣</span>':''}</button>`;
-      return `<div class="gbox op ${v==='b'?'boom':v==='x'?'dbl':''}" style="--c:${col(d,+o)};--l:${lit(d,+o)}">${v==='b'?'<span>💥</span>':`<b class="ltr">${v==='x'?'×2':'+'+v}</b>`}</div>`;}).join('')}</div>`;
+      return `<div class="gbox op ${v==='b'?'boom':v==='x'?'dbl':''}" style="--c:${col(d,+o)};--ci:${tcol(d,+o)};--l:${lit(d,+o)}">${v==='b'?'<span>💥</span>':`<b class="ltr">${v==='x'?'×2':'+'+v}</b>`}</div>`;}).join('')}</div>`;
     if(my)s+=`<div class="acts"><button class="btn green" data-ga="bank" ${d.bag?'':'disabled'}>💰 خذ الغنيمة</button></div>`;
     return s;},
   click(a,i,d,ctx){if(!ctx.my||d.win!=null)return;const t=d.turn;

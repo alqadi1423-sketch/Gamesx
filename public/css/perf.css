@@ -6,7 +6,6 @@
 .lg-d,.lg-s{animation-iteration-count:2!important}
 .hx.tg polygon{animation-iteration-count:3!important}
 .pawn .halo,.marble .halo,.ring,.pawn.can .pb,.marble.can .pb,.tanks .tkon{animation-iteration-count:4!important}
-.clouds.r>g,.clouds.l>g{animation-iteration-count:2!important}
 .fcard.tgt,.gw.gm .pc.pick{animation-iteration-count:4!important}
 .bd-sea .sc .fire{animation-iteration-count:1,6!important}
 .bd-sea .sc .smk::before,.bd-sea .sc .smk::after{animation-iteration-count:3!important}
@@ -29,7 +28,7 @@ html.lite .cupb{transition-duration:400ms!important}
 /* press feedback stays: it is a transform only */
 html.lite button:active:not(:disabled){transition-duration:0s!important}
 /* drop-shadow filters render each element on its own surface */
-html.lite .camelp,html.lite .tank.on,html.lite .trophy svg,html.lite .gm-uxo .ubw,html.lite .gm-wires .bsvg,html.lite .lcup.on svg,
+html.lite .camelp,html.lite .trophy svg,html.lite .gm-uxo .ubw,html.lite .gm-wires .bsvg,html.lite .lcup.on svg,
 html.lite .mboard .mc .hs,html.lite .mboard .mc.msk .ic,html.lite .bd-sea .sc .fire,html.lite .bd-ch .chp,html.lite .chpro button .chp,html.lite .bd-ch .dmp .crw{filter:none!important}
 html.lite body::before{display:none}
 html.lite .confetti{display:none}

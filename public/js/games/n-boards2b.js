@@ -465,7 +465,7 @@ GAMES.b_mahbusa={...B2TEAM,name:'المحبوسة',cat:'board',lbc:'#7A2B26',
     if(d.ph==='open')h+=`<div class="tvop">${[0,1].map(x=>`<div><small>${x?'الأحمر':'الأبيض'}</small>${tapDie(d.op[x]||6,my&&s===x,COLS[d.pl[tmNow(d,x)]],'tvs','open')}</div>`).join('')}</div>`;
     else if(d.ph==='roll')h+=`${tapDie(d.dice[0]||6,my,col(d,d.turn))}${tapDie(d.dice[1]||6,my,col(d,d.turn))}`;
     else if(d.ph==='move'){const dbl=d.dice[0]===d.dice[1],used=dbl?4-d.mv.length:2-d.mv.length;
-      h+=(dbl?[0,1,2,3]:[0,1]).map(j=>`<div class="tapd ${j<used?'used':''} ${used?'':'roll'}" style="--c:${col(d,d.turn)}">${diceSVG(d.dice[dbl?0:j])}</div>`).join('');}
+      h+=(dbl?[0,1,2,3]:[0,1]).map(j=>`<div class="tapd ${j<used?'used':''} ${used?'':'roll'}" style="--c:${col(d,d.turn)};--ci:${tcol(d,d.turn)}">${diceSVG(d.dice[dbl?0:j])}</div>`).join('');}
     return h+'</div>'+b2ResignBtn({my:my&&d.ph!=='open'});},
   after(d,ctx){const k=d.gid+':'+(d.mvn||0);if(S.b2mbFx===k)return;S.b2mbFx=k;const L=d.lm;if(!L||bdStill()||d.ph==='open')return;
     const svg=app.querySelector('svg.b2mb');if(!svg)return;const flip=b2Flip(d,ctx),[f,t,s]=L;const own=i=>i<24?b2mbOf(d,s)[i]-(d.pin[i]===s?1:0)+(d.pin[i]>=0?1:0):0;

@@ -73,7 +73,7 @@ const W2KR=GK_AR;
 const W2KA=W2KR.join('');
 // o: {ga:'kk' key action, ok:action of the enter key, okTxt, del:true, noBtn (no enter button under the keys), cls:c=>'', dis:c=>false, rows}
 function w2Kb(o){const rows=o.rows||W2KR;
-  return `<div class="w2kb" ${o.ok&&!o.noEnter?`data-ok="${o.ok}"`:''}>${rows.map((r,ri)=>`<div>${[...r].map(c=>{const dis=o.dis&&o.dis(c);return `<button class="w2k ${o.cls?o.cls(c):''}" data-ga="${o.ga||'kk'}" data-i="${W2KA.indexOf(c)}" ${dis?'disabled':''}>${c}</button>`;}).join('')}${ri===rows.length-1&&o.del!==false&&o.ok?`<button class="w2k wide" data-ga="kdel" aria-label="امسح">⌫</button>`:''}</div>`).join('')}${o.ok&&!o.noBtn?`<button class="btn w2kok ${o.okCls||''}" data-ga="${o.ok}" ${o.okDis?'disabled':''}>${o.okTxt||'إدخال'}</button>`:''}</div>`;}
+  return `<div class="w2kb" ${o.ok&&!o.noEnter?`data-ok="${o.ok}"`:''}>${rows.map((r,ri)=>`<div>${[...r].map(c=>{const dis=o.dis&&o.dis(c);return `<button class="w2k ${o.cls?o.cls(c):''}" data-ga="${o.ga||'kk'}" data-i="${W2KA.indexOf(c)}" ${dis?'disabled':''}>${c}</button>`;}).join('')}${ri===rows.length-1&&o.del!==false&&o.ok?`<button class="w2k w2del" data-ga="kdel" aria-label="امسح">⌫</button>`:''}</div>`).join('')}${o.ok&&!o.noBtn?`<button class="btn w2kok ${o.okCls||''}" data-ga="${o.ok}" ${o.okDis?'disabled':''}>${o.okTxt||'إدخال'}</button>`:''}</div>`;}
 // typing into S.draft[key]: the key and delete taps of every typing game
 function w2Type(a,i,key,max){
   if(a==='kk'){const c=W2KA[i];if(!c)return true;const w=String(S.draft[key]||'');if([...w].length<max){S.draft[key]=w+c;render();}return true;}
@@ -552,10 +552,10 @@ GAMES.w_chain={name:'سلسلة الكلمات',cat:'words',lbc:'#2E7D5B',noTime
     const tk=d.gid+':'+d.turn+':'+d.w.length;if(S.wchT!==tk){S.wchT=tk;S.draft.wch='';}const draft=my?String(S.draft.wch||''):'';
     const tail=d.w.slice(-6);const off=d.w.length-tail.length;
     let h=`<div class="w2-root w2ch"><div class="w2ch-top"><span class="w2chip"><i>${C[1]}</i>${C[0]}</span><span class="w2need ${d.need?'':'free'}" id="wn${d.w.length}"><small>${d.need?'تبدأ بـ':'الحرف'}</small><b>${d.need||'أي حرف'}</b></span></div>`;
-    h+=`<div class="w2chain">${tail.length?tail.map((w,k)=>{const j=off+k,s=d.by[j];const L=w2Last(w);return `<span class="w2lk ${j===d.w.length-1?'new':''}" style="--c:${col(d,s)}" data-k="c${j}">${escH(w.slice(0,-1))}<b>${escH(w.slice(-1))}</b></span>`;}).join('<i class="w2arw">←</i>'):''}</div>`;
+    h+=`<div class="w2chain">${tail.length?tail.map((w,k)=>{const j=off+k,s=d.by[j];const L=w2Last(w);return `<span class="w2lk ${j===d.w.length-1?'new':''}" style="--c:${col(d,s)};--ci:${tcol(d,s)}" data-k="c${j}">${escH(w.slice(0,-1))}<b>${escH(w.slice(-1))}</b></span>`;}).join('<i class="w2arw">←</i>'):''}</div>`;
     if(!end)h+=w2Clock(d.dl,w2ChT(d),col(d,d.turn));
     if(my){h+=w2TypedBox(draft,d.need?`كلمة تبدأ بـ«${d.need}»`:'اكتب أي كلمة من التصنيف')+w2Kb({ok:'ok',okTxt:'أرسل'})+`<button class="btn soft w2give" data-ga="give">ما عندي كلمة (−❤️)</button>`;}
-    else if(end&&d.w.length)h+=`<div class="w2all">${d.w.map((w,j)=>`<span style="--c:${col(d,d.by[j])}">${escH(w)}</span>`).join('')}</div>`;
+    else if(end&&d.w.length)h+=`<div class="w2all">${d.w.map((w,j)=>`<span style="--c:${col(d,d.by[j])};--ci:${tcol(d,d.by[j])}">${escH(w)}</span>`).join('')}</div>`;
     return h+'</div>';},
   click(a,i,d,ctx){if(!ctx.my||d.win!=null)return;if(w2Type(a,i,'wch',14))return;const s=d.turn;
     if(a==='give'){S.draft.wch='';act(w2ChMiss(d,'give'));return;}

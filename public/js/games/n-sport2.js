@@ -65,8 +65,7 @@ function r2Anim(el,frames,ms,delay,ease){if(!el||!el.animate||liteFx())return;tr
 const r2Buzz=n=>{try{navigator.vibrate&&navigator.vibrate(n);}catch(e){}};
 // a kid of the cast for seat s, in the player's colour
 const r2Kid=(d,s,p)=>KH.kid({who:KH.kidOf(d.pl[s]),c:col(d,s),...p});
-const r2Rm=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}};
-const r2Lite=()=>{try{return document.documentElement.classList.contains('lite');}catch(e){return false;}};
+const r2Rm=fxStill,r2Lite=fxLite;
 function r2Play(ms,f,el){const rm=r2Rm();ms=Math.round(Math.min(rm?700:r2Lite()?ms*.7:ms,1200));S.holdRender=true;if(el)el.classList.add('r2-re');try{if(!rm)f(ms);}catch(e){console.error(e);}
   clearTimeout(S.r2PlT);S.r2PlT=setTimeout(()=>{if(el&&el.isConnected)el.classList.remove('r2-re');S.holdRender=false;if(S.renderPending)render();},ms+40);}
 /* hold to aim, drag to move the sight (.sc-aim), let go to shoot: the hand settles in o.rdy ms and shakes when it holds past
@@ -367,7 +366,7 @@ GAMES.r_bowl={name:'البولينج',cat:'sport',lbc:'#5B3FA0',
     // the frames (one row per bowler, the pins of every ball): kept under the controls so the throw never needs a scroll. The totals
     // are in the players' strip
     let sh=`<div class="bw-sheet">${d.pl.map((_,i)=>{const F=bwFrames(d.rolls[i]);
-      return `<div class="bw-row ${i===t&&d.win==null?'on':''}" style="--c:${col(d,i)}"><b>${nm(d,i)}</b>${[...Array(10).keys()].map(f=>{const x=F[f]||[],m=bwMarks(x,f);return `<span class="${f===9?'ten':''}"><i>${[0,1,2].slice(0,f===9?3:2).map(j=>`<u>${m[j]||''}</u>`).join('')}</i></span>`;}).join('')}</div>`;}).join('')}</div>`;
+      return `<div class="bw-row ${i===t&&d.win==null?'on':''}" style="--c:${col(d,i)};--ci:${tcol(d,i)}"><b>${nm(d,i)}</b>${[...Array(10).keys()].map(f=>{const x=F[f]||[],m=bwMarks(x,f);return `<span class="${f===9?'ten':''}"><i>${[0,1,2].slice(0,f===9?3:2).map(j=>`<u>${m[j]||''}</u>`).join('')}</i></span>`;}).join('')}</div>`;}).join('')}</div>`;
     if(my)s+=`<p class="r2lbl">حرّك الكرة يمين ويسار، وادفعها بإصبعك لقدام</p>${sv==null?SCN.go('roll',500,'ارمِ الكرة'):''}`;
     return s+sh+'</div>';},
   click(a,i,d,ctx){if(!ctx.my||d.win!=null)return;
@@ -471,7 +470,7 @@ GAMES.r_golf={name:'الغولف الصغير',cat:'sport',lbc:'#3E9D4A',
         return `<g class="gl-ball ${i===t&&d.win==null?'on':''} ${L&&L.s===i?'mv':''}" style="transform:translate(${cssV(done?c.cup[0]:d.bx[i])}px,${cssV(done?c.cup[1]:d.by[i])}px)">${i===t&&d.win==null?'<circle r="4.4" fill="none" stroke="#FFD84D" stroke-width=".9"/>':''}<ellipse cx="1.2" cy="1.5" rx="2.7" ry="1.3" fill="#0B1522" opacity=".3"/><circle r="2.3" fill="#fff" stroke="#17233A" stroke-width=".7"/><circle r="1.15" fill="${col(d,i)}"/></g>`;}).join('')}</svg></div>`;
     // the strokes of every hole, under the controls so the shot never needs a scroll (their sum is in the players' strip)
     const card=`<div class="gl-card" style="--h:${cssV(d.H)}"><span></span>${[...Array(d.H).keys()].map(h=>`<span class="hd ${h===d.hl?'on':''}">${h+1}</span>`).join('')}
-      ${d.pl.map((_,i)=>`<b style="color:${col(d,i)}">${nm(d,i)}</b>${[...Array(d.H).keys()].map(h=>`<span class="${h===d.hl?'on':''}">${d.sc[i][h]!=null?d.sc[i][h]:h===d.hl&&d.sk[i]?`<i>${d.sk[i]}</i>`:''}</span>`).join('')}`).join('')}</div>`;
+      ${d.pl.map((_,i)=>`<b style="color:${tcol(d,i)}">${nm(d,i)}</b>${[...Array(d.H).keys()].map(h=>`<span class="${h===d.hl?'on':''}">${d.sc[i][h]!=null?d.sc[i][h]:h===d.hl&&d.sk[i]?`<i>${d.sk[i]}</i>`:''}</span>`).join('')}`).join('')}</div>`;
     if(my)s+=`<p class="r2lbl">اسحب للخلف عكس الهدف، وأفلت</p>${sv==null?SCN.go('hit',400,'اضرب'):''}`;
     return s+card+'</div>';},
   click(a,i,d,ctx){if(!ctx.my||d.win!=null)return;
@@ -626,7 +625,7 @@ GAMES.r_arch={name:'الرماية بالقوس',cat:'sport',lbc:'#B23A48',
     let s=`<div class="r2-root r2fit r2ar"><div class="r2sc"><svg class="ar-svg ${SCN.bg('arch','1',400,520,arScene)} ${my&&sv==null?'can sc-grab':''}" viewBox="-139 -139 278 361" data-k="ars">${arFlag(w)}
       ${d.pl.map((_,i)=>d.ar[i].slice(end*3,end*3+3).map((b,k)=>`<g class="ar-hit ${i===d.lxS&&k===d.ar[i].length-1-end*3?'last':''}" data-k="ah${i}-${end}-${k}" data-p="${b[2]}" style="transform:translate(${cssV(r2Clamp(b[0],-132,132))}px,${cssV(r2Clamp(b[1],-128,120))}px)">${r2Shaft(col(d,i))}</g>`).join('')).join('')}
       <text class="sc-say top sc-pop ar-pop" text-anchor="middle" opacity="0"></text>
-      ${my?`<g class="ar-bow" style="--c:${col(d,t)}" data-p="0"><g transform="translate(-139 166) scale(.3475)">${AR_BOW}</g></g>${r2Sight(10)}`:''}</svg></div>`;
+      ${my?`<g class="ar-bow" style="--c:${col(d,t)};--ci:${tcol(d,t)}" data-p="0"><g transform="translate(-139 166) scale(.3475)">${AR_BOW}</g></g>${r2Sight(10)}`:''}</svg></div>`;
     if(my)s+=`<p class="r2lbl">امسك وصوّب${w?' عكس الريح':''}، وأفلت للرمي</p>${sv==null?SCN.go('shot',620,'أطلق'):''}`;
     return s+'</div>';},
   click(a,i,d,ctx){if(!ctx.my||d.win!=null)return;

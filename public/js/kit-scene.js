@@ -15,7 +15,8 @@
 
      SCN.bg(fam,id,w,h,draw,fit) a still scene as the CSS background of an <svg>; draw(P,night) gives the SVG inside.
                                  fam: one per game (a new id of a family replaces the old one). Gives the class name.
-                                 fit 'cover': for an <svg> that slices its viewBox (preserveAspectRatio … slice)
+                                 fit 'cover': for an <svg> that slices its viewBox (preserveAspectRatio … slice);
+                                 'foot': for one that keeps its shape at the bottom of its box (xMidYMax meet)
      SCN.kid(o)                  KH.kid(o) for inside a still scene (the picture itself, not a <use> of the page's)
      SCN.kidAt(x,y,k,o,view)     a kid of real height standing at x,y with its shadow (for a still scene)
      SCN.kidS(k)  SCN.kidSh(x,y,s,view)   the scale of a real kid, and a kid's shadow alone (for a kid drawn by the page)
@@ -77,6 +78,10 @@ const SCN=(()=>{
   const ground=(w,y,h,c,c2,n=40)=>`<rect y="${y}" width="${w}" height="${h}" fill="${c}"/>`+[...Array(n)].map((_,k)=>`<ellipse cx="${(k*157)%w}" cy="${f1(y+10+(k*67)%Math.max(1,h-14))}" rx="8" ry="3" fill="${c2}"/>`).join('');
   const tuft=(x,y,P)=>`<path d="M${x} ${y}l-3-8M${x} ${y}l1-10M${x} ${y}l5-7" stroke="${P.grd}" stroke-width="2" stroke-linecap="round" opacity=".55"/>`;
   const lights=(x0,y0,x1,y1,sag,n)=>A.lights(x0,y0,x1,y1,sag,n,0);
+  // the wind on a flag: w is its force (its sign the way it blows), the cloth is longer and straighter the stronger it is.
+  // The pole stands at 0,0 and is h tall; u is the thickness of its lines
+  const windFlag=(w,h=64,u=1)=>{const k=Math.min(3,Math.ceil(Math.abs(w)/1.7)),L=[.2,.42,.56,.7][k]*h,d=[.4,.3,.15,.03][k]*h,sd=w<0?-1:1,ch=h*.4;
+    return `<path d="M0 0v${-h}" stroke="${OL}" stroke-width="${4.4*u}" stroke-linecap="round"/><path d="M0 0v${-h}" stroke="#fff" stroke-width="${2.2*u}" stroke-linecap="round"/><path transform="translate(0 ${-h}) scale(${sd} 1)" d="M${1.5*u} ${1.5*u}q${f1(L*.3)} ${f1(-ch*.2)} ${f1(L*.55)} ${f1(d*.4)}T${f1(L)} ${f1(d+ch*.1)}l${f1(-L*.12)} ${f1(ch*.28)} ${f1(L*.08)} ${f1(ch*.3)}q${f1(-L*.3)} ${f1(ch*.12)} ${f1(-L*.5)} ${f1(d*.2-ch*.12)}T${1.5*u} ${f1(ch)}z" fill="#EC6158" stroke="${OL}" stroke-width="${1.9*u}" stroke-linejoin="round"/><circle cy="${-h}" r="${2.8*u}" fill="#F6C445" stroke="${OL}" stroke-width="${1.6*u}"/>`;};
 
   /* ---------- pieces seen from above (k: pixels a centimetre on the ground) ---------- */
   // a mud wall: the box x,y,w,h is its footprint; f of it is the south face in sight, and it throws the shadow of a wall up high
@@ -95,8 +100,9 @@ const SCN=(()=>{
   /* ---------- still scenes, and drawings made once ---------- */
   const FAM={};
   function bg(fam,id,w,h,draw,fit){const cls='sc-'+fam;try{if(FAM[fam]&&FAM[fam].id===id&&FAM[fam].el.isConnected)return cls;
-      const one=n=>`url("data:image/svg+xml,${uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${A.defs()}${A.defs2()}${draw(PAL[n?'night':'day'],n)}</svg>`)}")`;
-      const el=FAM[fam]?FAM[fam].el:document.createElement('style');el.textContent=`.${cls}{background:${one(false)} center/${fit||'100% 100%'} no-repeat}@media (prefers-color-scheme:dark){.${cls}{background-image:${one(true)}}}`;
+      // (stretched to its <svg> by default; a scene that keeps its shape needs a size of its own to have one)
+      const one=n=>`url("data:image/svg+xml,${uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" ${fit?`width="${w}" height="${h}"`:'preserveAspectRatio="none"'}>${A.defs()}${A.defs2()}${draw(PAL[n?'night':'day'],n)}</svg>`)}")`;
+      const el=FAM[fam]?FAM[fam].el:document.createElement('style');const at=fit==='foot'?'center bottom/contain':'center/'+(fit||'100% 100%');el.textContent=`.${cls}{background:${one(false)} ${at} no-repeat}@media (prefers-color-scheme:dark){.${cls}{background-image:${one(true)}}}`;
       if(!el.isConnected)document.head.appendChild(el);FAM[fam]={id,el};}catch(e){}return cls;}
   const kid=p=>{const u=KH.kid(p),m=u.match(/href="#([^"]+)" transform="([^"]+)"/),el=m&&document.getElementById(m[1]);return el?`<g transform="${m[2]}">${el.outerHTML.replace(/ id="[^"]*"/,'')}</g>`:'';};
   const PIC=new Map();let box=null;
@@ -146,5 +152,5 @@ const SCN=(()=>{
   // the button itself: out of sight, still there for the keyboard, a screen reader and the bots
   const go=(ga,i,tx,key)=>`<button class="sc-go" data-ga="${ga}" data-i="${i}"${key?` data-mkb="${key}"`:''}>${tx}</button>`;
   function fire(ga,i){const b=app.querySelector(`.sc-go[data-ga="${ga}"]`);if(!b||b.disabled)return false;if(i!=null)b.dataset.i=String(Math.round(i));b.click();return true;}
-  return {PAL,CM,SHV,o,T,bg,kid,kidAt,kidS,kidSh,cast,foot,pic,wallF,palmF,railF,jarF,sky,cloud,mud,turf,tuft,sand,water,waves,lights,cupT,flagT,ground,horse,HB,grab,go,fire,mover:{}};
+  return {PAL,CM,SHV,o,T,bg,kid,kidAt,kidS,kidSh,cast,foot,pic,wallF,palmF,railF,jarF,windFlag,sky,cloud,mud,turf,tuft,sand,water,waves,lights,cupT,flagT,ground,horse,HB,grab,go,fire,mover:{}};
 })();

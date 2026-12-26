@@ -6,7 +6,7 @@
 @keyframes d2-shake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 @keyframes d2-glow{0%{transform:scale(1)}50%{transform:scale(1.14)}100%{transform:none}}
 
-.d2-roll{gap:8px}
+.d2-roll{gap:8px;color:var(--on-c)}
 .d2-roll small{font-size:12px;opacity:.85;font-weight:600}
 .d2-big{font-size:22px}
 /* round line: round number on one side, the turn's own counter on the other */
@@ -85,7 +85,7 @@
 @media (prefers-color-scheme:dark){.d2-chi span.on{background:#E7EEF6;color:#111923}}
 .d2-chit{display:flex;flex-direction:column;gap:3px;max-width:440px;margin:10px auto 0;padding:6px;border-radius:var(--r-m);background:var(--surface);box-shadow:var(--e1)}
 .d2-chit>div{display:grid;grid-template-columns:64px 1fr 34px;align-items:center;gap:6px;font-size:12px}
-.d2-chit i{font-style:normal;font-weight:700;color:var(--c);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.d2-chit i{font-style:normal;font-weight:700;color:var(--ci,var(--c));overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .d2-chit span{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:2px;direction:ltr}
 .d2-chit u{height:18px;border-radius:4px;background:var(--surface-2);text-decoration:none;font-size:10px;font-weight:800;text-align:center;line-height:18px}
 .d2-chit u.y{background:var(--gold);color:#3a2a00}
@@ -98,7 +98,7 @@
 .d2-blh{font-size:13px;font-weight:700;opacity:.75;padding:2px 2px 4px}
 .d2-blr{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.6fr) 34px 54px;align-items:center;gap:6px;width:100%;min-height:38px;padding:2px 4px;margin:0;background:none;border-bottom:1px dashed rgba(45,71,99,.2);border-radius:8px;text-align:start;color:inherit;font-size:14px;font-weight:700}
 .d2-bln{display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden}
-.d2-bln i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--c);color:#fff;font-size:12px}
+.d2-bln i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--c);color:var(--on-c);font-size:12px}
 .d2-blb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
 .d2-blb u{height:22px;border-radius:5px;background:rgba(45,71,99,.08);text-decoration:none;font-size:12px;text-align:center;line-height:22px}
 .d2-blb u.f{background:rgba(45,71,99,.16)}
@@ -119,16 +119,16 @@
 .d2-bur{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 48px auto;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;background:var(--surface);box-shadow:inset 4px 0 0 var(--c),var(--e1);font-size:13px}
 .d2-bur i{font-style:normal;font-weight:800;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .d2-bur span{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
-.d2-bur span u{display:block;height:100%;background:var(--c);transform-origin:right;transition:transform var(--t3) var(--ease)}
+.d2-bur span u{display:block;height:100%;background:var(--c);transform-origin:right;transition:transform var(--t3) var(--ease);color:var(--on-c)}
 .d2-bur.on{box-shadow:inset 4px 0 0 var(--c),0 0 0 2px var(--c)}
 .d2-bur em{font-style:normal;font-size:12px}
 
 /* knucklebones: two wooden boards facing each other */
-.d2-kb{max-width:340px;margin:0 auto;padding:6px 8px 8px;border-radius:var(--r-l);background:linear-gradient(180deg,var(--wood-2),#B98448);box-shadow:inset 0 0 0 3px rgba(0,0,0,.12),0 4px 0 var(--wood-3),var(--e1);transition:opacity var(--t2)}
+.d2-kb{max-width:340px;margin:0 auto;padding:6px 8px 8px;border-radius:var(--r-l);background:linear-gradient(180deg,var(--wood-2),#B98448);box-shadow:inset 0 0 0 3px rgba(0,0,0,.12),0 4px 0 var(--wood-3),var(--e1);transition:opacity var(--t2);color:var(--on-gold)}
 .d2-kb:not(.on){opacity:.82}
 .d2-kb.on{box-shadow:inset 0 0 0 3px var(--c),0 4px 0 var(--wood-3),var(--e1);opacity:1}
 .d2-kbn{display:flex;justify-content:center;align-items:center;gap:6px;font-weight:800;font-size:13px;padding:2px 2px 5px}
-.d2-kbn span{padding:1px 10px;border-radius:8px;background:var(--c);color:#fff;max-width:70%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.d2-kbn span{padding:1px 10px;border-radius:8px;background:var(--c);color:var(--on-c);max-width:70%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .d2-kbn b{display:inline-block;min-width:34px;padding:0 6px;border-radius:8px;background:#3B2410;color:#FFE9C2;text-align:center}
 .d2-kbg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;direction:ltr}
 .d2-kb.d2-up .d2-kbg{margin-top:2px}
@@ -162,7 +162,7 @@
 .d2-gf{max-width:440px;margin:12px auto 0;padding:6px;border-radius:var(--r-m);background:var(--surface);box-shadow:var(--e1);font-size:12px}
 .d2-gf>div{display:grid;grid-template-columns:60px repeat(9,minmax(0,1fr)) 30px;gap:2px;align-items:center;padding:2px;border-radius:8px}
 .d2-gf>div.on{background:var(--surface-2);box-shadow:inset 3px 0 0 var(--c)}
-.d2-gf i{font-style:normal;font-weight:700;color:var(--c);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.d2-gf i{font-style:normal;font-weight:700;color:var(--ci,var(--c));overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .d2-gf u{height:20px;border-radius:5px;background:var(--surface-2);text-decoration:none;text-align:center;line-height:20px;font-weight:800}
 .d2-gfh u{background:none;color:var(--mut)}.d2-gfh u.on{background:#3E8E41;color:#fff}
 .d2-gf u.ace{background:var(--gold);color:#3a2a00}.d2-gf u.bad{color:#C2392F}
@@ -174,20 +174,20 @@
 .d2-meter{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:96px;padding:8px;border-radius:var(--r-l);background:var(--surface);box-shadow:var(--e1)}
 .d2-meter b{font-size:34px;font-weight:900;line-height:1}
 .d2-meter span{width:100%;height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden}
-.d2-meter span u{display:block;height:100%;background:#3FAE5C;transform-origin:right;transition:transform var(--t3) var(--ease)}
-.d2-meter.hot span u{background:#E5534B}
+.d2-meter span u{display:block;height:100%;background:#3FAE5C;transform-origin:right;transition:transform var(--t3) var(--ease);color:var(--on-ok)}
+.d2-meter.hot span u{background:#E5534B;color:var(--on-bad)}
 .d2-meter small{color:var(--mut);font-weight:700}
 
 /* dice football: score, the pitch, the last move, the actions */
 .d2-fbs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;max-width:440px;margin:0 auto 8px;padding:6px 10px;border-radius:var(--r-m);background:#1F2B38;color:#fff;box-shadow:var(--e1)}
 .d2-fbs span{display:flex;align-items:center;gap:6px;min-width:0;font-size:13px}
 .d2-fbs span:last-of-type{justify-content:flex-end}
-.d2-fbs span i{font-style:normal;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:2px 8px;border-radius:8px;background:var(--c)}
+.d2-fbs span i{font-style:normal;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:2px 8px;border-radius:8px;background:var(--c);color:var(--on-c)}
 .d2-fbs span i b{color:#fff!important}
 .d2-fbs>b{font-size:26px;font-weight:900;direction:ltr;min-width:72px;text-align:center}
 .d2-fbs>b.gl{animation:d2-glow .45s ease}
 .d2-fbs em{grid-column:1/-1;text-align:center;font-style:normal;font-size:12px;opacity:.8}
-.d2-pitch{display:grid;grid-template-columns:10px repeat(9,minmax(0,1fr)) 10px;max-width:440px;height:92px;margin:0 auto;border-radius:12px;overflow:hidden;background:#3BA04A;box-shadow:inset 0 0 0 3px rgba(255,255,255,.75),0 4px 0 #26702F}
+.d2-pitch{display:grid;grid-template-columns:10px repeat(9,minmax(0,1fr)) 10px;max-width:440px;height:92px;margin:0 auto;border-radius:12px;overflow:hidden;background:#3BA04A;box-shadow:inset 0 0 0 3px rgba(255,255,255,.75),0 4px 0 #26702F;color:var(--on-ok)}
 .d2-pitch .gl0{background:var(--c0)}.d2-pitch .gl1{background:var(--c1)}
 .d2-z{position:relative;display:grid;place-items:center}
 .d2-z:nth-child(even){background:#35923F}

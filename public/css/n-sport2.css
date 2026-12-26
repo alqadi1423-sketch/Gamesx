@@ -55,7 +55,7 @@
 .bw-roll{transform-box:view-box;transform-origin:0 0}
 .bw-sheet{display:grid;gap:3px;background:var(--surface);border-radius:var(--r-m);padding:6px;box-shadow:var(--e1);direction:ltr}
 .bw-row{display:grid;grid-template-columns:52px repeat(9,minmax(0,1fr)) minmax(0,1.4fr);gap:2px;align-items:stretch;font-size:11px}
-.bw-row b{direction:rtl;color:var(--c);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:center}
+.bw-row b{direction:rtl;color:var(--ci,var(--c));font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:center}
 .bw-row span{display:flex;flex-direction:column;justify-content:center;border-radius:5px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--edge)}
 .bw-row i{display:flex;justify-content:flex-end;font-style:normal}
 .bw-row u{text-decoration:none;min-width:9px;text-align:center;font-weight:800;line-height:13px;border-inline-start:1px solid var(--edge)}
@@ -112,7 +112,7 @@
 .hr-row:active:not(:disabled){transform:scale(.98)}
 .hr-row:disabled{opacity:1;cursor:default}
 .hr-row.on{box-shadow:inset 0 0 0 3px var(--sel);background:var(--surface)}
-.hr-silk{width:16px;height:16px;border-radius:5px;background:var(--c);box-shadow:inset 0 -4px 0 rgba(0,0,0,.2)}
+.hr-silk{width:16px;height:16px;border-radius:5px;background:var(--c);box-shadow:inset 0 -4px 0 rgba(0,0,0,.2);color:var(--on-c)}
 .hr-row>b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hr-st,.hr-gp{font-size:11.5px;color:var(--mut);white-space:nowrap}
 .hr-od{display:flex;flex-direction:column;align-items:center;line-height:1.05;background:var(--navy);color:#fff;border-radius:9px;padding:2px 0}

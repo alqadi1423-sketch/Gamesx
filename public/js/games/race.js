@@ -26,18 +26,19 @@ const tr=p=>`translate(${f2(p.x)}px,${f2(p.y)}px)`;
 function cellRect(c,fill,stroke,extra){return `<rect x="-.44" y="-.44" width=".88" height=".88" rx=".16" fill="${fill}" stroke="${stroke||'rgba(45,71,99,.25)'}" stroke-width=".05" transform="translate(${f2(c.x)} ${f2(c.y)}) rotate(${f2(c.rot)})" ${extra||''}/>`;}
 /* step animation for pieces drawn as <g> with a css transform: each piece hops square by square to where it now stands.
    The whole walk stays under about a second (the steps get quicker on a long move); delay lets a die land first.
-   Light mode (or reduced motion) skips it: the pieces are already drawn where they end */
+   It tells where the piece went, so light mode keeps it (shorter); reduced motion skips it: the pieces are already drawn
+   where they end */
 const liteFx=()=>{try{return document.documentElement.classList.contains('lite')||matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}};
 function animPieces(items,caps,stepMs,delay){
-  if(liteFx()){if(caps.length)sfx('lose');else sfx('pop');return;}
-  S.holdRender=true;const total=items.reduce((a,it)=>a+(it.ms?1:it.pts.length),0);const st=Math.max(55,Math.min(stepMs||150,Math.round(650/Math.max(1,total))));
-  const set=(e,p,ms)=>{e.style.transition=ms?`transform ${ms}ms cubic-bezier(.3,.7,.4,1)`:'none';e.style.transform=typeof p==='string'?p:tr(p);};
+  if(fxStill()){if(caps.length)sfx('lose');else sfx('pop');return;}
+  S.holdRender=true;const total=items.reduce((a,it)=>a+(it.ms?1:it.pts.length),0);const st=fxMs(Math.max(55,Math.min(stepMs||150,Math.round(650/Math.max(1,total)))));
+  const set=(e,p,ms)=>{fxTr(e,ms);e.style.transform=typeof p==='string'?p:tr(p);};
   items.forEach(it=>{it.fin=it.el.style.transform;set(it.el,it.start,0);});caps.forEach(c=>{c.fin=c.el.style.transform;set(c.el,c.from,0);});
   void document.body.offsetWidth;let n=0;
   const done=()=>{S.holdRender=false;if(S.renderPending)render();};
   const run=()=>{if(n>=items.length){
       caps.forEach(c=>{c.el.classList.add('zap');set(c.el,c.fin,300);});if(caps.length)sfx('lose');
-      setTimeout(()=>{caps.forEach(c=>c.el.classList.remove('zap'));done();},caps.length?320:40);return;}
+      setTimeout(()=>{caps.forEach(c=>{c.el.classList.remove('zap');c.el.style.removeProperty('transition');});items.forEach(it=>it.el.style.removeProperty('transition'));done();},caps.length?320:40);return;}
     const it=items[n++];it.el.classList.add('hop');let i=0;
     const step=()=>{if(i<it.pts.length){set(it.el,it.pts[i++],it.ms||st-8);setTimeout(step,it.ms||st);return;}
       set(it.el,it.fin,80);it.el.classList.remove('hop');it.el.classList.add('land');setTimeout(()=>it.el.classList.remove('land'),340);sfx('pop');setTimeout(run,90);};

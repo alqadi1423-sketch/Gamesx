@@ -5,7 +5,7 @@
 
 /* the point board */
 .b2bd{position:relative;width:min(100%,400px);margin:6px auto 2px;direction:ltr;border-radius:12px;
- background:linear-gradient(135deg,#EBCB94,#DDB474 55%,#D2A764);box-shadow:0 0 0 2px #6E4520,0 0 0 7px #8E5E30,0 0 0 8px #5A3818,0 10px 0 5px rgba(0,0,0,.14),0 14px 24px 5px rgba(0,0,0,.16)}
+ background:linear-gradient(135deg,#EBCB94,#DDB474 55%,#D2A764);box-shadow:0 0 0 2px #6E4520,0 0 0 7px #8E5E30,0 0 0 8px #5A3818,0 10px 0 5px rgba(0,0,0,.14),0 14px 24px 5px rgba(0,0,0,.16);color:var(--on-gold)}
 .b2bd>svg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 .b2wd{fill:none;stroke:rgba(90,56,24,.25);stroke-width:.6}
 .b2ln{stroke:#5E3B1A;stroke-width:.85;fill:none;stroke-linecap:round}
@@ -47,7 +47,7 @@ button.b2pt{cursor:pointer}
 .b2ow .owp.cpt{box-shadow:inset 0 4px 7px rgba(0,0,0,.5),0 0 0 2.5px #E5534B}
 .b2ow .owp:not(:disabled):active{transform:scale(.94)}
 .b2ow .sd{position:absolute;width:21%;height:21%;margin:-10.5% 0 0 -10.5%;border-radius:50%;box-shadow:inset -1px -1.5px 0 rgba(0,0,0,.25),0 1px 1px rgba(0,0,0,.35)}
-.b2ow .sd.c0{background:#F3E8CC}.b2ow .sd.c1{background:#E7C46A}.b2ow .sd.c2{background:#C9DCEB}.b2ow .sd.c3{background:#E9A58C}
+.b2ow .sd.c0{background:#F3E8CC}.b2ow .sd.c1{background:#E7C46A;color:var(--on-gold)}.b2ow .sd.c2{background:#C9DCEB;color:var(--on-blue)}.b2ow .sd.c3{background:#E9A58C;color:var(--on-bad)}
 .b2ow .owp b{position:absolute;bottom:-4px;right:-4px;min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:#FBF4E4;color:#4A2C14;font-size:12.5px;line-height:19px;font-weight:900;box-shadow:0 1px 0 rgba(0,0,0,.3)}
 .b2ow .owp b.got{animation:b2pop .22s ease-out both;animation-delay:var(--dl,0ms);background:#FFE58A}
 .b2ow .owt{width:44px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#4E2C12,#6B3F1C 70%);box-shadow:inset 0 4px 8px rgba(0,0,0,.5);color:#FBEFD2}
@@ -95,7 +95,7 @@ button.b2pt{cursor:pointer}
 .b2hx button.b2pt:hover::after{content:'';position:absolute;inset:30%;border-radius:50%;background:rgba(60,40,10,.18)}
 .chside.hx0{background:#D8473C;color:#fff;box-shadow:none}.chside.hx1{background:#2F7DB3;color:#fff;box-shadow:none}
 /* go: a light kaya board, slate and shell stones, territory marks while counting */
-.b2bd.b2go{background:linear-gradient(135deg,#ECC987,#DFB46C 60%,#D6A95E)}
+.b2bd.b2go{background:linear-gradient(135deg,#ECC987,#DFB46C 60%,#D6A95E);color:var(--on-gold)}
 .b2go .b2ln{stroke:#4A3214;stroke-width:.45}
 .b2go .b2dt{fill:#4A3214}
 .b2-stone.go{width:94%;height:94%}
@@ -109,7 +109,7 @@ button.b2pt{cursor:pointer}
 .b2tr.t0{background:#1C2026;box-shadow:0 0 0 1px rgba(255,255,255,.4)}.b2tr.t1{background:#FBFAF5;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
 
 /* xiangqi: lines, palaces and the river; round wooden pieces with the red or black character */
-.b2bd.b2xq{background:linear-gradient(135deg,#F0D29C,#E2B978 60%,#D9AE6A)}
+.b2bd.b2xq{background:linear-gradient(135deg,#F0D29C,#E2B978 60%,#D9AE6A);color:var(--on-gold)}
 .b2xq .b2ln{stroke:#6A3F1A;stroke-width:.5}
 .b2rv{font-size:4.6px;fill:rgba(106,63,26,.75);text-anchor:middle;font-weight:800}
 .b2-stone.xq{width:94%;height:94%;display:grid;place-items:center;background:radial-gradient(circle at 40% 32%,#FFF8EA,#F3E3C2 60%,#DCC394);box-shadow:var(--rg),inset 0 0 0 1.5px currentColor,inset 0 0 0 3px #F6EAD0,inset 0 0 0 4px currentColor,0 2px 0 #A88A5A,0 3px 4px rgba(60,30,0,.25)}
@@ -127,7 +127,7 @@ button.b2pt{cursor:pointer}
 .b2-stone.hm::after{display:none}
 .b2hm .b2pt.to::after{width:50%;height:50%}
 .b2hm .b2pt.lmf::before{inset:30%}
-.b2hmc{display:inline-block;width:16px;height:16px;border-radius:50%;background:var(--c);vertical-align:-3px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)}
+.b2hmc{display:inline-block;width:16px;height:16px;border-radius:50%;background:var(--c);vertical-align:-3px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.2);color:var(--on-c)}
 /* mahbusa: the backgammon board in walnut, a lock on pinned checkers */
 .bd-tv.b2mb .tvk.pnd circle:nth-child(2){stroke:#E0A42A;stroke-width:1.6}
 .bd-tv.b2mb .tvk.fresh{transform-box:fill-box;transform-origin:center;animation:b2pop .3s ease-out}
