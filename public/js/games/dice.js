@@ -115,7 +115,8 @@ GAMES.liar={name:'زهر الكذب',cat:'cards',lbc:'#4A3A6B',points:d=>d.n.map
   redeal:d=>({...d,r:d.r+1,bid:null,last:'صاحب الغرفة طلع، رمينا الزهر من جديد'}),
   viewer:d=>d.win!=null?null:d.turn,
   coverMsg:d=>d.last||'',
-  status:(d,ctx)=>(d.last?`<small>${d.last}</small><br>`:'')+turnTxt(d,ctx),
+  // the bid and who made it are on the plaque over the table
+  status:(d,ctx)=>(d.last&&!d.bid?`<small>${d.last}</small><br>`:'')+turnTxt(d,ctx),
   render(d,ctx){const v=ctx.local?(d.win!=null?0:ctx.v):ctx.v;
     let s='';
     // the bid on a little plaque: count × face, and who made it
@@ -214,7 +215,7 @@ GAMES.shut={name:'أغلق الصندوق',cat:'cards',lbc:'#6B4226',
     if(a==='tile'){S.sel=S.sel||[];S.sel=S.sel.includes(i)?S.sel.filter(x=>x!==i):[...S.sel,i];render();return;}
     if(a==='roll'||a==='roll1'){if(d.roll)return;S.rolled=true;S.sel=[];const dice=a==='roll'?String(1+rnd(6))+String(1+rnd(6)):String(1+rnd(6));const roll=[...dice].reduce((x,c)=>x+ +c,0);
       if(!canMake(b,roll)){const done=setAt(d.done,t,'1');const o2=shutOut(d,done);
-        act({...d,dice,roll:0,done,turn:nextSeat(d,t,o2),last:`${nm(d,t)} طلع ${roll} وما يقدر يقفل، نتيجته ${boxScore(b)}`,win:o2.includes('0')?null:shutWin(d)});return;}
+        act({...d,dice,roll:0,done,turn:nextSeat(d,t,o2),last:`${nm(d,t)} طلع ${roll} وما يقدر يقفل`,win:o2.includes('0')?null:shutWin(d)});return;}
       act({...d,dice,roll});return;}
     if(a==='ok'){S.sel=S.sel||[];if(S.sel.reduce((x,y)=>x+y,0)!==d.roll)return;let nb=b;S.sel.forEach(k=>nb=setAt(nb,k-1,'0'));S.sel=[];const boxes=[...d.boxes];boxes[t]=nb;
       if(nb==='000000000'){act({...d,boxes,roll:0,dice:'',win:t,last:`${nm(d,t)} قفل الصندوق كامل!`});return;}

@@ -33,7 +33,9 @@ const port = +process.argv[2];
         ok(won[0] > 100 && won[1] > 100 && won[2] === 0, 'k_snap: an equal slap goes to a random seat', won);
         let d = newD('k_snap', 0, [0, 1, 2]); d = { ...d, ph: 'slap', up: ['5h', '5s', '9c'], sk: ['2h', '2s', '2c'] };
         ok(GAMES.k_snap.resolve(d, [{ ms: 260 }, { ms: 250 }, null]).lw === 1, 'k_snap: the smaller time takes it');
-        const f = GAMES.k_snap.resolve(d, [{ ms: 5 }, { ms: 125 }, null]); ok(f.lw === 0 && /0\.12/.test(f.rt), 'k_snap: a time under the floor counts as the floor', f.rt); }
+        // 5 and 100 ms are both under the floor of 120: equal, so either may take it; 125 is over it and loses to 5
+        const w = [0, 0]; for (let t = 0; t < 200; t++) w[GAMES.k_snap.resolve(d, [{ ms: 5 }, { ms: 100 }, null]).lw]++;
+        ok(w[0] > 60 && w[1] > 60 && GAMES.k_snap.resolve(d, [{ ms: 5 }, { ms: 125 }, null]).lw === 0, 'k_snap: a time under the floor counts as the floor', w); }
       // 4. speed games: a claimed time under the human floor counts as the floor, and a tie has no fastest
       { S.localN = 2; const d = newD('react', 0, [0, 1]); const x = GAMES.react.resolve(d, [{ ok: true, ms: 3 }, { ok: true, ms: 60 }]);
         ok(!/الأسرع/.test(x.res) && x.pts[0] === x.pts[1], 'speed: 3 ms and 60 ms both count as the floor, no fastest', x.res, x.pts); }

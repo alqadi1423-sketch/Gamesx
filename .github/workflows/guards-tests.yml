@@ -2,7 +2,8 @@ name: Guards (game tests)
 
 # The games a change touches play on one phone (2, 3 and 8 players, and against bots) and, when they hide something,
 # online with 4 phones and the leak check (docs/rules.md). New or changed tests run 50 times.
-# The full nightly run over every game is manual (workflow_dispatch) until its duration is measured: see docs/review-guards.md.
+# Every game is played each night by guards-nightly.yml (8 jobs side by side, measured 2026-11-18: docs/review-guards.md);
+# "Run workflow" with all=true plays them all here on demand.
 on:
   pull_request:
   push:
@@ -57,10 +58,8 @@ jobs:
           # this shard's share: every 6th game, starting at the shard number
           echo "smoke=$(node -p "require('$RUNNER_TEMP/g.json').smoke.filter((_,i)=>i%6===$SHARD).join(',')")" >> "$GITHUB_OUTPUT"
           echo "online=$(node -p "require('$RUNNER_TEMP/g.json').online.filter((_,i)=>i%6===$SHARD).join(',')")" >> "$GITHUB_OUTPUT"
-          if [ "$SHARD" = "0" ] && [ -n "$BASE" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
-            echo "tests=$(git diff --name-only "$BASE" HEAD | grep -E '^tools/(test/|guards/(selftest|test-))' | tr '\n' ' ')" >> "$GITHUB_OUTPUT"; fi
       - name: Test tools
-        if: steps.pick.outputs.smoke != '' || steps.pick.outputs.tests != ''
+        if: steps.pick.outputs.smoke != ''
         run: |
           npm ci --prefix tools --ignore-scripts --no-audit --no-fund
           npx --prefix tools playwright install --with-deps chromium
@@ -78,30 +77,69 @@ jobs:
         run: |
           node tools/test/online/tfull.js 18977 "$GAMES" 4 150 | tee "$RUNNER_TEMP/tfull.log"
           grep -q 'TFULL OK' "$RUNNER_TEMP/tfull.log"
-      - name: New or changed tests, 50 runs each
+
+  # New or changed tests, 50 runs each (docs/rules.md). Each changed file runs ITSELF: one shard used to run them all one after
+  # another, and every online file ran the same tfull instead of its own checks. Now every 8th file goes to one of 8 shards.
+  # A change to what all online tests share (lib.js, relay.mjs) or to tfull is proved by tfull on one game
+  repeat-shard:
+    name: repeated tests shard ${{ matrix.shard }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: tools/package-lock.json
+      - name: Which tests changed
+        id: pick
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          SHARD: ${{ matrix.shard }}
+        run: |
+          if [ -n "$BASE" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            list=$(git diff --name-only --diff-filter=d "$BASE" HEAD | grep -E '^tools/(test/(smoke\.js|[a-z-]+-unit\.js|online/.*\.m?js)|guards/(selftest|test-))' | sed -E 's#online/(lib\.js|relay\.mjs)#online/tfull.js#' | sort -u || true)
+            echo "tests=$(echo "$list" | awk -v s="$SHARD" 'NF && (NR-1)%8==s' | tr '\n' ' ')" >> "$GITHUB_OUTPUT"; fi
+      - name: Test tools
+        if: steps.pick.outputs.tests != ''
+        run: |
+          npm ci --prefix tools --ignore-scripts --no-audit --no-fund
+          npx --prefix tools playwright install --with-deps chromium
+      - name: 50 runs each
         if: steps.pick.outputs.tests != ''
         env:
           TESTS: ${{ steps.pick.outputs.tests }}
         run: |
           for t in $TESTS; do
-            [ -f "$t" ] || continue
             case "$t" in
-              tools/guards/selftest*|tools/guards/test-*) node tools/guards/repeat.js --n=50 -- node "$t" ;;
-              tools/test/smoke.js) node tools/guards/repeat.js --n=50 -- node tools/test/smoke.js --games=ttt --configs=p2 --workers=1 ;;
-              tools/test/online/*) node tools/guards/repeat.js --n=50 -- node tools/test/online/tfull.js 18978 ttt 4 60 ;;
+              tools/test/smoke.js) set -- --games=ttt --configs=p2 --workers=1 ;;
+              tools/test/online/tfull.js) set -- 18978 ttt 4 60 ;;
+              tools/test/online/fair.js|tools/test/online/fair-*.js) set -- 18978 2 ;;
+              tools/test/online/*) set -- 18978 ;;
+              *) set -- ;;
             esac
+            node tools/guards/repeat.js --n=50 -- node "$t" "$@"
           done
 
   game-tests:
     name: game tests
-    needs: game-shard
+    needs: [game-shard, repeat-shard]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Every shard passed
         env:
-          RESULT: ${{ needs.game-shard.result }}
+          GAMES: ${{ needs.game-shard.result }}
+          REPEATED: ${{ needs.repeat-shard.result }}
         run: |
-          echo "shards: $RESULT"
-          [ "$RESULT" = "success" ]
+          echo "games: $GAMES, repeated tests: $REPEATED"
+          [ "$GAMES" = "success" ] && [ "$REPEATED" = "success" ]

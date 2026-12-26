@@ -364,7 +364,7 @@ GAMES.p_potato={name:'البطاطا الحارة',cat:'party',lbc:'#D35400',noT
   fair:d=>p2PotKey(d),
   net:{local:[]},
   status(d,ctx){if(d.ph==='pre')return 'البطاطا تسخن…';if(d.ph==='boom')return `<b class="p2-red">${d.last}</b>`;
-    const me=!ctx.local&&ctx.v===d.turn;const C=P2POTC()[d.c];return `${me?'<b class="yt">البطاطا عندك!</b>':`البطاطا عند ${nameTag(d,d.turn)}`}<br><small>قل كلمة من «${C?C[0]:''}» ومرّرها بسرعة</small>`;},
+    const me=!ctx.local&&ctx.v===d.turn;return `${me?'<b class="yt">البطاطا عندك!</b><br>':''}<small>قل كلمة ومرّرها بسرعة</small>`;},
   render(d,ctx){const C=P2POTC()[d.c]||['',[]];let h=`<div class="p2-root p2-pot">`,kb='';
     h+=`<div class="p2-potcat"><small>الفئة</small><b>${C[0]||'…'}</b></div>`;
     const hold=d.ph==='play'?d.turn:d.ex;
@@ -373,7 +373,7 @@ GAMES.p_potato={name:'البطاطا الحارة',cat:'party',lbc:'#D35400',noT
     if(d.ph==='play'){const me=ctx.local||ctx.v===d.turn,holder=d.turn;
       if(me&&!isBot(d,holder)){if(S.mode==='online')h+=`<div class="p2-guess">${gkBox('p2pw',{ph:C[0]+'…',max:18,cls:'field'})}<button class="btn red" data-ga="say">مرّر 🥔</button></div>`,kb=gkb({ok:'say',space:true});
         else h+=`<button class="big p2-passb" data-ga="pass" style="--c:${col(d,holder)}">${nm(d,holder)} قال كلمة ✓ مرّر 🥔</button>`;}
-      else h+=`<p class="p2-lead small">${nm(d,holder)} يفكر بكلمة…</p>`;}
+      }
     else if(d.ph==='boom')h+=`<p class="p2-lead p2-red">${d.last}</p>`;
     const sd=d.sd.filter(x=>x[1]);if(sd.length)h+=`<div class="p2-words">${sd.slice(-8).map(([s,w])=>`<span style="--c:${col(d,s)}">${escH(w)}</span>`).join('')}</div>`;
     // the holder's game keyboard at the bottom, under the words already said
@@ -460,10 +460,10 @@ GAMES.p_20q={name:'عشرين سؤال',cat:'party',lbc:'#16A085',
         else{h+=`<div class="p2-qs">${P2Q.map((C,c)=>{const e=p2Q20Asked(d,'c',c);return `<button class="p2-q ${e?'done':''}" data-ga="q" data-i="${c}" ${e?'disabled':''}>هو ${C.c}؟ ${e?p2Chip(e[3]):''}</button>`;}).join('')}</div>`;
           if(kn>=0)h+=`<p class="p2-lead small">${P2Q[kn].e} أسئلة عن ${P2Q[kn].c}</p><div class="p2-qs">${P2Q[kn].q.map((q,i)=>{const x=kn*16+i,e=p2Q20Asked(d,'a',x);return `<button class="p2-q ${e?'done':''}" data-ga="q" data-i="${100+x}" ${e?'disabled':''}>${q} ${e?p2Chip(e[3]):''}</button>`;}).join('')}</div>`;
           else h+='<p class="note">لما تعرفون النوع تنفتح أسئلته</p>';}}
-      else h+=`<p class="p2-lead small">${nm(d,d.ak)} يفكر بسؤال…</p>`;}
+      }
     if(d.ph==='ans'){const [s,k,val]=d.cq;h+=`<div class="p2-ask" style="--c:${col(d,s)}" data-k="q${d.qn}"><small>${nm(d,s)} يسأل</small><b>${p2Q20Txt(k,val)}</b></div>`;
       if((ctx.local||v===d.h)&&!isBot(d,d.h))h+=`<div class="p2-yn"><button class="yes" data-ga="a" data-i="1">نعم</button><button class="no" data-ga="a" data-i="0">لا</button><button class="mid" data-ga="a" data-i="2">أحيانًا</button><button class="idk" data-ga="a" data-i="3">ما أدري</button></div>`;
-      else h+=`<p class="note">${nm(d,d.h)} يجاوب…</p>`;}
+      }
     if(d.ph==='show'){h+=`<div class="p2-reveal"><span>${I?I.em:''}</span><b>${I?I.w:''}</b><small>${I?P2Q[d.it>>4].c:''}</small><p>${d.gw>=0?`🎯 ${nm(d,d.gw)} عرفها بعد ${d.qn} سؤال`:`🏆 ${nm(d,d.h)} صمد ${P2Q20} سؤال`}</p></div>`;
       if(d.win==null)h+=(ctx.local||v===d.turn)?`<button class="big" data-ga="next">${d.k+1>=d.H?'النتيجة 🏆':'اللي بعده يمسك ←'}</button>`:'<p class="note">الجولة الجاية بعد شوي</p>';}
     // the questions so far, newest first
@@ -527,10 +527,10 @@ GAMES.p_who={name:'مين أنا',cat:'party',lbc:'#2E86C1',teams:'none',
         if(tab==='g'){const seen=new Set(d.cd.filter((x,t)=>t!==s));h+=`<div class="p2-things">${C.items.map((I,i)=>{const wr=d.wr.some(e=>e[0]===s&&e[1]===i);const tk=seen.has(i);const who=tk?d.cd.indexOf(i):-1;
             return `<button class="p2-thing sm2 ${wr||tk?'no':''}" data-ga="wg" data-i="${i}" ${wr||tk?'disabled':''}><span>${I.em}</span><b>${I.w}</b>${tk?`<small>مع ${nm(d,who)}</small>`:wr?'<small>غلط ✗</small>':''}</button>`;}).join('')}</div>`;}
         else h+=`<div class="p2-qs">${C.q.map((q,i)=>{const e=myQ(s).find(x=>x[1]===i);return `<button class="p2-q ${e?'done':''}" data-ga="wq" data-i="${i}">${q} ${e?p2Chip(e[2]):''}</button>`;}).join('')}</div>`;}
-      else h+=`<p class="p2-lead small">${nm(d,s)} يفكر…</p>`;}
+      }
     else{const s=d.ask,a=d.turn;h+=`<div class="p2-ask" style="--c:${col(d,s)}" data-k="wq${d.ql.length}"><b>${C.q[d.cq]||''}</b></div>`;
       if((ctx.local||v===a)&&!isBot(d,a)){h+=`<div class="p2-yn"><button class="yes" data-ga="wa" data-i="1">نعم</button><button class="no" data-ga="wa" data-i="0">لا</button><button class="mid" data-ga="wa" data-i="2">أحيانًا</button></div>`;}
-      else h+=`<p class="note">${nm(d,a)} يجاوب…</p>`;}
+      }
     // what each one learned about their own card
     const rows=d.pl.map((_,s)=>{const q=myQ(s);if(!q.length&&!d.wr.some(e=>e[0]===s))return '';return `<li style="--c:${col(d,s)}"><small>${nm(d,s)}</small><span>${q.slice(-4).map(([,qi,a])=>`${C.q[qi]} ${p2Chip(a)}`).join(' ')}${d.wr.filter(e=>e[0]===s).map(e=>`<i class="p2-x">✗ ${C.items[e[1]].w}</i>`).join('')}</span></li>`;}).join('');
     if(rows)h+=`<ul class="p2-log">${rows}</ul>`;
@@ -596,11 +596,11 @@ GAMES.p_link={name:'ربط الكلمات',cat:'party',lbc:'#1E8449',
     h+=`<div class="p2-target ${d.ph==='show'?(d.gs&&d.gs[1]?'ok':'no'):''}">${d.ph==='show'&&E?`<span>${E.em}</span><b>${E.w}</b><small>${E.cat}</small>`:'<span>🔗</span><b>الكلمة السرية</b>'}</div>`;
     if(d.ph==='bid'){const can=(ctx.local||v===d.turn)&&!isBot(d,d.turn);
       h+=`<div class="p2-bidnow">${d.by>=0?`<span style="--c:${col(d,d.by)}">${nm(d,d.by)}: أعرفها بـ <b>${d.bid}</b></span>`:'<span>ما أحد زايد للحين</span>'}</div>`;
-      if(can)h+=`<p class="p2-lead small">${nm(d,d.turn)}، كم كلمة تحتاج عشان تعرفها؟</p><div class="p2-bids">${[5,4,3,2,1].map(b=>`<button data-ga="b" data-i="${b}" ${b<d.bid?'':'disabled'}><b>${b}</b><small><span class="p2-num">+${6-b}</span></small></button>`).join('')}</div>${d.by>=0?`<button class="btn soft wide" data-ga="pass">خلّها له 👋</button>`:''}`;
-      else h+=`<p class="note">${nm(d,d.turn)} يفكر…</p>`;}
+      if(can)h+=`<p class="p2-lead small">كم كلمة تحتاج عشان تعرفها؟</p><div class="p2-bids">${[5,4,3,2,1].map(b=>`<button data-ga="b" data-i="${b}" ${b<d.bid?'':'disabled'}><b>${b}</b><small><span class="p2-num">+${6-b}</span></small></button>`).join('')}</div>${d.by>=0?`<button class="btn soft wide" data-ga="pass">خلّها له 👋</button>`:''}`;
+      }
     if(d.ph==='play'){const can=(ctx.local||v===d.by)&&!isBot(d,d.by);
       if(can)h+=`<div class="p2-row"><button class="btn soft" data-ga="rv" ${d.rv<d.bid?'':'disabled'}>اكشف كلمة (${d.rv}/${d.bid})</button></div><div class="p2-guess">${gkBox('p2lg',{ph:'وش الكلمة؟',max:24,cls:'field'})}<button class="btn red" data-ga="lg">جاوب</button></div>`+gkb({ok:'lg',space:true});
-      else h+=`<p class="note">${nm(d,d.by)} يكشف ويفكر… (${d.rv} من ${d.bid})</p>`;}
+      else h+=`<p class="note">انكشف ${d.rv} من ${d.bid}</p>`;}
     if(d.ph==='show'){h+=`<p class="p2-lead">${d.gs&&d.gs[0]?`جواب ${nm(d,d.by)}: «${escH(d.gs[0])}»`:''} ${d.gs&&d.gs[1]?'✓':'✗'}</p><p class="note">${escH(d.last)}</p>`;
       if(d.win==null)h+=(ctx.local||v===d.turn)&&!isBot(d,d.turn)?`<button class="big" data-ga="next">${d.cn+1>=d.C?'النتيجة 🏆':'البطاقة الجاية ←'}</button>`:'<p class="note">البطاقة الجاية بعد شوي</p>';}
     return h+'</div>';},

@@ -1,7 +1,10 @@
 # Cloudflare static assets: security headers for every page of the site.
 # Scripts only from our own files (no inline script, no eval), so HTML that slips into the page cannot run code.
+# Nothing is loaded from another site (the font is in /fonts), and the page may only talk to this site: connect-src names the
+# site's own address once more for the rooms socket, because older browsers do not count wss: under 'self'.
+# A copy of the project on another address changes that name here and in tools/guards/check-repo.js (SETUP.md).
 # The Android app and claude.ai do not read this file; they add their own inline scripts, so there is no CSP meta tag in index.html.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' wss: https:; media-src 'self' data: blob:
+  Content-Security-Policy: default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self' wss://gamesx.alaabna.workers.dev; media-src 'self' data: blob:
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

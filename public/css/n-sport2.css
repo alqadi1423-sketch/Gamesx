@@ -48,24 +48,16 @@
 @media (min-height:760px){.r2fit .r2go{min-height:52px}.r2-root.r2fit{gap:8px}}
 
 /* ---------- penalties ---------- */
-.pn-sheet{background:var(--surface);border-radius:var(--r-m);box-shadow:var(--e1);padding:6px 10px;display:grid;gap:2px}
-.pn-row{display:grid;grid-template-columns:minmax(0,1fr) auto 26px;align-items:center;gap:8px;font-size:13.5px}
-.pn-row b{color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pn-row.off{opacity:.45}
-.pn-row span{display:flex;gap:3px;direction:ltr}
-.pn-row span i{width:13px;height:13px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--edge)}
-.pn-row span i.ok{background:var(--ok);box-shadow:none}.pn-row span i.no{background:var(--bad);box-shadow:none}
-.pn-row em{font-style:normal;font-weight:800;text-align:center}
 .pn-z{fill:rgba(255,255,255,.05);stroke:rgba(255,255,255,.55);stroke-width:1.5;stroke-dasharray:5 4;cursor:pointer}
 .pn-kp,.pn-ball{pointer-events:none}
 .pn-z:active{fill:rgba(255,216,77,.25)}
 .pn-z.on{fill:rgba(255,216,77,.42);stroke:#FFD84D;stroke-width:3;stroke-dasharray:none}
 .pn-tag{font-size:20px;font-weight:800;fill:#fff;paint-order:stroke;stroke:#1F3B5A;stroke-width:4px}
 .pn-tag.ok{fill:#7CE19B}.pn-tag.no{fill:#FFB4AC}
-.pn-res{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
-.pn-res span{font-size:12.5px;padding:2px 9px;border-radius:99px;background:var(--surface);box-shadow:var(--e1);font-weight:700}
-.pn-res span.ok{box-shadow:inset 0 0 0 2px var(--ok)}.pn-res span.me{background:var(--surface-2)}
 .pn-pick{display:flex;flex-direction:column;gap:6px;background:var(--surface);border-radius:var(--r-l);padding:10px;box-shadow:var(--e1)}
+/* the kick: the goal, and the power of the kick in a row under it */
+.pn-kick{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:0}
+.pn-kick>.pn-pw{align-self:stretch}
 
 /* ---------- darts ---------- */
 .dt-top{display:flex;gap:8px;align-items:stretch}
@@ -92,18 +84,16 @@
 .bw-sheet{display:grid;gap:3px;background:var(--surface);border-radius:var(--r-m);padding:6px;box-shadow:var(--e1);direction:ltr}
 .bw-row{display:grid;grid-template-columns:52px repeat(9,minmax(0,1fr)) minmax(0,1.4fr);gap:2px;align-items:stretch;font-size:11px}
 .bw-row b{direction:rtl;color:var(--c);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:center}
-.bw-row.on b::before{content:'▸';color:var(--c)}
-.bw-row span{display:flex;flex-direction:column;border-radius:5px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--edge);min-height:30px}
+.bw-row span{display:flex;flex-direction:column;justify-content:center;border-radius:5px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--edge)}
 .bw-row i{display:flex;justify-content:flex-end;font-style:normal}
 .bw-row u{text-decoration:none;min-width:9px;text-align:center;font-weight:800;line-height:13px;border-inline-start:1px solid var(--edge)}
-.bw-row em{font-style:normal;font-weight:800;text-align:center;line-height:15px;font-size:11.5px}
 .bw-row.on span{box-shadow:inset 0 0 0 1px var(--c)}
 
 /* ---------- mini golf ---------- */
 .r2-root .gl-svg{width:min(100%,300px);margin:0 auto;touch-action:manipulation}
 .r2gl{--ar:.783;--mx:300px;--sw:128px}
 .gl-svg.can{cursor:crosshair}
-.gl-card{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(var(--h),minmax(0,1fr)) minmax(0,1fr);gap:2px 3px;background:var(--surface);border-radius:var(--r-m);padding:6px 8px;box-shadow:var(--e1);font-size:13px;align-items:center}
+.gl-card{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(var(--h),minmax(0,1fr));gap:2px 3px;background:var(--surface);border-radius:var(--r-m);padding:6px 8px;box-shadow:var(--e1);font-size:13px;align-items:center}
 .gl-card b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gl-card span{text-align:center;border-radius:6px;font-weight:700}
 .gl-card span.hd{color:var(--mut);font-size:11.5px}
@@ -215,9 +205,19 @@
    the controls stay at the bottom ---------- */
 #app.gframe>.board>.r2-root:is(.r2pen,.r2hp,.r2pl,.r2hr,.r2fs,.r2dh){flex:1 1 0;min-height:0;container-type:size;padding-bottom:8px}
 #app.gframe>.board>.r2-root:is(.r2pen,.r2hp,.r2pl,.r2hr,.r2fs,.r2dh)>*{flex:none}
-#app.gframe>.board>.r2pen>.pn-svg,#app.gframe>.board>.r2hp>.hp-svg,#app.gframe>.board>.r2pl>.pl-svg,
+#app.gframe>.board>.r2hp>.hp-svg,#app.gframe>.board>.r2pl>.pl-svg,
 #app.gframe>.board>.r2fs>.fs-svg,#app.gframe>.board>.r2dh>.dh-svg{flex:0 1 calc(min(100cqw,var(--mx)) / var(--ar));min-height:100px;width:auto;height:auto;max-width:100%;aspect-ratio:var(--ar);align-self:center;margin:auto 0}
-#app.gframe>.board>.r2pen{--ar:1.684;--mx:460px}
+/* penalties: whom you kick at, the goal with the power of the kick, your dive, the button. No list of results: the goals are
+   in the players' strip, and the last kick is played in the goal */
+/* the goal takes the room that is left: full width, taller on a tall screen (the picture is cut at its sides, never the goal) */
+#app.gframe>.board>.r2-root.r2pen{--mx:460px;gap:clamp(5px,calc(1.5 * var(--uvh) - 4.6px),10px);padding-bottom:clamp(4px,calc(2 * var(--uvh) - 8.8px),8px)}
+#app.gframe>.board>.r2pen>.pn-kick{flex:1 1 auto;min-height:136px;max-height:calc(min(100cqw,var(--mx)) / 1.16 + 56px);align-self:stretch;margin-bottom:auto}
+#app.gframe>.board>.r2pen>:first-child{margin-top:auto}
+#app.gframe>.board>.r2pen>:last-child{margin-bottom:auto}
+#app.gframe>.board>.r2pen>.pn-kick>.pn-svg{flex:1 1 0;min-height:0;width:min(100%,var(--mx));height:auto;margin:0}
+#app.gframe>.board>.r2pen>.pn-kick>.pn-pw{flex:none}
+#app.gframe>.board>.r2pen>.btn.wide{margin-top:0}
+#app.gframe>.board>.r2pen>:is(.r2lbl,.r2tip){line-height:1.45}
 #app.gframe>.board>.r2hp{--ar:1.163;--mx:460px}
 #app.gframe>.board>.r2pl{--ar:1.806;--mx:460px}
 #app.gframe>.board>.r2fs{--ar:1.765;--mx:460px}

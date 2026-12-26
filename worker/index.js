@@ -14,11 +14,21 @@ const ROOM_KEEP = 12 * 3600 * 1000;
 // Without this a phone that lost its signal or changed networks stays in the room (a ghost) until Cloudflare's TCP gives up,
 // and ghosts fill the room's 16 places. The app pings after 5 s of quiet (older ones every 20 s)
 const SILENT = 45000, SWEEP = 20000;
-// guessing room codes: a source (its address) may fail to join FAIL_MAX times in FAIL_WINDOW; after that every join it
-// tries is answered 'noroom' until the window ends. Only failed joins (a code nobody opened) count, so a player who
-// mistypes a code once or twice never comes near it. The count lives in one shared object (GATE) for every code, in
-// memory only for the window: the address is never stored or logged.
-const FAIL_MAX = 20, FAIL_WINDOW = 10 * 60 * 1000, GATE = 'gate';
+// guessing room codes: a source (its address, or the /64 of an IPv6 one, see source()) may fail to join FAIL_MAX times
+// and may open MAKE_MAX rooms in FAIL_WINDOW. Opening a room is a guess too: its answer tells whether a code is in use
+// just as a join does. Past either limit nothing more is opened for it, and every ?c=1 is answered 'taken' whatever the
+// code. Its joins are answered 'noroom' whatever the code once its failed joins alone reach FAIL_MAX: opening rooms is
+// ordinary play, and it must not put the players of a shared address out of their rooms (an app that comes back to its
+// room and is told 'noroom' leaves it). MAKE_MAX is three times FAIL_MAX because a whole home (one address, one /64) opens
+// rooms from every phone in it, while a player who mistypes a code once or twice never comes near FAIL_MAX. The count
+// lives in one shared object (GATE) for every code, in memory only for the window: the address is never stored or logged.
+const FAIL_MAX = 20, MAKE_MAX = 60, FAIL_WINDOW = 10 * 60 * 1000, GATE = 'gate';
+// joins a room lets in within JOIN_MS. One more is told 'full', as when the room has no place: an app that was in the
+// room keeps trying by itself, a newcomer reads that the room is full. Every phone in a room answers each join with
+// its presence (transport-ws.js), and a phone is cut above RATE_MAX messages in 10 s: it may already send 100 by its
+// own limit (net.js RATE_N), so joins may add 20 at most. 16 is a full room coming back at once after a deploy; the
+// 4 left over are for the away mark and for messages that arrive bunched
+const JOIN_MAX = 16, JOIN_MS = 10000;
 
 export class Room {
   constructor(ctx, env) {
@@ -55,13 +65,22 @@ export class Room {
 
   refuse(t, code) { return refuse(t, code); }
 
-  // the shared counter of failed joins (only the object named GATE gets these paths; rooms are reached by /ws/ only)
+  // the shared counter of guesses (only the object named GATE gets these paths; rooms are reached by /ws/ only).
+  // /gate/check is asked before a join and /gate/fail counts one that found no room (n); /gate/make is asked before a
+  // room is opened and counts it (c), unless the source is already past its limit
   gate(u) {
     const now = Date.now(), ip = u.searchParams.get('ip') || ''; const f = this.fails || (this.fails = new Map());
     for (const [k, v] of f) if (now - v.t0 >= FAIL_WINDOW) f.delete(k);
-    let e = f.get(ip);
-    if (u.pathname === '/gate/fail' && ip) { if (!e) f.set(ip, e = { t0: now, n: 0 }); e.n++; }
-    return new Response(JSON.stringify({ blocked: !!e && e.n >= FAIL_MAX }), { headers: { 'content-type': 'application/json' } });
+    let e = f.get(ip); const make = u.pathname === '/gate/make', blocked = !!e && (e.n >= FAIL_MAX || make && e.c >= MAKE_MAX);
+    if (ip && (u.pathname === '/gate/fail' || make && !blocked)) { if (!e) f.set(ip, e = { t0: now, n: 0, c: 0 }); make ? e.c++ : e.n++; }
+    return new Response(JSON.stringify({ blocked }), { headers: { 'content-type': 'application/json' } });
+  }
+
+  // one more join within JOIN_MS? Only joins that get in count, and only while the room is awake
+  letIn() {
+    const now = Date.now(), j = this.joins = (this.joins || []).filter(t => now - t < JOIN_MS);
+    if (j.length >= JOIN_MAX) return false;
+    j.push(now); return true;
   }
 
   async fetch(req) {
@@ -81,6 +100,8 @@ export class Room {
       s.accept(); s.send('{"t":"full"}'); s.close(4001, 'full');
       return new Response(null, { status: 101, webSocket: c });
     }
+    // a storm of joins is told 'full' too: the phones already in the room must not answer themselves over RATE_MAX
+    if (q.get('c') !== '1' && !this.letIn()) return this.refuse('full', 4001);
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
     const peer = crypto.randomUUID().replace(/-/g, '').slice(0, 12);
@@ -94,13 +115,16 @@ export class Room {
 
   async webSocketMessage(ws, msg) {
     const a = ws.deserializeAttachment() || {};
+    // a socket this room has already shut (silent, or over the message limit) may stay open until its phone answers the
+    // close: what it still sends goes to nobody
+    if (a.gone) return;
     const now = Date.now(); this.seen.set(a.peer, now); let r = this.rate.get(a.peer);
     if (r?.cut) return;
     if (!r || now - r.t0 >= RATE_MS) this.rate.set(a.peer, r = { t0: now, n: 0 });
     if (++r.n > RATE_MAX) {
       r.cut = true;
       this.broadcast({ t: 'leave', peer: a.peer }, ws);
-      try { ws.close(1008, 'too many messages'); } catch {}
+      this.shut(ws, 1008, 'too many messages');
       return;
     }
     if (typeof msg !== 'string' || msg.length > MAX_MSG) return;
@@ -145,6 +169,26 @@ function refuse(t, code) {
   return new Response(null, { status: 101, webSocket: c, headers: { 'x-room': t } });
 }
 
+// who is asking: an IPv4 address as it is, an IPv6 one by its first 64 bits. One phone or one home line holds a whole
+// /64, and could otherwise guess from a new address every time
+function source(ip) {
+  if (!ip.includes(':') || ip.includes('.')) return ip;
+  const [a, b] = ip.toLowerCase().split('::'), head = a ? a.split(':') : [], tail = b ? b.split(':') : [];
+  const all = b === undefined ? head : [...head, ...Array(Math.max(0, 8 - head.length - tail.length)).fill('0'), ...tail];
+  return all.slice(0, 4).map(x => x.replace(/^0+(?=.)/, '')).join(':') + '::/64';
+}
+
+// is this request from a web page of another site? Only that is refused: an Origin that is an http(s) address whose
+// host name is neither this server's own nor the device itself (localhost or 127.0.0.1, where the Android app keeps
+// its pages). Everything else passes, so the installed app is never cut off whatever its WebView sends: no Origin,
+// 'null', capacitor://…, any other scheme. Left open on purpose: a page inside a sandboxed frame (or opened from a
+// file) sends 'null' and passes, and a program that is not a browser sends what it likes. This only stops ordinary
+// pages elsewhere from using their visitors' browsers and addresses against the rooms.
+function foreign(origin, host) {
+  let u; try { u = new URL(origin || ''); } catch { return false; }
+  return (u.protocol === 'http:' || u.protocol === 'https:') && u.hostname !== host && u.hostname !== 'localhost' && u.hostname !== '127.0.0.1';
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -152,13 +196,20 @@ export default {
       const m = url.pathname.match(ROOM_PATH);
       if (!m) return new Response('no such room', { status: 404 });
       if (req.headers.get('Upgrade') !== 'websocket') return new Response('expected websocket', { status: 426 });
-      const room = env.ROOMS.get(env.ROOMS.idFromName(m[1]));
-      if (url.searchParams.get('j') !== '1') return room.fetch(req);
-      // a join: a source over the limit of failed joins is answered 'noroom' whatever the code; a failed join counts
-      const ip = req.headers.get('CF-Connecting-IP') || '', gate = env.ROOMS.get(env.ROOMS.idFromName(GATE)), q = encodeURIComponent(ip);
-      try { if ((await (await gate.fetch('https://gate/gate/check?ip=' + q)).json()).blocked) return refuse('noroom', 4004); } catch {}
+      if (foreign(req.headers.get('Origin'), url.hostname)) return new Response('not from this site', { status: 403 });
+      const room = env.ROOMS.get(env.ROOMS.idFromName(m[1])), made = url.searchParams.get('c') === '1';
+      // every room request asks the gate first, opening a room (?c=1) as much as joining one. A source past its limit
+      // gets one answer whatever the code ('taken' when it opens, 'noroom' when it joins), and no room is asked.
+      // A gate that cannot answer lets nobody through: the socket is closed with a word no app knows, and every app
+      // takes that as a connection that failed (transport-ws.js retry). One that was in its room keeps trying by
+      // itself, one that was coming in says it could not connect. Never 'noroom' or 'taken' here: an app that is told
+      // either while coming back to its room leaves it
+      const gate = env.ROOMS.get(env.ROOMS.idFromName(GATE)), q = encodeURIComponent(source(req.headers.get('CF-Connecting-IP') || ''));
+      let g; try { g = await (await gate.fetch('https://gate/gate/' + (made ? 'make' : 'check') + '?ip=' + q)).json(); } catch { return refuse('busy', 4013); }
+      if (g.blocked) return made ? refuse('taken', 4009) : refuse('noroom', 4004);
       const r = await room.fetch(req);
-      if (r.headers && r.headers.get && r.headers.get('x-room') === 'noroom') { try { await gate.fetch('https://gate/gate/fail?ip=' + q); } catch {} }
+      // a join that found no room is a guess (when the gate cannot count it now, the answer is already given)
+      if (!made && r.headers && r.headers.get && r.headers.get('x-room') === 'noroom') { try { await gate.fetch('https://gate/gate/fail?ip=' + q); } catch {} }
       return r;
     }
     if (url.pathname === '/version.json') {

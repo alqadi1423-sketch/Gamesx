@@ -24,4 +24,4 @@ const L = require('./lib'); const port = +process.argv[2]; const fails = [];
   const late = await L.newPlayer(b, port, 'Late'); await L.joinRoom(late, code); await L.sleep(2000);
   const lt = await late.evaluate(() => ({ mode: S.mode, g: S.st.g, host: amHost() })); console.log('late joiner ->', JSON.stringify(lt)); if (lt.mode !== 'online' || lt.host) fails.push('late joiner wrong');
  } finally { await b.close(); srv.kill(); }
- console.log(fails.length ? 'FAILS ' + fails.join('; ') : 'ALL OK'); })();
+ console.log(fails.length ? 'FAILS ' + fails.join('; ') : 'ALL OK'); if (fails.length) process.exitCode = 1; })();

@@ -95,21 +95,19 @@ GAMES.r_pen={name:'ركلات الترجيح',cat:'sport',lbc:'#2E8B57',outDone:
     // the replay: this phone's kick of last round (else the first one)
     const L=d.lr||[],fe=L.find(x=>x[0]===v)||L[0];
     let s=`<div class="r2-root r2pen">`;
-    // the shoot-out sheet: one row per player, a dot per kick (shown under the picks, so they never need a scroll)
-    const cols=Math.max(d.R,...d.kr.map(x=>x.length));
-    const sheet=`<div class="pn-sheet">${d.pl.map((r,i)=>`<div class="pn-row ${d.out[i]==='1'?'off':''}"><b style="--c:${col(d,i)}">${nm(d,i)}</b><span>${Array(cols).fill(0).map((_,j)=>{const c=d.kr[i][j];return `<i class="${c==='o'?'ok':c==='x'?'no':''}"></i>`;}).join('')}</span><em>${d.g[i]}</em></div>`).join('')}</div>`;
-    s+=penScene(d,fe,pick?U.z:null,pick);
-    if(L.length)s+=`<div class="pn-res" data-k="pr${d.rd}">${L.map(([a,b,z,p,dv,r])=>`<span class="${r===0?'ok':'no'} ${a===v?'me':''}"><b style="color:${col(d,a)}">${nm(d,a)}</b> ${r===0?'⚽ هدف':r===1?`🧤 صدّها ${nm(d,b)}`:z<0?'⌛ ما سدد':'❌ برّا'}</span>`).join('')}</div>`;
+    // (the goals are in the players' strip above and this phone's last kick is played in the goal: a result is said once)
+    const scene=penScene(d,fe,pick?U.z:null,pick);
+    // the kick is one zone: whom you kick at, the goal to aim at and the power beside it (under it on a tall screen); then the dive
     if(pick&&pr){const t=(a,arr)=>arr.map((x,j)=>`${a[j]} ${x}`).join(' • '),hk=[0,1,2].map(j=>kp.reduce((q,k)=>q+d.kc[k][j],0));
-      s+=`<div class="pn-pick"><p class="r2lbl">⚽ ركلتك على ${nm(d,pr[1])}</p>
+      s+=`<p class="r2lbl">⚽ ركلتك على ${nm(d,pr[1])}</p>
         ${d.dv[pr[1]].some(x=>x>0)?`<small class="r2tip">${nm(d,pr[1])} يرمي نفسه: ${t(PEN_D,d.dv[pr[1]])}</small>`:''}
-        ${r2Seg('pp',PEN_P,U.p,true)}
+        <div class="pn-kick">${scene}${r2Seg('pp',PEN_P,U.p,true,'pn-pw')}</div>
         ${kp.length?`<p class="r2lbl">🧤 صدّك قدام ${kp.map(k=>nm(d,k)).join(' و')}</p>
         ${hk.some(x=>x>0)?`<small class="r2tip">${kp.length>1?'يسددون':kp.map(k=>nm(d,k))+' يسدد'}: ${t(PEN_D,hk)}</small>`:''}
         ${r2Seg('pd',PEN_D.map((x,j)=>(j===0?'⬅ ':j===2?'':'⬆ ')+x+(j===2?' ➡':'')),U.v,true)}`:'<small class="r2tip">ما أحد يسدد عليك هالجولة</small>'}
-        <button class="btn red wide" data-ga="go" ${U.z!=null&&(U.v!=null||!kp.length)?'':'disabled'}>ثبّت اختياري</button></div>`;}
-    else if(me&&d.win==null)s+=`<p class="note">${hasPicked(d,v)?'اخترت، ننتظر الباقين…':''}</p>`;
-    return s+sheet+'</div>';},
+        <button class="btn red wide" data-ga="go" ${U.z!=null&&(U.v!=null||!kp.length)?'':'disabled'}>ثبّت اختياري</button>`;}
+    else s+=`<div class="pn-kick">${scene}</div>`+(me&&d.win==null?`<p class="note">${hasPicked(d,v)?'اخترت، ننتظر الباقين…':''}</p>`:'');
+    return s+'</div>';},
   click(a,i,d,ctx){if(!ctx.my||d.win!=null)return;const U=S.r2pen;if(!U||U.k!==d.gid+':'+d.rd+':'+ctx.v)return;
     if(a==='pz'&&i>=0&&i<6){U.z=i;render();return;}if(a==='pp'&&i>=0&&i<3){U.p=i;render();return;}if(a==='pd'&&i>=0&&i<3){U.v=i;render();return;}
     if(a==='go'&&U.z!=null){const kp=penPairs(d).filter(x=>x[1]===ctx.v);if(U.v==null&&kp.length)return;simulPick(d,ctx.v,U.z*9+U.p*3+(U.v==null?1:U.v));}},
@@ -146,12 +144,12 @@ function penEnd(x){const n=x.pl.length,al=aliveSeats(x);
 // the goal from behind the kicker: six zones to aim at, the keeper (in the dive of the replayed kick) and the ball
 const PEN_ZC=[[93,66],[160,66],[227,66],[93,122],[160,122],[227,122]];
 function penScene(d,fe,zsel,pick){const dive=fe?fe[4]:1,r=fe?fe[5]:-1,z=fe?fe[2]:-1;
-  const kt=dive===0?'translate(-62px,-18px) rotate(-68deg)':dive===2?'translate(62px,-18px) rotate(68deg)':'translateY(-6px)';
+  const kt=dive===0?'translate(-40px,-18px) rotate(-68deg)':dive===2?'translate(40px,-18px) rotate(68deg)':'translateY(-6px)';
   let bx=160,by=176,bs=1;if(fe&&z>=0){[bx,by]=PEN_ZC[z];if(r===2){if(z<3)by=22;else bx=z%3===0?40:z%3===2?280:160;if(z===4){bx=262;by=142;}}
     if(r===1){bx=PEN_ZC[z][0]*.55+(dive===0?38:dive===2?262:160)*.45;by=by+18;}bs=.8;}
   const zones=pick?PEN_ZC.map(([x,y],k)=>`<rect class="pn-z ${zsel===k?'on':''}" x="${x-33}" y="${y-28}" width="66" height="56" rx="6" data-ga="pz" data-i="${k}"/>`).join(''):'';
   const key=d.gid+'s'+(d.sid||0);
-  return `<svg class="pn-svg" viewBox="0 0 320 190" data-k="pns" data-key="${key}" aria-hidden="true"><defs><linearGradient id="pnsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F3B5A"/><stop offset="1" stop-color="#335A80"/></linearGradient><pattern id="pnnet" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 0L9 9M9 0L0 9" stroke="#fff" stroke-width=".7" opacity=".42"/></pattern></defs>
+  return `<svg class="pn-svg" viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" data-k="pns" data-key="${key}" aria-hidden="true"><defs><linearGradient id="pnsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F3B5A"/><stop offset="1" stop-color="#335A80"/></linearGradient><pattern id="pnnet" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 0L9 9M9 0L0 9" stroke="#fff" stroke-width=".7" opacity=".42"/></pattern></defs>
     <rect width="320" height="190" fill="url(#pnsky)"/><path d="M0 30h320v20H0z" fill="#2A4766"/>${[...Array(16)].map((_,k)=>`<circle cx="${10+k*20}" cy="40" r="3.4" fill="${['#EC6158','#F0B429','#fff','#4AB1E8'][k%4]}" opacity=".55"/>`).join('')}
     ${[0,1,2,3].map(k=>`<rect x="0" y="${150+k*10}" width="320" height="10" fill="${k%2?'#3FA466':'#46B070'}"/>`).join('')}<rect x="0" y="150" width="320" height="2" fill="#fff" opacity=".7"/>
     <rect x="60" y="40" width="200" height="110" fill="url(#pnnet)"/><rect x="60" y="40" width="200" height="110" fill="#fff" opacity=".06"/>
@@ -223,7 +221,7 @@ GAMES.r_darts={name:'السهام',cat:'sport',lbc:'#8E3B2F',
     const [ax,ay]=dtAimPt(a),r=d.rem[t],plan=r<=170?dtPlan(r):null;
     let s=`<div class="r2-root r2fit r2dt"><div class="dt-top"><div class="dt-turn">${[0,1,2].map(k=>{const x=d.dar[k];return `<span class="${x?'on':''}">${x?x[3]:'—'}</span>`;}).join('')}</div></div>`;
     s+=`<div class="r2sc"><svg class="dt-svg ${my?'can':''}" viewBox="-205 -205 410 410" data-k="dts"><circle r="204" fill="#3B2A22"/><circle r="200" fill="#1E2328"/>${r2DtBoard()}
-      ${d.dar.map((x,k)=>`<g class="dt-dart ${k===d.dar.length-1?'last':''}" data-k="dd${d.sid}-${k}" style="transform:translate(${x[0]}px,${x[1]}px)"><circle r="5" fill="#fff" stroke="#111" stroke-width="2"/><path d="M0 0l22-22" stroke="#F0B429" stroke-width="4"/><path d="M18-26l12-4-4 12z" fill="${col(d,t)}"/></g>`).join('')}
+      ${d.dar.map((x,k)=>`<g class="dt-dart ${k===d.dar.length-1?'last':''}" data-k="dd${d.sid}-${k}" style="transform:translate(${cssV(x[0])}px,${cssV(x[1])}px)"><circle r="5" fill="#fff" stroke="#111" stroke-width="2"/><path d="M0 0l22-22" stroke="#F0B429" stroke-width="4"/><path d="M18-26l12-4-4 12z" fill="${col(d,t)}"/></g>`).join('')}
       ${my?`<g class="dt-aim" style="transform:translate(${ax.toFixed(1)}px,${ay.toFixed(1)}px)"><circle r="13" fill="none" stroke="#FFD84D" stroke-width="3"/><path d="M-20 0h12M8 0h12M0-20v12M0 8v12" stroke="#FFD84D" stroke-width="3"/></g>`:''}</svg></div>`;
     if(my){const m=r2mPar(key,1150);
       s+=`<p class="r2lbl">🎯 تصوّب على: <b>${dtAimTx(a)}</b>${plan!=null&&plan!==a?` <button class="sm" data-ga="aim" data-i="${plan}">اقتراح: ${dtAimTx(plan)}</button>`:''}</p>
@@ -314,9 +312,10 @@ GAMES.r_bowl={name:'البولينج',cat:'sport',lbc:'#5B3FA0',
       ${my?`<path class="bw-line" d="M${X((a-8)/2)} 222V40" stroke="#FFD84D" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M${X((a-8)/2)} 228l-4 7h8z" fill="#FFD84D"/>`:''}
       ${[...Array(10).keys()].filter(k=>showPn[k]==='1'&&fall[k]!=='1').map(k=>pin(k,false)).join('')}${[...Array(10).keys()].filter(k=>fall[k]==='1').map(k=>pin(k,true)).join('')}
       ${L&&showPn===L.pn?`<g class="bw-ball" style="transform:translate(${r2Clamp(X(L.e),26,114)}px,${L.gut?100:26}px)"><circle r="6.2" fill="#2F80ED"/><circle cx="-1.6" cy="-2" r="1" fill="#173F78"/><circle cx="1.4" cy="-2.3" r="1" fill="#173F78"/><circle cx="0" cy=".4" r="1" fill="#173F78"/></g>`:''}</svg></div>${my?`<div class="bw-side">${r2Seg('bs',BW_SP,sp,true)}</div>`:''}</div>`;
-    // the score sheet (one row per bowler, ten frames, the running totals): kept under the controls so the throw never needs a scroll
-    let sh=`<div class="bw-sheet">${d.pl.map((_,i)=>{const F=bwFrames(d.rolls[i]),C=bwCum(d.rolls[i]);
-      return `<div class="bw-row ${i===t&&d.win==null?'on':''}" style="--c:${col(d,i)}"><b>${nm(d,i)}</b>${[...Array(10).keys()].map(f=>{const x=F[f]||[],m=bwMarks(x,f);return `<span class="${f===9?'ten':''}"><i>${[0,1,2].slice(0,f===9?3:2).map(j=>`<u>${m[j]||''}</u>`).join('')}</i><em>${C[f]!=null?C[f]:''}</em></span>`;}).join('')}</div>`;}).join('')}</div>`;
+    // the frames (one row per bowler, the pins of every ball): kept under the controls so the throw never needs a scroll. The totals
+    // are in the players' strip
+    let sh=`<div class="bw-sheet">${d.pl.map((_,i)=>{const F=bwFrames(d.rolls[i]);
+      return `<div class="bw-row ${i===t&&d.win==null?'on':''}" style="--c:${col(d,i)}"><b>${nm(d,i)}</b>${[...Array(10).keys()].map(f=>{const x=F[f]||[],m=bwMarks(x,f);return `<span class="${f===9?'ten':''}"><i>${[0,1,2].slice(0,f===9?3:2).map(j=>`<u>${m[j]||''}</u>`).join('')}</i></span>`;}).join('')}</div>`;}).join('')}</div>`;
     if(my){const m=r2mPar(key,1100);
       s+=`${r2Meter(key,m,[[0,1000,'z0'],[300,700,'z1'],[410,590,'z2']],sv==null,sv,'الإطلاق: وقّف المؤشر في النص')}
         ${r2Stop(key,'roll','🎳 ارمِ الكرة',sv==null)}`;}
@@ -407,10 +406,10 @@ GAMES.r_golf={name:'الغولف الصغير',cat:'sport',lbc:'#3E9D4A',
       <circle cx="${c.cup[0]}" cy="${c.cup[1]}" r="2.6" fill="#173A1E"/><path d="M${c.cup[0]} ${c.cup[1]}V${c.cup[1]-13}" stroke="#fff" stroke-width=".9"/><path d="M${c.cup[0]} ${c.cup[1]-13}l8 2.6-8 2.6z" fill="#EC6158"/>
       ${my?`<path class="gl-aim" d="M${d.bx[t]} ${d.by[t]}l${(Math.sin(a*Math.PI/180)*26).toFixed(1)} ${(-Math.cos(a*Math.PI/180)*26).toFixed(1)}" stroke="#fff" stroke-width="1" stroke-dasharray="2.4 2" stroke-linecap="round"/>`:''}
       ${d.pl.map((_,i)=>{const done=d.hin[i]==='1';if(d.hin[i]==='x'||(done&&!(L&&L.s===i)))return '';
-        return `<g class="gl-ball ${i===t&&d.win==null?'on':''} ${L&&L.s===i?'mv':''}" style="transform:translate(${done?c.cup[0]:d.bx[i]}px,${done?c.cup[1]:d.by[i]}px)">${i===t&&d.win==null?'<circle r="3.6" fill="none" stroke="#FFD84D" stroke-width=".8"/>':''}<circle r="${GL_BR}" fill="#fff" stroke="${col(d,i)}" stroke-width="1"/></g>`;}).join('')}</svg></div>${my?gs(1):''}</div>`;
-    // the score card sits under the controls so the shot never needs a scroll
-    const card=`<div class="gl-card" style="--h:${d.H}"><span></span>${[...Array(d.H).keys()].map(h=>`<span class="hd ${h===d.hl?'on':''}">${h+1}</span>`).join('')}<span class="hd">∑</span>
-      ${d.pl.map((_,i)=>`<b style="color:${col(d,i)}">${nm(d,i)}</b>${[...Array(d.H).keys()].map(h=>`<span class="${h===d.hl?'on':''}">${d.sc[i][h]!=null?d.sc[i][h]:h===d.hl&&d.sk[i]?`<i>${d.sk[i]}</i>`:''}</span>`).join('')}<span><b>${d.sc[i].reduce((p,q)=>p+q,0)}</b></span>`).join('')}</div>`;
+        return `<g class="gl-ball ${i===t&&d.win==null?'on':''} ${L&&L.s===i?'mv':''}" style="transform:translate(${cssV(done?c.cup[0]:d.bx[i])}px,${cssV(done?c.cup[1]:d.by[i])}px)">${i===t&&d.win==null?'<circle r="3.6" fill="none" stroke="#FFD84D" stroke-width=".8"/>':''}<circle r="${GL_BR}" fill="#fff" stroke="${col(d,i)}" stroke-width="1"/></g>`;}).join('')}</svg></div>${my?gs(1):''}</div>`;
+    // the strokes of every hole, under the controls so the shot never needs a scroll (their sum is in the players' strip)
+    const card=`<div class="gl-card" style="--h:${cssV(d.H)}"><span></span>${[...Array(d.H).keys()].map(h=>`<span class="hd ${h===d.hl?'on':''}">${h+1}</span>`).join('')}
+      ${d.pl.map((_,i)=>`<b style="color:${col(d,i)}">${nm(d,i)}</b>${[...Array(d.H).keys()].map(h=>`<span class="${h===d.hl?'on':''}">${d.sc[i][h]!=null?d.sc[i][h]:h===d.hl&&d.sk[i]?`<i>${d.sk[i]}</i>`:''}</span>`).join('')}`).join('')}</div>`;
     if(my){const m=r2mPar(key,1500);
       s+=`<p class="r2lbl">اضغط على الملعب عشان تصوّب، أو عدّل بالأسهم</p>
         ${r2Meter(key,m,[[0,1000,'zl'],[0,250,'z2'],[250,550,'z1'],[550,1000,'z0']],sv==null,sv,'القوة: وقّف المؤشر على القوة اللي تبيها')}

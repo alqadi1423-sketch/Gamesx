@@ -81,7 +81,7 @@ function w2Type(a,i,key,max){
 // a turn clock: the bar shrinks (transform only) and the seconds count down; one timer moves every clock on screen
 const w2Clock=(dl,T,c)=>{const f=Math.max(0,Math.min(1,(dl-Date.now())/T));return `<div class="w2clock" style="--c:${c}" data-dl="${dl}" data-t="${T}"><i style="transform:scaleX(${f.toFixed(3)})"></i><span data-until="${dl}">${Math.max(0,Math.ceil((dl-Date.now())/1000))}</span></div>`;};
 setInterval(()=>{for(const e of document.querySelectorAll('.w2clock[data-dl]')){const i=e.firstElementChild;if(!i)continue;const f=Math.max(0,Math.min(1,(+e.dataset.dl-Date.now())/(+e.dataset.t||1)));i.style.transform=`scaleX(${f.toFixed(3)})`;e.classList.toggle('low',f<.25);}},250);
-const w2TypedBox=(w,ph)=>`<div class="w2typed ${w?'':'ph'}">${w?escH(w):ph||'اكتب الكلمة'}</div>`;
+const w2TypedBox=(w,ph)=>`<div class="w2typed ${w?'':'ph'}">${escH(w||ph||'اكتب الكلمة')}</div>`;
 // a computer keyboard types on the on-screen one (letters, Backspace, Enter)
 document.addEventListener('keydown',e=>{try{if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;
   const kb=app.querySelector('.w2kb');if(!kb||app.querySelector('.cover')||S.modal)return;let b=null;
@@ -555,8 +555,7 @@ GAMES.w_chain={name:'سلسلة الكلمات',cat:'words',lbc:'#2E7D5B',noTime
     h+=`<div class="w2chain">${tail.length?tail.map((w,k)=>{const j=off+k,s=d.by[j];const L=w2Last(w);return `<span class="w2lk ${j===d.w.length-1?'new':''}" style="--c:${col(d,s)}" data-k="c${j}">${escH(w.slice(0,-1))}<b>${escH(w.slice(-1))}</b></span>`;}).join('<i class="w2arw">←</i>'):''}</div>`;
     if(!end)h+=w2Clock(d.dl,w2ChT(d),col(d,d.turn));
     if(my){h+=w2TypedBox(draft,d.need?`كلمة تبدأ بـ«${d.need}»`:'اكتب أي كلمة من التصنيف')+w2Kb({ok:'ok',okTxt:'أرسل'})+`<button class="btn soft w2give" data-ga="give">ما عندي كلمة (−❤️)</button>`;}
-    else if(!end)h+=`<p class="note">${nm(d,d.turn)} يفكر بكلمة…</p>`;
-    else if(d.w.length)h+=`<div class="w2all">${d.w.map((w,j)=>`<span style="--c:${col(d,d.by[j])}">${escH(w)}</span>`).join('')}</div>`;
+    else if(end&&d.w.length)h+=`<div class="w2all">${d.w.map((w,j)=>`<span style="--c:${col(d,d.by[j])}">${escH(w)}</span>`).join('')}</div>`;
     return h+'</div>';},
   click(a,i,d,ctx){if(!ctx.my||d.win!=null)return;if(w2Type(a,i,'wch',14))return;const s=d.turn;
     if(a==='give'){S.draft.wch='';act(w2ChMiss(d,'give'));return;}
@@ -617,7 +616,7 @@ GAMES.w_rope={name:'حبل الكلمة',cat:'words',lbc:'#3C79B8',teams:'none',
     h+=`<div class="w2slots" style="--n:${pat.length}">${pat.map((c,k)=>{const ch=W?W[k]:c==='·'?'':c;const miss=W&&c==='·';return `<i class="${ch?(miss?'miss':'on'):''}" data-k="${ch?'o':''}">${ch}</i>`;}).join('')}</div>`;
     if(d.ph==='play'&&d.win==null){const can=ctx.my&&v!==d.set&&!(ctx.local&&d.turn===d.set);
       h+=`<div class="w2abc">${[...ALPHA].map((c,i)=>{const u=d.g.includes(c);return `<button class="w2k ${u?(pat.includes(c)?'hit':'miss'):''}" data-ga="k" data-i="${i}" ${can&&!u?'':'disabled'}>${c}</button>`;}).join('')}</div>`;
-      if(!can&&!ctx.local)h+=`<p class="note">${v===d.set?'الحين يخمنون كلمتك 🤫':`دور ${nm(d,d.turn)}`}</p>`;}
+      if(!can&&!ctx.local&&v===d.set)h+='<p class="note">الحين يخمنون كلمتك 🤫</p>';}
     return h+'</div>';},
   click(a,i,d,ctx){if(!ctx.my||d.win!=null)return;
     if(a==='pk'&&d.ph==='pick'){if(!(i>=0&&i<3)||!(d.ch[i]>=0))return;act(w2RpStart(d,i));return;}
@@ -670,7 +669,6 @@ GAMES.w_crypt={name:'فك الشفرة',cat:'words',lbc:'#4B3A86',noTimer:false,
     let h=`<div class="w2-root w2cr"><div class="w2crt" style="--mx:${Math.max(1,...words.map(w=>w.length))}">${words.map(w=>`<span class="w2crw">${w.map(([n,i])=>{const c=d.kn[n]!=='-'?d.kn[n]:show&&d.k&&d.k[n]&&d.k[n]!=='?'?d.k[n]:'';return `<button class="w2cc ${c?'on':''} ${n===sel?'sel':''} ${show&&d.kn[n]==='-'?'rev':''}" data-ga="sym" data-i="${n}" ${my&&!c?'':'disabled'} data-k="${c?'o':''}"><b>${c}</b><small>${n}</small></button>`;}).join('')}</span>`).join('')}</div>`;
     if(my){h+=sel>0?`<p class="w2lead">رقم <b>${sel}</b> يطلع ${cnt(sel)} ${cnt(sel)>2?'مرات':cnt(sel)===2?'مرتين':'مرة'}: وش حرفه؟</p>`:'<p class="w2lead">اختر رقم وبعدين الحرف اللي تتوقعه</p>';
       const used=new Set([...d.kn].filter(c=>c!=='-'));h+=w2Kb({ga:'L',dis:c=>sel<0||used.has(c==='ى'?'ي':c)||c==='ى',cls:c=>used.has(c)?'used':''});}
-    else if(d.ph==='play'&&d.win==null)h+=`<p class="note">${nm(d,d.turn)} يفك الشفرة…</p>`;
     if(d.g)h+=`<div class="w2tried">${[...d.g].map(c=>`<i>${c}</i>`).join('')}<small>حروف جربوها وطلعت غلط</small></div>`;
     return h+'</div>';},
   click(a,i,d,ctx){if(!ctx.my||d.win!=null||d.ph!=='play')return;

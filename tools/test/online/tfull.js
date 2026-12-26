@@ -262,5 +262,5 @@ async function room(NP, GAMES_) {
     let n = NP0; for (let k = 0; k < 8; k++) { const f = [NP0 + k, NP0 - k].find(v => v > 1 && ok(v)); if (f) { n = f; break; } } (rooms[n] = rooms[n] || []).push(g); }
   for (const n in rooms) { console.log('room of', n, rooms[n].join(',')); await room(+n, rooms[n]); }
   console.log('SUMMARY', JSON.stringify(summary));
-  console.log(fails.length ? 'TFULL FAILURES ' + fails.length : 'TFULL OK');
+  console.log(fails.length ? 'TFULL FAILURES ' + fails.length : 'TFULL OK'); if (fails.length) process.exitCode = 1;
 })();

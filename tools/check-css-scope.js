@@ -188,8 +188,20 @@ for (const css of sheets) {
     }
   }
 }
-const fail = found.length || compRules.length || frameRules.length || unknown.length;
-if (args.has('--json')) { console.log(JSON.stringify({ found, compRules, frameRules, unknown }, null, 1)); process.exit(fail ? 1 : 0); }
+// FRAMEHIT: the frame styles a class on its own (a bare `.name{}` in style.css that places or sizes the element), and a game
+// puts the same name on one of its own elements as a state (`.own.name` in a game sheet). The frame's rule lands on that element
+// whenever the state is on. It did: «حقل الألغام» gave its board the class "flag" in flag mode, and a leftover frame rule
+// `.flag{position:absolute}` threw the board over the top bar. The names in FRAME_HIT_KNOWN were there before this rule and
+// wait for the class audit (docs/proposals.md), each to be reviewed with pictures; a new name fails.
+const FRAME_HIT_KNOWN = new Set(['big', 'hand', 'mini', 'opt', 'opts', 'ph', 'sm', 'tapd', 'top']);
+const PLACES = /position:\s*(?:absolute|fixed)|display:\s*none|inset|width:|height:/;
+const bare = new Map(); for (const S of selectors(style)) { const m = /^\.([A-Za-z_][\w-]*)$/.exec(S.sel.trim()); if (m && PLACES.test(S.body) && !bare.has(m[1])) bare.set(m[1], S); }
+const frameHits = [];
+for (const css of sheets) for (const S of selectors(fs.readFileSync(path.join(PUB, 'css', css), 'utf8'))) for (const part of stripFns(S.sel).split(/[\s>+~]+/)) { const cs = clsOf(part);
+  for (let i = 1; i < cs.length; i++) if (bare.has(cs[i]) && cs[0] !== cs[i] && !FRAME_HIT_KNOWN.has(cs[i]) && !frameHits.some(h => h.name === cs[i])) frameHits.push({ ...short({ ...S, css }), name: cs[i], frame: bare.get(cs[i]).line }); }
+const fail = found.length || compRules.length || frameRules.length || unknown.length || frameHits.length;
+if (args.has('--json')) { console.log(JSON.stringify({ found, compRules, frameRules, unknown, frameHits }, null, 1)); process.exit(fail ? 1 : 0); }
+if (frameHits.length) { console.log('FRAMEHIT: a state class of a game is styled on its own by the frame (style.css), so the frame rule lands on the game element'); for (const h of frameHits) console.log(`      .${h.name}  style.css:${h.frame}  ←  ${h.css}:${h.line}  ${h.sel}`); console.log(''); }
 if (unknown.length) console.log(`stylesheets with no owner listed in OWNERS (add them): ${unknown.join(', ')}\n`);
 const groups = new Map();
 for (const h of found) { const k = `${h.css} .${h.scope}  ←  ${h.file}`; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(h); }

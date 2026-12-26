@@ -1,6 +1,11 @@
-node_modules/
+# no slash at the end: a link named node_modules is ignored too, not only a folder (one was committed by mistake)
+node_modules
 .wrangler/
 
-# signing keys never go in the repo (see SETUP.md)
+# signing keys never go in the repo (see SETUP.md), nor the text made from one on the way to the GitHub secret
 *.keystore
 *.jks
+key.txt
+
+# local secrets for wrangler dev
+.dev.vars

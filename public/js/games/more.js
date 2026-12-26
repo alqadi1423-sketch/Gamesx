@@ -100,12 +100,14 @@ GAMES.two3={minP:3,name:'ثلثين المتوسط',cat:'quiz',lbc:'#5D4E9E',
   winExtra:d=>d.res,
   // last round on a 0 to 100 line: every pick as a dot in the player's colour, and the target as a gold flag (a new node each round)
   render(d,ctx){const v=+((S.draft||{}).t23??50),f=d.fr||[2,3];
-    const line=Array.isArray(d.lp)?`<div class="t3line" data-k="l${d.rd}"><div class="t3bar">${d.tg!=null?`<i class="t3tg" style="right:${d.tg}%"><b class="ltr">${d.tg}</b></i>`:''}${d.pl.map((_,s)=>d.lp[s]>=0?`<i class="t3p ${(d.lw||[]).includes(s)?'win':''}" style="right:${d.lp[s]}%;--c:${col(d,s)};--j:${s}"></i>`:'').join('')}</div><p>${d.res||''}</p></div>`:'';
+    const line=Array.isArray(d.lp)?`<div class="t3line" data-k="l${d.rd}"><div class="t3bar">${d.tg!=null?`<i class="t3tg" style="right:${cssV(d.tg)}%"><b class="ltr">${d.tg}</b></i>`:''}${d.pl.map((_,s)=>d.lp[s]>=0?`<i class="t3p ${(d.lw||[]).includes(s)?'win':''}" style="right:${cssV(d.lp[s])}%;--c:${col(d,s)};--j:${s}"></i>`:'').join('')}</div><p>${d.res||''}</p></div>`:'';
     if(d.win!=null)return `<div class="gm-root gm-two3">${line}</div>`;
     return `<div class="gm-root gm-two3"><div class="t3goal" data-k="g${d.rd}"><small>جولة ${d.rd+1} من ${d.rounds}، الهدف</small><b>${t3Txt(f)}</b></div>${line}${ctx.my?`<div class="t3card"><span class="big-num ltr">${v}</span></div><div class="t3rng"><input type="range" class="t3r" min="0" max="100" value="${v}" data-draft="t23" style="--v:${v}"><div class="t3tk"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div></div><button class="btn red wide" data-ga="go">ثبّت رقمي</button>`:''}</div>`;},
   // the slider's filled part follows the thumb (core only updates the number)
   after(){const r=app.querySelector('.gm-two3 .t3r');if(r&&!r._t3){r._t3=1;r.addEventListener('input',()=>r.style.setProperty('--v',r.value));}},
   click(a,i,d,ctx){if(!ctx.my)return;const v=Math.max(0,Math.min(100,Math.round(+((S.draft||{}).t23??50))));if(S.draft)delete S.draft.t23;simulPick(d,ctx.v,v);},
+  // a pick is a whole number from 0 to 100 (the slider's range): any other number would move the average the round is won by
+  privOk:pickOk((d,s,k)=>pInt(k,0,100)),
   // the closest takes a point, two when within one of the target; the next round's fraction is drawn here
   resolve(d,picks){const f=d.fr||[2,3];const vals=picks.filter(x=>x!=null);const sum=vals.reduce((a,b)=>a+b,0);const avg=vals.length?sum/vals.length:0;const tg=Math.round(avg*f[0]/f[1]*10)/10;
     const diff=picks.map(x=>x==null?Infinity:Math.abs(f[1]*vals.length*x-f[0]*sum));const mn=Math.min(...diff);const pts=[...d.pts];const w=[],lw=[];
@@ -485,7 +487,7 @@ GAMES.n99={name:'لعبة 99',cat:'cards',lbc:'#5B2C6F',hide:{seat:['hands'],all
       return nd;}
     alt=!!alt&&alt99(h[i],d.tot);const c=h.splice(i,1)[0];const tot=v99(c,d.tot,alt);let dk=d.dk;if(dk.length){let c2;[c2,dk]=dkPick(dk);h.push(c2);}
     const hands=[...d.hands];hands[t]=h.join('');const dir=c[0]==='4'?-d.dir:d.dir;
-    return {...d,hands,dk,tot,dir,lc:c,pc:(d.pc||0)+1,turn:uStep(d,t,1,dir),last:`${nm(d,t)} نزّل ${RKN(c[0])}${'AT'.includes(c[0])?` (${lab99(c,d.tot,alt)})`:''} والمجموع ${tot}`};},
+    return {...d,hands,dk,tot,dir,lc:c,pc:(d.pc||0)+1,turn:uStep(d,t,1,dir),last:`${nm(d,t)} نزّل ${RKN(c[0])}${'AT'.includes(c[0])?` (${lab99(c,d.tot,alt)})`:''}`};},
   click(a,i,d,ctx){if(!ctx.my)return;const h=cardsOf(d.hands[d.turn]);
     if(i>=0){const c=h[i],alt=a==='alt';if(!c||(alt&&!alt99(c,d.tot))||v99(c,d.tot,alt)>99)return;act(this.play(d,i,alt));return;}
     if(h.some(c=>v99(c,d.tot)<=99))return;act(this.play(d,-1));}

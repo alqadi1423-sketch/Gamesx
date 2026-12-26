@@ -346,7 +346,7 @@ GAMES.taqiya={name:'طاق طاق طاقية',cat:'party',lbc:'#8E2F3A',minP:3,t
   status(d,ctx){const v=ctx.v,me=v!=null&&v>=0&&v<d.pl.length?v:-1;d=this.mask(d,me);const role=tqRole(d,me),N=s=>tqNm(d,s);let i='🧢',t='',x='';
     if(d.win!=null){i='🏆';t='خلصت اللعبة';x=d.why||'';}
     else if(d.ph==='walk'){if(role==='laf'){i='🚶';t='أنت اللفّاف!';x=d.dp?`نزّلتها ورا ${N(d.dp.s)}: كمّل اللفّة وارجع لها`:'امشِ حول الدائرة وارمِ الطاقية ورا أحد';}
-      else if(role==='sit'){i='👂';t='اسمع الخطوات وراك…';x='لا يشربك! لو الطاقية وراك التفت والحقه';}else t=`${N(d.lf)} يلف بالطاقية`;}
+      else if(role==='sit'){i='👂';t='اسمع الخطوات وراك…';x='لا يشربك! لو الطاقية وراك التفت والحقه';}else return '';}// (the strip marks who holds the cap)
     else if(d.ph==='chase'){i='🏃';t=`${N(d.ch.c)} لقاها! يلحق ${N(d.lf)}`;x=role==='run'?'دوّر إصبعك بسرعة!':'مين بيوصل أول؟';}
     else if(d.ph==='res'&&d.rs){const r=d.rs;i=r.o==='nap'?'😵':r.o==='esc'?'🏃':'✋';t=r.o==='nap'?`${N(r.t)} شرب!`:r.o==='esc'?`${N(r.w)} قعد مكان ${N(r.t)}`:`${N(r.t)} مسك ${N(r.w)}!`;x=r.o==='nap'?`${N(r.t)} −1 · ${N(r.w)} +1`:r.o==='esc'?`${N(r.w)} +1`:`${N(r.t)} +1`;}
     return `<div class="tq-st"><i>${i}</i><span><b>${t}</b>${x?`<small>${x}</small>`:''}</span></div>`;},

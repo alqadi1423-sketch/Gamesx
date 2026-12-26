@@ -63,6 +63,8 @@ GAMES.rps={name:'حجرة ورقة مقص',cat:'quiz',lbc:'#C76A2A',
     const v=ctx.v,mp=v!=null&&v>=0?seatPick(d,ctx,v,d.rd):null,gd=d.gd!=null&&d.gd>=0?d.gd:-1;
     return `<div class="rps ${mp!=null?'picked':''}">${duel}${d.rd?'':`<p class="rps-goal">أول واحد يوصل ${d.goal} نقاط يفوز، والفوز باليد الذهبية بنقطتين</p>`}<div class="row rps-pick">${RPS.map((e,k)=>`<button class="rpsb k${k} ${mp===k?'sel':''} ${k===gd?'gold':''}" data-ga="m" data-i="${k}" ${ctx.my?'':'disabled'}><span class="rps-h">${e}</span><small>${RPSN[k]}</small>${k===gd?'<em class="rps-x2">×2</em>':''}</button>`).join('')}</div>${rpsHist(d,v)}</div>`;},
   click(a,k,d,ctx){if(!ctx.my||!(k>=0&&k<3))return;simulPick(d,ctx.v,k);},
+  // a pick is one of the three hands
+  privOk:pickOk((d,s,k)=>pInt(k,0,2)),
   resolve(d,picks){const n=d.pl.length,pts=[...d.pts];const got=Array(n).fill(0);const gd=d.gd;
     picks=picks.map(p=>Number.isInteger(p)&&p>=0&&p<3?p:null);
     for(let a=0;a<n;a++)for(let b=0;b<n;b++){if(picks[a]==null||picks[b]==null)continue;if(rpsBeats(picks[a],picks[b]))got[a]+=picks[a]===gd?2:1;}
@@ -140,6 +142,8 @@ function makeQuiz(o){const deep=!!o.deep;return {name:o.name,cat:'quiz',lbc:o.lb
   click(a,k,d,ctx){if(!ctx.my)return;
     if(a==='x2'){if(!deep||!d.x2||!(d.x2[ctx.v]>0))return;const key=d.gid+':'+d.rd+':'+ctx.v;S.qx=S.qx===key?null:key;render();return;}
     if(a!=='m'||!Number.isInteger(k))return;const dbl=deep&&S.qx===d.gid+':'+d.rd+':'+ctx.v&&d.x2&&d.x2[ctx.v]>0;S.qx=null;simulPick(d,ctx.v,k+(dbl?10:0));},
+  // a pick is the number of one of this question's options, and 10 more with a ×2 chip while the seat has one left
+  privOk:pickOk((d,s,k)=>Number.isInteger(k)&&k>=0&&k%10<o.gen(d,d.rd).o.length&&(k<10||deep&&k<20&&!!d.x2&&d.x2[s]>0)),
   resolve(d,picks){const Q=o.gen(d,d.rd);const n=d.pl.length,pts=[...d.pts];const ok=[];
     if(!deep){picks.forEach((p,s)=>{if(pA(p)===Q.a){pts[s]++;ok.push(nm(d,s));}});}
     const t=Q.t||qTier(d.rd),x2=deep?[...(d.x2||Array(n).fill(0))]:null,stk=deep?[...(d.stk||Array(n).fill(0))]:null,gain=Array(n).fill(0);let dx='';

@@ -55,7 +55,10 @@ function s2Base(o){const RN=o.rounds||5,box=h=>`<div class="s2-root ${o.cls}">${
       const st=spdState(d,ctx.v);if(st.phase==='ready')return box(s2Ready(o,d,RN));if(st.phase==='sent')return box(s2Wait(o,d,ctx));return box(o.view(d,ctx,st));},
     click(a,i,d,ctx){if(!ctx.my)return;const st=spdState(d,ctx.v);
       if(a==='start'){if(st.phase!=='ready')return;st.v=ctx.v;st.run=++s2RunN;st.phase='go';st.t0=s2Now();o.start(d,st);render();return;}
-      if(st.phase!=='go'&&st.phase!=='show')return;o.click(a,i,d,ctx,st);}};}
+      if(st.phase!=='go'&&st.phase!=='show')return;o.click(a,i,d,ctx,st);},
+    // a pick is this phone's result of the round: a time ({ok,ms}, speed.js spdPickOk) or, in a score game, a score ({sc}, a
+    // number in the range the round's board counts)
+    privOk:pickOk((d,s,k)=>o.score?pObj(k)&&pNum(k.sc)&&k.sc>=-99&&k.sc<=999:spdPickOk(k))};}
 
 /* ---------- 1. the quick colour word: words flash one by one, tap only when the ink is the colour the word names ---------- */
 const S2CW=[['أحمر','#E5483F'],['أزرق','#2F86DA'],['أخضر','#2EA44F'],['أصفر','#F2C230'],['بنفسجي','#A463D8'],['برتقالي','#F0832C']];

@@ -205,7 +205,6 @@ GAMES.c_tarneeb=c2TeamGame({deal:c2tnDeal,G:{minP:4,maxP:4,name:'طرنيب',lbc
       <div class="bsr"><span></span><b>${c2TeamName(d,0)}</b><b>${c2TeamName(d,1)}</b></div>
       <div class="bsr"><span>اللمّات</span><em>${r.tr[0]}</em><em>${r.tr[1]}</em></div>
       <div class="bsr tot"><span>النقاط</span><em>${r.add[0]>0?'+':''}${r.add[0]}</em><em>${r.add[1]>0?'+':''}${r.add[1]}</em></div>
-      <div class="bsr"><span>المجموع</span><b>${d.sc[0]}</b><b>${d.sc[1]}</b></div>
       ${ctx.my&&d.win==null?'<button class="big green" data-ga="next">وزّع الجولة التالية</button>':''}</div>`;}});},
   click(a,i,d,ctx){if(!ctx.my)return;if(a==='next'&&d.ph==='sum'){act(c2NextTeam(d,c2tnDeal));return;}
     if(d.ph==='sum'||d.ctl[d.ah]!==d.turn)return;
@@ -273,7 +272,6 @@ GAMES.c_spades=c2TeamGame({deal:c2spDeal,G:{minP:4,maxP:4,name:'سبيتة',lbc:
       <div class="bsr"><span>اللمّات</span><em>${r.tr[0]}</em><em>${r.tr[1]}</em></div>
       <div class="bsr"><span>العقد</span><em>${r.det[0].join('<br>')||'-'}</em><em>${r.det[1].join('<br>')||'-'}</em></div>
       <div class="bsr tot"><span>النقاط</span><em>${r.add[0]>0?'+':''}${r.add[0]}</em><em>${r.add[1]>0?'+':''}${r.add[1]}</em></div>
-      <div class="bsr"><span>المجموع</span><b>${d.sc[0]}</b><b>${d.sc[1]}</b></div>
       ${ctx.my&&d.win==null?'<button class="big green" data-ga="next">وزّع الجولة التالية</button>':''}</div>`;}});},
   click(a,i,d,ctx){if(!ctx.my)return;if(a==='next'&&d.ph==='sum'){act(c2NextTeam(d,c2spDeal));return;}
     if(d.ph==='sum'||d.ctl[d.ah]!==d.turn)return;
@@ -343,7 +341,6 @@ GAMES.c_kout=c2TeamGame({deal:c2ktDeal,G:{minP:4,maxP:6,nP:[4,6],name:'كوت',l
       <div class="bsr"><span></span><b>${c2TeamName(d,0)}</b><b>${c2TeamName(d,1)}</b></div>
       <div class="bsr"><span>اللمّات</span><em>${r.tr[0]}</em><em>${r.tr[1]}</em></div>
       <div class="bsr tot"><span>النقاط</span><em>+${r.add[0]}</em><em>+${r.add[1]}</em></div>
-      <div class="bsr"><span>المجموع</span><b>${d.sc[0]}</b><b>${d.sc[1]}</b></div>
       ${ctx.my&&d.win==null?'<button class="big green" data-ga="next">وزّع الجولة التالية</button>':''}</div>`;}});},
   click(a,i,d,ctx){if(!ctx.my)return;if(a==='next'&&d.ph==='sum'){act(c2NextTeam(d,c2ktDeal));return;}
     if(d.ph==='sum'||d.ctl[d.ah]!==d.turn)return;
@@ -453,7 +450,7 @@ GAMES.c_hearts=c2IndGame({minP:3,maxP:5,name:'القلوب',lbc:'#B23A5A',
     panel(d,ctx,me){if(d.ph!=='pass')return '';const n=c2Sel(d).length;return `<div class="row bopts"><button class="btn green" data-ga="pass" ${n===3?'':'disabled'}>مرّر (${n}/3)</button></div>`;},
     canCard:d=>d.ph==='play'||d.ph==='pass',legal:(d,h)=>d.ph==='pass'?cardsOf(d.hands[h]):c2htLegal(d,h),sel:d=>d.ph==='pass'?c2Sel(d).map(c=>cardsOf(d.hands[d.ah]).indexOf(c)):null,
     lastX:d=>{const p=d.lt.c.reduce((x,c)=>x+c2htPen(c),0);return p?`<em style="color:var(--bad)">+${p}</em>`:'';},
-    sum(d,ctx){const r=d.sum;return `<div class="panel bsum"><h3>${r.moon>=0?`${c2Name(d,r.moon)} صاد القمر 🌙`:'نقاط الجولة'}</h3>${[...Array(d.H)].map((_,h)=>`<div class="bsr"><span>${c2Name(d,h)}</span><em>+${r.add[h]}</em><b>${d.sc[h]}</b></div>`).join('')}
+    sum(d,ctx){const r=d.sum;return `<div class="panel bsum"><h3>${r.moon>=0?`${c2Name(d,r.moon)} صاد القمر 🌙`:'نقاط الجولة'}</h3>${[...Array(d.H)].map((_,h)=>`<div class="bsr"><span>${c2Name(d,h)}</span><em></em><b>+${r.add[h]}</b></div>`).join('')}
       ${ctx.my&&d.win==null?'<button class="big green" data-ga="next">وزّع الجولة التالية</button>':''}</div>`;}});},
   click(a,i,d,ctx){if(!ctx.my)return;if(a==='next'&&d.ph==='sum'){act(c2htNext(d));return;}
     if(d.ph==='sum'||d.ctl[d.ah]!==d.turn)return;const h=d.ah;
@@ -550,8 +547,7 @@ GAMES.c_trix=c2IndGame({minP:4,maxP:4,name:'تركس',lbc:'#5B3A8C',teams:'nativ
       if(d.ph==='dbl'){const own=c2txDblCards(d,d.ah),sel=c2Sel(d);return `<p class="lbl c2lb">تكبّر ${d.ct==='K'?'الشايب':'البنات'}؟ اللي ياخذ الورقة المكبّرة تنخصم منه ضعف، وأنت تاخذ قيمتها</p><div class="row bopts">${own.map((c,i)=>`<button class="btn ${sel.includes(c)?'red':''}" data-ga="dsel" data-i="${i}">${c[0]==='K'?'الشايب':'البنت'} ${C2SN[c[1]]}</button>`).join('')}<button class="btn green" data-ga="dok">${sel.length?'كبّر':'لا، كمّل'}</button></div>`;}},
     canCard:d=>d.ph==='play'||d.ph==='trix',legal:(d,h)=>d.ph==='trix'?c2txTLegal(d,h):c2txLegal(d,h),
     lastX:d=>{const p=d.lt.c.reduce((x,c)=>x+c2txPen(d.ct,c),0)+(d.ct==='L'?15:0);return p?`<em style="color:var(--bad)">‎-${p}</em>`:'';},
-    sum(d,ctx){const r=d.sum;return `<div class="panel bsum"><h3>${TX_N[r.ct]}${r.tie?' • تعادل، نكمل':''}</h3>${[0,1,2,3].map(h=>`<div class="bsr"><span>${c2Name(d,h)}</span><em>${r.add[h]>0?'+':''}${r.add[h]}</em><b>${d.sc[h]}</b></div>`).join('')}
-      ${d.team?`<div class="bsr tot"><span>الفرق</span><em>${d.sc[0]+d.sc[2]}</em><em>${d.sc[1]+d.sc[3]}</em></div>`:''}
+    sum(d,ctx){const r=d.sum;return `<div class="panel bsum"><h3>${TX_N[r.ct]}${r.tie?' • تعادل، نكمل':''}</h3>${[0,1,2,3].map(h=>`<div class="bsr"><span>${c2Name(d,h)}</span><em></em><b>${r.add[h]>0?'+':''}${r.add[h]}</b></div>`).join('')}
       ${ctx.my&&d.win==null?'<button class="big green" data-ga="next">الجولة التالية</button>':''}</div>`;}});},
   click(a,i,d,ctx){if(!ctx.my)return;if(a==='next'&&d.ph==='sum'){act(c2txNext(d));return;}
     if(d.ph==='sum'||d.ctl[d.ah]!==d.turn)return;const h=d.ah;
@@ -657,7 +653,7 @@ GAMES.c_estim=c2IndGame({minP:3,maxP:5,name:'استيميشن',lbc:'#1D5C8C',
     if(d.ph==='len')return s+`${who}: اختر طول اللعبة`;if(d.ph==='call')return s+`${who}: الطلب${d.best?` • أعلى طلب ${d.best.v} ${c2esSuN(d.best.s)}`:''}`;
     if(d.ph==='est')return s+`${who}: كم لمّة بتاخذ بالضبط؟${d.ei===d.eo.length-1?' <small>(أنت المخاطر)</small>':''}`;if(d.ph==='play')return s+who;return s+`انتهت الجولة ${d.r}`;},
   render(d,ctx){if(d.ph==='len'){const my=ctx.my;return `<div class="blt c2-root"><div class="panel bsum"><h3>استيميشن</h3><p>كل واحد لحاله، والمطلوب تاخذ بالضبط عدد اللمّات اللي قلته</p>
-      ${my?'<button class="big navy" data-ga="len" data-i="0">لعبة قصيرة: 8 جولات</button><button class="big green" data-ga="len" data-i="1">لعبة كاملة: 18 جولة</button>':`<p class="note">${nameTag(d,d.turn)} يختار طول اللعبة</p>`}</div></div>`;}
+      ${my?'<button class="big navy" data-ga="len" data-i="0">لعبة قصيرة: 8 جولات</button><button class="big green" data-ga="len" data-i="1">لعبة كاملة: 18 جولة</button>':''}</div></div>`;}
     return c2Frame(d,ctx,{
     head:d=>c2HeadMid(`${d.trs?(d.trs==='n'?'صن':c2Su(d.trs)):''} <small>جولة ${d.r} من ${d.nr+d.ns}${d.r>d.nr?' (سريعة)':''} • ${d.T} لمّات${(d.mul||1)>1?' • مضاعفة':''}</small>`),
     info:(d,k)=>{if(d.ph==='sum')return '';if(d.ph==='call')return d.call[k]>0?`<b class="c2bid">${d.call[k]} ${d.cs[k]==='n'?'صن':C2SN[d.cs[k]]}</b>`:d.call[k]===0?'<b class="c2bid">داش</b>':'';
@@ -668,7 +664,7 @@ GAMES.c_estim=c2IndGame({minP:3,maxP:5,name:'استيميشن',lbc:'#1D5C8C',
         return `<p class="lbl c2lb">اطلب عدد لمّات وحكم، أو داش (صفر بدون حكم)</p>`+c2Btns([[-1,'باس',''],...(c2esCallOK(d,0)?[[0,'داش','navy']]:[]),...nums],'call');}
       if(d.ph==='est')return `<p class="lbl c2lb">كم لمّة بتاخذ؟${d.ei===d.eo.length-1?' (المجموع ما يصير '+d.T+')':''}</p>`+c2Btns(c2esOpts(d).map(v=>[v,String(v),'green']),'est').replace('c2opts','c2opts c2spb');},
     canCard:d=>d.ph==='play',legal:(d,h)=>c2Follow(d.hands[h],cardsOf(d.tk)),
-    sum(d,ctx){const r=d.sum;return `<div class="panel bsum"><h3>${r.none?'ما أحد جابها بالضبط: الجولة الجاية مضاعفة':`نتيجة الجولة ${d.r}${r.mul>1?' (×'+r.mul+')':''}`}</h3>${[...Array(d.H)].map((_,h)=>`<div class="bsr"><span>${c2Name(d,h)}</span><em>${d.tw[h]}/${d.est[h]} ${r.ok[h]?'✅':'❌'} <small>${r.why[h]}</small></em><b>${r.add[h]>0?'+':''}${r.add[h]} → ${d.sc[h]}</b></div>`).join('')}
+    sum(d,ctx){const r=d.sum;return `<div class="panel bsum"><h3>${r.none?'ما أحد جابها بالضبط: الجولة الجاية مضاعفة':`نتيجة الجولة ${d.r}${r.mul>1?' (×'+r.mul+')':''}`}</h3>${[...Array(d.H)].map((_,h)=>`<div class="bsr"><span>${c2Name(d,h)}</span><em>${d.tw[h]}/${d.est[h]} ${r.ok[h]?'✅':'❌'} <small>${r.why[h]}</small></em><b>${r.add[h]>0?'+':''}${r.add[h]}</b></div>`).join('')}
       ${ctx.my&&d.win==null?'<button class="big green" data-ga="next">الجولة التالية</button>':''}</div>`;}});},
   click(a,i,d,ctx){if(!ctx.my)return;if(a==='next'&&d.ph==='sum'){act(c2esNext(d));return;}if(a==='len'&&d.ph==='len'){act(c2esLen(d,i===1));return;}
     if(d.ph==='sum'||d.ctl[d.ah]!==d.turn)return;

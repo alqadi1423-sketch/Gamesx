@@ -447,8 +447,10 @@ button.cd.can:active{transform:translateY(1px) scale(.95)}
 #app.gframe>.board>.arena~.acts{margin:12px auto 8px}
 #app.gframe>.board>.arena~.hint{margin:10px 0 0}
 #app.gframe>.board>.arena~.note{margin:10px 0 8px}
-/* tanks: the field grows upward (more sky, the ground stays at the bottom of the picture), the aim, weapon and fire at the bottom */
-#app.gframe>.board>svg.tanks{flex:1 0 auto;max-height:min(440px,calc(100 * var(--uvw)));background:#3E8ED0}
+/* tanks: the field takes the room the aim, weapon and fire leave above them. With more room than its picture it grows upward
+   (more sky, the ground stays at the bottom of the picture); with less (a computer: the column is wide, the screen short)
+   it keeps its shape and gets narrower, so the controls under it are never pushed off the screen */
+#app.gframe>.board>svg.tanks{flex:1 1 0;min-height:160px;max-height:min(440px,calc(100 * var(--uvw)));width:auto;max-width:100%;aspect-ratio:5/3;align-self:center;background:#3E8ED0}
 #app.gframe>.board>svg.tanks~.aimc{margin-top:12px}
 #app.gframe>.board>svg.tanks~:last-child{margin-bottom:8px}
 /* dice wars: the map centred, the last fight and the end-turn button at the bottom */

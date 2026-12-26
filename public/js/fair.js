@@ -46,8 +46,17 @@ const FAIR=(()=>{
   // a list in an order no seat number decides: what compares equal comes in a random order (cmp: the game's own order)
   function sortFair(list,cmp,rnd){const a=(Array.isArray(list)?list:[]).slice(),R=typeof rnd==='function'?rnd:Math.random;
     for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a.sort(cmp);}
-  // a time a phone measured itself where the host saw none (a slap, a race): never under the human floor
-  const own=ms=>num(ms)?Math.max(FLOOR,Math.round(ms)):null;
+  /* a time a phone measured itself (a slap, a race): never under the human floor. Where the phone's clock starts when the
+     round shows, the host saw it too: obs is its own ms from the moment it had the round to the moment the pick reached it
+     (core.js pickSeen), and the time then counts as never better than obs - NET, as in eff (obs is not a ceiling here:
+     after a new host took the room over it is shorter than the round).
+     What a modified phone can still gain: where the host saw the round open, up to NET off its real time, down to the
+     floor. Where the phone opens its own window (the speed and puzzle rounds that start on «جاهز، ابدأ», each phone when
+     its player is ready, some after a wait of their own) the host saw nothing between the round and the answer, so obs is
+     null and nothing but the floor bounds the claim: it can always report the floor. That, and a phone saying itself
+     whether the answer was right, ends only when the host opens the window and reads the answer (a change in how a round
+     starts and in what a phone sends) */
+  const own=(ms,obs)=>num(ms)?Math.max(FLOOR,Math.round(num(obs)?Math.max(ms,obs-NET):ms)):null;
 
   /* ---------- the phone's side ---------- */
   const clock=()=>typeof performance!=='undefined'&&performance.now?performance.now():Date.now();
