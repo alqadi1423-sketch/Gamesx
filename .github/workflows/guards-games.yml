@@ -28,3 +28,5 @@ jobs:
           node-version: 20
       - run: node tools/guards/check-games.js
       - run: node tools/guards/check-picks.js
+      # the bots play every game to its end thousands of times: who wins, ties, turns, and whether the help says how
+      - run: node tools/test/rules.js
