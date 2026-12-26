@@ -10,11 +10,16 @@
  "public/js/games/n-guess.js :: d.innerHTML=`<svg width=\"0\" height=\"0\"><defs>${ks.map(k=>`<g id=\"gsx-${k}\">${XD[k]}</g>`).join('')}</defs></svg>`;document.body.appendChild(d);}catch(e){}}",
  "public/js/games/n-jakaro-ui.js :: DEF.innerHTML=`<svg width=\"0\" height=\"0\"><defs>",
  "public/js/games/n-jakaro-ui.js :: const el=document.createElementNS('http://www.w3.org/2000/svg','g');el.id='jkb'+B;el.innerHTML=v;host.appendChild(el);",
+ "public/js/games/n-sport2.js :: const G=el._g||(el._g={p:0}),draw=()=>{const g=el.querySelector('.pl-guide'),x=S.st.d;if(g&&x&&x.bl)g.innerHTML=plGuide(x,plAim(x)/10,G.p);};",
+ "public/js/games/n-sport2.js :: const draw=()=>{const g=el.querySelector('.gl-pull'),p=G.p;if(!g)return;if(!p){g.innerHTML='';return;}const L=9+p*34,ux=Math.sin(G.a*Math.PI/180),uy=-Math.cos(G",
+ "public/js/games/n-sport2.js :: g.innerHTML=`<path d=\"M${f(x-ux*3)} ${f(y-uy*3)}L${f(x-ux*(4+p*22))} ${f(y-uy*(4+p*22))}\" stroke=\"#fff\" stroke-width=\"1.1\" stroke-linecap=\"round\" stroke-dasharr",
  "public/js/icons.js :: g.innerHTML=h;const v=g.firstChild;v.setAttribute('x',x-a);v.setAttribute('y',y-z*k);v.setAttribute('width',z);v.setAttribute('height',z);v.removeAttribute('sty",
  "public/js/icons.js :: if(hit){const t=document.createElement('e-t');t.innerHTML=h;p.replaceChild(t,n);}}};",
  "public/js/kit-hara.js :: d.innerHTML=`<svg width=\"0\" height=\"0\"><defs>${Object.keys(CAPS).map(k=>g('cap-'+k,CAPS[k])).join('')}${g('sleepcat',SLEEPCAT)}</defs></svg>`;document.body.appe",
  "public/js/kit-hara.js :: d.innerHTML=`<svg width=\"0\" height=\"0\"><defs><linearGradient id=\"kh-beam\"><stop offset=\"0\" stop-color=\"#FFF1B8\" stop-opacity=\".85\"/><stop offset=\"1\" stop-color=",
  "public/js/kit-hara.js :: try{el.insertAdjacentHTML('beforeend',mk());}catch(e){}}",
+ "public/js/kit-scene.js :: if(!document.getElementById(p.id)){const [x,y,w,h]=vb,t=document.createElementNS('http://www.w3.org/2000/svg','svg');t.innerHTML=`<image id=\"${p.id}\" x=\"${x}\" y",
+ "public/js/kit-scene.js :: try{if(!box||!box.isConnected){const d=document.createElement('div');d.setAttribute('aria-hidden','true');d.style.cssText='position:absolute;width:0;height:0;ov",
  "public/js/net.js :: TPL.innerHTML=h;const els=[...TPL.content.querySelectorAll('[data-ga]')].filter(e=>!e.hasAttribute('disabled')&&(!only||only.includes(e.dataset.ga)));TPL.innerH",
  "public/js/views.js :: TPL.innerHTML=h;const el=[...TPL.content.querySelectorAll('[data-ga]')].find(e=>e.dataset.ga===a&&(i==null?e.dataset.i==null:+e.dataset.i===i));TPL.innerHTML=''"
 ]
