@@ -1,0 +1,6 @@
+/* سكة الخطر: the picture fills the board, its two buttons stand under it (they go when there is nothing to draw, and the picture takes their place) */
+.rlw{width:100%;flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+.rlw-stage{position:relative;flex:1;min-height:0;border-radius:16px;overflow:hidden;background:#F4CE86;box-shadow:var(--bd-ol),var(--bd-sh);touch-action:none}
+.rlw:has(>.off){padding-bottom:10px}
+.rlw-acts{flex:none;margin:0}
+.rlw-acts.off{display:none}

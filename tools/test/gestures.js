@@ -24,6 +24,10 @@ const MOVES = {
   r_hop: async (p, h) => h.tap('.hs-svg', 30, 285),
   r_falcon: async (p, h) => { await (await p.$('.fc-q:not([disabled])')).click(); await sleep(p, 250); await h.tap('.fc-svg', 150, 40); },
   r_dhow: async (p, h) => { const pt = await p.$('.dh-pt[data-i="1"]'), b = await pt.boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await sleep(p, 250); await h.tap('.dh-svg', 80, 60); },
+  // the finger draws a whole track, a cell at a time; the button that hands it in opens only when the track is whole
+  rail: async (p, h) => { await p.waitForFunction(() => RLWU.look && RLWU.can, null, { timeout: 20000 }); const own = await p.evaluate(() => RLWU.mine);
+    for (const t of own) { const pts = await p.evaluate(t => { const U = RLWU, r = U.box.getBoundingClientRect(); return rlwPlan(U.F, t, 1.2).map(c => { const q = rlwTurn(c), x = U.look.project(q[0], q[1]); return [r.left + x[0], r.top + x[1]]; }); }, t); await p.mouse.move(...pts[0]); await p.mouse.down(); for (const q of pts.slice(1)) await p.mouse.move(q[0], q[1], { steps: 2 }); await p.mouse.up(); await sleep(p, 80); }
+    await p.click('[data-ga=go]:not([disabled])'); },
   // a fish bites by luck: the line is cast until one does (the cast is a button; the pull is the tap that is tried)
   r_fish: async (p, h) => { for (let k = 0; k < 9 && !(await p.$('.fs-run')); k++) { await h.cover(); const sp = await p.$(`.fs-spot[data-i="${k % 3}"]`); if (sp) { const b = await sp.boundingBox(); await p.mouse.click(b.x + b.width / 2, b.y + b.height * .7); await sleep(p, 150); } const c = await p.$('[data-ga="cast"]:not([disabled])'); if (c) await c.click(); await sleep(p, 420); }
     if (!(await p.$('.fs-run'))) return 'skip'; await h.mark(); await h.tap('.fs-svg', 250, 130); },
