@@ -66,6 +66,8 @@ svg[data-std] .std text{transform-box:fill-box;transform-origin:center;transform
  /* what sits beside the board starts from its middle */
  #app.gframe .board:is(:has(>.bd-ttt),:has(>.bd-cw),:has(>.bd-c4),:has(>.bd-gm),:has(>.bd-tr),:has(>.bd-mn),:has(>.bd-dots),:has(>.bd-tv),:has(>.bd-sl),:has(>.bd-ch),:has(>.lboard),:has(>.b2bd),:has(>.revb))::before,
  #app.gframe .pnz:has(>:is(.pnsim,.pndm,.pnnb,.pn6,.pnrw,.pnfb,.pnhb,.pnlb,.pncy,.pnxw))::before{content:'';grid-column:3}
+ /* سكة الخطر turns its map on its side */
+ #app.gframe>.board:has(>.rlw):not(#_){width:100%}
  /* questions: the panel on the right, the answers on the left */
  #app.gframe>.board:has(.qz>.qz-card):not(#_){width:min(100%,1000px)}
  #app.gframe>.board .qz:has(>.qz-opts):not(#_){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:14px;max-height:520px;margin-block:auto}
